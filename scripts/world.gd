@@ -1542,6 +1542,8 @@ func _spawn_enemy(position: Vector3, enemy_name: String, color: Color) -> void:
     enemy.set_meta("boss_phase", 1)
     enemy.set_meta("boss_special_cooldown", 4.0)
     enemy.set_meta("boss_special_windup", 0.0)
+    enemy.set_meta("boss_surge_cooldown", 5.0)
+    enemy.set_meta("boss_surge_windup", 0.0)
     enemy.set_meta("display_name", enemy_name)
     enemy.set_meta("base_color", color)
     enemy.set_meta("hit_stun", 0.0)
@@ -1773,6 +1775,47 @@ func _update_enemies(delta: float) -> void:
                 enemy.set_meta("boss_phase", phase)
                 enemy.set_meta("attack_cooldown", 0.35)
                 _set_status(str(enemy.get_meta("display_name", "CAPO")) + " • PHASE TWO: AGGRESSIVE CYBER-ASSAULT!")
+            var surge_cooldown := maxf(0.0, float(enemy.get_meta("boss_surge_cooldown", 0.0)) - delta)
+            enemy.set_meta("boss_surge_cooldown", surge_cooldown)
+            var surge_windup := float(enemy.get_meta("boss_surge_windup", 0.0))
+            if phase >= 2 and surge_windup > 0.0:
+                surge_windup = maxf(0.0, surge_windup - delta)
+                enemy.set_meta("boss_surge_windup", surge_windup)
+                var surge_warning := enemy.get_node_or_null("BossSurgeWarning") as MeshInstance3D
+                if surge_warning != null:
+                    surge_warning.visible = surge_windup > 0.0
+                    surge_warning.scale = Vector3.ONE * (1.0 + 0.05 * sin(float(Time.get_ticks_msec()) * 0.03))
+                if surge_windup <= 0.0:
+                    var surge_distance := player.global_position.distance_to(enemy.global_position)
+                    if surge_distance <= 4.5 and is_instance_valid(services):
+                        services.call("apply_damage", 18.0, "CAPO PHASE-TWO SURGE")
+                        _set_status(str(enemy.get_meta("display_name", "CAPO")) + " • SURGE STRIKE • COUNTER AFTER THE LUNGE!")
+            elif phase >= 2 and surge_cooldown <= 0.0 and distance >= 5.0 and distance <= 12.0:
+                enemy.set_meta("boss_surge_windup", 0.72)
+                enemy.set_meta("boss_surge_cooldown", 6.5)
+                var surge_warning := enemy.get_node_or_null("BossSurgeWarning") as MeshInstance3D
+                if surge_warning == null:
+                    surge_warning = MeshInstance3D.new()
+                    surge_warning.name = "BossSurgeWarning"
+                    var surge_mesh := TorusMesh.new()
+                    surge_mesh.inner_radius = 1.05
+                    surge_mesh.outer_radius = 1.28
+                    surge_mesh.rings = 8
+                    surge_mesh.ring_segments = 32
+                    surge_warning.mesh = surge_mesh
+                    surge_warning.position.y = 0.12
+                    surge_warning.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+                    var surge_material := StandardMaterial3D.new()
+                    surge_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+                    surge_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+                    surge_material.albedo_color = Color(0.05, 0.9, 1.0, 0.85)
+                    surge_material.emission_enabled = true
+                    surge_material.emission = Color(0.02, 0.75, 1.0)
+                    surge_material.emission_energy_multiplier = 3.0
+                    surge_warning.material_override = surge_material
+                    enemy.add_child(surge_warning)
+                surge_warning.visible = true
+                _set_status(str(enemy.get_meta("display_name", "CAPO")) + " • PHASE-TWO SURGE CHARGING • EVADE THE LUNGE!")
             var special_cooldown := maxf(0.0, float(enemy.get_meta("boss_special_cooldown", 0.0)) - delta)
             enemy.set_meta("boss_special_cooldown", special_cooldown)
             var special_windup := float(enemy.get_meta("boss_special_windup", 0.0))
