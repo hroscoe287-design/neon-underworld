@@ -51,8 +51,13 @@ func _process(delta: float) -> void:
         var stride := interior_idle_clock * 0.42 + phase
         if wander_radius > 0.0:
             _update_customer_activity(person, delta)
-        person.position.x = wander_origin.x + sin(stride) * wander_radius
-        person.position.z = wander_origin.z + cos(stride * 0.7) * wander_radius * 0.45
+            var customer_target: Vector3 = person.get_meta("customer_target", wander_origin)
+            person.position = person.position.move_toward(customer_target, delta * 1.15)
+            if str(person.get_meta("customer_state", "BROWSING")) == "BROWSING":
+                person.position.x += sin(stride) * 0.035
+        else:
+            person.position.x = wander_origin.x
+            person.position.z = wander_origin.z
         person.position.y = base_y + absf(sin(interior_idle_clock * 2.4 + phase)) * 0.018
         var head := person.get_node_or_null("Head")
         if head is Node3D:
@@ -183,6 +188,8 @@ func _build_interior_people(room: Node3D, location: String, accent: Color) -> vo
             person.set_meta("customer_state", "BROWSING")
             person.set_meta("customer_state_remaining", 3.5 + float(index) * 0.8)
             person.set_meta("customer_state_transitions", 0)
+            person.set_meta("customer_slot", index - 1)
+            person.set_meta("customer_target", positions[index])
         var uniform_color := accent if index == 0 else Color(0.12 + float(index) * 0.08, 0.16, 0.24 + float(index) * 0.06)
         var torso := MeshInstance3D.new()
         torso.name = "Torso"
@@ -259,6 +266,17 @@ func _update_customer_activity(person: Node3D, delta: float) -> void:
     person.set_meta("customer_state", state)
     person.set_meta("customer_state_remaining", remaining)
     person.set_meta("customer_state_transitions", transitions)
+    var origin: Vector3 = person.get_meta("wander_origin", person.position)
+    var slot := int(person.get_meta("customer_slot", 0))
+    var target := origin
+    match state:
+        "QUEUING":
+            target = Vector3(-0.8 + float(slot) * 1.4, origin.y, -2.7)
+        "BEING SERVED":
+            target = Vector3(-0.55 + float(slot) * 1.1, origin.y, -3.45)
+        "LEAVING":
+            target = Vector3(-0.9 + float(slot) * 1.8, origin.y, 6.2)
+    person.set_meta("customer_target", target)
     var role_label := person.get_node_or_null("RoleLabel")
     if role_label is Label3D:
         role_label.text = state
