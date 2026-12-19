@@ -127,3 +127,10 @@
 - Residents now change their social confidence and street watchfulness when neighborhood control shifts.
 - Gang-dominated districts bias idle behavior toward scanning the street; community-backed districts encourage greetings; secured districts encourage more neighbor interaction.
 - Added regression coverage for the behavior changes across territory tiers.
+
+
+## 2026-12-19 — Natural resident head movement
+
+- Added an independently animated head pivot so pedestrians make subtle idle look-arounds rather than holding a fixed stare.
+- Head scanning is reduced while residents chat or use a phone and becomes more pronounced in tense neighborhoods.
+- Added regression checks for the new animation hook.
