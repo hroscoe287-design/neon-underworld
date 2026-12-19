@@ -34,7 +34,8 @@ const MISSION_CHAIN := [
     {"title": "Street-Level Upgrade", "brief": "Purchase another item from a city business.", "reward": 550, "objective": "purchase"},
     {"title": "Know the Neighborhood", "brief": "Meet another city contact.", "reward": 400, "objective": "talk"},
     {"title": "Crew Pressure", "brief": "Defeat another hostile crew wave.", "reward": 850, "objective": "combat"},
-    {"title": "A Name in Afterglow", "brief": "Earn standing with a city faction.", "reward": 1200, "objective": "reputation"}
+    {"title": "A Name in Afterglow", "brief": "Earn standing with a city faction.", "reward": 1200, "objective": "reputation"},
+    {"title": "Six Corners of the City", "brief": "Discover three different city districts.", "reward": 900, "objective": "district_visit"}
 ]
 
 var world_root: Node3D
@@ -53,6 +54,7 @@ var combat_styles: Dictionary = {"Boxing": 1, "Kung Fu": 0, "Tibetan Flow": 0, "
 var active_style: String = "Boxing"
 var mission_index: int = 0
 var mission_progress: int = 0
+var discovered_districts: Array[String] = []
 var police_units: Array[CharacterBody3D] = []
 var companion: Node3D
 var police_spawn_clock: float = 0.0
@@ -358,6 +360,14 @@ func use_style_move() -> void:
     add_experience(5)
     _emit(active_style.to_upper() + " TECHNIQUE • DAMAGE BONUS " + str(snappedf(bonus, 0.1)) + "X.")
 
+func record_district_visit(district_name: String) -> void:
+    if district_name.strip_edges().is_empty() or discovered_districts.has(district_name):
+        return
+    discovered_districts.append(district_name)
+    _emit("DISTRICT DISCOVERED • " + district_name.to_upper() + " • " + str(discovered_districts.size()) + "/6 CITY DISTRICTS MAPPED.")
+    add_experience(25)
+    _advance_objective("district_visit", 1)
+
 func change_faction_reputation(faction: String, amount: int) -> void:
     faction_reputation[faction] = clampi(int(faction_reputation.get(faction, 0)) + amount, -100, 100)
     _emit(faction.to_upper() + " REPUTATION " + str(faction_reputation[faction]) + ".")
@@ -376,7 +386,7 @@ func _advance_objective(objective: String, amount: int) -> void:
     if str(MISSION_CHAIN[mission_index].objective) != objective:
         return
     mission_progress += amount
-    var needed := 3 if objective == "combat" else 1
+    var needed := 3 if objective in ["combat", "district_visit"] else 1
     if mission_progress >= needed:
         _complete_mission()
     else:
@@ -428,7 +438,8 @@ func get_save_data() -> Dictionary:
         "inventory": inventory.duplicate(true), "equipped": equipped.duplicate(true),
         "faction_reputation": faction_reputation.duplicate(true),
         "combat_styles": combat_styles.duplicate(true), "active_style": active_style,
-        "mission_index": mission_index, "mission_progress": mission_progress
+        "mission_index": mission_index, "mission_progress": mission_progress,
+        "discovered_districts": discovered_districts.duplicate()
     }
 
 func load_save_data(data: Dictionary) -> void:
@@ -445,6 +456,9 @@ func load_save_data(data: Dictionary) -> void:
     active_style = str(data.get("active_style", active_style))
     mission_index = clampi(int(data.get("mission_index", mission_index)), 0, MISSION_CHAIN.size())
     mission_progress = maxi(0, int(data.get("mission_progress", 0)))
+    discovered_districts.clear()
+    for district in data.get("discovered_districts", []):
+        discovered_districts.append(str(district))
     _set_wanted_level()
     if is_instance_valid(player):
         player.set_meta("outfit_item", str(equipped.get("outfit", "")))
