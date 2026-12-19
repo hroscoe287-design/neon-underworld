@@ -2,6 +2,7 @@ extends SceneTree
 
 func _initialize() -> void:
     _test_save_system_round_trip()
+    _test_mobile_jump_buffering()
     _test_waterfront_mansion_district()
     _test_waterfront_story_contracts()
     _test_floodline_marina_business()
@@ -1845,3 +1846,17 @@ func _test_save_system_round_trip() -> void:
     var corrupt_result: Dictionary = save_script.read_save(test_path)
     assert(not bool(corrupt_result.get("ok", true)), "The save system should reject damaged JSON without crashing.")
     DirAccess.remove_absolute(ProjectSettings.globalize_path(test_path))
+
+
+func _test_mobile_jump_buffering() -> void:
+    var player_script: GDScript = load("res://scripts/player.gd")
+    var player: CharacterBody3D = player_script.new()
+    player.set_meta("mobility_item", "Jetpack Rig")
+    player.set("jetpack_fuel", 100.0)
+    player.call("jump")
+    assert(is_equal_approx(float(player.get("velocity").y), 7.5), "Jetpack users should retain their mid-air boost.")
+    assert(is_equal_approx(float(player.get("jetpack_fuel")), 92.0), "A mid-air boost should consume eight fuel.")
+    var player_source := FileAccess.get_file_as_string("res://scripts/player.gd")
+    assert(player_source.contains("jump_buffer_timer = 0.16"), "Touch jump input should use the same short input buffer as keyboard jumping.")
+    assert(player_source.contains("is_on_floor() or coyote_timer > 0.0"), "Buffered jumps should accept the coyote-time grace window.")
+    player.free()
