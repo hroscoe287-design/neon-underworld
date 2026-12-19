@@ -1932,6 +1932,8 @@ func _build_hud() -> void:
     _add_action_button("MARKET", Vector2(610.0, 550.0), Callable(self, "_show_district_market_report"))
     _add_vehicle_control_button("BOOST", Vector2(760.0, 545.0), "boost")
     _add_vehicle_control_button("LIFT", Vector2(760.0, 610.0), "lift")
+    _add_action_button("HOVER", Vector2(610.0, 610.0), Callable(self, "_toggle_vehicle_mode").bind("hover"))
+    _add_action_button("DIVE", Vector2(610.0, 660.0), Callable(self, "_toggle_vehicle_mode").bind("submerge"))
     var help_label := Label.new()
     help_label.name = "GameplayHelp"
     help_label.text = "Q / E INTERACT  •  M MARKET  •  , / . BROWSE STOCK  •  F6 SAVE  •  F7 LOAD  •  F8 STORY INTEL"
@@ -1993,6 +1995,13 @@ func _add_block_button(caption: String, position: Vector2) -> void:
     hud.add_child(button)
     button.button_down.connect(func(): player.call("set_block", true))
     button.button_up.connect(func(): player.call("set_block", false))
+
+func _toggle_vehicle_mode(mode: String) -> void:
+    for vehicle in vehicles:
+        if is_instance_valid(vehicle) and vehicle.occupant == player and bool(vehicle.get("is_watercraft")):
+            vehicle.call("toggle_water_mode", mode)
+            _set_status("AQUA-GHOST • " + ("HOVER MODE" if mode == "hover" else "SUBMERSIBLE MODE") + " • SPACE/CTRL ADJUST DEPTH.")
+            return
 
 func _set_vehicle_control(control: String, pressed: bool) -> void:
     for vehicle in vehicles:
