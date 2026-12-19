@@ -7,6 +7,7 @@ extends CharacterBody3D
 var citizen_name: String = "Unknown"
 var cultural_heritage: String = "Mixed and multi-heritage"
 var district_name: String = "Neon Market"
+var district_control_tier: String = "CONTESTED"
 var weather_condition: String = "CLEAR"
 var _weather_umbrella: Node3D
 var occupation: String = "Resident"
@@ -980,6 +981,24 @@ func _recent_memory_summary() -> String:
         return "We haven't crossed paths before."
     return "I remember: " + memory[memory.size() - 1] + "."
 
+func update_district_control(tier: String) -> void:
+    if tier == district_control_tier:
+        return
+    district_control_tier = tier
+
+func _district_control_dialogue() -> String:
+    match district_control_tier:
+        "GANG-DOMINATED":
+            return " Keep your head down around here. The crews run this block. "
+        "COMMUNITY-BACKED":
+            return " The neighborhood is looking out for itself lately. "
+        "PLAYER CONTROL", "SECURED":
+            return " Things are changing around here. People are starting to feel safer. "
+        "LOCAL INFLUENCE":
+            return " Folks are starting to organize on this block. "
+        _:
+            return " Nobody really knows who runs this block yet. "
+
 func speak_to_player() -> String:
     relationship = clampf(relationship + 0.08, -1.0, 1.0)
     known_player_actions["talk"] = int(known_player_actions.get("talk", 0)) + 1
@@ -1014,11 +1033,12 @@ func speak_to_player() -> String:
             line = "Just trying to get through the day. "
     var job_line := "I'm a " + occupation.to_lower() + " around " + district_name + ". "
     var hobby_line := "Off the clock, I'm into " + interest.to_lower() + ". "
+    var district_line := _district_control_dialogue()
     if temperament == "Hot-headed" and relationship < 0.2:
         return citizen_name + ": What do you want? Don't waste my time."
     if temperament == "Nervous":
         return citizen_name + ": " + greeting + "Things feel tense lately. " + _recent_memory_summary()
-    return citizen_name + ": " + _voice_flavor(greeting + line + job_line + hobby_line) + _recent_memory_summary()
+    return citizen_name + ": " + _voice_flavor(greeting + line + job_line + district_line + hobby_line) + _recent_memory_summary()
 
 func react_to_player_action(action: String) -> void:
     if action == "help":
