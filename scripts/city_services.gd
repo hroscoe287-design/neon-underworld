@@ -628,6 +628,24 @@ func record_district_activity(district: String, activity: String) -> void:
     if change == 0:
         return
     district_influence[district] = clampi(int(district_influence[district]) + change, -100, 100)
+    var district_factions := {
+        "Neon Market": "Nightlife Circuit", "Glassline Financial": "City Services",
+        "Foundry Row": "Afterglow Crew", "Harbor Circuit": "Underworld Network",
+        "Old Quarter": "City Services", "Skygarden Heights": "Tech Collective"
+    }
+    var local_faction := str(district_factions.get(district, "City Services"))
+    match activity:
+        "combat":
+            change_faction_reputation("Afterglow Crew", 1)
+        "help":
+            change_faction_reputation("City Services", 2)
+        "event":
+            change_faction_reputation("Nightlife Circuit", 2)
+        "mission":
+            change_faction_reputation(local_faction, 2)
+        "crime":
+            change_faction_reputation("Underworld Network", 2)
+            change_faction_reputation("City Services", -2)
     var new_tier := get_district_control_tier(district)
     if old_tier != new_tier:
         _emit("TERRITORY SHIFT • " + district.to_upper() + " • " + new_tier + " • INFLUENCE " + str(district_influence[district]) + "%.")
