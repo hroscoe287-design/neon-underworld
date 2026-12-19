@@ -4,6 +4,7 @@ func _initialize() -> void:
     _test_district_mission_counts_only_unique_visits()
     _test_early_exploration_is_credited()
     _test_district_plazas_match_population_regions()
+    _test_vehicle_and_police_system_hooks_exist()
     print("MISSION PROGRESSION TESTS PASSED")
     quit()
 
@@ -45,3 +46,13 @@ func _test_district_plazas_match_population_regions() -> void:
         assert(world_source.contains(center), "World district gateway/discovery is missing plaza " + center)
         assert(population_source.contains(center), "Resident district assignment is missing plaza " + center)
     assert(not world_source.contains("Vector3(-46.0, 0.0, -46.0)"), "District gateways must not remain inside building footprints.")
+
+func _test_vehicle_and_police_system_hooks_exist() -> void:
+    var vehicle_source := FileAccess.get_file_as_string("res://scripts/vehicle.gd")
+    var services_source := FileAccess.get_file_as_string("res://scripts/city_services.gd")
+    assert(vehicle_source.contains("@export var acceleration"), "Driveable vehicles need tunable acceleration.")
+    assert(vehicle_source.contains("@export var braking_force"), "Driveable vehicles need tunable braking.")
+    assert(vehicle_source.contains("rolling_drag"), "Vehicles need coasting drag.")
+    assert(vehicle_source.contains("bank_target"), "Aircraft should bank while steering.")
+    assert(services_source.contains("last_known_player_position"), "Police must retain the last known player position.")
+    assert(services_source.contains("search_radius"), "Police must search after losing sight of the player.")
