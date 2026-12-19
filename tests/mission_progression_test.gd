@@ -3,6 +3,7 @@ extends SceneTree
 func _initialize() -> void:
     _test_waterfront_mansion_district()
     _test_waterfront_story_contracts()
+    _test_floodline_marina_business()
     _test_vehicle_dealership_and_hover_sub_yacht()
     _test_interactive_street_food_stands()
     _test_jail_bail_and_eclipse_vip_loop()
@@ -1798,3 +1799,24 @@ func _test_waterfront_story_contracts() -> void:
     assert(services.get("active_contract").is_empty(), "A completed watercraft journey should resolve the yacht investigation.")
     assert(str(services.call("get_story_archive_text")).contains("hidden smuggling tunnel"), "The yacht investigation should unlock its story evidence.")
     services.free()
+
+
+func _test_floodline_marina_business() -> void:
+    var service_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = service_script.new()
+    services.set("credits", 30000)
+    assert(bool(services.call("purchase", "Floodline Marina")), "The marina should be purchasable from property stock.")
+    assert(str(services.call("get_business_district", "Floodline Marina")) == "Harbor Circuit", "Marina revenue should follow Harbor Circuit demand.")
+    var base_rate := int(services.call("get_business_income_rate"))
+    assert(base_rate == 260, "The marina should add its 260-credit base cycle payout.")
+    assert(bool(services.call("upgrade_business", "Floodline Marina")), "The marina should support paid expansion upgrades.")
+    assert(bool(services.call("hire_business_employee", "Floodline Marina")), "The marina should support harbor staff hiring.")
+    assert(int(services.call("get_business_income_rate")) > base_rate, "Upgrades and staff should increase net marina revenue.")
+    var portfolio := str(services.call("get_business_portfolio_text"))
+    assert(portfolio.contains("FLOODLINE MARINA") and portfolio.contains("HARBOR CIRCUIT"), "The portfolio should report marina ownership and district demand.")
+    var saved: Dictionary = services.call("get_save_data")
+    var restored: Node = service_script.new()
+    restored.call("load_save_data", saved)
+    assert(int(restored.call("get_business_income_rate")) == int(services.call("get_business_income_rate")), "Marina ownership, upgrades and staff should persist across saves.")
+    services.free()
+    restored.free()
