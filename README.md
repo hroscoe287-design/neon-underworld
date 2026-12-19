@@ -11,7 +11,7 @@ A Godot 4, GDScript-only 3D open-world action-game foundation. This repository h
 - A credit reward loop and two working proximity-based store interactions.
 - On-screen Android-friendly attack, jump, block and interact controls.
 - A drivable neon sports car and a pilotable VTOL aircraft, with separate follow cameras, boost, steering and vertical flight controls.
-- A scalable **2,000,000-resident city population** generated from deterministic resident identities. The city keeps only 18 hand-authored named residents plus up to 36 nearby streamed 3D residents active at once; distant residents remain lightweight virtual identities instead of thousands or millions of scene nodes. Generated residents draw from 150+ occupations (including public services, trades, technology, nightlife and the underworld), 30 fashion archetypes, 29 personality traits, 50+ hobbies, varied body proportions, names, facial details, style-specific accessories, and individual routines. Walk close and press Q or E to talk.
+- A scalable **2,000,000-resident city population** generated from deterministic resident identities. The city keeps only 18 hand-authored named residents plus up to 36 nearby streamed 3D residents active at once; distant residents remain lightweight virtual identities instead of thousands or millions of scene nodes. Generated residents draw from 100+ occupations (including public services, trades, technology, nightlife and the underworld), 30 fashion archetypes, 29 personality traits, 50+ hobbies, varied body proportions, names, facial details, style-specific accessories, and individual routines. Walk close and press Q or E to talk.
 
 ## Controls
 
