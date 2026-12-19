@@ -319,3 +319,10 @@
 - Null Syndicate scouts use lateral skirmishing movement while closing, making their approach less predictable.
 - Chrome Serpent lieutenants receive a distinct commander role and movement profile.
 - Kept the existing attack wind-up and shared crew cadence intact; added regression coverage for role assignment and movement differences.
+
+
+## 2026-12-19 — Gang commander rally support
+
+- Chrome Serpent lieutenants now provide a nearby rally effect to standard crew enforcers.
+- Enforcers within 10 meters of a living commander move 20% faster, creating a more coordinated push without changing flankers' or skirmishers' specialist movement.
+- Added regression coverage for commander detection radius and the movement-speed bonus.
