@@ -5,6 +5,7 @@ signal vehicle_damaged(vehicle_name: String, health: float, max_health: float)
 
 @export var vehicle_name: String = "NIGHTRUNNER"
 @export var is_aircraft: bool = false
+@export var is_watercraft: bool = false
 @export var drive_speed: float = 22.0
 @export var boost_speed: float = 34.0
 @export var turn_rate: float = 1.8
@@ -18,6 +19,8 @@ var current_speed: float = 0.0
 var occupant: CharacterBody3D
 var vehicle_camera: Camera3D
 var vertical_speed: float = 0.0
+var is_submerged: bool = false
+var hover_mode: bool = false
 var _gravity: float = 18.0
 var touch_direction: Vector2 = Vector2.ZERO
 var touch_boost: bool = false
@@ -39,11 +42,11 @@ func _ready() -> void:
 func _build_vehicle() -> void:
     var body := MeshInstance3D.new()
     var mesh := BoxMesh.new()
-    mesh.size = Vector3(2.2, 0.65, 4.2) if not is_aircraft else Vector3(3.2, 0.75, 5.0)
+    mesh.size = Vector3(4.2, 0.7, 10.5) if is_watercraft else (Vector3(2.2, 0.65, 4.2) if not is_aircraft else Vector3(3.2, 0.75, 5.0))
     body.mesh = mesh
     body.position.y = 0.75
     var material := StandardMaterial3D.new()
-    material.albedo_color = Color(0.035, 0.09, 0.16) if not is_aircraft else Color(0.08, 0.12, 0.2)
+    material.albedo_color = Color(0.035, 0.16, 0.22) if is_watercraft else (Color(0.035, 0.09, 0.16) if not is_aircraft else Color(0.08, 0.12, 0.2))
     material.metallic = 0.82
     material.roughness = 0.22
     material.emission_enabled = true
@@ -65,7 +68,42 @@ func _build_vehicle() -> void:
     canopy.material_override = glass
     add_child(canopy)
 
-    if not is_aircraft:
+    if is_watercraft:
+        var deck := MeshInstance3D.new()
+        var deck_mesh := BoxMesh.new()
+        deck_mesh.size = Vector3(3.4, 0.32, 6.0)
+        deck.mesh = deck_mesh
+        deck.position = Vector3(0.0, 0.62, -0.2)
+        deck.material_override = material
+        add_child(deck)
+        var cabin := MeshInstance3D.new()
+        var cabin_mesh := BoxMesh.new()
+        cabin_mesh.size = Vector3(2.3, 1.35, 2.8)
+        cabin.mesh = cabin_mesh
+        cabin.position = Vector3(0.0, 1.55, 0.45)
+        cabin.material_override = glass
+        add_child(cabin)
+        for side in [-1.0, 1.0]:
+            var rail := MeshInstance3D.new()
+            var rail_mesh := BoxMesh.new()
+            rail_mesh.size = Vector3(0.12, 0.48, 5.4)
+            rail.mesh = rail_mesh
+            rail.position = Vector3(side * 1.75, 1.0, -0.25)
+            rail.material_override = material
+            add_child(rail)
+        for thruster_side in [-1.0, 1.0]:
+            var thruster := MeshInstance3D.new()
+            var thruster_mesh := CylinderMesh.new()
+            thruster_mesh.top_radius = 0.28
+            thruster_mesh.bottom_radius = 0.28
+            thruster_mesh.height = 0.8
+            thruster.mesh = thruster_mesh
+            thruster.rotation_degrees.x = 90.0
+            thruster.position = Vector3(thruster_side * 1.25, 0.55, 4.5)
+            thruster.material_override = material
+            add_child(thruster)
+            _thruster_materials.append(material)
+    elif not is_aircraft:
         for side in [-1.0, 1.0]:
             for front_back in [-1.0, 1.0]:
                 var wheel := MeshInstance3D.new()
@@ -106,7 +144,7 @@ func _build_vehicle() -> void:
 
     var collision := CollisionShape3D.new()
     var shape := BoxShape3D.new()
-    shape.size = Vector3(2.2, 1.1, 4.2) if not is_aircraft else Vector3(3.2, 1.2, 5.0)
+    shape.size = Vector3(4.2, 1.5, 10.5) if is_watercraft else (Vector3(2.2, 1.1, 4.2) if not is_aircraft else Vector3(3.2, 1.2, 5.0))
     collision.shape = shape
     collision.position.y = 0.75
     add_child(collision)
@@ -206,7 +244,31 @@ func _physics_process(delta: float) -> void:
         steering_authority = lerpf(0.45, 1.0, speed_ratio)
     rotation.y += steering * turn_rate * steering_authority * delta * (1.0 if current_speed >= 0.0 else -1.0)
 
-    if is_aircraft:
+    if is_watercraft:
+        if Input.is_key_just_pressed(KEY_H):
+            hover_mode = not hover_mode
+            is_submerged = false
+        if Input.is_key_just_pressed(KEY_C) and global_position.x >= 164.0:
+            is_submerged = not is_submerged
+            hover_mode = false
+        var vertical_input := 0.0
+        if Input.is_key_pressed(KEY_SPACE):
+            vertical_input += 1.0
+        if Input.is_key_pressed(KEY_CTRL):
+            vertical_input -= 1.0
+        var target_depth := 0.85
+        if hover_mode:
+            target_depth = 2.8
+        elif is_submerged and global_position.x >= 164.0:
+            target_depth = -8.0
+        elif is_submerged:
+            is_submerged = false
+        var target_vertical_speed := clampf((target_depth - global_position.y) * 2.2, -5.0, 5.0) + vertical_input * 3.2
+        vertical_speed = move_toward(vertical_speed, target_vertical_speed, delta * 4.0)
+        velocity.y = vertical_speed
+        rotation.z = lerpf(rotation.z, -steering * 0.08 * speed_ratio, clampf(delta * 2.0, 0.0, 1.0))
+        rotation.x = lerpf(rotation.x, -throttle * 0.035 * speed_ratio, clampf(delta * 2.0, 0.0, 1.0))
+    elif is_aircraft:
         var lift := 0.0
         if Input.is_key_pressed(KEY_SPACE):
             lift += 1.0
@@ -236,6 +298,9 @@ func _physics_process(delta: float) -> void:
     var impact_vertical_speed := vertical_speed
     move_and_slide()
     _animate_vehicle_visuals(delta, steering)
+    if is_watercraft and is_on_floor() and not is_submerged:
+        vertical_speed = 0.0
+        velocity.y = 0.0
     if is_aircraft and is_on_floor():
         # A hard touchdown damages the airframe; a gentle landing is safe.
         if impact_vertical_speed <= -7.5 and crash_damage_cooldown <= 0.0:
@@ -264,7 +329,7 @@ func _physics_process(delta: float) -> void:
 
 func _animate_vehicle_visuals(delta: float, steering: float = 0.0) -> void:
     _visual_clock += delta
-    if is_aircraft:
+    if is_aircraft or is_watercraft:
         var thrust_ratio := clampf(absf(current_speed) / maxf(boost_speed, 1.0), 0.0, 1.0)
         var pulse := 0.75 + sin(_visual_clock * 18.0) * 0.12 + thrust_ratio * 0.55
         for thruster_material in _thruster_materials:
