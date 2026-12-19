@@ -22,6 +22,7 @@ A Godot 4, GDScript-only 3D open-world action-game foundation. This repository h
 - Owned business revenue responds to local territory influence: the Night Market Stall tracks Neon Market and Skyline Noodle Bar tracks Skygarden Heights, with demand scaling from 60% to 140% as players improve or neglect those districts.
 - All six districts now run independent 60-second market-demand cycles, blending local territory influence with changing neighborhood activity; market conditions alter owned-business payouts, persist through saves, and can be checked in-game with the MARKET HUD button or M key. Press P to review owned businesses, upgrade levels, staffing and projected payouts.
 - A five-level wanted system, android patrol officers, robotic K9 response units and citywide wanted-alert billboards.
+- Bosses now punish passive, continuously held guard with a clearly signaled guard-break strike; phase two applies greater pressure, encouraging timed dodges and varied defense.
 - Ambient moving road traffic and aerial shuttles.
 - A rotating city weather system with clear skies, neon rain, electric storms, lightning flashes and industrial haze; GPU rain particles scale down on mobile.
 - A drivable car and pilotable VTOL with separate cameras, steering, boost and altitude control; touch controls now steer vehicles too.
