@@ -1217,6 +1217,9 @@ func _get_civic_destination() -> Vector3:
         "Skygarden Heights":
             destinations.append(Vector3(0.0, 1.0, 82.0))
             destinations.append(Vector3(0.0, 1.0, 44.0))
+    destinations.append(Vector3(-58.0, 1.0, -58.0))
+    destinations.append(Vector3(0.0, 1.0, 82.0))
+    destinations.append(Vector3(58.0, 1.0, 58.0))
     destinations.append(Vector3(0.0, 1.0, 0.0))
     var index := abs(citizen_name.hash() + int(schedule_offset)) % destinations.size()
     return destinations[index]
