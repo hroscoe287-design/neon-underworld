@@ -15,6 +15,7 @@ var built_rooms: Dictionary = {}
 var dojo_style_index: int = 0
 var shop_selection_index: Dictionary = {"clothing": 0, "tech": 0, "black_market": 0}
 var pending_shop_purchase: Dictionary = {}
+var shop_display_labels: Dictionary = {}
 var interior_people: Array[Node3D] = []
 var interior_idle_clock: float = 0.0
 const STORE_CATALOGS := {
@@ -151,6 +152,16 @@ func _build_room(location: String) -> void:
     sign.modulate = accent
     sign.outline_size = 6
     room.add_child(sign)
+    if STORE_CATALOGS.has(location):
+        var stock_display := Label3D.new()
+        stock_display.name = "StockDisplay"
+        stock_display.position = Vector3(0.0, 2.25, -3.55)
+        stock_display.font_size = 22
+        stock_display.modulate = accent
+        stock_display.outline_size = 5
+        stock_display.text = "STOCK TERMINAL\\n◀ / ▶ BROWSE • Q TO QUOTE / BUY"
+        room.add_child(stock_display)
+        shop_display_labels[location] = stock_display
     var lamp := OmniLight3D.new()
     lamp.position = Vector3(0.0, 3.4, 0.0)
     lamp.light_color = accent
@@ -348,6 +359,7 @@ func enter_location(location: String) -> void:
     _build_room(location)
     return_position = player.global_position
     active_location = location
+    _refresh_shop_display(location)
     player.global_position = room_positions[location] + Vector3(0.0, 1.0, 1.0)
     player.velocity = Vector3.ZERO
     var welcome := _get_location_welcome(location)
@@ -355,6 +367,39 @@ func enter_location(location: String) -> void:
         services.emit_signal("state_changed", "ENTERED " + location.to_upper().replace("_", " ") + " • " + welcome + " • APPROACH THE COUNTER TO INTERACT.")
     else:
         print("Entered ", location, " • ", welcome)
+
+func browse_shop_item(direction: int) -> bool:
+    if active_location not in ["clothing", "tech", "black_market"]:
+        return false
+    var catalog: Array = STORE_CATALOGS.get(active_location, [])
+    if catalog.is_empty():
+        return false
+    var index := int(shop_selection_index.get(active_location, 0))
+    index = posmod(index + (1 if direction >= 0 else -1), catalog.size())
+    shop_selection_index[active_location] = index
+    pending_shop_purchase[active_location] = false
+    _refresh_shop_display(active_location)
+    if is_instance_valid(services):
+        var item_name := str(catalog[index])
+        var item: Dictionary = services.call("get_shop_item", item_name)
+        services.emit_signal("state_changed", "BROWSING STOCK • " + item_name.to_upper() + " • " + str(item.get("price", 0)) + " CREDITS • " + str(item.get("purchase_status", "AVAILABLE")) + " • Q TO QUOTE / BUY.")
+    return true
+
+func _refresh_shop_display(location: String) -> void:
+    if not shop_display_labels.has(location) or not is_instance_valid(services):
+        return
+    var catalog: Array = STORE_CATALOGS.get(location, [])
+    if catalog.is_empty():
+        return
+    var index := int(shop_selection_index.get(location, 0)) % catalog.size()
+    var item_name := str(catalog[index])
+    var item: Dictionary = services.call("get_shop_item", item_name)
+    if item.is_empty():
+        return
+    var discount := int(item.get("discount_percent", 0))
+    var discount_line := "\\n" + str(discount) + "% FACTION DISCOUNT" if discount > 0 else ""
+    var label: Label3D = shop_display_labels[location]
+    label.text = item_name.to_upper() + "\\n" + str(item.get("price", 0)) + " CREDITS" + discount_line + "\\n" + str(item.get("purchase_status", "AVAILABLE")) + "\\n◀ / ▶ BROWSE • Q QUOTE / BUY"
 
 func _interact_with_store_counter(location: String) -> void:
     if not is_instance_valid(services):
@@ -381,6 +426,7 @@ func _interact_with_store_counter(location: String) -> void:
     # Always advance after a confirmed attempt. An owned item or insufficient
     # balance must not trap the player on the same catalog entry.
     shop_selection_index[location] = (index + 1) % catalog.size()
+    _refresh_shop_display(location)
     if not purchased:
         services.emit_signal("state_changed", "PURCHASE NOT COMPLETED • " + item_name.to_upper() + " • NEXT ITEM READY TO BROWSE.")
 
