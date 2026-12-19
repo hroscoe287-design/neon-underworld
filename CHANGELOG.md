@@ -53,3 +53,12 @@
 - Resident save records now preserve position, facing, home/work/social destinations, daily schedule phase, activity state, walking speed, temperament, relationship and player-action memories.
 - Returning streamed residents resume from their prior state instead of being relocated and assigned a fresh routine.
 - Added a runtime round-trip test for resident state restoration and JSON-safe vector serialization.
+
+
+## 2026-12-19 — Weather-reactive residents
+
+- Added weather awareness to the streamed citizen population.
+- Rain and storms send non-panicked, non-event-attending residents toward their nearest personal shelter destination.
+- Storms trigger a faster shelter response; clear and haze conditions return residents to their normal schedules.
+- Added deterministic umbrella props to a portion of the population and periodic synchronization for newly streamed residents.
+- Added automated coverage for citizen weather behavior and weather-director integration.
