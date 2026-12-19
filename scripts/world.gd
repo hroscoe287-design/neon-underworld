@@ -68,7 +68,6 @@ func _process(delta: float) -> void:
 
 func _ready() -> void:
     _setup_environment()
-    _build_weather()
     _build_city()
     _build_rooftop_silhouette()
     _build_streetscape()
@@ -77,6 +76,7 @@ func _ready() -> void:
     _build_traffic()
     _build_landmarks()
     _spawn_player()
+    _build_weather()
     _build_city_services()
     _build_transit_director()
     _build_interiors()
