@@ -550,6 +550,18 @@ func purchase_medical_treatment() -> bool:
     _advance_contract("business")
     return true
 
+func settle_bail() -> bool:
+    if wanted_level <= 0:
+        _emit("CORRECTIONAL BOOKING • NO ACTIVE WARRANTS • BAIL NOT REQUIRED.")
+        return false
+    var bail_cost := 250 + wanted_level * 150
+    if not spend_credits(bail_cost, "CORRECTIONAL BAIL PAYMENT"):
+        return false
+    wanted_heat = 0.0
+    _set_wanted_level()
+    _emit("BAIL ACCEPTED • WARRANT STATUS CLEARED • YOU ARE FREE TO LEAVE.")
+    return true
+
 func spend_credits(amount: int, reason: String = "") -> bool:
     if amount <= 0 or credits < amount:
         _emit("INSUFFICIENT CREDITS • NEED " + str(amount) + ".")
