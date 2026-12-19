@@ -124,8 +124,8 @@ func _is_vehicle_stopped_by_signal(vehicle: Node3D, direction: Vector3) -> bool:
         if direction.x > 0.0:
             return vehicle.position.x < -7.0 and vehicle.position.x > -18.0
         return vehicle.position.x > 7.0 and vehicle.position.x < 18.0
-    if horizontal_green:
-        return true
+    if not horizontal_green:
+        return false
     if direction.z > 0.0:
         return vehicle.position.z < -7.0 and vehicle.position.z > -18.0
     return vehicle.position.z > 7.0 and vehicle.position.z < 18.0
