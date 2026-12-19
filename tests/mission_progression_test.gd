@@ -11,6 +11,7 @@ func _initialize() -> void:
     _test_ambient_pedestrian_activities()
     _test_pedestrian_social_behavior()
     _test_vehicle_crash_damage_and_repair()
+    _test_vehicle_repair_credit_transaction()
     print("MISSION PROGRESSION TESTS PASSED")
     quit()
 
@@ -109,3 +110,13 @@ func _test_vehicle_crash_damage_and_repair() -> void:
     assert(vehicle_source.contains("vehicle_damaged.emit"), "Vehicle impacts must report damage to the game.")
     assert(vehicle_source.contains("wrecked = true"), "A vehicle must become undriveable when destroyed.")
     assert(vehicle_source.contains("func repair_vehicle"), "Destroyed vehicles need a recovery/repair path.")
+
+func _test_vehicle_repair_credit_transaction() -> void:
+    var service_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = service_script.new()
+    services.set("credits", 150)
+    assert(bool(services.call("spend_credits", 100, "TEST REPAIR")), "A repair should succeed when the player can afford it.")
+    assert(int(services.get("credits")) == 50, "Repair payment must deduct the exact cost.")
+    assert(not bool(services.call("spend_credits", 100, "TEST REPAIR")), "A repair must fail when funds are insufficient.")
+    assert(int(services.get("credits")) == 50, "A failed repair must not change the balance.")
+    services.free()
