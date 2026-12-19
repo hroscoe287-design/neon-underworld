@@ -31,6 +31,7 @@ func _initialize() -> void:
     _test_vehicle_mission_requires_driving()
     _test_police_drone_search_memory()
     _test_coordinated_police_and_drone_scanning()
+    _test_police_units_share_last_known_position()
     _test_gang_surround_movement()
     _test_gang_attack_cadence_is_staggered()
     _test_persistent_district_territory_control()
@@ -794,6 +795,14 @@ func _test_coordinated_police_and_drone_scanning() -> void:
     assert(services_source.contains("SURVEILLANCE LOCK"), "A completed drone scan should announce a confirmed lock.")
     assert(services_source.contains('player.set_meta("surveillance_marked", surveillance_active)'), "Drone lock state must be relayed to patrol AI.")
     assert(services_source.contains('player.get_meta("surveillance_marked", false)'), "Marked suspects should trigger faster coordinated patrol pursuit.")
+
+
+func _test_police_units_share_last_known_position() -> void:
+    var service_source := FileAccess.get_file_as_string("res://scripts/city_services.gd")
+    assert(service_source.contains("dispatch_last_known_position = target_position"), "A patrol unit that reacquires the suspect should broadcast the new location.")
+    assert(service_source.contains("target_position = dispatch_last_known_position"), "Patrol units that lose sight should investigate the shared radio position.")
+    assert(service_source.contains("if not has_witness_report:"), "A first dispatch without a witness report should initialize the radio position from the current suspect location.")
+    assert(service_source.contains("Lost-sight behavior: move to the shared last sighting"), "The search sweep should be centered on the coordinated last-known location.")
 
 
 func _test_gang_surround_movement() -> void:
