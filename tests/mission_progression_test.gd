@@ -241,8 +241,13 @@ func _test_vehicle_visual_feedback() -> void:
     var wheels: Array = car.get("_wheels")
     assert(wheels.size() == 4, "Cars should build four animated wheels.")
     car.set("current_speed", 12.0)
-    car.call("_animate_vehicle_visuals", 0.1)
+    car.set("vehicle_health", 40.0)
+    car.call("_animate_vehicle_visuals", 0.1, 0.5)
     assert(absf(float(wheels[0].rotation.x)) > 0.001, "Car wheels should visibly rotate while moving.")
+    assert(absf(float(wheels[0].rotation.y)) > 0.001, "Front wheels should visibly turn with steering input.")
+    var body_mesh := car.get_child(0) as MeshInstance3D
+    var body_material := body_mesh.material_override as StandardMaterial3D
+    assert(body_material.emission_energy_multiplier > 1.2, "Vehicle damage should intensify its visual warning glow.")
     car.free()
     var aircraft: CharacterBody3D = vehicle_script.new()
     aircraft.set("is_aircraft", true)
