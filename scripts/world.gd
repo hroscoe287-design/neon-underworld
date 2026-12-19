@@ -31,6 +31,7 @@ var clinic_position: Vector3 = Vector3(-38.0, 0.0, 44.0)
 func _ready() -> void:
     _setup_environment()
     _build_city()
+    _build_districts()
     _build_traffic()
     _build_landmarks()
     _spawn_player()
@@ -136,6 +137,24 @@ func _build_city() -> void:
     for street_index in range(-4, 5):
         _make_box(self, Vector3(float(street_index) * 23.0, 3.0, -9.5), Vector3(0.22, 6.0, 0.22), Color(0.08, 0.85, 1.0), false, true)
         _make_box(self, Vector3(-9.5, 3.0, float(street_index) * 23.0), Vector3(0.22, 6.0, 0.22), Color(1.0, 0.12, 0.52), false, true)
+
+func _build_districts() -> void:
+    # Six readable district gateways give the starter city a clear sense of place.
+    var districts: Array[Dictionary] = [
+        {"name": "NEON MARKET", "position": Vector3(-46.0, 0.0, -46.0), "color": Color(1.0, 0.12, 0.52)},
+        {"name": "GLASSLINE FINANCIAL", "position": Vector3(46.0, 0.0, -46.0), "color": Color(0.08, 0.82, 1.0)},
+        {"name": "FOUNDRY ROW", "position": Vector3(-46.0, 0.0, 46.0), "color": Color(1.0, 0.58, 0.18)},
+        {"name": "HARBOR CIRCUIT", "position": Vector3(46.0, 0.0, 46.0), "color": Color(0.18, 0.92, 0.58)},
+        {"name": "OLD QUARTER", "position": Vector3(0.0, 0.0, -82.0), "color": Color(0.72, 0.48, 1.0)},
+        {"name": "SKYGARDEN HEIGHTS", "position": Vector3(0.0, 0.0, 82.0), "color": Color(0.88, 0.9, 0.48)}
+    ]
+    for district in districts:
+        var district_position: Vector3 = district["position"]
+        var district_color: Color = district["color"]
+        _make_box(self, district_position + Vector3(-2.0, 2.4, 0.0), Vector3(0.32, 4.8, 0.32), district_color, false, true)
+        _make_box(self, district_position + Vector3(2.0, 2.4, 0.0), Vector3(0.32, 4.8, 0.32), district_color, false, true)
+        _make_box(self, district_position + Vector3(0.0, 4.7, 0.0), Vector3(4.3, 0.28, 0.32), district_color, false, true)
+        _make_label(str(district["name"]), district_position + Vector3(0.0, 5.8, 0.0), district_color)
 
 func _build_traffic() -> void:
     traffic_director = Node.new()
