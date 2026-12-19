@@ -463,12 +463,12 @@ func _build_transit_network() -> void:
         {"name": "HARBOR CIRCUIT", "position": Vector3(58.0, 0.0, 58.0)},
         {"name": "OLD QUARTER", "position": Vector3(0.0, 0.0, -82.0)},
         {"name": "SKYGARDEN", "position": Vector3(0.0, 0.0, 82.0)},
-        {"name": "PIXEL PALACE", "position": Vector3(-120.0, 0.0, -112.0)},
-        {"name": "AFTERHOURS", "position": Vector3(120.0, 0.0, -112.0)},
-        {"name": "TURBO WORKS", "position": Vector3(-120.0, 0.0, 112.0)},
-        {"name": "NIGHT MARKET HALL", "position": Vector3(120.0, 0.0, 112.0)},
-        {"name": "FUTURE FORMS", "position": Vector3(-112.0, 0.0, 0.0)},
-        {"name": "SKYLINE ROOFTOP", "position": Vector3(112.0, 0.0, 0.0)}
+        {"name": "PIXEL PALACE", "position": Vector3(-120.0, 0.0, -90.0)},
+        {"name": "AFTERHOURS", "position": Vector3(120.0, 0.0, -90.0)},
+        {"name": "TURBO WORKS", "position": Vector3(-120.0, 0.0, 90.0)},
+        {"name": "NIGHT MARKET HALL", "position": Vector3(120.0, 0.0, 90.0)},
+        {"name": "FUTURE FORMS", "position": Vector3(-90.0, 0.0, 0.0)},
+        {"name": "SKYLINE ROOFTOP", "position": Vector3(90.0, 0.0, 0.0)}
     ]
     for stop in transit_stops:
         var stop_position: Vector3 = stop["position"]
