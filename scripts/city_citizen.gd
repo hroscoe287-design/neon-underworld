@@ -59,6 +59,7 @@ var _phone_prop: MeshInstance3D
 var _activity_name: String = "look_around"
 var _social_partner: Node3D
 var _activity_timer: float = 0.0
+var _event_social_scan_timer: float = 0.0
 var _path_probe_timer: float = 0.0
 var _path_steering: Vector3 = Vector3.ZERO
 var _activity_rng := RandomNumberGenerator.new()
@@ -153,6 +154,9 @@ func _ready() -> void:
     _build_appearance()
     _activity_rng.seed = abs(citizen_name.hash()) + 445566
     _activity_timer = _activity_rng.randf_range(1.0, 4.0)
+    # Spread crowd social scans across frames instead of making every resident
+    # inspect every other resident on the same frame.
+    _event_social_scan_timer = float(abs(citizen_name.hash()) % 65) / 100.0
     schedule_offset = float(abs(citizen_name.hash()) % 1800)
     pause_timer = float(abs(citizen_name.hash()) % 8) * 0.4
     _choose_routine_destination()
@@ -582,7 +586,11 @@ func _physics_process(delta: float) -> void:
     else:
         velocity.y = -0.3
     move_and_slide()
-    _update_event_socializing()
+    if event_timer > 0.0:
+        _event_social_scan_timer -= delta
+        if _event_social_scan_timer <= 0.0:
+            _update_event_socializing()
+            _event_social_scan_timer = 0.65
     if _movement_blend < 0.12:
         _activity_timer -= delta
         if _activity_timer <= 0.0 and event_timer <= 0.0:
