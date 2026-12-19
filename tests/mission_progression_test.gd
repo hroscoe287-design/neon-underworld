@@ -421,6 +421,18 @@ func _test_store_catalog_selection() -> void:
     assert(interior_source.contains("ClothingRack_") and interior_source.contains("Garment_"), "The clothing store should display merchandise.")
     assert(interior_source.contains("TechTerminal_") and interior_source.contains("MedicalBed_"), "Tech and clinic interiors should have distinct fixtures.")
     assert(interior_source.contains("SupplyCrate_") and interior_source.contains("TrainingMat_"), "The black market and dojo should have location-specific props.")
+    var service_script: GDScript = load("res://scripts/city_services.gd")
+    var interior_script: GDScript = load("res://scripts/interior_manager.gd")
+    var services: Node = service_script.new()
+    var manager: Node = interior_script.new()
+    services.set("inventory", {"clothing": ["Neon Runner Outfit"]})
+    manager.set("services", services)
+    manager.call("_interact_with_store_counter", "clothing")
+    manager.call("_interact_with_store_counter", "clothing")
+    var selections: Dictionary = manager.get("shop_selection_index")
+    assert(int(selections.get("clothing", 0)) == 1, "An owned item must not trap the player; the clothing catalog should advance after a failed purchase attempt.")
+    manager.free()
+    services.free()
 
 func _test_witness_police_reporting() -> void:
     var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
