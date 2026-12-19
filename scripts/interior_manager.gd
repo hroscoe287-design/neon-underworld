@@ -159,7 +159,7 @@ func _build_room(location: String) -> void:
         stock_display.font_size = 22
         stock_display.modulate = accent
         stock_display.outline_size = 5
-        stock_display.text = "STOCK TERMINAL\\n◀ / ▶ BROWSE • Q TO QUOTE / BUY"
+        stock_display.text = "STOCK TERMINAL\n◀ / ▶ BROWSE • Q TO QUOTE / BUY"
         room.add_child(stock_display)
         shop_display_labels[location] = stock_display
     var lamp := OmniLight3D.new()
@@ -397,9 +397,9 @@ func _refresh_shop_display(location: String) -> void:
     if item.is_empty():
         return
     var discount := int(item.get("discount_percent", 0))
-    var discount_line := "\\n" + str(discount) + "% FACTION DISCOUNT" if discount > 0 else ""
+    var discount_line := "\n" + str(discount) + "% FACTION DISCOUNT" if discount > 0 else ""
     var label: Label3D = shop_display_labels[location]
-    label.text = item_name.to_upper() + "\\n" + str(item.get("price", 0)) + " CREDITS" + discount_line + "\\n" + str(item.get("purchase_status", "AVAILABLE")) + "\\n◀ / ▶ BROWSE • Q QUOTE / BUY"
+    label.text = item_name.to_upper() + "\n" + str(item.get("price", 0)) + " CREDITS" + discount_line + "\n" + str(item.get("purchase_status", "AVAILABLE")) + "\n◀ / ▶ BROWSE • Q QUOTE / BUY"
 
 func _interact_with_store_counter(location: String) -> void:
     if not is_instance_valid(services):
