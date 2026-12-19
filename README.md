@@ -11,6 +11,7 @@ A Godot 4, GDScript-only 3D open-world action-game foundation. This repository h
 - A credit reward loop and two working proximity-based store interactions.
 - On-screen Android-friendly attack, jump, block and interact controls.
 - A drivable neon sports car and a pilotable VTOL aircraft, with separate follow cameras, boost, steering and vertical flight controls.
+- 18 named city residents with distinct personality traits, jobs, interests, temperaments, individual dialogue, relationship changes and a simple work/social/home routine cycle. Walk close and press Q or E to talk.
 
 ## Controls
 
