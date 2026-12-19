@@ -3,6 +3,7 @@ extends SceneTree
 func _initialize() -> void:
     _test_sprint_exhaustion_recovers_while_held()
     _test_sprinting_uses_stamina_reserve()
+    _test_held_controls_release_when_hud_buttons_exit_tree()
     _test_mobile_controls_release_on_focus_loss()
     _test_hud_touch_targets_keep_minimum_pixel_size()
     _test_hud_scales_to_mobile_viewports()
@@ -2529,6 +2530,14 @@ func _test_sprint_exhaustion_recovers_while_held() -> void:
     var hud_source := FileAccess.get_file_as_string("res://scripts/world.gd")
     assert(hud_source.contains('stamina_state = "SPRINT RECOVERY"'), "The HUD should explain why sprint is unavailable while stamina rebuilds.")
     player.free()
+
+
+func _test_held_controls_release_when_hud_buttons_exit_tree() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("button.tree_exiting.connect(func(): _set_touch_direction(Vector2.ZERO))"), "Removing a movement button should not leave directional input stuck.")
+    assert(world_source.contains("button.tree_exiting.connect(func(): action.call(false))"), "Removing a hold-action button should release sprint or other held actions.")
+    assert(world_source.contains('player.call("set_block", false)'), "Removing a guard button should release block.")
+    assert(world_source.contains("button.tree_exiting.connect(func(): _set_vehicle_control(control, false))"), "Removing a vehicle control button should release boost or lift.")
 
 
 func _test_mobile_controls_release_on_focus_loss() -> void:
