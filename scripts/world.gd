@@ -23,7 +23,7 @@ func _ready() -> void:
     _build_hud()
     _set_status("WELCOME TO AFTERGLOW. Explore, fight, earn credits and complete the opening job.")
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
     _update_enemies(delta)
 
 func _unhandled_input(event: InputEvent) -> void:
