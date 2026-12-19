@@ -12,6 +12,7 @@ func _initialize() -> void:
     _test_pedestrian_social_behavior()
     _test_hip_hop_futurist_npc_style()
     _test_npc_voice_profiles_and_dialogue()
+    _test_expanded_npc_visuals_and_crowd_capacity()
     _test_vehicle_crash_damage_and_repair()
     _test_vehicle_repair_credit_transaction()
     print("MISSION PROGRESSION TESTS PASSED")
@@ -142,3 +143,15 @@ func _test_npc_voice_profiles_and_dialogue() -> void:
     assert(citizen_source.contains("func _voice_flavor"), "NPC dialogue needs distinct slang and cadence.")
     assert(citizen_source.contains("speech_profile = profiles[voice_rng.randi_range"), "Voice style must be generated independently per resident.")
     assert(citizen_source.contains("return citizen_name + \": \" + _voice_flavor"), "Player conversations must use each NPC's voice profile.")
+
+func _test_expanded_npc_visuals_and_crowd_capacity() -> void:
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    var population_source := FileAccess.get_file_as_string("res://scripts/population_manager.gd")
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(citizen_source.contains("Neo-Soul Stylist"), "NPC style library needs more original fashion identities.")
+    assert(citizen_source.contains("CurlyHairMass"), "NPCs need additional curly hair silhouettes.")
+    assert(citizen_source.contains("SideBraid"), "NPCs need braid silhouettes.")
+    assert(citizen_source.contains("AfroSilhouette"), "NPCs need additional hair shape diversity.")
+    assert(population_source.contains("MAX_STREAMED_RESIDENTS: int = 64"), "Nearby city crowd capacity should increase.")
+    assert(world_source.contains("environment.fog_enabled = true"), "City environment needs atmospheric depth.")
+    assert(world_source.contains("var neon_fill := OmniLight3D.new()"), "City needs additional ambient neon illumination.")
