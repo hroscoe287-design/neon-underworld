@@ -10,6 +10,7 @@ func _initialize() -> void:
     _test_business_customer_foot_traffic()
     _test_business_employee_rosters_and_shifts()
     _test_business_staff_training_progression()
+    _test_business_employee_attendance_and_productivity()
     _test_business_customer_settlement_ledger()
     _test_business_vip_customer_revenue()
     _test_business_security_and_robbery_risk()
@@ -2051,6 +2052,32 @@ func _test_waterfront_story_contracts() -> void:
     assert(services.get("active_contract").is_empty(), "A completed watercraft journey should resolve the yacht investigation.")
     assert(str(services.call("get_story_archive_text")).contains("hidden smuggling tunnel"), "The yacht investigation should unlock its story evidence.")
     services.free()
+
+
+func _test_business_employee_attendance_and_productivity() -> void:
+    var services_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = services_script.new()
+    services.set("inventory", {"property": ["Night Market Stall"]})
+    assert(int(services.call("get_business_attendance_rate", "Night Market Stall")) == 100, "An owner-operated business should not lose output to absent staff.")
+    assert(is_equal_approx(float(services.call("get_business_productivity_multiplier", "Night Market Stall")), 1.0), "An owner-operated business should use baseline productivity.")
+    services.set("business_employees", {"Night Market Stall": 2})
+    var untrained_income := int(services.call("get_business_projected_income", "Night Market Stall"))
+    assert(int(services.call("get_business_attendance_rate", "Night Market Stall")) == 90, "Two untrained employees should produce the expected attendance baseline.")
+    services.set("business_training_levels", {"Night Market Stall": 2})
+    assert(int(services.call("get_business_attendance_rate", "Night Market Stall")) == 96, "Training should improve team attendance.")
+    assert(float(services.call("get_business_productivity_multiplier", "Night Market Stall")) > 0.90, "Training should improve team productivity.")
+    assert(int(services.call("get_business_projected_income", "Night Market Stall")) > untrained_income, "Better attendance and productivity should improve projected operating income.")
+    services.set("business_income_clock", 179.5)
+    services.call("_update_business_income", 0.5)
+    assert(int(services.get("business_last_attendance").get("Night Market Stall", 0)) == 96, "The last settlement should record attendance.")
+    assert(float(services.get("business_last_productivity").get("Night Market Stall", 0.0)) > 0.90, "The last settlement should record productivity.")
+    var saved: Dictionary = services.call("get_save_data")
+    var restored: Node = services_script.new()
+    restored.call("load_save_data", saved)
+    assert(int(restored.get("business_last_attendance").get("Night Market Stall", 0)) == 96, "Attendance history should persist.")
+    assert(float(restored.get("business_last_productivity").get("Night Market Stall", 0.0)) > 0.90, "Productivity history should persist.")
+    services.free()
+    restored.free()
 
 
 func _test_business_security_and_robbery_risk() -> void:
