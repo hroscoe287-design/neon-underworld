@@ -850,7 +850,7 @@ func _notify_civilians_of_violence() -> void:
     # A nearby witness can report public violence, but a single cooldown prevents
     # one rapid attack combo from creating dozens of duplicate police calls.
     if closest_witness_distance <= 12.0 and witness_report_cooldown <= 0.0 and is_instance_valid(services):
-        services.call("record_crime", 1.5, "CIVILIAN WITNESS REPORTED PUBLIC VIOLENCE")
+        services.call("report_witnessed_crime", player.global_position, 1.5, "CIVILIAN WITNESS REPORTED PUBLIC VIOLENCE")
         witness_report_cooldown = 10.0
 
 func _on_player_attack() -> void:
