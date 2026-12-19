@@ -2209,6 +2209,15 @@ func interact() -> void:
             citizen_distance = distance_to_citizen
             nearest_citizen = citizen
     if nearest_citizen != null:
+        if nearest_citizen.has_meta("business_employer") and is_instance_valid(services):
+            var employer := str(nearest_citizen.get_meta("business_employer"))
+            var role := str(nearest_citizen.get_meta("business_role", "TEAM MEMBER"))
+            var shift := str(nearest_citizen.get_meta("employee_shift", "OFF SHIFT"))
+            var morale := int(services.call("get_business_employee_morale", employer))
+            var rating := int(services.call("get_business_service_rating", employer))
+            var visitors := int(services.get("business_live_visitors").get(employer, 0))
+            _set_status(role.to_upper() + " • " + employer.to_upper() + "\nSHIFT: " + shift + " • MORALE: " + str(morale) + "/100 • SERVICE: " + str(rating) + "/100 • WALK-IN VISITORS: " + str(visitors) + "\n" + str(nearest_citizen.call("speak_to_player")))
+            return
         if float(nearest_citizen.get("panic_timer")) > 0.0 and bool(nearest_citizen.call("accept_help")):
             if is_instance_valid(services):
                 services.call("record_citizen_help")
