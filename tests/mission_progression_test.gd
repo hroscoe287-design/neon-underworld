@@ -57,6 +57,7 @@ func _initialize() -> void:
     _test_friend_group_event_gathering()
     _test_close_friends_share_routine_routes()
     _test_nightlife_district_activities()
+    _test_friends_react_to_danger_together()
     _test_signalized_traffic()
     _test_resident_schedule_matches_city_day()
     _test_store_catalog_selection()
@@ -436,6 +437,27 @@ func _test_close_friends_share_routine_routes() -> void:
     assert(separate_route == Vector3(100.0, 0.0, 100.0), "Residents on different routine phases should keep independent destinations.")
     first.free()
     second.free()
+
+
+func _test_friends_react_to_danger_together() -> void:
+    var citizen_script: GDScript = load("res://scripts/city_citizen.gd")
+    var friend: CharacterBody3D = citizen_script.new()
+    var bystander: CharacterBody3D = citizen_script.new()
+    friend.set("citizen_name", "Friend In Danger")
+    bystander.set("citizen_name", "Nearby Friend")
+    friend.position = Vector3.ZERO
+    bystander.position = Vector3(4.0, 0.0, 0.0)
+    bystander.set("social_bonds", {"Friend In Danger": 0.5})
+    bystander.call("react_to_friend_danger", friend, Vector3(-2.0, 0.0, 0.0))
+    assert(float(bystander.get("panic_timer")) > 0.0, "A nearby friend should react to danger affecting a friend.")
+    var stranger: CharacterBody3D = citizen_script.new()
+    stranger.set("citizen_name", "Unrelated Stranger")
+    stranger.position = Vector3(5.0, 0.0, 0.0)
+    stranger.call("react_to_friend_danger", friend, Vector3.ZERO)
+    assert(float(stranger.get("panic_timer")) == 0.0, "Unconnected bystanders should not receive the friendship-specific reaction.")
+    friend.free()
+    bystander.free()
+    stranger.free()
 
 
 func _test_nightlife_district_activities() -> void:
