@@ -20,6 +20,8 @@ var enemy_attack_timer: float = 0.0
 var shop_positions: Array[Vector3] = [Vector3(-24.0, 0.0, -28.0), Vector3(25.0, 0.0, -28.0)]
 var contact_positions: Array[Vector3] = [Vector3(-35.0, 0.0, 25.0), Vector3(34.0, 0.0, 24.0)]
 var mission_position: Vector3 = Vector3(0.0, 0.0, -8.0)
+var black_market_position: Vector3 = Vector3(38.0, 0.0, 44.0)
+var clinic_position: Vector3 = Vector3(-38.0, 0.0, 44.0)
 
 func _ready() -> void:
     _setup_environment()
@@ -136,6 +138,10 @@ func _build_landmarks() -> void:
         var contact_color := Color(1.0, 0.3, 0.55) if i == 0 else Color(0.5, 0.75, 1.0)
         _make_box(self, contact_positions[i] + Vector3(0.0, 0.9, 0.0), Vector3(0.9, 1.8, 0.9), contact_color, false, true)
         _make_label("CITY CONTACT", contact_positions[i] + Vector3(0.0, 2.2, 0.0), contact_color)
+    _make_box(self, black_market_position + Vector3(0.0, 1.0, 0.0), Vector3(3.0, 2.0, 3.0), Color(0.12, 0.035, 0.16), false, true)
+    _make_label("UNDERGROUND EXCHANGE • BLACK MARKET", black_market_position + Vector3(0.0, 3.0, 0.0), Color(1.0, 0.18, 0.42))
+    _make_box(self, clinic_position + Vector3(0.0, 1.0, 0.0), Vector3(5.0, 2.0, 4.0), Color(0.035, 0.13, 0.16), false, true)
+    _make_label("AFTERGLOW CLINIC • RECOVERY", clinic_position + Vector3(0.0, 3.0, 0.0), Color(0.2, 1.0, 0.75))
 
 func _make_label(text_value: String, position: Vector3, color: Color) -> void:
     var label := Label3D.new()
@@ -335,7 +341,9 @@ func _on_player_attack() -> void:
     if target == null:
         _set_status("PUNCH MISSED. Get closer to an enemy.")
         return
-    var health := int(target.get_meta("health", 1)) - 1
+    var damage_multiplier := float(services.call("get_attack_multiplier")) if is_instance_valid(services) else 1.0
+    var damage := maxi(1, roundi(damage_multiplier))
+    var health := int(target.get_meta("health", 1)) - damage
     target.set_meta("health", health)
     if health <= 0:
         credits += 75
@@ -347,7 +355,9 @@ func _on_player_attack() -> void:
     else:
         if is_instance_valid(services):
             services.call("add_experience", 5)
-        _set_status("HIT CONFIRMED • ENEMY HEALTH " + str(health) + "/3")
+        if is_instance_valid(services):
+            services.call("use_style_move")
+        _set_status("HIT CONFIRMED • " + str(damage) + " DAMAGE • ENEMY HEALTH " + str(health) + "/3")
 
 func interact() -> void:
     if player == null:
@@ -383,6 +393,19 @@ func interact() -> void:
         if player_position.distance_to(shop_positions[shop_index]) < 9.0:
             _shop(shop_index)
             return
+    if player_position.distance_to(black_market_position) < 7.0:
+        var property_inventory: Dictionary = services.get("inventory") if is_instance_valid(services) else {}
+        var owned_access: Array = property_inventory.get("property", [])
+        if owned_access.has("Black Market Access"):
+            services.call("purchase", "Cyberdeck")
+            services.call("purchase", "Robotic K9 Companion")
+        else:
+            services.call("purchase", "Black Market Access")
+        return
+    if player_position.distance_to(clinic_position) < 7.0:
+        if is_instance_valid(services):
+            services.call("heal", 45.0)
+        return
     for contact_position in contact_positions:
         if player_position.distance_to(contact_position) < 5.0:
             if is_instance_valid(services):
@@ -455,6 +478,10 @@ func _build_hud() -> void:
     _add_action_button("JUMP", Vector2(940.0, 620.0), Callable(player, "jump"))
     _add_action_button("INTERACT", Vector2(1080.0, 630.0), Callable(self, "interact"))
     _add_block_button("BLOCK", Vector2(940.0, 550.0))
+    _add_purchase_button("HOVERBOARD", Vector2(760.0, 480.0), "Hoverboard Core")
+    _add_purchase_button("JETPACK", Vector2(900.0, 480.0), "Jetpack Rig")
+    _add_purchase_button("EXOSUIT", Vector2(1040.0, 480.0), "Powered Exosuit")
+    _add_purchase_button("SABER", Vector2(760.0, 545.0), "Pulse Saber")
 
 func _add_touch_button(caption: String, position: Vector2, direction: Vector2) -> void:
     var button := Button.new()
@@ -475,6 +502,18 @@ func _add_block_button(caption: String, position: Vector2) -> void:
     hud.add_child(button)
     button.button_down.connect(func(): player.call("set_block", true))
     button.button_up.connect(func(): player.call("set_block", false))
+
+func _add_purchase_button(caption: String, position: Vector2, item_name: String) -> void:
+    var button := Button.new()
+    button.text = caption
+    button.position = position
+    button.size = Vector2(130.0, 48.0)
+    button.add_theme_font_size_override("font_size", 13)
+    hud.add_child(button)
+    button.pressed.connect(func():
+        if is_instance_valid(services):
+            services.call("purchase", item_name)
+    )
 
 func _add_action_button(caption: String, position: Vector2, action: Callable) -> void:
     var button := Button.new()
