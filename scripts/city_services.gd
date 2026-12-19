@@ -100,6 +100,12 @@ var business_income_clock: float = 0.0
 var business_income_cycle: int = 0
 var business_upgrades: Dictionary = {}
 var business_employees: Dictionary = {}
+var district_market_clock: float = 0.0
+var district_market_cycle: int = 0
+var district_market_demand: Dictionary = {
+    "Neon Market": 1.0, "Glassline Financial": 1.0, "Foundry Row": 1.0,
+    "Harbor Circuit": 1.0, "Old Quarter": 1.0, "Skygarden Heights": 1.0
+}
 var active_contract: Dictionary = {}
 var contract_progress: int = 0
 var contract_rotation: int = 0
@@ -120,6 +126,7 @@ func _process(delta: float) -> void:
     _update_dispatch_drones(delta)
     _update_mission_auto_progress()
     _update_companion(delta)
+    _update_district_market(delta)
     _update_business_income(delta)
 
 func _emit(message: String) -> void:
@@ -668,12 +675,44 @@ func get_business_district(business_name: String) -> String:
             return "Skygarden Heights"
     return ""
 
+func _update_district_market(delta: float) -> void:
+    if delta <= 0.0:
+        return
+    district_market_clock += delta
+    if district_market_clock < 60.0:
+        return
+    district_market_clock = fposmod(district_market_clock, 60.0)
+    district_market_cycle += 1
+    var districts: Array[String] = [
+        "Neon Market", "Glassline Financial", "Foundry Row",
+        "Harbor Circuit", "Old Quarter", "Skygarden Heights"
+    ]
+    for index in range(districts.size()):
+        var district := districts[index]
+        var influence := clampf(float(district_influence.get(district, 0)), -100.0, 100.0)
+        var cycle_wave := sin(float(district_market_cycle) * 0.71 + float(index) * 1.17)
+        var local_demand := 1.0 + cycle_wave * 0.12 + influence / 1000.0
+        district_market_demand[district] = clampf(local_demand, 0.75, 1.30)
+    var owned: Array = inventory.get("property", [])
+    if owned.has("Night Market Stall") or owned.has("Skyline Noodle Bar"):
+        _emit("NEIGHBORHOOD MARKET SHIFT • " + str(district_market_cycle) + " • " + get_district_economy_text())
+
+func get_district_economy_text() -> String:
+    var lines: Array[String] = []
+    for district in ["Neon Market", "Glassline Financial", "Foundry Row", "Harbor Circuit", "Old Quarter", "Skygarden Heights"]:
+        var demand := float(district_market_demand.get(district, 1.0))
+        var label := "SURGING" if demand >= 1.16 else ("BUSY" if demand >= 1.05 else ("QUIET" if demand <= 0.88 else "STEADY"))
+        lines.append(district + ": " + label + " (" + str(snappedf(demand * 100.0, 1.0)) + "%)")
+    return "\n".join(lines)
+
 func get_business_demand_multiplier(business_name: String) -> float:
     var district := get_business_district(business_name)
     if district.is_empty():
         return 1.0
     var influence := clampi(int(district_influence.get(district, 0)), -100, 100)
-    return clampf(1.0 + float(influence) / 250.0, 0.6, 1.4)
+    var territory_modifier := 1.0 + float(influence) / 250.0
+    var market_modifier := float(district_market_demand.get(district, 1.0))
+    return clampf(territory_modifier * market_modifier, 0.55, 1.55)
 
 func get_business_income_rate() -> int:
     var owned_properties: Array = inventory.get("property", [])
@@ -1112,6 +1151,9 @@ func get_save_data() -> Dictionary:
         "business_contact_visits": business_contact_visits.duplicate(true),
         "business_income_clock": business_income_clock,
         "business_income_cycle": business_income_cycle,
+        "district_market_clock": district_market_clock,
+        "district_market_cycle": district_market_cycle,
+        "district_market_demand": district_market_demand.duplicate(true),
         "business_upgrades": business_upgrades.duplicate(true),
         "business_employees": business_employees.duplicate(true)
     }
@@ -1142,6 +1184,11 @@ func load_save_data(data: Dictionary) -> void:
     business_contact_visits = data.get("business_contact_visits", {}).duplicate(true)
     business_income_clock = clampf(float(data.get("business_income_clock", 0.0)), 0.0, 179.999)
     business_income_cycle = maxi(0, int(data.get("business_income_cycle", 0)))
+    district_market_clock = clampf(float(data.get("district_market_clock", 0.0)), 0.0, 59.999)
+    district_market_cycle = maxi(0, int(data.get("district_market_cycle", 0)))
+    var saved_market_demand: Dictionary = data.get("district_market_demand", {})
+    for district in district_market_demand.keys():
+        district_market_demand[district] = clampf(float(saved_market_demand.get(district, 1.0)), 0.75, 1.30)
     business_upgrades = data.get("business_upgrades", {}).duplicate(true)
     business_employees = data.get("business_employees", {}).duplicate(true)
     for location in business_contacts_met:
