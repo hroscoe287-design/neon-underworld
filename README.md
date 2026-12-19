@@ -6,7 +6,8 @@ A Godot 4, GDScript-only 3D open-world action-game foundation. This repository h
 
 - Third-person player movement, sprinting, jumping, camera look and touch movement controls.
 - A procedural neon city block with roads, collision-enabled buildings, skyline lighting and labeled landmarks.
-- Hostile street crews, melee combat, repeatable gang waves, rewards and simple pursuit AI.
+- Hostile street crews with distinct enforcer, flanker, skirmisher and commander roles; commander rally support, staggered attack timing, melee combat, repeatable gang waves and rewards.
+- Coordinated police radio searches, wanted-level containment formations, surveillance drone scan locks, and faster, harder-hitting robotic K9 pursuit units.
 - A connected five-stage career mission chain, experience, levels, health, recovery, credits and faction reputation.
 - An inventory and equipment catalog with visible clothing, hoverboard, jetpack, flying boots, exosuit and pulse-saber prototypes.
 - Trainable Boxing, Kung Fu, Tibetan Flow, Saber, Capoeira and Muay Thai style ranks.
