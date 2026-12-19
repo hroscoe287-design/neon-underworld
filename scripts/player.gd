@@ -18,6 +18,8 @@ func _ready() -> void:
     add_to_group("player")
     _build_body()
     _build_camera()
+    if not OS.has_feature("mobile"):
+        Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _build_body() -> void:
     var body_mesh := MeshInstance3D.new()
