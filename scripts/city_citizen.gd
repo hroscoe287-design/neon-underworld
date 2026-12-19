@@ -63,6 +63,7 @@ var _event_social_scan_timer: float = 0.0
 var _path_probe_timer: float = 0.0
 var _path_steering: Vector3 = Vector3.ZERO
 var _crowd_steering: Vector3 = Vector3.ZERO
+var _crowd_scan_cursor: int = 0
 var _activity_rng := RandomNumberGenerator.new()
 var _rng := RandomNumberGenerator.new()
 
@@ -749,8 +750,21 @@ func _get_obstacle_avoidance(direction: Vector3) -> Vector3:
 func _get_crowd_avoidance() -> Vector3:
     var avoidance := Vector3.ZERO
     var neighbors := 0
-    for other in get_parent().get_children():
-        if other == self or not other is CharacterBody3D or not other.get_script() == CITIZEN_SCRIPT:
+    var parent := get_parent()
+    if not is_instance_valid(parent):
+        return avoidance
+    var residents := parent.get_children()
+    var resident_count := residents.size()
+    if resident_count <= 1:
+        return avoidance
+    # Bound each resident's crowd scan so a dense city block does not make
+    # every pedestrian inspect the entire population every steering tick.
+    var scan_budget := mini(32, resident_count - 1)
+    _crowd_scan_cursor = posmod(_crowd_scan_cursor + 11, resident_count)
+    for scan_index in range(scan_budget):
+        var candidate_index := posmod(_crowd_scan_cursor + scan_index, resident_count)
+        var other := residents[candidate_index]
+        if other == self or not other is CharacterBody3D or other.get_script() != CITIZEN_SCRIPT:
             continue
         var away := global_position - other.global_position
         away.y = 0.0
