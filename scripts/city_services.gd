@@ -787,6 +787,16 @@ func get_business_projected_income(business_name: String) -> int:
     var net_income := (improved_income - float(employees * 20)) * get_business_demand_multiplier(business_name)
     return maxi(0, int(round(net_income)))
 
+func get_business_foot_traffic(business_name: String) -> int:
+    var owned: Array = inventory.get("property", [])
+    if not owned.has(business_name) or business_name not in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
+        return 0
+    var base_visitors := 36 if business_name == "Night Market Stall" else (52 if business_name == "Skyline Noodle Bar" else 28)
+    var demand := get_business_demand_multiplier(business_name)
+    var service_factor := 0.65 + float(get_business_service_rating(business_name)) / 200.0
+    return maxi(0, roundi(float(base_visitors) * demand * service_factor))
+
+
 func get_business_service_rating(business_name: String) -> int:
     var owned: Array = inventory.get("property", [])
     if not owned.has(business_name) or business_name not in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
@@ -833,7 +843,8 @@ func get_business_portfolio_text() -> String:
         var demand := snappedf(get_business_demand_multiplier(business_name) * 100.0, 1.0)
         var service_rating := get_business_service_rating(business_name)
         var service_tier := get_business_service_tier(service_rating)
-        lines.append(business_name.to_upper() + " • " + district.to_upper() + " • UPGRADE " + str(level_now) + "/3 • STAFF " + str(staff_now) + "/3 • SERVICE " + service_tier + " " + str(service_rating) + "/100 • DEMAND " + str(demand) + "% • " + str(get_business_projected_income(business_name)) + " CREDITS / CYCLE")
+        var foot_traffic := get_business_foot_traffic(business_name)
+        lines.append(business_name.to_upper() + " • " + district.to_upper() + " • UPGRADE " + str(level_now) + "/3 • STAFF " + str(staff_now) + "/3 • SERVICE " + service_tier + " " + str(service_rating) + "/100 • DEMAND " + str(demand) + "% • EST. " + str(foot_traffic) + " CUSTOMERS / CYCLE • " + str(get_business_projected_income(business_name)) + " CREDITS / CYCLE")
     if not found:
         lines.append("NO BUSINESSES OWNED • VISIT THE TECH STORE AND BROWSE PROPERTY STOCK.")
     lines.append("TOTAL PROJECTED PAYOUT: " + str(get_business_income_rate()) + " CREDITS / CYCLE")
