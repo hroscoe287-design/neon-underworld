@@ -13,6 +13,10 @@ var blocking: bool = false
 var camera_pivot: Node3D
 var camera: Camera3D
 var attack_cooldown: float = 0.0
+var jetpack_fuel: float = 100.0
+var _last_mobility_item: String = ""
+var _last_armor_item: String = ""
+var _last_weapon_item: String = ""
 
 func _ready() -> void:
     add_to_group("player")
@@ -73,6 +77,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
+    _sync_equipment_visuals()
+    if is_on_floor():
+        jetpack_fuel = minf(100.0, jetpack_fuel + delta * 12.0)
+    elif (str(get_meta("mobility_item", "")) == "Jetpack Rig" or str(get_meta("mobility_item", "")) == "Flying Boots") and Input.is_key_pressed(KEY_SPACE) and jetpack_fuel > 0.0:
+        velocity.y = maxf(velocity.y, 4.5)
+        jetpack_fuel = maxf(0.0, jetpack_fuel - delta * 28.0)
     var keyboard := Vector2.ZERO
     if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
         keyboard.x -= 1.0
@@ -90,6 +100,11 @@ func _physics_process(delta: float) -> void:
     move_direction.y = 0.0
     move_direction = move_direction.normalized()
     var speed := sprint_speed if Input.is_key_pressed(KEY_SHIFT) else walk_speed
+    var mobility_item := str(get_meta("mobility_item", ""))
+    if mobility_item == "Hoverboard Core":
+        speed *= 1.45
+    elif mobility_item == "Jetpack Rig" or mobility_item == "Flying Boots":
+        speed *= 1.12
     if blocking:
         speed *= 0.45
     velocity.x = move_direction.x * speed
@@ -106,8 +121,89 @@ func set_touch_direction(direction: Vector2) -> void:
     touch_direction = direction
 
 func jump() -> void:
+    var mobility_item := str(get_meta("mobility_item", ""))
     if is_on_floor():
-        velocity.y = jump_velocity
+        velocity.y = jump_velocity * (1.25 if mobility_item == "Flying Boots" else 1.0)
+    elif (mobility_item == "Jetpack Rig" or mobility_item == "Flying Boots") and jetpack_fuel >= 8.0:
+        velocity.y = 7.5
+        jetpack_fuel -= 8.0
+
+func _sync_equipment_visuals() -> void:
+    var mobility_item := str(get_meta("mobility_item", ""))
+    var armor_item := str(get_meta("armor_item", ""))
+    var weapon_item := str(get_meta("weapon_item", ""))
+    if mobility_item != _last_mobility_item:
+        var old_mobility := get_node_or_null("MobilityVisual")
+        if old_mobility != null:
+            old_mobility.queue_free()
+        _last_mobility_item = mobility_item
+        if mobility_item == "Hoverboard Core":
+            var board := MeshInstance3D.new()
+            board.name = "MobilityVisual"
+            var board_mesh := BoxMesh.new()
+            board_mesh.size = Vector3(0.95, 0.12, 1.5)
+            board.mesh = board_mesh
+            board.position = Vector3(0.0, 0.2, 0.05)
+            var board_material := StandardMaterial3D.new()
+            board_material.albedo_color = Color(0.03, 0.72, 0.95)
+            board_material.emission_enabled = true
+            board_material.emission = Color(0.02, 0.65, 1.0)
+            board_material.emission_energy_multiplier = 2.0
+            board.material_override = board_material
+            add_child(board)
+        elif mobility_item == "Jetpack Rig":
+            var pack := MeshInstance3D.new()
+            pack.name = "MobilityVisual"
+            var pack_mesh := BoxMesh.new()
+            pack_mesh.size = Vector3(0.55, 0.72, 0.28)
+            pack.mesh = pack_mesh
+            pack.position = Vector3(0.0, 1.05, 0.34)
+            var pack_material := StandardMaterial3D.new()
+            pack_material.albedo_color = Color(0.08, 0.22, 0.3)
+            pack_material.metallic = 0.8
+            pack_material.emission_enabled = true
+            pack_material.emission = Color(0.0, 0.55, 0.9)
+            pack.material_override = pack_material
+            add_child(pack)
+    if armor_item != _last_armor_item:
+        var old_armor := get_node_or_null("ArmorVisual")
+        if old_armor != null:
+            old_armor.queue_free()
+        _last_armor_item = armor_item
+        if armor_item == "Powered Exosuit" or armor_item == "Gundam-Class Frame":
+            var armor := MeshInstance3D.new()
+            armor.name = "ArmorVisual"
+            var armor_mesh := BoxMesh.new()
+            armor_mesh.size = Vector3(1.05, 0.95, 0.48) if armor_item == "Gundam-Class Frame" else Vector3(0.82, 0.82, 0.38)
+            armor.mesh = armor_mesh
+            armor.position = Vector3(0.0, 1.0, 0.0)
+            var armor_material := StandardMaterial3D.new()
+            armor_material.albedo_color = Color(0.13, 0.18, 0.28)
+            armor_material.metallic = 0.9
+            armor_material.emission_enabled = true
+            armor_material.emission = Color(0.05, 0.5, 0.9)
+            armor_material.emission_energy_multiplier = 1.0
+            armor.material_override = armor_material
+            add_child(armor)
+    if weapon_item != _last_weapon_item:
+        var old_weapon := get_node_or_null("WeaponVisual")
+        if old_weapon != null:
+            old_weapon.queue_free()
+        _last_weapon_item = weapon_item
+        if weapon_item == "Pulse Saber":
+            var blade := MeshInstance3D.new()
+            blade.name = "WeaponVisual"
+            var blade_mesh := BoxMesh.new()
+            blade_mesh.size = Vector3(0.07, 1.05, 0.07)
+            blade.mesh = blade_mesh
+            blade.position = Vector3(0.55, 0.95, -0.1)
+            var blade_material := StandardMaterial3D.new()
+            blade_material.albedo_color = Color(0.1, 0.9, 1.0)
+            blade_material.emission_enabled = true
+            blade_material.emission = Color(0.0, 0.75, 1.0)
+            blade_material.emission_energy_multiplier = 3.0
+            blade.material_override = blade_material
+            add_child(blade)
 
 func attack() -> void:
     if attack_cooldown > 0.0:
