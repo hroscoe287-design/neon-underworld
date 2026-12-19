@@ -2,6 +2,7 @@ extends SceneTree
 
 func _initialize() -> void:
     _test_waterfront_mansion_district()
+    _test_waterfront_story_contracts()
     _test_vehicle_dealership_and_hover_sub_yacht()
     _test_interactive_street_food_stands()
     _test_jail_bail_and_eclipse_vip_loop()
@@ -1778,3 +1779,22 @@ func _test_waterfront_mansion_district() -> void:
     assert(interior_source.contains('"azure_estate": Vector3(') and interior_source.contains('"palm_mansion": Vector3(') and interior_source.contains('"pearl_palace": Vector3('), "Each mansion needs its own interior.")
     assert(interior_source.contains("MansionGrandStaircase") and interior_source.contains("MansionIndoorPool") and interior_source.contains("MansionCinemaScreen"), "Mansion interiors need luxury amenities.")
     assert(interior_source.contains("WATERFRONT ESTATE REST") and interior_source.contains("PRIVATE INFINITY POOL"), "Mansion amenities must have playable interactions.")
+
+
+func _test_waterfront_story_contracts() -> void:
+    var service_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = service_script.new()
+    services.set("contract_rotation", 13)
+    var accepted := str(services.call("accept_side_contract"))
+    assert(accepted.contains("CROWNLINE ESTATE"), "The waterfront campaign should offer the estate security story.")
+    services.call("_advance_contract", "event")
+    services.call("_advance_contract", "event")
+    assert(services.get("active_contract").is_empty(), "Two waterfront gatherings should complete the estate story contract.")
+    assert(services.get("completed_story_arcs").has("crownline_estate"), "The estate story should persist in the intelligence archive.")
+    services.set("contract_rotation", 14)
+    accepted = str(services.call("accept_side_contract"))
+    assert(accepted.contains("GHOST YACHT"), "The marina should offer a watercraft investigation contract.")
+    services.call("_advance_contract", "vehicle")
+    assert(services.get("active_contract").is_empty(), "A completed watercraft journey should resolve the yacht investigation.")
+    assert(str(services.call("get_story_archive_text")).contains("hidden smuggling tunnel"), "The yacht investigation should unlock its story evidence.")
+    services.free()
