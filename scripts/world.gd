@@ -1680,6 +1680,20 @@ func _get_enemy_attack_timing(enemy: CharacterBody3D) -> Vector2:
             return Vector2(0.38, 1.65)
 
 
+func _get_enemy_flank_position(enemy: CharacterBody3D) -> Vector3:
+    # Flankers try to get behind the player's current movement line, alternating
+    # sides so multiple runners do not all stack on the same approach lane.
+    var forward := player.velocity
+    forward.y = 0.0
+    if forward.length_squared() < 0.12:
+        forward = -player.global_basis.z
+        forward.y = 0.0
+    forward = forward.normalized()
+    var side := Vector3(-forward.z, 0.0, forward.x)
+    var side_sign := -1.0 if int(enemy.get_meta("gang_slot", 0)) % 2 == 0 else 1.0
+    return player.global_position - forward * 2.6 + side * side_sign * 2.4
+
+
 func _update_enemies(delta: float) -> void:
     if not is_instance_valid(player):
         return
@@ -1702,6 +1716,7 @@ func _update_enemies(delta: float) -> void:
         var offset := player.global_position - enemy.global_position
         var distance := offset.length()
         var target_position := player.global_position
+        var gang_role_for_position := str(enemy.get_meta("gang_role", "ENFORCER"))
         if distance < 24.0 and _count_active_enemies() > 1:
             # Gang members fan out into a loose surround instead of clipping into
             # one another while rushing the player.
@@ -1709,11 +1724,13 @@ func _update_enemies(delta: float) -> void:
             var active_count := maxi(1, _count_active_enemies())
             var formation_angle := float(slot) * TAU / float(active_count) + float(gang_wave_number) * 0.35
             var formation_radius := 1.25
-            if str(enemy.get_meta("gang_role", "ENFORCER")) == "FLANKER":
+            if gang_role_for_position == "FLANKER":
                 formation_radius = 2.8
-            elif str(enemy.get_meta("gang_role", "ENFORCER")) == "SKIRMISHER":
+                target_position = _get_enemy_flank_position(enemy)
+            elif gang_role_for_position == "SKIRMISHER":
                 formation_radius = 2.0
-            target_position += Vector3(cos(formation_angle), 0.0, sin(formation_angle)) * formation_radius
+            if gang_role_for_position != "FLANKER":
+                target_position += Vector3(cos(formation_angle), 0.0, sin(formation_angle)) * formation_radius
         var approach := target_position - enemy.global_position
         approach.y = 0.0
         if distance > 1.8 and distance < 24.0:
