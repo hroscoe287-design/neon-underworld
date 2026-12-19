@@ -290,3 +290,9 @@
 - Nearby residents with established friendship bonds now react when a friend is threatened, moving away from the danger and remembering the incident.
 - The response is limited by friendship and proximity; it does not spread indiscriminately to unrelated bystanders.
 - Added regression coverage for friend and stranger behavior.
+
+
+## 2026-12-19 — Bound friend danger alerts
+
+- Separated a resident's direct flee response from friend-alert propagation so a single incident cannot recursively cascade through an entire friendship network.
+- Strengthened the runtime regression test to place residents in a live scene tree and verify a bonded friend flees while an unrelated stranger does not.
