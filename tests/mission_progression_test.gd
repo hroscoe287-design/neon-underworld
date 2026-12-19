@@ -32,6 +32,7 @@ func _initialize() -> void:
     _test_gang_surround_movement()
     _test_persistent_district_territory_control()
     _test_live_district_control_signage()
+    _test_district_control_changes_pedestrian_behavior()
     _test_city_link_tram_journey()
     _test_repeatable_side_contracts()
     _test_side_contract_hud()
@@ -596,6 +597,19 @@ func _test_persistent_district_territory_control() -> void:
     assert(int(restored.get("district_influence").get("Foundry Row", 0)) == 22, "District influence must restore exactly from saves.")
     services.free()
     restored.free()
+
+
+func _test_district_control_changes_pedestrian_behavior() -> void:
+    var citizen_script: GDScript = load("res://scripts/city_citizen.gd")
+    var citizen: CharacterBody3D = citizen_script.new()
+    citizen.call("update_district_control", "GANG-DOMINATED")
+    assert(is_equal_approx(float(citizen.get("district_social_chance")), 0.22), "Gang-controlled blocks should make residents less socially confident.")
+    assert(is_equal_approx(float(citizen.get("district_watchfulness")), 1.0), "Gang-controlled blocks should make residents more watchful.")
+    citizen.call("update_district_control", "COMMUNITY-BACKED")
+    assert(is_equal_approx(float(citizen.get("district_social_chance")), 0.76), "Community-backed blocks should encourage neighbor interaction.")
+    citizen.call("update_district_control", "SECURED")
+    assert(is_equal_approx(float(citizen.get("district_social_chance")), 0.82), "Secured blocks should support more relaxed social behavior.")
+    citizen.free()
 
 
 func _test_live_district_control_signage() -> void:
