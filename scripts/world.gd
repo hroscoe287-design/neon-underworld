@@ -102,6 +102,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
     _update_enemies(delta)
     _update_vehicle_trips()
+    _update_vehicle_audio()
     _update_civilian_threats(delta)
     _update_district_discovery(delta)
     _update_companion_combat(delta)
@@ -182,6 +183,18 @@ func _spawn_companion_attack_effect(companion: Node3D, target: Node3D, is_drone:
     var pulse_tween := create_tween()
     pulse_tween.tween_property(beam, "scale", Vector3(0.02, 0.02, 0.02), 0.14)
     pulse_tween.tween_callback(Callable(beam, "queue_free"))
+
+
+func _update_vehicle_audio() -> void:
+    if not is_instance_valid(audio_director) or not is_instance_valid(player):
+        return
+    for vehicle in vehicles:
+        if not is_instance_valid(vehicle) or vehicle.occupant != player:
+            continue
+        var speed_ratio := clampf(absf(float(vehicle.current_speed)) / maxf(float(vehicle.boost_speed), 1.0), 0.0, 1.0)
+        audio_director.call("set_engine_state", true, speed_ratio, bool(vehicle.is_aircraft))
+        return
+    audio_director.call("set_engine_state", false, 0.0, false)
 
 
 func _update_vehicle_trips() -> void:
