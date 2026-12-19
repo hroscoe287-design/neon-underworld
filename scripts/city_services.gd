@@ -1446,6 +1446,7 @@ func accept_side_contract() -> String:
             ,{"title": "SKYGARDEN BLACKOUT", "brief": "Survey two districts and trace the stolen solar relay powering a hidden rooftop network.", "objective": "district_visit", "target": 2, "reward": 1250, "story_id": "skygarden_blackout"}
             ,{"title": "THE VELVET CIPHER", "brief": "Attend three nightlife gatherings and decode a message hidden in the city event network.", "objective": "event", "target": 3, "reward": 1350, "story_id": "velvet_cipher"}
             ,{"title": "IRON VEIL UPRISING", "brief": "Defeat seven Iron Veil enforcers and expose their plan to seize the district power grid.", "objective": "combat", "target": 7, "reward": 1650, "story_id": "iron_veil_uprising"}
+            ,{"title": "DEEP CURRENT", "brief": "Complete a yacht charter and a submerged tour to map an unregistered route beneath the lagoon.", "objective": "marina", "target": 2, "reward": 1750, "story_id": "deep_current"}
         ]
         var attempts := 0
         while attempts < contracts.size():
@@ -1479,7 +1480,8 @@ func get_story_archive_text() -> String:
         "district_reclamation": "DISTRICT RECLAMATION • The neighborhood coalition has restored public confidence. Local vendors reopen, residents share safe routes, and civic patrols agree to protect community spaces rather than intimidate them.",
         "skygarden_blackout": "SKYGARDEN BLACKOUT • A stolen solar relay was rerouted into a private rooftop network. The recovered control map reveals a hidden power exchange above the skyline.",
         "velvet_cipher": "THE VELVET CIPHER • Three nightlife events carried fragments of an encrypted dispatch. Together they identify the brokers coordinating the citywide signal theft.",
-        "iron_veil_uprising": "IRON VEIL UPRISING • The enforcers planned to seize the district grid and sell emergency power back to the neighborhoods. Their recovered orders expose the command chain."
+        "iron_veil_uprising": "IRON VEIL UPRISING • The enforcers planned to seize the district grid and sell emergency power back to the neighborhoods. Their recovered orders expose the command chain.",
+        "deep_current": "DEEP CURRENT • The charter logs reveal a submerged service corridor beneath the lagoon. Its route map points to a sealed maintenance platform and a network of unregistered harbor beacons."
     }
     var lines: Array[String] = ["RECOVERED CITY INTELLIGENCE"]
     for story_id in completed_story_arcs:
