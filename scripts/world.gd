@@ -20,6 +20,9 @@ var commerce_ref: Node3D
 var shop_panel: Panel
 var population_ref: Node3D
 var vehicle_ref: Node3D
+var vehicle_controls: Panel
+var flight_up_button: Button
+var flight_down_button: Button
 
 func _ready() -> void:
     _setup_environment()
@@ -151,6 +154,7 @@ func _build_vehicles() -> void:
     vehicle_ref.name = "DrivableCarsAndStarfoxFlightDeck"
     vehicle_ref.set_script(VEHICLE_SCRIPT)
     vehicle_ref.vehicle_message.connect(_show_status)
+    vehicle_ref.vehicle_mode_changed.connect(_on_vehicle_mode_changed)
     add_child(vehicle_ref)
 
 func _build_population() -> void:
@@ -258,6 +262,12 @@ func _build_hud() -> void:
             return
         open_world_ref.interact())
     _build_inventory_wheel()
+    vehicle_controls = Panel.new()
+    vehicle_controls.position = Vector2(430, 500)
+    vehicle_controls.size = Vector2(400, 190)
+    vehicle_controls.visible = false
+    hud_layer.add_child(vehicle_controls)
+    _build_vehicle_touch_controls()
     shop_panel = Panel.new()
     shop_panel.position = Vector2(280, 90)
     shop_panel.size = Vector2(720, 500)
@@ -360,3 +370,45 @@ func _select_inventory_item(item_name: String) -> void:
 func _show_status(message: String) -> void:
     if status_label:
         status_label.text = message
+
+func _build_vehicle_touch_controls() -> void:
+    var title := Label.new()
+    title.text = "VEHICLE CONTROLS"
+    title.position = Vector2(125, 8)
+    vehicle_controls.add_child(title)
+    var forward := _vehicle_button("THROTTLE", Vector2(135, 38), Vector2(125, 48))
+    forward.button_down.connect(func(): vehicle_ref.set_touch_throttle(1.0))
+    forward.button_up.connect(func(): vehicle_ref.set_touch_throttle(0.0))
+    var reverse := _vehicle_button("BRAKE / REVERSE", Vector2(135, 92), Vector2(125, 48))
+    reverse.button_down.connect(func(): vehicle_ref.set_touch_throttle(-1.0))
+    reverse.button_up.connect(func(): vehicle_ref.set_touch_throttle(0.0))
+    var left := _vehicle_button("◀", Vector2(15, 65), Vector2(90, 58))
+    left.button_down.connect(func(): vehicle_ref.set_touch_steering(-1.0))
+    left.button_up.connect(func(): vehicle_ref.set_touch_steering(0.0))
+    var right := _vehicle_button("▶", Vector2(290, 65), Vector2(90, 58))
+    right.button_down.connect(func(): vehicle_ref.set_touch_steering(1.0))
+    right.button_up.connect(func(): vehicle_ref.set_touch_steering(0.0))
+    flight_up_button = _vehicle_button("ASCEND", Vector2(15, 10), Vector2(90, 48))
+    flight_up_button.button_down.connect(func(): vehicle_ref.set_touch_lift(1.0))
+    flight_up_button.button_up.connect(func(): vehicle_ref.set_touch_lift(0.0))
+    flight_down_button = _vehicle_button("DESCEND", Vector2(290, 10), Vector2(90, 48))
+    flight_down_button.button_down.connect(func(): vehicle_ref.set_touch_lift(-1.0))
+    flight_down_button.button_up.connect(func(): vehicle_ref.set_touch_lift(0.0))
+    flight_up_button.visible = false
+    flight_down_button.visible = false
+
+func _vehicle_button(caption: String, pos: Vector2, size: Vector2) -> Button:
+    var button := Button.new()
+    button.text = caption
+    button.position = pos
+    button.custom_minimum_size = size
+    vehicle_controls.add_child(button)
+    return button
+
+func _on_vehicle_mode_changed(active: bool, is_flight: bool) -> void:
+    if vehicle_controls:
+        vehicle_controls.visible = active
+    if flight_up_button:
+        flight_up_button.visible = active and is_flight
+    if flight_down_button:
+        flight_down_button.visible = active and is_flight
