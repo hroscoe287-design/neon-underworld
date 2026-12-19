@@ -69,6 +69,7 @@ var dispatch_clock: float = 0.0
 var law_message_clock: float = 0.0
 var dispatch_drones: Array[Node3D] = []
 var dispatch_clock: float = 0.0
+var dispatch_last_known_position: Vector3 = Vector3.ZERO
 var transit_rides: int = 0
 var vehicle_entries: int = 0
 var citizens_helped: int = 0
@@ -194,10 +195,12 @@ func _update_dispatch_drones(delta: float) -> void:
         var drone := dispatch_drones[i]
         if not is_instance_valid(drone):
             continue
+        if drone.global_position.distance_to(player.global_position) < 90.0:
+            dispatch_last_known_position = player.global_position
         var phase := dispatch_clock * (0.42 + float(i) * 0.08) + float(i) * PI
         var radius := 13.0 + float(i) * 5.0
         var orbit := Vector3(cos(phase) * radius, 15.0 + sin(phase * 0.7) * 1.5, sin(phase) * radius)
-        drone.global_position = drone.global_position.lerp(player.global_position + orbit, clampf(delta * 1.8, 0.0, 1.0))
+        drone.global_position = drone.global_position.lerp(dispatch_last_known_position + orbit, clampf(delta * 1.8, 0.0, 1.0))
         drone.rotation.y = phase + PI
         drone.rotation.z = sin(phase * 1.4) * 0.06
 
@@ -207,6 +210,7 @@ func _spawn_dispatch_drone() -> void:
     var drone := Node3D.new()
     drone.name = "POLICE_SURVEILLANCE_DRONE_" + str(dispatch_drones.size() + 1)
     drone.position = player.global_position + Vector3(0.0, 15.0, -18.0)
+    dispatch_last_known_position = player.global_position
     var body := MeshInstance3D.new()
     var body_mesh := BoxMesh.new()
     body_mesh.size = Vector3(1.2, 0.28, 1.6)
@@ -371,6 +375,9 @@ func _nearest_police_distance() -> float:
     for officer in police_units:
         if is_instance_valid(officer) and is_instance_valid(player):
             nearest = minf(nearest, officer.global_position.distance_to(player.global_position))
+    for drone in dispatch_drones:
+        if is_instance_valid(drone) and is_instance_valid(player):
+            nearest = minf(nearest, drone.global_position.distance_to(player.global_position))
     return nearest
 
 func apply_damage(amount: float, reason: String) -> void:
