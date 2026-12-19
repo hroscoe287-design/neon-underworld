@@ -99,6 +99,7 @@ func _initialize() -> void:
     _test_civilian_witnesses_remember_player_violence()
     _test_civilian_relationship_status_and_dialogue()
     _test_resident_friendship_bonds()
+    _test_resident_social_circle_summary()
     _test_friend_group_event_gathering()
     _test_city_event_attendees_form_social_bonds()
     _test_close_friends_share_routine_routes()
@@ -675,6 +676,19 @@ func _test_resident_friendship_bonds() -> void:
     assert(str(first.call("get_social_status", "Mika Test")) == "CLOSE FRIEND", "Sustained social contact should build a close friendship.")
     first.free()
     second.free()
+
+
+func _test_resident_social_circle_summary() -> void:
+    var citizen_script: GDScript = load("res://scripts/city_citizen.gd")
+    var citizen: CharacterBody3D = citizen_script.new()
+    citizen.set("citizen_name", "Circle Test Resident")
+    assert(str(citizen.call("get_social_circle_text")).contains("No established connections"), "Residents without contacts should receive a clear empty social-circle summary.")
+    citizen.set("social_bonds", {"Zara Friend": 0.72, "Milo Neighbor": 0.08, "Rex Rival": -0.4})
+    var summary := str(citizen.call("get_social_circle_text"))
+    assert(summary.begins_with("NEIGHBORHOOD CIRCLE"), "The social summary should have a recognizable heading.")
+    assert(summary.find("Milo Neighbor") < summary.find("Rex Rival") and summary.find("Rex Rival") < summary.find("Zara Friend"), "Social-circle entries should be sorted consistently by resident name.")
+    assert(summary.contains("CLOSE FRIEND") and summary.contains("ACQUAINTANCE") and summary.contains("RIVAL"), "The summary should expose the resident's current relationship tiers.")
+    citizen.free()
 
 
 func _test_city_event_attendees_form_social_bonds() -> void:
