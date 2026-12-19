@@ -1,10 +1,17 @@
 extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
+const TRAINING_SCRIPT = preload("res://scripts/training_station.gd")
+
+var hud_layer: CanvasLayer
+var status_label: Label
+var wheel_panel: Panel
+var player_ref: CharacterBody3D
 
 func _ready() -> void:
     _setup_environment()
     _build_city()
+    _build_training_district()
     _spawn_player()
     _build_hud()
 
@@ -57,7 +64,7 @@ func _build_city() -> void:
         for z in range(-3, 4):
             if x == 0 and z == 0:
                 continue
-            var height := 8.0 + float((abs(x * 7 + z * 11) % 5)) * 2.8
+            var height := 8.0 + float(abs(x * 7 + z * 11) % 5) * 2.8
             var width := 7.0
             var pos := Vector3(float(x) * 14.0, height * 0.5, float(z) * 14.0)
             var building := StaticBody3D.new()
@@ -74,7 +81,6 @@ func _build_city() -> void:
             col.shape = shape
             building.add_child(col)
             add_child(building)
-            # Neon roofline strips give each block a readable silhouette.
             var strip := MeshInstance3D.new()
             var strip_mesh := BoxMesh.new()
             strip_mesh.size = Vector3(width + 0.12, 0.12, width + 0.12)
@@ -82,7 +88,6 @@ func _build_city() -> void:
             strip.position = Vector3(0, height * 0.5 + 0.08, 0)
             strip.material_override = _mat(Color(0.0, 0.75, 1.0) if (x + z) % 2 == 0 else Color(1.0, 0.08, 0.55), true)
             building.add_child(strip)
-    # Central plaza and a glowing club sign.
     _box(self, Vector3(0, 0.15, -10), Vector3(10, 0.3, 7), _mat(Color(0.07,0.08,0.13)))
     var sign := Label3D.new()
     sign.text = "AFTERGLOW  //  NIGHT DISTRICT"
@@ -92,49 +97,144 @@ func _build_city() -> void:
     sign.outline_size = 8
     add_child(sign)
 
+func _build_training_district() -> void:
+    var stations := [
+        ["IRON CORNER BOXING", "Boxing", Vector3(-13, 0.1, 5), Color(1.0, 0.25, 0.12)],
+        ["DRAGON GATE KUNG FU", "Dragon Fist Kung Fu", Vector3(13, 0.1, 5), Color(1.0, 0.55, 0.08)],
+        ["HIMALAYAN STILLNESS HALL", "Vajra Mountain Art", Vector3(-13, 0.1, -10), Color(0.55, 0.75, 1.0)],
+        ["PHOTON DOJO", "Neon Saber Form", Vector3(13, 0.1, -10), Color(0.2, 0.9, 1.0)],
+        ["CAPOEIRA ROOFTOP", "Capoeira", Vector3(-13, 0.1, -25), Color(0.2, 1.0, 0.55)],
+        ["EIGHT LIMBS GYM", "Muay Thai", Vector3(13, 0.1, -25), Color(1.0, 0.2, 0.55)]
+    ]
+    for item in stations:
+        var station := Area3D.new()
+        station.set_script(TRAINING_SCRIPT)
+        station.position = item[2]
+        station.set("display_name", item[0])
+        station.set("style_name", item[1])
+        var shape_node := CollisionShape3D.new()
+        var sphere := SphereShape3D.new()
+        sphere.radius = 4.0
+        shape_node.shape = sphere
+        station.add_child(shape_node)
+        var ring := MeshInstance3D.new()
+        var torus := TorusMesh.new()
+        torus.inner_radius = 2.2
+        torus.outer_radius = 2.45
+        ring.mesh = torus
+        ring.position.y = 0.08
+        ring.material_override = _mat(item[3], true)
+        station.add_child(ring)
+        var label := Label3D.new()
+        label.text = item[0] + "\n[ E ] TRAIN"
+        label.position.y = 2.0
+        label.font_size = 28
+        label.modulate = item[3]
+        label.outline_size = 8
+        station.add_child(label)
+        add_child(station)
+
 func _spawn_player() -> void:
-    var player := CharacterBody3D.new()
-    player.set_script(PLAYER_SCRIPT)
-    player.position = Vector3(0, 1.2, 5)
-    add_child(player)
+    player_ref = CharacterBody3D.new()
+    player_ref.set_script(PLAYER_SCRIPT)
+    player_ref.position = Vector3(0, 1.2, 5)
+    player_ref.combat_message.connect(_show_status)
+    add_child(player_ref)
 
 func _build_hud() -> void:
-    var layer := CanvasLayer.new()
-    add_child(layer)
+    hud_layer = CanvasLayer.new()
+    add_child(hud_layer)
     var title := Label.new()
     title.text = "NEON UNDERWORLD  •  NIGHT DISTRICT"
     title.position = Vector2(24, 18)
     title.add_theme_font_size_override("font_size", 22)
     title.add_theme_color_override("font_color", Color(0.15, 0.9, 1.0))
-    layer.add_child(title)
-    var hint := Label.new()
-    hint.text = "WASD / ARROWS TO MOVE  •  SPACE TO JUMP  •  SHIFT TO RUN"
-    hint.position = Vector2(24, 52)
-    hint.add_theme_color_override("font_color", Color(0.75, 0.82, 0.95))
-    layer.add_child(hint)
-    var player := get_tree().get_first_node_in_group("player")
-    if player == null:
-        return
+    hud_layer.add_child(title)
+    status_label = Label.new()
+    status_label.text = "STYLE: STREET BASICS  •  F: ATTACK  G: BLOCK  E: TRAIN"
+    status_label.position = Vector2(24, 52)
+    status_label.add_theme_color_override("font_color", Color(0.85, 0.9, 1.0))
+    hud_layer.add_child(status_label)
+
+    var attack := _make_button("ATTACK", Vector2(1080, 510), Vector2(150, 68))
+    attack.pressed.connect(func(): player_ref.begin_attack())
+    var block := _make_button("BLOCK", Vector2(1080, 585), Vector2(150, 68))
+    block.button_down.connect(func(): player_ref.set_block(true))
+    block.button_up.connect(func(): player_ref.set_block(false))
+    var train := _make_button("TRAIN  [E]", Vector2(900, 585), Vector2(150, 68))
+    train.pressed.connect(func(): player_ref.learn_nearby_style())
+    var inventory := _make_button("ITEM WHEEL", Vector2(900, 510), Vector2(150, 68))
+    inventory.pressed.connect(_toggle_inventory_wheel)
+    _build_inventory_wheel()
+
     var pad := HBoxContainer.new()
     pad.position = Vector2(28, 590)
     pad.add_theme_constant_override("separation", 8)
-    layer.add_child(pad)
-    _add_move_button(pad, "◀", Vector2(-1, 0), player)
-    _add_move_button(pad, "▲", Vector2(0, -1), player)
-    _add_move_button(pad, "▼", Vector2(0, 1), player)
-    _add_move_button(pad, "▶", Vector2(1, 0), player)
-    var jump := Button.new()
-    jump.text = "JUMP"
-    jump.custom_minimum_size = Vector2(100, 70)
-    jump.position = Vector2(1110, 590)
-    layer.add_child(jump)
+    hud_layer.add_child(pad)
+    _add_move_button(pad, "◀", Vector2(-1, 0))
+    _add_move_button(pad, "▲", Vector2(0, -1))
+    _add_move_button(pad, "▼", Vector2(0, 1))
+    _add_move_button(pad, "▶", Vector2(1, 0))
+    var jump := _make_button("JUMP", Vector2(700, 585), Vector2(110, 68))
     jump.button_down.connect(func(): Input.action_press("ui_accept"))
     jump.button_up.connect(func(): Input.action_release("ui_accept"))
 
-func _add_move_button(parent: Control, caption: String, direction: Vector2, player: Node) -> void:
+func _make_button(caption: String, pos: Vector2, size: Vector2) -> Button:
+    var button := Button.new()
+    button.text = caption
+    button.position = pos
+    button.custom_minimum_size = size
+    button.add_theme_font_size_override("font_size", 16)
+    hud_layer.add_child(button)
+    return button
+
+func _add_move_button(parent: Control, caption: String, direction: Vector2) -> void:
     var button := Button.new()
     button.text = caption
     button.custom_minimum_size = Vector2(66, 66)
     parent.add_child(button)
-    button.button_down.connect(func(): player.set_move_input(direction))
-    button.button_up.connect(func(): player.set_move_input(Vector2.ZERO))
+    button.button_down.connect(func(): player_ref.set_move_input(direction))
+    button.button_up.connect(func(): player_ref.set_move_input(Vector2.ZERO))
+
+func _build_inventory_wheel() -> void:
+    wheel_panel = Panel.new()
+    wheel_panel.position = Vector2(390, 105)
+    wheel_panel.size = Vector2(500, 500)
+    wheel_panel.visible = false
+    hud_layer.add_child(wheel_panel)
+    var heading := Label.new()
+    heading.text = "INVENTORY  •  SELECT A LOADOUT"
+    heading.position = Vector2(120, 18)
+    heading.add_theme_color_override("font_color", Color(0.1, 0.9, 1.0))
+    wheel_panel.add_child(heading)
+    var choices := [
+        ["FISTS", "Unarmed"],
+        ["TRAINING GLOVES", "Boxing Gloves"],
+        ["PHOTON SABER", "Practice Saber"],
+        ["FIRST AID", "Med Kit"],
+        ["SMOKE BOMB", "Smoke Capsule"],
+        ["CLOSE", "Close"]
+    ]
+    var positions := [Vector2(185, 70), Vector2(300, 145), Vector2(300, 280), Vector2(185, 355), Vector2(45, 280), Vector2(45, 145)]
+    for i in range(choices.size()):
+        var button := Button.new()
+        button.text = choices[i][0]
+        button.position = positions[i]
+        button.custom_minimum_size = Vector2(145, 58)
+        wheel_panel.add_child(button)
+        var item_name: String = choices[i][1]
+        button.pressed.connect(func(): _select_inventory_item(item_name))
+
+func _toggle_inventory_wheel() -> void:
+    wheel_panel.visible = not wheel_panel.visible
+
+func _select_inventory_item(item_name: String) -> void:
+    if item_name == "Close":
+        wheel_panel.visible = false
+        return
+    _show_status("SELECTED: " + item_name)
+    wheel_panel.visible = false
+
+func _show_status(message: String) -> void:
+    if status_label:
+        status_label.text = message
