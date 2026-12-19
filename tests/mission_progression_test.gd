@@ -44,6 +44,7 @@ func _initialize() -> void:
     _test_district_bosses_have_signature_attacks()
     _test_dodge_evade_and_mobile_control()
     _test_citizen_procedural_animation_exists()
+    _test_resident_dialogue_tracks_daily_routine()
     _test_streamed_resident_memory_persistence()
     _test_streamed_resident_full_state_persistence()
     _test_crowd_lifelike_movement_hooks()
@@ -2236,3 +2237,11 @@ func _test_police_response_traffic_yield() -> void:
     assert(traffic_source.contains("func _police_response_nearby(vehicle: Node3D) -> bool"), "Traffic should detect nearby active police response units.")
     assert(traffic_source.contains("elif _police_response_nearby(vehicle):\n                target_speed = 0.0"), "Ambient cars should yield when an active police unit is close.")
     assert(world_source.contains("traffic_director.call(\"connect_city_services\", services)"), "World setup should connect traffic and police dispatch.")
+
+
+func _test_resident_dialogue_tracks_daily_routine() -> void:
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    assert(citizen_source.contains("func _routine_context_line() -> String:"), "Residents should explain the current part of their daily schedule.")
+    assert(citizen_source.contains("I'm on my \" + occupation.to_lower() + \" shift around \" + district_name"), "Work-shift dialogue should reflect the resident's actual occupation and district.")
+    assert(citizen_source.contains("I usually catch up with friends around \" + district_name"), "Social-hour dialogue should reflect neighborhood routines.")
+    assert(citizen_source.contains("_routine_context_line() + hobby_line"), "Conversations should combine live schedule context with personal interests.")
