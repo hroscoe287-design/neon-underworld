@@ -373,8 +373,7 @@ func _refresh_business_staff_actors() -> void:
             actor.call("configure", business_name + " Staff " + str(index + 1), role, "Professional", "Focused", "customer service", business["color"], spawn_position, spawn_position, spawn_position, "Local city resident", _district_for_position(center))
             actor.position = spawn_position
             actor.name = "BusinessStaff_" + business_name.replace(" ", "_") + "_" + str(index + 1)
-            actor.set_meta("business_employer", business_name)
-            actor.set_meta("business_role", role)
+            actor.call("configure_business_employee", business_name, role, index, center)
             add_child(actor)
             citizens.append(actor)
             new_actors.append(actor)
