@@ -50,6 +50,7 @@ func _initialize() -> void:
     _test_vehicle_visual_feedback()
     _test_vehicle_keyboard_and_touch_inputs_combine()
     _test_vehicle_damage_lifecycle()
+    _test_vehicle_repair_resets_drive_state()
     _test_vehicle_weather_handling()
     _test_procedural_city_audio()
     _test_player_commercial_movement_and_camera()
@@ -407,6 +408,29 @@ func _test_vehicle_damage_lifecycle() -> void:
     assert(damage_events.size() == 2, "Lethal damage should emit its final health update.")
     vehicle.call("_apply_vehicle_damage", 10.0, 1.0)
     assert(damage_events.size() == 2, "A wrecked vehicle must not emit repeated damage events.")
+    vehicle.free()
+
+
+func _test_vehicle_repair_resets_drive_state() -> void:
+    var vehicle_script: GDScript = load("res://scripts/vehicle.gd")
+    var vehicle: CharacterBody3D = vehicle_script.new()
+    vehicle.set("vehicle_health", 0.0)
+    vehicle.set("wrecked", true)
+    vehicle.set("current_speed", 24.0)
+    vehicle.set("vertical_speed", 5.0)
+    vehicle.velocity = Vector3(8.0, 5.0, -12.0)
+    vehicle.call("set_touch_direction", Vector2(0.8, -1.0))
+    vehicle.call("set_touch_boost", true)
+    vehicle.call("set_touch_lift", 1.0)
+    vehicle.call("repair_vehicle")
+    assert(is_equal_approx(float(vehicle.get("vehicle_health")), float(vehicle.get("max_vehicle_health"))), "Repair should restore full vehicle health.")
+    assert(not bool(vehicle.get("wrecked")), "Repair should clear the wrecked state.")
+    assert(is_zero_approx(float(vehicle.get("current_speed"))), "Repair should stop residual forward speed.")
+    assert(is_zero_approx(float(vehicle.get("vertical_speed"))), "Repair should clear residual vertical speed.")
+    assert(vehicle.velocity.is_zero_approx(), "Repair should clear the physics velocity.")
+    assert((vehicle.get("touch_direction") as Vector2).is_zero_approx(), "Repair should clear held steering and throttle.")
+    assert(not bool(vehicle.get("touch_boost")), "Repair should clear held boost.")
+    assert(is_zero_approx(float(vehicle.get("touch_lift"))), "Repair should clear held lift.")
     vehicle.free()
 
 
