@@ -100,6 +100,7 @@ func _initialize() -> void:
     _test_living_district_market_cycles_and_persistence()
     _test_expanded_city_and_enterable_venues()
     _test_house_of_neon_casino()
+    _test_velvet_circuit_nightclub()
     _test_residents_are_assigned_to_districts_and_public_spaces()
     print("MISSION PROGRESSION TESTS PASSED")
     quit()
@@ -1628,6 +1629,17 @@ func _test_expanded_city_and_enterable_venues() -> void:
     assert(population_source.contains("DESKTOP_RESIDENT_BUDGET: int = 112"), "Desktop exploration should stream more nearby residents.")
     assert(population_source.contains("MOBILE_RESIDENT_BUDGET: int = 48"), "Mobile exploration should stream a safe but denser crowd.")
     assert(interior_source.contains("ARCADE RUN COMPLETE") and interior_source.contains("FOOD HALL BREAK") and interior_source.contains("ROOFTOP PHOTO COMMISSION"), "New destinations should provide playable rewards and activities.")
+
+func _test_velvet_circuit_nightclub() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    var interior_source := FileAccess.get_file_as_string("res://scripts/interior_manager.gd")
+    assert(world_source.contains("func _build_strip_club_exterior()"), "The Velvet Circuit needs a dedicated exterior landmark.")
+    assert(world_source.contains('"location": "velvet_circuit"'), "The club needs a world entrance.")
+    assert(world_source.contains('"name": "VELVET CIRCUIT"'), "CITY LINK needs a stop at the club.")
+    assert(interior_source.contains('"velvet_circuit": Vector3('), "The club needs an enterable interior.")
+    assert(interior_source.contains("21+ SHOW CLUB") and interior_source.contains("MainStage"), "The club needs its own large stage venue.")
+    assert(interior_source.contains("STAGE PERFORMER") and interior_source.contains("VIP HOST") and interior_source.contains("SECURITY"), "The club needs performers and nightlife staff.")
+    assert(interior_source.contains("21+ VENUE") and interior_source.contains("VIPBooth_"), "The club needs adult-only venue signage and VIP seating.")
 
 func _test_house_of_neon_casino() -> void:
     var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
