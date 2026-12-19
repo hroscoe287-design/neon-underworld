@@ -307,7 +307,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _show_district_market_report() -> void:
     if not is_instance_valid(services):
         return
-    _set_status("LIVE DISTRICT ECONOMY • BUSINESS PAYOUT RATE " + str(services.call("get_business_income_rate")) + " CREDITS / CYCLE\n" + str(services.call("get_district_economy_text")))
+    _set_status("LIVE DISTRICT CONTROL & ECONOMY • BUSINESS PAYOUT " + str(services.call("get_business_income_rate")) + " CREDITS / CYCLE\n" + str(services.call("get_district_control_text")) + "\n" + str(services.call("get_district_economy_text")))
 
 func _setup_environment() -> void:
     var world_environment := WorldEnvironment.new()
