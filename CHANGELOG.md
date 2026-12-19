@@ -120,3 +120,10 @@
 - Conversations react to gang-dominated, contested, locally influenced, community-backed and secured neighborhoods.
 - Dialogue updates only when a district's control tier changes, avoiding repeated state churn.
 - Added regression checks for resident dialogue and world-to-citizen synchronization.
+
+
+## 2026-12-19 — Territory-aware pedestrian routines
+
+- Residents now change their social confidence and street watchfulness when neighborhood control shifts.
+- Gang-dominated districts bias idle behavior toward scanning the street; community-backed districts encourage greetings; secured districts encourage more neighbor interaction.
+- Added regression coverage for the behavior changes across territory tiers.
