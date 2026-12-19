@@ -7,6 +7,7 @@ const CITY_LIFE_SCRIPT = preload("res://scripts/city_life.gd")
 const ECOSYSTEM_SCRIPT = preload("res://scripts/world_ecosystem.gd")
 const COMMERCE_SCRIPT = preload("res://scripts/commerce_system.gd")
 const POPULATION_SCRIPT = preload("res://scripts/population_system.gd")
+const VEHICLE_SCRIPT = preload("res://scripts/vehicle_system.gd")
 
 var hud_layer: CanvasLayer
 var status_label: Label
@@ -18,6 +19,7 @@ var ecosystem_ref: Node3D
 var commerce_ref: Node3D
 var shop_panel: Panel
 var population_ref: Node3D
+var vehicle_ref: Node3D
 
 func _ready() -> void:
     _setup_environment()
@@ -29,10 +31,13 @@ func _ready() -> void:
     _build_ecosystem()
     _build_commerce()
     _build_population()
+    _build_vehicles()
     _build_hud()
 
 func _unhandled_input(event: InputEvent) -> void:
     if event.is_action_pressed("ui_focus_next") or (event is InputEventKey and event.pressed and event.keycode == KEY_Q):
+        if vehicle_ref and vehicle_ref.interact():
+            return
         if open_world_ref:
             if city_life_ref and city_life_ref.interact():
                 return
@@ -141,6 +146,13 @@ func _build_city_life() -> void:
     city_life_ref.crowd_message.connect(_show_status)
     add_child(city_life_ref)
 
+func _build_vehicles() -> void:
+    vehicle_ref = Node3D.new()
+    vehicle_ref.name = "DrivableCarsAndStarfoxFlightDeck"
+    vehicle_ref.set_script(VEHICLE_SCRIPT)
+    vehicle_ref.vehicle_message.connect(_show_status)
+    add_child(vehicle_ref)
+
 func _build_population() -> void:
     population_ref = Node3D.new()
     population_ref.name = "StreamingCityPopulationAndShadowMarket"
@@ -234,6 +246,8 @@ func _build_hud() -> void:
     inventory.pressed.connect(_toggle_inventory_wheel)
     var interact := _make_button("INTERACT", Vector2(720, 510), Vector2(150, 68))
     interact.pressed.connect(func():
+        if vehicle_ref.interact():
+            return
         if city_life_ref.interact():
             return
         if ecosystem_ref.interact():
