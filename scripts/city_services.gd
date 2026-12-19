@@ -319,6 +319,9 @@ func add_credits(amount: int, reason: String = "") -> void:
         _advance_objective("earn", 1)
     _emit((reason + " • " if not reason.is_empty() else "") + "CREDITS " + str(credits) + ".")
 
+func get_shop_item(item_name: String) -> Dictionary:
+    return SHOP_ITEMS.get(item_name, {}).duplicate(true)
+
 func purchase(item_name: String) -> bool:
     if not SHOP_ITEMS.has(item_name):
         _emit("ITEM NOT FOUND IN CATALOG.")
