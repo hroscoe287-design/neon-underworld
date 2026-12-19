@@ -2703,8 +2703,10 @@ func _clear_held_touch_controls() -> void:
         player.call("set_touch_direction", Vector2.ZERO)
         player.call("set_touch_sprint", false)
         player.call("set_block", false)
+    # Clear all vehicles, not just the currently occupied one. A touch
+    # release can be lost while switching vehicles or suspending the app.
     for vehicle in vehicles:
-        if not is_instance_valid(vehicle) or vehicle.occupant != player:
+        if not is_instance_valid(vehicle):
             continue
         if vehicle.has_method("set_touch_direction"):
             vehicle.call("set_touch_direction", Vector2.ZERO)
