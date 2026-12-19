@@ -8,6 +8,7 @@ func _initialize() -> void:
     _test_floodline_marina_business()
     _test_business_service_quality_rating()
     _test_business_customer_foot_traffic()
+    _test_business_employee_rosters_and_shifts()
     _test_vehicle_dealership_and_hover_sub_yacht()
     _test_interactive_street_food_stands()
     _test_jail_bail_and_eclipse_vip_loop()
@@ -2045,6 +2046,25 @@ func _test_waterfront_story_contracts() -> void:
     services.call("_advance_contract", "vehicle")
     assert(services.get("active_contract").is_empty(), "A completed watercraft journey should resolve the yacht investigation.")
     assert(str(services.call("get_story_archive_text")).contains("hidden smuggling tunnel"), "The yacht investigation should unlock its story evidence.")
+    services.free()
+
+
+func _test_business_employee_rosters_and_shifts() -> void:
+    var services_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = services_script.new()
+    services.set("inventory", {"property": ["Night Market Stall"]})
+    services.set("business_employees", {"Night Market Stall": 3})
+    var roster: Array = services.call("get_business_employee_roster", "Night Market Stall")
+    assert(roster.size() == 3, "Three hired employees should produce three roster entries.")
+    assert(str(roster[0]).contains("MANAGER") and str(roster[1]).contains("CUSTOMER SERVICE") and str(roster[2]).contains("OPERATIONS"), "Employees should receive distinct business roles.")
+    assert(str(roster[0]).contains("DAY SHIFT") and str(roster[1]).contains("EVENING SHIFT") and str(roster[2]).contains("NIGHT SHIFT"), "Employees should be assigned across operating shifts.")
+    services.set("business_income_clock", 0.0)
+    assert(str(services.call("get_business_active_shift")) == "DAY", "The first business-cycle segment should be the day shift.")
+    services.set("business_income_clock", 75.0)
+    assert(str(services.call("get_business_active_shift")) == "EVENING", "The second business-cycle segment should be the evening shift.")
+    services.set("business_income_clock", 150.0)
+    assert(str(services.call("get_business_active_shift")) == "NIGHT", "The final business-cycle segment should be the night shift.")
+    assert(str(services.call("get_business_portfolio_text")).contains("ACTIVE SHIFT"), "The portfolio should show the currently active shift.")
     services.free()
 
 
