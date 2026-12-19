@@ -1683,3 +1683,10 @@ func _test_afterglow_grand_hotel() -> void:
     assert(interior_source.contains("ReceptionDesk") and interior_source.contains("SkyPool") and interior_source.contains("PoolCabana_"), "The hotel needs a lobby, rooftop pool and cabanas.")
     assert(interior_source.contains("CONCIERGE") and interior_source.contains("POOL ATTENDANT"), "The hotel needs a staffed guest experience.")
     assert(interior_source.contains("GRAND HOTEL SKY POOL BREAK") and interior_source.contains("GRAND HOTEL VISIT"), "The hotel needs playable guest activities and rewards.")
+
+func _test_hospitality_venue_social_crowds() -> void:
+    var interior_source := FileAccess.get_file_as_string("res://scripts/interior_manager.gd")
+    assert(interior_source.contains("VIP SOCIALITE") and interior_source.contains("POOL LOUNGER"), "Hospitality venues need visible social guests.")
+    assert(interior_source.contains("FASHION GUEST") and interior_source.contains("DANCE FLOOR GUEST"), "Nightlife venues need fashionable ambient crowds.")
+    assert(interior_source.contains("StyledHair") and interior_source.contains("EveningWearDetail"), "Social guests need a distinct evening wardrobe treatment.")
+    assert(interior_source.contains('"grand_hotel", "casino", "velvet_circuit"'), "Hotel, casino and club guest crowds must be scoped to the requested venues.")
