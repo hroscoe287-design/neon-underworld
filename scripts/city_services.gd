@@ -11,6 +11,11 @@ signal wanted_changed(level: int, heat: float)
 const STYLE_NAMES := ["Boxing", "Kung Fu", "Tibetan Flow", "Saber", "Capoeira", "Muay Thai"]
 const SHOP_ITEMS := {
     "Neon Runner Outfit": {"price": 120, "type": "clothing", "description": "A reactive streetwear set."},
+    "Harbor Deck Jacket": {"price": 180, "type": "clothing", "description": "Weatherproof harbor workwear with reflective trim."},
+    "Solar Nomad Wrap": {"price": 210, "type": "clothing", "description": "Lightweight layered desert-city travelwear."},
+    "Chrome Minimal Suit": {"price": 300, "type": "clothing", "description": "A clean metallic executive street silhouette."},
+    "Nightlife Circuit Set": {"price": 260, "type": "clothing", "description": "High-contrast clubwear with luminous accents."},
+    "Foundry Utility Rig": {"price": 240, "type": "clothing", "description": "Heavy-duty industrial layers and reinforced panels."},
     "Hoverboard Core": {"price": 350, "type": "mobility", "description": "A personal anti-gravity board."},
     "Jetpack Rig": {"price": 900, "type": "mobility", "description": "A compact vertical-mobility rig."},
     "Flying Boots": {"price": 1300, "type": "mobility", "description": "Impulse-assisted aerial boots."},
