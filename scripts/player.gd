@@ -31,6 +31,7 @@ var stamina: float = 100.0
 var max_stamina: float = 100.0
 var stamina_regen_delay: float = 0.0
 var sprint_exhausted: bool = false
+var is_sprinting: bool = false
 const STAMINA_REGEN_DELAY := 0.7
 const BLOCK_RELEASE_REGEN_DELAY := 0.35
 const ATTACK_STAMINA_COST := 8.0
@@ -287,6 +288,7 @@ func _physics_process(delta: float) -> void:
     var input_vector := touch_direction if touch_direction.length() > 0.1 else keyboard
     input_vector = input_vector.limit_length(1.0)
     if dodge_timer > 0.0:
+        is_sprinting = false
         velocity.x = dodge_direction.x * 13.0
         velocity.z = dodge_direction.z * 13.0
         if not is_on_floor():
@@ -301,13 +303,14 @@ func _physics_process(delta: float) -> void:
     var move_direction := right * input_vector.x + forward * -input_vector.y
     move_direction.y = 0.0
     move_direction = move_direction.normalized()
-    var wants_sprint := (Input.is_key_pressed(KEY_SHIFT) or touch_sprinting) and input_vector.length_squared() > 0.01
+    var wants_sprint := (Input.is_key_pressed(KEY_SHIFT) or touch_sprinting) and input_vector.length_squared() > 0.01 and not blocking
     var can_sprint := wants_sprint and stamina > 0.0
     if stamina <= 0.0:
         sprint_exhausted = true
     if sprint_exhausted and stamina >= SPRINT_RECOVERY_THRESHOLD:
         sprint_exhausted = false
     can_sprint = wants_sprint and stamina > 0.0 and not sprint_exhausted
+    is_sprinting = can_sprint
     if wants_sprint and can_sprint:
         stamina_regen_delay = maxf(stamina_regen_delay, SPRINT_REGEN_DELAY)
         stamina = maxf(0.0, stamina - SPRINT_STAMINA_DRAIN * delta)
