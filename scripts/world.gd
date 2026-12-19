@@ -20,6 +20,8 @@ var mission_label: Label
 var credits: int = 500
 var mission_step: int = 0
 var enemy_attack_timer: float = 0.0
+var gang_respawn_clock: float = 0.0
+var gang_wave_number: int = 0
 var shop_positions: Array[Vector3] = [Vector3(-24.0, 0.0, -28.0), Vector3(25.0, 0.0, -28.0)]
 var contact_positions: Array[Vector3] = [Vector3(-35.0, 0.0, 25.0), Vector3(34.0, 0.0, 24.0)]
 var mission_position: Vector3 = Vector3(0.0, 0.0, -8.0)
@@ -42,6 +44,11 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
     _update_enemies(delta)
+    if mission_step >= 2 and _count_active_enemies() == 0:
+        gang_respawn_clock += delta
+        if gang_respawn_clock >= 35.0:
+            gang_respawn_clock = 0.0
+            _spawn_gang_wave()
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo:
@@ -218,6 +225,9 @@ func _build_interiors() -> void:
 func _build_vehicles() -> void:
     _spawn_vehicle(Vector3(8.0, 0.0, 12.0), "NIGHTRUNNER", false)
     _spawn_vehicle(Vector3(42.0, 3.0, 12.0), "SKYVIPER VTOL", true)
+    _spawn_vehicle(Vector3(-42.0, 0.0, 12.0), "AFTERGLOW GT", false)
+    _spawn_vehicle(Vector3(-42.0, 0.0, -12.0), "NIGHTHAWK COUPE", false)
+    _spawn_vehicle(Vector3(42.0, 5.0, -35.0), "STARFALCON INTERCEPTOR", true)
     _make_label("NIGHTRUNNER • PRESS Q TO DRIVE", Vector3(8.0, 3.0, 12.0), Color(0.1, 0.9, 1.0))
     _make_label("SKYVIPER VTOL • PRESS Q TO PILOT", Vector3(42.0, 5.0, 12.0), Color(0.8, 0.45, 1.0))
 
@@ -322,6 +332,22 @@ func _spawn_enemies() -> void:
     _spawn_enemy(Vector3(-14.0, 1.0, -13.0), "STREET ENFORCER", Color(0.9, 0.12, 0.22))
     _spawn_enemy(Vector3(14.0, 1.0, -16.0), "CHROME SERPENT", Color(0.8, 0.2, 0.55))
     _spawn_enemy(Vector3(0.0, 1.0, -36.0), "ROGUE DRONE", Color(0.25, 0.65, 1.0))
+
+func _count_active_enemies() -> int:
+    var count := 0
+    for enemy in enemies:
+        if is_instance_valid(enemy):
+            count += 1
+    return count
+
+func _spawn_gang_wave() -> void:
+    gang_wave_number += 1
+    var gang_names := ["IRON VEIL ENFORCER", "REDLINE RUNNER", "NULL SYNDICATE SCOUT", "CHROME SERPENT LIEUTENANT"]
+    var gang_colors := [Color(0.85, 0.2, 0.18), Color(0.95, 0.42, 0.08), Color(0.3, 0.22, 0.72), Color(0.82, 0.18, 0.55)]
+    for i in range(gang_names.size()):
+        var spawn_position := Vector3(-24.0 + float(i) * 16.0, 1.0, -42.0 - float(gang_wave_number % 3) * 5.0)
+        _spawn_enemy(spawn_position, gang_names[i], gang_colors[i])
+    _set_status("DISTRICT EVENT • GANG WAVE " + str(gang_wave_number) + " ENTERED AFTERGLOW.")
 
 func _spawn_enemy(position: Vector3, enemy_name: String, color: Color) -> void:
     var enemy := CharacterBody3D.new()
@@ -529,6 +555,14 @@ func _build_hud() -> void:
     _add_purchase_button("EXOSUIT", Vector2(1040.0, 480.0), "Powered Exosuit")
     _add_purchase_button("SABER", Vector2(760.0, 545.0), "Pulse Saber")
 
+func _set_touch_direction(direction: Vector2) -> void:
+    for vehicle in vehicles:
+        if is_instance_valid(vehicle) and vehicle.occupant == player:
+            vehicle.call("set_touch_direction", direction)
+            return
+    if is_instance_valid(player):
+        player.call("set_touch_direction", direction)
+
 func _add_touch_button(caption: String, position: Vector2, direction: Vector2) -> void:
     var button := Button.new()
     button.text = caption
@@ -536,8 +570,8 @@ func _add_touch_button(caption: String, position: Vector2, direction: Vector2) -
     button.size = Vector2(62.0, 62.0)
     button.add_theme_font_size_override("font_size", 22)
     hud.add_child(button)
-    button.button_down.connect(func(): player.call("set_touch_direction", direction))
-    button.button_up.connect(func(): player.call("set_touch_direction", Vector2.ZERO))
+    button.button_down.connect(func(): _set_touch_direction(direction))
+    button.button_up.connect(func(): _set_touch_direction(Vector2.ZERO))
 
 func _add_block_button(caption: String, position: Vector2) -> void:
     var button := Button.new()
