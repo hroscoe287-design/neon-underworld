@@ -1,6 +1,7 @@
 extends SceneTree
 
 func _initialize() -> void:
+    _test_mirage_wellness_spa()
     _test_nightlife_valet_arrival_plazas()
     _test_hospitality_venue_social_crowds()
     _test_district_mission_counts_only_unique_visits()
@@ -1698,3 +1699,13 @@ func _test_nightlife_valet_arrival_plazas() -> void:
     assert(world_source.contains("func _build_nightlife_valet_district()"), "The nightlife district needs dedicated valet arrival plazas.")
     assert(world_source.contains("GRAND HOTEL VALET") and world_source.contains("HOUSE OF NEON VIP DROP-OFF") and world_source.contains("VELVET CIRCUIT VIP ARRIVAL"), "All three premium venues need marked arrival zones.")
     assert(world_source.contains("bollard_x") and world_source.contains("planter_x"), "Arrival plazas need pedestrian edge dressing.")
+
+func _test_mirage_wellness_spa() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    var interior_source := FileAccess.get_file_as_string("res://scripts/interior_manager.gd")
+    assert(world_source.contains("func _build_mirage_spa_exterior()"), "Mirage Wellness needs a dedicated exterior.")
+    assert(world_source.contains('"location": "massage_spa"'), "Mirage Wellness must be an enterable city venue.")
+    assert(world_source.contains('"name": "MIRAGE WELLNESS SPA"'), "Mirage Wellness needs a CITY LINK stop.")
+    assert(interior_source.contains('"massage_spa": Vector3(1066.0, 0.0, 420.0)'), "Mirage Wellness needs a dedicated interior.")
+    assert(interior_source.contains("MassageTable_") and interior_source.contains("MASSAGE THERAPIST"), "The spa needs treatment rooms and staff.")
+    assert(interior_source.contains("MIRAGE SPA MASSAGE TREATMENT") and interior_source.contains("MIRAGE SPA TREATMENT COMPLETE"), "Massage treatments must charge credits and restore health.")
