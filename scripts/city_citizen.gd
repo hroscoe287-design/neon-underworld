@@ -945,12 +945,23 @@ func react_to_friend_danger(friend: Node3D, threat_position: Vector3) -> void:
         return
     if global_position.distance_to(friend.global_position) > 12.0:
         return
-    react_to_danger(threat_position)
+    _flee_from_danger(threat_position)
     if panic_timer > 0.0:
         remember_event("I ran when " + friend_name + " was in danger")
 
 
 func react_to_danger(threat_position: Vector3) -> void:
+    _flee_from_danger(threat_position)
+    if not is_inside_tree():
+        return
+    for neighbor in get_parent().get_children():
+        if neighbor == self or not neighbor is CharacterBody3D or neighbor.get_script() != CITIZEN_SCRIPT:
+            continue
+        if get_social_bond(str(neighbor.get("citizen_name"))) >= 0.24:
+            neighbor.call("react_to_friend_danger", self, threat_position)
+
+
+func _flee_from_danger(threat_position: Vector3) -> void:
     if panic_timer > 0.0:
         return
     var escape_direction := global_position - threat_position
@@ -962,12 +973,6 @@ func react_to_danger(threat_position: Vector3) -> void:
     pause_timer = 0.0
     walk_speed = base_walk_speed * 1.65
     _activity_name = "panic"
-    if is_inside_tree():
-        for neighbor in get_parent().get_children():
-            if neighbor == self or not neighbor is CharacterBody3D or neighbor.get_script() != CITIZEN_SCRIPT:
-                continue
-            if get_social_bond(str(neighbor.get("citizen_name"))) >= 0.24:
-                neighbor.call("react_to_friend_danger", self, threat_position)
     if memory.size() < 8 and not memory.has("Witnessed violence nearby"):
         memory.append("Witnessed violence nearby")
 
