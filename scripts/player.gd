@@ -35,6 +35,8 @@ const BLOCK_RELEASE_REGEN_DELAY := 0.35
 const ATTACK_STAMINA_COST := 8.0
 const DODGE_STAMINA_COST := 22.0
 const BLOCK_STAMINA_DRAIN := 14.0
+const SPRINT_STAMINA_DRAIN := 10.0
+const SPRINT_REGEN_DELAY := 0.25
 const STAMINA_REGEN_RATE := 18.0
 var camera_pivot: Node3D
 var camera: Camera3D
@@ -297,7 +299,12 @@ func _physics_process(delta: float) -> void:
     var move_direction := right * input_vector.x + forward * -input_vector.y
     move_direction.y = 0.0
     move_direction = move_direction.normalized()
-    var speed := sprint_speed if Input.is_key_pressed(KEY_SHIFT) or touch_sprinting else walk_speed
+    var wants_sprint := (Input.is_key_pressed(KEY_SHIFT) or touch_sprinting) and input_vector.length_squared() > 0.01
+    var can_sprint := wants_sprint and stamina > 0.0
+    if can_sprint:
+        stamina = maxf(0.0, stamina - SPRINT_STAMINA_DRAIN * delta)
+        stamina_regen_delay = maxf(stamina_regen_delay, SPRINT_REGEN_DELAY)
+    var speed := sprint_speed if can_sprint else walk_speed
     var mobility_item := str(get_meta("mobility_item", ""))
     if mobility_item == "Hoverboard Core":
         speed *= 1.45
