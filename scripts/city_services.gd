@@ -734,11 +734,15 @@ func _update_business_income(delta: float) -> void:
             var customers := get_business_foot_traffic(business_name)
             var staff := clampi(int(business_employees.get(business_name, 0)), 0, 3)
             var payroll := staff * 20
+            var vip_customers := get_business_vip_customers(business_name)
+            var vip_sales := get_business_vip_revenue(business_name)
             var gross_sales := net_profit + payroll
+            business_vip_visits[business_name] = int(business_vip_visits.get(business_name, 0)) + vip_customers
+            business_vip_revenue[business_name] = int(business_vip_revenue.get(business_name, 0)) + vip_sales
             business_customers_served[business_name] = int(business_customers_served.get(business_name, 0)) + customers
             business_gross_sales[business_name] = int(business_gross_sales.get(business_name, 0)) + gross_sales
             business_operating_costs[business_name] = int(business_operating_costs.get(business_name, 0)) + payroll
-            settlement_lines.append(business_name + ": " + str(customers) + " customers • SALES " + str(gross_sales) + " • PAYROLL " + str(payroll) + " • NET " + str(net_profit))
+            settlement_lines.append(business_name + ": " + str(customers) + " customers • VIP " + str(vip_customers) + " / +" + str(vip_sales) + " • SALES " + str(gross_sales) + " • PAYROLL " + str(payroll) + " • NET " + str(net_profit))
         business_lifetime_earnings += income_per_cycle
         add_credits(income_per_cycle, "OWNED BUSINESS REVENUE")
         _emit("BUSINESS CUSTOMER SETTLEMENT • CYCLE " + str(business_income_cycle) + " • " + " | ".join(settlement_lines))
@@ -793,6 +797,29 @@ func get_business_demand_multiplier(business_name: String) -> float:
     var market_modifier := float(district_market_demand.get(district, 1.0))
     return clampf(territory_modifier * market_modifier, 0.55, 1.55)
 
+func get_business_vip_customers(business_name: String) -> int:
+    var rating := get_business_service_rating(business_name)
+    if rating < 75:
+        return 0
+    if rating >= 90:
+        return 3
+    return 1
+
+
+func get_business_vip_spend(business_name: String) -> int:
+    if business_name == "Night Market Stall":
+        return 65
+    if business_name == "Skyline Noodle Bar":
+        return 120
+    if business_name == "Floodline Marina":
+        return 240
+    return 0
+
+
+func get_business_vip_revenue(business_name: String) -> int:
+    return get_business_vip_customers(business_name) * get_business_vip_spend(business_name)
+
+
 func get_business_projected_income(business_name: String) -> int:
     var owned_properties: Array = inventory.get("property", [])
     if not owned_properties.has(business_name) or business_name not in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
@@ -802,7 +829,7 @@ func get_business_projected_income(business_name: String) -> int:
     var employees := clampi(int(business_employees.get(business_name, 0)), 0, 3)
     var improved_income := float(base_income) * (1.0 + float(upgrades) * 0.35 + float(employees) * 0.40)
     var net_income := (improved_income - float(employees * 20)) * get_business_demand_multiplier(business_name)
-    return maxi(0, int(round(net_income)))
+    return maxi(0, int(round(net_income)) + get_business_vip_revenue(business_name))
 
 func get_business_employee_roster(business_name: String) -> Array[String]:
     var roster: Array[String] = []
@@ -899,6 +926,7 @@ func get_business_portfolio_text() -> String:
     lines.append("TOTAL PROJECTED PAYOUT: " + str(get_business_income_rate()) + " CREDITS / CYCLE")
     lines.append("LIFETIME BUSINESS EARNINGS: " + str(business_lifetime_earnings) + " CREDITS")
     lines.append("CUSTOMERS SERVED: " + str(_get_business_total_metric(business_customers_served)) + " • GROSS SALES: " + str(_get_business_total_metric(business_gross_sales)) + " • PAYROLL: " + str(_get_business_total_metric(business_operating_costs)))
+    lines.append("VIP VISITS: " + str(_get_business_total_metric(business_vip_visits)) + " • VIP SALES: " + str(_get_business_total_metric(business_vip_revenue)) + " CREDITS")
     var seconds_remaining := get_business_payout_seconds_remaining()
     if seconds_remaining >= 0:
         lines.append("NEXT PAYOUT IN: " + str(seconds_remaining / 60) + "M " + str(seconds_remaining % 60) + "S")
@@ -1399,6 +1427,8 @@ func get_save_data() -> Dictionary:
         "business_customers_served": business_customers_served.duplicate(true),
         "business_gross_sales": business_gross_sales.duplicate(true),
         "business_operating_costs": business_operating_costs.duplicate(true),
+        "business_vip_visits": business_vip_visits.duplicate(true),
+        "business_vip_revenue": business_vip_revenue.duplicate(true),
         "district_market_clock": district_market_clock,
         "district_market_cycle": district_market_cycle,
         "district_market_demand": district_market_demand.duplicate(true),
@@ -1436,6 +1466,8 @@ func load_save_data(data: Dictionary) -> void:
     business_customers_served = data.get("business_customers_served", {}).duplicate(true)
     business_gross_sales = data.get("business_gross_sales", {}).duplicate(true)
     business_operating_costs = data.get("business_operating_costs", {}).duplicate(true)
+    business_vip_visits = data.get("business_vip_visits", {}).duplicate(true)
+    business_vip_revenue = data.get("business_vip_revenue", {}).duplicate(true)
     district_market_clock = clampf(float(data.get("district_market_clock", 0.0)), 0.0, 59.999)
     district_market_cycle = maxi(0, int(data.get("district_market_cycle", 0)))
     var saved_market_demand: Dictionary = data.get("district_market_demand", {})
