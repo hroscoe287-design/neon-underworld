@@ -1,0 +1,17 @@
+name: Godot project validation
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  import-check:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import project and parse GDScript
+        run: godot --headless --editor --path . --quit
+      - name: Run main scene headlessly
+        run: godot --headless --path . --quit-after 120

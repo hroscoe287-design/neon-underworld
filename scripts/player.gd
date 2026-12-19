@@ -1,151 +1,116 @@
 extends CharacterBody3D
 
-@export var walk_speed := 5.2
-@export var sprint_speed := 8.2
-@export var jump_velocity := 5.0
-@export var gravity := 18.0
-@export var mouse_sensitivity := 0.0025
+signal attack_requested
+signal player_message(message: String)
 
-var move_input := Vector2.ZERO
-var sprinting := false
-var blocking := false
-var attack_cooldown := 0.0
-var combo_step := 0
-var combo_timer := 0.0
-var nearby_training_style := ""
-var fighting_style := "Street Basics"
-var unlocked_styles := ["Street Basics"]
-var camera_yaw := 0.0
-var camera_pitch := -0.12
+@export var walk_speed: float = 6.0
+@export var sprint_speed: float = 9.0
+@export var jump_velocity: float = 6.0
+@export var gravity: float = 18.0
+
+var touch_direction: Vector2 = Vector2.ZERO
+var blocking: bool = false
 var camera_pivot: Node3D
-var body_mesh: MeshInstance3D
-
-signal combat_message(message: String)
-signal style_changed(style: String)
+var camera: Camera3D
+var attack_cooldown: float = 0.0
 
 func _ready() -> void:
     add_to_group("player")
-    _build_character()
+    _build_body()
     _build_camera()
-    if not OS.has_feature("mobile"):
-        Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
-func _build_character() -> void:
+func _build_body() -> void:
+    var body_mesh := MeshInstance3D.new()
     var capsule := CapsuleMesh.new()
     capsule.radius = 0.42
     capsule.height = 1.8
-    body_mesh = MeshInstance3D.new()
     body_mesh.mesh = capsule
     body_mesh.position.y = 0.9
-    var material := StandardMaterial3D.new()
-    material.albedo_color = Color(0.08, 0.85, 0.95)
-    material.emission_enabled = true
-    material.emission = Color(0.02, 0.35, 0.5)
-    material.emission_energy_multiplier = 1.4
-    body_mesh.material_override = material
+    var body_material := StandardMaterial3D.new()
+    body_material.albedo_color = Color(0.04, 0.78, 0.92)
+    body_material.emission_enabled = true
+    body_material.emission = Color(0.01, 0.25, 0.36)
+    body_material.emission_energy_multiplier = 1.2
+    body_mesh.material_override = body_material
     add_child(body_mesh)
 
     var collision := CollisionShape3D.new()
-    var shape := CapsuleShape3D.new()
-    shape.radius = 0.42
-    shape.height = 1.8
-    collision.shape = shape
+    var capsule_shape := CapsuleShape3D.new()
+    capsule_shape.radius = 0.42
+    capsule_shape.height = 1.8
+    collision.shape = capsule_shape
     collision.position.y = 0.9
     add_child(collision)
 
 func _build_camera() -> void:
     camera_pivot = Node3D.new()
-    camera_pivot.name = "OverShoulderCameraPivot"
-    camera_pivot.position = Vector3(0, 1.55, 0)
+    camera_pivot.position = Vector3(0.0, 1.5, 0.0)
     add_child(camera_pivot)
-    var camera := Camera3D.new()
+    camera = Camera3D.new()
     camera.name = "ThirdPersonCamera"
-    camera.position = Vector3(1.15, 0.45, 4.8)
-    camera.rotation_degrees = Vector3(-5, 0, 0)
+    camera.position = Vector3(0.0, 1.0, 5.8)
+    camera.rotation_degrees.x = -10.0
     camera.fov = 72.0
     camera.current = true
     camera_pivot.add_child(camera)
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-        camera_yaw -= event.relative.x * mouse_sensitivity
-        camera_pitch = clamp(camera_pitch - event.relative.y * mouse_sensitivity, -0.65, 0.28)
-        camera_pivot.rotation = Vector3(camera_pitch, camera_yaw, 0)
-    if event.is_action_pressed("ui_cancel"):
-        Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+        camera_pivot.rotate_y(-event.relative.x * 0.0025)
+        camera_pivot.rotation.x = clampf(camera_pivot.rotation.x - event.relative.y * 0.002, -0.65, 0.25)
+    if event is InputEventKey and event.pressed and not event.echo:
+        if event.keycode == KEY_ESCAPE:
+            Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+        elif event.keycode == KEY_F:
+            attack()
+        elif event.keycode == KEY_G:
+            blocking = true
+    if event is InputEventKey and not event.pressed and event.keycode == KEY_G:
+        blocking = false
 
 func _physics_process(delta: float) -> void:
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
-    combo_timer = maxf(0.0, combo_timer - delta)
-    if combo_timer == 0.0:
-        combo_step = 0
-
-    var keyboard := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-    var direction_input := move_input if move_input.length() > 0.1 else keyboard
-    var camera_forward := -camera_pivot.global_transform.basis.z
-    var camera_right := camera_pivot.global_transform.basis.x
-    var direction := (camera_right * direction_input.x + camera_forward * -direction_input.y)
-    direction.y = 0
-    direction = direction.normalized()
-    var speed := sprint_speed if sprinting or Input.is_key_pressed(KEY_SHIFT) else walk_speed
+    var keyboard := Vector2.ZERO
+    if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+        keyboard.x -= 1.0
+    if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+        keyboard.x += 1.0
+    if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+        keyboard.y -= 1.0
+    if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+        keyboard.y += 1.0
+    var input_vector := touch_direction if touch_direction.length() > 0.1 else keyboard
+    input_vector = input_vector.limit_length(1.0)
+    var forward := -camera_pivot.global_transform.basis.z
+    var right := camera_pivot.global_transform.basis.x
+    var move_direction := right * input_vector.x + forward * -input_vector.y
+    move_direction.y = 0.0
+    move_direction = move_direction.normalized()
+    var speed := sprint_speed if Input.is_key_pressed(KEY_SHIFT) else walk_speed
     if blocking:
         speed *= 0.45
-    velocity.x = direction.x * speed
-    velocity.z = direction.z * speed
-    if direction.length() > 0.12 and not blocking:
-        var target_yaw := atan2(-direction.x, -direction.z)
-        rotation.y = lerp_angle(rotation.y, target_yaw, 9.0 * delta)
+    velocity.x = move_direction.x * speed
+    velocity.z = move_direction.z * speed
+    if move_direction.length() > 0.1:
+        rotation.y = lerp_angle(rotation.y, atan2(-move_direction.x, -move_direction.z), delta * 9.0)
     if not is_on_floor():
         velocity.y -= gravity * delta
-    elif Input.is_action_just_pressed("ui_accept"):
+    elif Input.is_key_pressed(KEY_SPACE) and Input.is_action_just_pressed("ui_accept"):
         velocity.y = jump_velocity
     move_and_slide()
 
-    if Input.is_key_pressed(KEY_F) and attack_cooldown <= 0.0:
-        perform_attack()
-    if Input.is_key_pressed(KEY_G):
-        blocking = true
-    else:
-        blocking = false
-    if Input.is_key_pressed(KEY_E):
-        learn_nearby_style()
+func set_touch_direction(direction: Vector2) -> void:
+    touch_direction = direction
 
-func set_move_input(value: Vector2) -> void:
-    move_input = value
+func jump() -> void:
+    if is_on_floor():
+        velocity.y = jump_velocity
 
-func perform_attack() -> void:
+func attack() -> void:
     if attack_cooldown > 0.0:
         return
-    combo_step = (combo_step % 3) + 1 if combo_timer > 0.0 else 1
-    combo_timer = 1.0
-    attack_cooldown = 0.42
-    var move_name := ["JAB", "CROSS", "HOOK"][combo_step - 1]
-    if fighting_style in ["Dragon Fist Kung Fu", "Vajra Mountain Art"]:
-        move_name = ["PALM STRIKE", "RISING FIST", "SPIRAL ELBOW"][combo_step - 1]
-    elif fighting_style == "Neon Saber Form":
-        move_name = ["HORIZONTAL CUT", "RISING ARC", "SPINNING GUARD"][combo_step - 1]
-    combat_message.emit(fighting_style + "  •  " + move_name)
-
-func begin_attack() -> void:
-    perform_attack()
+    attack_cooldown = 0.55
+    attack_requested.emit()
 
 func set_block(value: bool) -> void:
     blocking = value
-
-func learn_nearby_style() -> void:
-    if nearby_training_style == "":
-        combat_message.emit("Find a training hall to learn a new style.")
-        return
-    if not unlocked_styles.has(nearby_training_style):
-        unlocked_styles.append(nearby_training_style)
-        combat_message.emit("STYLE LEARNED: " + nearby_training_style)
-    fighting_style = nearby_training_style
-    style_changed.emit(fighting_style)
-
-func set_nearby_training_style(style: String) -> void:
-    nearby_training_style = style
-
-func set_fighting_style(style: String) -> void:
-    if unlocked_styles.has(style):
-        fighting_style = style
-        style_changed.emit(style)

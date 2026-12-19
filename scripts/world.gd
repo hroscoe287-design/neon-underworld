@@ -1,414 +1,340 @@
 extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
-const TRAINING_SCRIPT = preload("res://scripts/training_station.gd")
-const OPEN_WORLD_SCRIPT = preload("res://scripts/open_world_system.gd")
-const CITY_LIFE_SCRIPT = preload("res://scripts/city_life.gd")
-const ECOSYSTEM_SCRIPT = preload("res://scripts/world_ecosystem.gd")
-const COMMERCE_SCRIPT = preload("res://scripts/commerce_system.gd")
-const POPULATION_SCRIPT = preload("res://scripts/population_system.gd")
-const VEHICLE_SCRIPT = preload("res://scripts/vehicle_system.gd")
 
-var hud_layer: CanvasLayer
+var player: CharacterBody3D
+var enemies: Array[CharacterBody3D] = []
+var hud: CanvasLayer
 var status_label: Label
-var wheel_panel: Panel
-var player_ref: CharacterBody3D
-var open_world_ref: Node3D
-var city_life_ref: Node3D
-var ecosystem_ref: Node3D
-var commerce_ref: Node3D
-var shop_panel: Panel
-var population_ref: Node3D
-var vehicle_ref: Node3D
-var vehicle_controls: Panel
-var flight_up_button: Button
-var flight_down_button: Button
+var mission_label: Label
+var credits: int = 500
+var mission_step: int = 0
+var enemy_attack_timer: float = 0.0
+var shop_positions: Array[Vector3] = [Vector3(-24.0, 0.0, -28.0), Vector3(25.0, 0.0, -28.0)]
+var contact_positions: Array[Vector3] = [Vector3(-35.0, 0.0, 25.0), Vector3(34.0, 0.0, 24.0)]
+var mission_position: Vector3 = Vector3(0.0, 0.0, -8.0)
 
 func _ready() -> void:
     _setup_environment()
     _build_city()
-    _build_open_world_layer()
-    _build_training_district()
+    _build_landmarks()
     _spawn_player()
-    _build_city_life()
-    _build_ecosystem()
-    _build_commerce()
-    _build_population()
-    _build_vehicles()
+    _spawn_enemies()
     _build_hud()
+    _set_status("WELCOME TO AFTERGLOW. Explore, fight, earn credits and complete the opening job.")
+
+func _process(delta: float) -> void:
+    _update_enemies(delta)
 
 func _unhandled_input(event: InputEvent) -> void:
-    if event.is_action_pressed("ui_focus_next") or (event is InputEventKey and event.pressed and event.keycode == KEY_Q):
-        if vehicle_ref and vehicle_ref.interact():
-            return
-        if open_world_ref:
-            if city_life_ref and city_life_ref.interact():
-                return
-            if ecosystem_ref and ecosystem_ref.interact():
-                return
-            if commerce_ref and commerce_ref.interact():
-                return
-            if population_ref and population_ref.interact():
-                return
-            if open_world_ref:
-                open_world_ref.interact()
+    if event is InputEventKey and event.pressed and not event.echo:
+        if event.keycode == KEY_Q or event.keycode == KEY_E:
+            interact()
+        elif event.keycode == KEY_F:
+            player.call("attack")
 
 func _setup_environment() -> void:
-    var world_env := WorldEnvironment.new()
+    var world_environment := WorldEnvironment.new()
     var environment := Environment.new()
     environment.background_mode = Environment.BG_SKY
-    environment.sky = Sky.new()
-    environment.sky.sky_material = ProceduralSkyMaterial.new()
+    var sky := Sky.new()
+    var sky_material := ProceduralSkyMaterial.new()
+    sky_material.sky_top_color = Color(0.015, 0.025, 0.09)
+    sky_material.sky_horizon_color = Color(0.12, 0.035, 0.12)
+    sky.sky_material = sky_material
+    environment.sky = sky
     environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    environment.ambient_light_color = Color(0.16, 0.19, 0.34)
-    environment.ambient_light_energy = 0.65
+    environment.ambient_light_color = Color(0.32, 0.36, 0.58)
+    environment.ambient_light_energy = 0.75
     environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-    world_env.environment = environment
-    add_child(world_env)
+    world_environment.environment = environment
+    add_child(world_environment)
     var moon := DirectionalLight3D.new()
-    moon.rotation_degrees = Vector3(-48, -25, 0)
-    moon.light_energy = 0.35
+    moon.rotation_degrees = Vector3(-48.0, -25.0, 0.0)
+    moon.light_energy = 0.55
     add_child(moon)
 
-func _mat(color: Color, glow: bool = false) -> StandardMaterial3D:
-    var m := StandardMaterial3D.new()
-    m.albedo_color = color
+func _material(color: Color, glow: bool = false) -> StandardMaterial3D:
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color
     if glow:
-        m.emission_enabled = true
-        m.emission = color
-        m.emission_energy_multiplier = 2.0
-    return m
+        material.emission_enabled = true
+        material.emission = color
+        material.emission_energy_multiplier = 1.8
+    return material
 
-func _box(parent: Node3D, pos: Vector3, size: Vector3, material: Material) -> void:
-    var body := StaticBody3D.new()
-    body.position = pos
-    var mesh := MeshInstance3D.new()
-    var box := BoxMesh.new()
-    box.size = size
-    mesh.mesh = box
-    mesh.material_override = material
-    body.add_child(mesh)
-    var collision := CollisionShape3D.new()
-    var shape := BoxShape3D.new()
-    shape.size = size
-    collision.shape = shape
-    body.add_child(collision)
-    parent.add_child(body)
+func _make_box(parent: Node3D, position: Vector3, size: Vector3, color: Color, solid: bool = false, glow: bool = false) -> Node3D:
+    var root: Node3D
+    if solid:
+        root = StaticBody3D.new()
+    else:
+        root = Node3D.new()
+    root.position = position
+    var mesh_instance := MeshInstance3D.new()
+    var mesh := BoxMesh.new()
+    mesh.size = size
+    mesh_instance.mesh = mesh
+    mesh_instance.material_override = _material(color, glow)
+    root.add_child(mesh_instance)
+    if solid:
+        var collision := CollisionShape3D.new()
+        var shape := BoxShape3D.new()
+        shape.size = size
+        collision.shape = shape
+        root.add_child(collision)
+    parent.add_child(root)
+    return root
 
 func _build_city() -> void:
-    _box(self, Vector3(0, -0.35, 0), Vector3(520, 0.6, 520), _mat(Color(0.035, 0.045, 0.07)))
-    var building_colors := [Color(0.055,0.07,0.13), Color(0.09,0.055,0.14), Color(0.045,0.09,0.12)]
-    for x in range(-3, 4):
-        for z in range(-3, 4):
-            if x == 0 and z == 0:
+    _make_box(self, Vector3(0.0, -0.5, 0.0), Vector3(220.0, 1.0, 220.0), Color(0.035, 0.045, 0.075), true)
+    _make_box(self, Vector3(0.0, 0.015, 0.0), Vector3(18.0, 0.035, 220.0), Color(0.025, 0.03, 0.045))
+    _make_box(self, Vector3(0.0, 0.02, 0.0), Vector3(220.0, 0.04, 18.0), Color(0.025, 0.03, 0.045))
+    for lane_offset in [-4.0, 4.0]:
+        _make_box(self, Vector3(lane_offset, 0.045, 0.0), Vector3(0.16, 0.025, 220.0), Color(0.95, 0.72, 0.2), false, true)
+        _make_box(self, Vector3(0.0, 0.05, lane_offset), Vector3(220.0, 0.025, 0.16), Color(0.95, 0.72, 0.2), false, true)
+    var building_colors: Array[Color] = [Color(0.045, 0.07, 0.14), Color(0.09, 0.045, 0.13), Color(0.035, 0.095, 0.12), Color(0.08, 0.07, 0.12)]
+    for grid_x in range(-4, 5):
+        for grid_z in range(-4, 5):
+            if abs(grid_x) <= 1 and abs(grid_z) <= 1:
                 continue
-            var height := 8.0 + float(abs(x * 7 + z * 11) % 5) * 2.8
-            var width := 7.0
-            var pos := Vector3(float(x) * 14.0, height * 0.5, float(z) * 14.0)
-            var building := StaticBody3D.new()
-            building.position = pos
-            var mesh := MeshInstance3D.new()
-            var box := BoxMesh.new()
-            box.size = Vector3(width, height, width)
-            mesh.mesh = box
-            mesh.material_override = _mat(building_colors[abs(x + z) % building_colors.size()])
-            building.add_child(mesh)
-            var col := CollisionShape3D.new()
-            var shape := BoxShape3D.new()
-            shape.size = box.size
-            col.shape = shape
-            building.add_child(col)
-            add_child(building)
-            var strip := MeshInstance3D.new()
-            var strip_mesh := BoxMesh.new()
-            strip_mesh.size = Vector3(width + 0.12, 0.12, width + 0.12)
-            strip.mesh = strip_mesh
-            strip.position = Vector3(0, height * 0.5 + 0.08, 0)
-            strip.material_override = _mat(Color(0.0, 0.75, 1.0) if (x + z) % 2 == 0 else Color(1.0, 0.08, 0.55), true)
-            building.add_child(strip)
-    _box(self, Vector3(0, 0.15, -10), Vector3(10, 0.3, 7), _mat(Color(0.07,0.08,0.13)))
-    var sign := Label3D.new()
-    sign.text = "AFTERGLOW  //  NIGHT DISTRICT"
-    sign.font_size = 48
-    sign.position = Vector3(0, 4.2, -5.0)
-    sign.modulate = Color(0.1, 0.9, 1.0)
-    sign.outline_size = 8
-    add_child(sign)
+            var height := 9.0 + float(abs(grid_x * 13 + grid_z * 7) % 6) * 3.2
+            var position := Vector3(float(grid_x) * 23.0, height * 0.5, float(grid_z) * 23.0)
+            var color_index := abs(grid_x + grid_z) % building_colors.size()
+            var building := _make_box(self, position, Vector3(12.0, height, 12.0), building_colors[color_index], true)
+            _make_box(building, Vector3(0.0, height * 0.5 + 0.12, 0.0), Vector3(12.25, 0.18, 12.25), Color(0.05, 0.8, 1.0) if (grid_x + grid_z) % 2 == 0 else Color(1.0, 0.08, 0.48), false, true)
+            for floor_index in range(1, int(height / 3.0)):
+                _make_box(building, Vector3(0.0, -height * 0.5 + float(floor_index) * 3.0, 6.08), Vector3(8.5, 0.12, 0.08), Color(0.08, 0.72, 0.95), false, true)
+    for street_index in range(-4, 5):
+        _make_box(self, Vector3(float(street_index) * 23.0, 3.0, -9.5), Vector3(0.22, 6.0, 0.22), Color(0.08, 0.85, 1.0), false, true)
+        _make_box(self, Vector3(-9.5, 3.0, float(street_index) * 23.0), Vector3(0.22, 6.0, 0.22), Color(1.0, 0.12, 0.52), false, true)
 
-func _build_open_world_layer() -> void:
-    open_world_ref = Node3D.new()
-    open_world_ref.name = "OpenWorldDistrictsAndActivities"
-    open_world_ref.set_script(OPEN_WORLD_SCRIPT)
-    open_world_ref.world_message.connect(_show_status)
-    add_child(open_world_ref)
+func _build_landmarks() -> void:
+    _make_box(self, Vector3(-24.0, 2.0, -28.0), Vector3(12.0, 4.0, 9.0), Color(0.09, 0.035, 0.12), false)
+    _make_box(self, Vector3(-24.0, 4.1, -28.0), Vector3(12.3, 0.18, 9.3), Color(1.0, 0.08, 0.5), false, true)
+    _make_label("THREADS OF TOMORROW\nCLOTHING BOUTIQUE", Vector3(-24.0, 6.0, -28.0), Color(1.0, 0.3, 0.72))
+    _make_box(self, Vector3(25.0, 2.0, -28.0), Vector3(12.0, 4.0, 9.0), Color(0.025, 0.075, 0.12), false)
+    _make_box(self, Vector3(25.0, 4.1, -28.0), Vector3(12.3, 0.18, 9.3), Color(0.05, 0.82, 1.0), false, true)
+    _make_label("NOVA FORGE\nTECH STORE", Vector3(25.0, 6.0, -28.0), Color(0.25, 0.9, 1.0))
+    _make_box(self, mission_position + Vector3(0.0, 0.25, 0.0), Vector3(2.4, 0.5, 2.4), Color(0.1, 0.85, 1.0), false, true)
+    _make_label("OPENING JOB\nMEET YOUR FIXER", mission_position + Vector3(0.0, 3.0, 0.0), Color(0.2, 0.9, 1.0))
+    for i in range(contact_positions.size()):
+        var contact_color := Color(1.0, 0.3, 0.55) if i == 0 else Color(0.5, 0.75, 1.0)
+        _make_box(self, contact_positions[i] + Vector3(0.0, 0.9, 0.0), Vector3(0.9, 1.8, 0.9), contact_color, false, true)
+        _make_label("CITY CONTACT", contact_positions[i] + Vector3(0.0, 2.2, 0.0), contact_color)
 
-func _build_city_life() -> void:
-    city_life_ref = Node3D.new()
-    city_life_ref.name = "LivingCityNPCsAndVehicles"
-    city_life_ref.set_script(CITY_LIFE_SCRIPT)
-    city_life_ref.crowd_message.connect(_show_status)
-    add_child(city_life_ref)
-
-func _build_vehicles() -> void:
-    vehicle_ref = Node3D.new()
-    vehicle_ref.name = "DrivableCarsAndStarfoxFlightDeck"
-    vehicle_ref.set_script(VEHICLE_SCRIPT)
-    vehicle_ref.vehicle_message.connect(_show_status)
-    vehicle_ref.vehicle_mode_changed.connect(_on_vehicle_mode_changed)
-    add_child(vehicle_ref)
-
-func _build_population() -> void:
-    population_ref = Node3D.new()
-    population_ref.name = "StreamingCityPopulationAndShadowMarket"
-    population_ref.set_script(POPULATION_SCRIPT)
-    population_ref.population_message.connect(_show_status)
-    add_child(population_ref)
-
-func _build_commerce() -> void:
-    commerce_ref = Node3D.new()
-    commerce_ref.name = "ClothingAndTechStores"
-    commerce_ref.set_script(COMMERCE_SCRIPT)
-    commerce_ref.shop_message.connect(_show_status)
-    commerce_ref.item_purchased.connect(func(item_name: String): _show_status("UNLOCKED: " + item_name))
-    commerce_ref.shop_opened.connect(_show_shop_panel)
-    add_child(commerce_ref)
-
-func _build_ecosystem() -> void:
-    ecosystem_ref = Node3D.new()
-    ecosystem_ref.name = "PolicePublicLifeAndOldWorldRegions"
-    ecosystem_ref.set_script(ECOSYSTEM_SCRIPT)
-    ecosystem_ref.ecosystem_message.connect(_show_status)
-    add_child(ecosystem_ref)
-
-func _build_training_district() -> void:
-    var stations := [
-        ["IRON CORNER BOXING", "Boxing", Vector3(-13, 0.1, 5), Color(1.0, 0.25, 0.12)],
-        ["DRAGON GATE KUNG FU", "Dragon Fist Kung Fu", Vector3(13, 0.1, 5), Color(1.0, 0.55, 0.08)],
-        ["HIMALAYAN STILLNESS HALL", "Vajra Mountain Art", Vector3(-13, 0.1, -10), Color(0.55, 0.75, 1.0)],
-        ["PHOTON DOJO", "Neon Saber Form", Vector3(13, 0.1, -10), Color(0.2, 0.9, 1.0)],
-        ["CAPOEIRA ROOFTOP", "Capoeira", Vector3(-13, 0.1, -25), Color(0.2, 1.0, 0.55)],
-        ["EIGHT LIMBS GYM", "Muay Thai", Vector3(13, 0.1, -25), Color(1.0, 0.2, 0.55)]
-    ]
-    for item in stations:
-        var station := Area3D.new()
-        station.set_script(TRAINING_SCRIPT)
-        station.position = item[2]
-        station.set("display_name", item[0])
-        station.set("style_name", item[1])
-        var shape_node := CollisionShape3D.new()
-        var sphere := SphereShape3D.new()
-        sphere.radius = 4.0
-        shape_node.shape = sphere
-        station.add_child(shape_node)
-        var ring := MeshInstance3D.new()
-        var torus := TorusMesh.new()
-        torus.inner_radius = 2.2
-        torus.outer_radius = 2.45
-        ring.mesh = torus
-        ring.position.y = 0.08
-        ring.material_override = _mat(item[3], true)
-        station.add_child(ring)
-        var label := Label3D.new()
-        label.text = item[0] + "\n[ E ] TRAIN"
-        label.position.y = 2.0
-        label.font_size = 28
-        label.modulate = item[3]
-        label.outline_size = 8
-        station.add_child(label)
-        add_child(station)
+func _make_label(text_value: String, position: Vector3, color: Color) -> void:
+    var label := Label3D.new()
+    label.text = text_value
+    label.position = position
+    label.font_size = 24
+    label.modulate = color
+    label.outline_size = 7
+    add_child(label)
 
 func _spawn_player() -> void:
-    player_ref = CharacterBody3D.new()
-    player_ref.set_script(PLAYER_SCRIPT)
-    player_ref.position = Vector3(0, 1.2, 5)
-    player_ref.combat_message.connect(_show_status)
-    add_child(player_ref)
+    player = CharacterBody3D.new()
+    player.name = "Player"
+    player.set_script(PLAYER_SCRIPT)
+    player.position = Vector3(0.0, 1.1, 12.0)
+    player.connect("attack_requested", Callable(self, "_on_player_attack"))
+    add_child(player)
+
+func _spawn_enemies() -> void:
+    _spawn_enemy(Vector3(-14.0, 1.0, -13.0), "STREET ENFORCER", Color(0.9, 0.12, 0.22))
+    _spawn_enemy(Vector3(14.0, 1.0, -16.0), "CHROME SERPENT", Color(0.8, 0.2, 0.55))
+    _spawn_enemy(Vector3(0.0, 1.0, -36.0), "ROGUE DRONE", Color(0.25, 0.65, 1.0))
+
+func _spawn_enemy(position: Vector3, enemy_name: String, color: Color) -> void:
+    var enemy := CharacterBody3D.new()
+    enemy.name = enemy_name.replace(" ", "_")
+    enemy.position = position
+    var mesh_instance := MeshInstance3D.new()
+    var capsule := CapsuleMesh.new()
+    capsule.radius = 0.43
+    capsule.height = 1.8
+    mesh_instance.mesh = capsule
+    mesh_instance.position.y = 0.9
+    mesh_instance.material_override = _material(color, true)
+    enemy.add_child(mesh_instance)
+    var collision := CollisionShape3D.new()
+    var shape := CapsuleShape3D.new()
+    shape.radius = 0.43
+    shape.height = 1.8
+    collision.shape = shape
+    collision.position.y = 0.9
+    enemy.add_child(collision)
+    enemy.set_meta("health", 3)
+    enemy.set_meta("display_name", enemy_name)
+    add_child(enemy)
+    enemies.append(enemy)
+    _make_label(enemy_name, position + Vector3(0.0, 2.0, 0.0), color)
+
+func _update_enemies(delta: float) -> void:
+    if not is_instance_valid(player):
+        return
+    enemy_attack_timer = maxf(0.0, enemy_attack_timer - delta)
+    for enemy in enemies:
+        if not is_instance_valid(enemy):
+            continue
+        var offset := player.global_position - enemy.global_position
+        var distance := offset.length()
+        if distance > 2.0 and distance < 24.0:
+            var direction := offset.normalized()
+            enemy.velocity.x = direction.x * 2.6
+            enemy.velocity.z = direction.z * 2.6
+            enemy.velocity.y -= 18.0 * delta
+            enemy.move_and_slide()
+            enemy.rotation.y = atan2(-direction.x, -direction.z)
+        else:
+            enemy.velocity.x = move_toward(enemy.velocity.x, 0.0, delta * 5.0)
+            enemy.velocity.z = move_toward(enemy.velocity.z, 0.0, delta * 5.0)
+            enemy.velocity.y -= 18.0 * delta
+            enemy.move_and_slide()
+        if distance < 1.8 and enemy_attack_timer <= 0.0:
+            enemy_attack_timer = 1.1
+            _set_status("YOU ARE UNDER ATTACK! Press F to fight or move away.")
+
+func _on_player_attack() -> void:
+    var target: CharacterBody3D = null
+    var best_distance := 3.4
+    for enemy in enemies:
+        if not is_instance_valid(enemy):
+            continue
+        var distance := player.global_position.distance_to(enemy.global_position)
+        if distance < best_distance:
+            best_distance = distance
+            target = enemy
+    if target == null:
+        _set_status("PUNCH MISSED. Get closer to an enemy.")
+        return
+    var health := int(target.get_meta("health", 1)) - 1
+    target.set_meta("health", health)
+    if health <= 0:
+        credits += 75
+        _set_status("ENEMY DEFEATED • +75 CREDITS • BALANCE " + str(credits))
+        target.queue_free()
+    else:
+        _set_status("HIT CONFIRMED • ENEMY HEALTH " + str(health) + "/3")
+
+func interact() -> void:
+    var player_position := player.global_position
+    if player_position.distance_to(mission_position) < 7.0:
+        _advance_mission()
+        return
+    for shop_index in range(shop_positions.size()):
+        if player_position.distance_to(shop_positions[shop_index]) < 9.0:
+            _shop(shop_index)
+            return
+    for contact_position in contact_positions:
+        if player_position.distance_to(contact_position) < 5.0:
+            _set_status("FIXER: The district is heating up. Clear the street crew and meet me at the blue marker.")
+            return
+    _set_status("NOTHING TO INTERACT WITH. Follow the blue mission marker or visit a store.")
+
+func _advance_mission() -> void:
+    if mission_step == 0:
+        mission_step = 1
+        _set_status("JOB STARTED: Defeat the three street threats around Afterglow.")
+    elif mission_step == 1:
+        var remaining := 0
+        for enemy in enemies:
+            if is_instance_valid(enemy):
+                remaining += 1
+        if remaining > 0:
+            _set_status("JOB IN PROGRESS: " + str(remaining) + " hostiles remain.")
+        else:
+            mission_step = 2
+            credits += 300
+            _set_status("JOB COMPLETE • +300 CREDITS. Return to the fixer for your next lead.")
+    else:
+        _set_status("FIXER: You earned a name in Afterglow. More story missions are coming.")
+    _update_mission_label()
+
+func _shop(shop_index: int) -> void:
+    if shop_index == 0:
+        if credits >= 120:
+            credits -= 120
+            _set_status("OUTFIT PURCHASED: NEON RUNNER • -120 CREDITS • BALANCE " + str(credits))
+        else:
+            _set_status("NOT ENOUGH CREDITS FOR THE NEON RUNNER OUTFIT.")
+    else:
+        if credits >= 350:
+            credits -= 350
+            _set_status("TECH PURCHASED: HOVERBOARD CORE • -350 CREDITS • BALANCE " + str(credits))
+        else:
+            _set_status("NOT ENOUGH CREDITS FOR THE HOVERBOARD CORE.")
 
 func _build_hud() -> void:
-    hud_layer = CanvasLayer.new()
-    add_child(hud_layer)
+    hud = CanvasLayer.new()
+    add_child(hud)
     var title := Label.new()
-    title.text = "NEON UNDERWORLD  •  NIGHT DISTRICT"
-    title.position = Vector2(24, 18)
-    title.add_theme_font_size_override("font_size", 22)
-    title.add_theme_color_override("font_color", Color(0.15, 0.9, 1.0))
-    hud_layer.add_child(title)
+    title.text = "NEON UNDERWORLD  //  AFTERGLOW"
+    title.position = Vector2(22.0, 16.0)
+    title.add_theme_font_size_override("font_size", 24)
+    title.add_theme_color_override("font_color", Color(0.2, 0.9, 1.0))
+    hud.add_child(title)
+    mission_label = Label.new()
+    mission_label.position = Vector2(22.0, 52.0)
+    mission_label.add_theme_font_size_override("font_size", 17)
+    mission_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.22))
+    hud.add_child(mission_label)
+    _update_mission_label()
     status_label = Label.new()
-    status_label.text = "OPEN WORLD • F: ATTACK  G: BLOCK  E: TRAIN  Q: INTERACT"
-    status_label.position = Vector2(24, 52)
-    status_label.add_theme_color_override("font_color", Color(0.85, 0.9, 1.0))
-    hud_layer.add_child(status_label)
+    status_label.position = Vector2(22.0, 82.0)
+    status_label.size = Vector2(900.0, 70.0)
+    status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    status_label.add_theme_font_size_override("font_size", 16)
+    status_label.add_theme_color_override("font_color", Color(0.9, 0.94, 1.0))
+    hud.add_child(status_label)
+    _add_touch_button("◀", Vector2(24.0, 570.0), Vector2.LEFT)
+    _add_touch_button("▶", Vector2(164.0, 570.0), Vector2.RIGHT)
+    _add_touch_button("▲", Vector2(94.0, 500.0), Vector2.UP)
+    _add_touch_button("▼", Vector2(94.0, 640.0), Vector2.DOWN)
+    _add_action_button("ATTACK", Vector2(1080.0, 550.0), Callable(player, "attack"))
+    _add_action_button("JUMP", Vector2(940.0, 620.0), Callable(player, "jump"))
+    _add_action_button("INTERACT", Vector2(1080.0, 630.0), Callable(self, "interact"))
+    _add_block_button("BLOCK", Vector2(940.0, 550.0))
 
-    var attack := _make_button("ATTACK", Vector2(1080, 510), Vector2(150, 68))
-    attack.pressed.connect(func(): player_ref.begin_attack())
-    var block := _make_button("BLOCK", Vector2(1080, 585), Vector2(150, 68))
-    block.button_down.connect(func(): player_ref.set_block(true))
-    block.button_up.connect(func(): player_ref.set_block(false))
-    var train := _make_button("TRAIN  [E]", Vector2(900, 585), Vector2(150, 68))
-    train.pressed.connect(func(): player_ref.learn_nearby_style())
-    var inventory := _make_button("ITEM WHEEL", Vector2(900, 510), Vector2(150, 68))
-    inventory.pressed.connect(_toggle_inventory_wheel)
-    var interact := _make_button("INTERACT", Vector2(720, 510), Vector2(150, 68))
-    interact.pressed.connect(func():
-        if vehicle_ref.interact():
-            return
-        if city_life_ref.interact():
-            return
-        if ecosystem_ref.interact():
-            return
-        if commerce_ref.interact():
-            return
-        if population_ref.interact():
-            return
-        open_world_ref.interact())
-    _build_inventory_wheel()
-    vehicle_controls = Panel.new()
-    vehicle_controls.position = Vector2(430, 500)
-    vehicle_controls.size = Vector2(400, 190)
-    vehicle_controls.visible = false
-    hud_layer.add_child(vehicle_controls)
-    _build_vehicle_touch_controls()
-    shop_panel = Panel.new()
-    shop_panel.position = Vector2(280, 90)
-    shop_panel.size = Vector2(720, 500)
-    shop_panel.visible = false
-    hud_layer.add_child(shop_panel)
-
-    var pad := HBoxContainer.new()
-    pad.position = Vector2(28, 590)
-    pad.add_theme_constant_override("separation", 8)
-    hud_layer.add_child(pad)
-    _add_move_button(pad, "◀", Vector2(-1, 0))
-    _add_move_button(pad, "▲", Vector2(0, -1))
-    _add_move_button(pad, "▼", Vector2(0, 1))
-    _add_move_button(pad, "▶", Vector2(1, 0))
-    var jump := _make_button("JUMP", Vector2(700, 585), Vector2(110, 68))
-    jump.button_down.connect(func(): Input.action_press("ui_accept"))
-    jump.button_up.connect(func(): Input.action_release("ui_accept"))
-
-func _make_button(caption: String, pos: Vector2, size: Vector2) -> Button:
+func _add_touch_button(caption: String, position: Vector2, direction: Vector2) -> void:
     var button := Button.new()
     button.text = caption
-    button.position = pos
-    button.custom_minimum_size = size
+    button.position = position
+    button.size = Vector2(62.0, 62.0)
+    button.add_theme_font_size_override("font_size", 22)
+    hud.add_child(button)
+    button.button_down.connect(func(): player.call("set_touch_direction", direction))
+    button.button_up.connect(func(): player.call("set_touch_direction", Vector2.ZERO))
+
+func _add_block_button(caption: String, position: Vector2) -> void:
+    var button := Button.new()
+    button.text = caption
+    button.position = position
+    button.size = Vector2(130.0, 58.0)
     button.add_theme_font_size_override("font_size", 16)
-    hud_layer.add_child(button)
-    return button
+    hud.add_child(button)
+    button.button_down.connect(func(): player.call("set_block", true))
+    button.button_up.connect(func(): player.call("set_block", false))
 
-func _add_move_button(parent: Control, caption: String, direction: Vector2) -> void:
+func _add_action_button(caption: String, position: Vector2, action: Callable) -> void:
     var button := Button.new()
     button.text = caption
-    button.custom_minimum_size = Vector2(66, 66)
-    parent.add_child(button)
-    button.button_down.connect(func(): player_ref.set_move_input(direction))
-    button.button_up.connect(func(): player_ref.set_move_input(Vector2.ZERO))
+    button.position = position
+    button.size = Vector2(130.0, 58.0)
+    button.add_theme_font_size_override("font_size", 16)
+    hud.add_child(button)
+    button.pressed.connect(action)
 
-func _build_inventory_wheel() -> void:
-    wheel_panel = Panel.new()
-    wheel_panel.position = Vector2(390, 105)
-    wheel_panel.size = Vector2(500, 500)
-    wheel_panel.visible = false
-    hud_layer.add_child(wheel_panel)
-    var heading := Label.new()
-    heading.text = "INVENTORY  •  SELECT A LOADOUT"
-    heading.position = Vector2(120, 18)
-    heading.add_theme_color_override("font_color", Color(0.1, 0.9, 1.0))
-    wheel_panel.add_child(heading)
-    var choices := [
-        ["FISTS", "Unarmed"],
-        ["TRAINING GLOVES", "Boxing Gloves"],
-        ["PHOTON SABER", "Practice Saber"],
-        ["FIRST AID", "Med Kit"],
-        ["SMOKE BOMB", "Smoke Capsule"],
-        ["CLOSE", "Close"]
-    ]
-    var positions := [Vector2(185, 70), Vector2(300, 145), Vector2(300, 280), Vector2(185, 355), Vector2(45, 280), Vector2(45, 145)]
-    for i in range(choices.size()):
-        var button := Button.new()
-        button.text = choices[i][0]
-        button.position = positions[i]
-        button.custom_minimum_size = Vector2(145, 58)
-        wheel_panel.add_child(button)
-        var item_name: String = choices[i][1]
-        button.pressed.connect(func(): _select_inventory_item(item_name))
-
-
-func _show_shop_panel(shop_name: String, items: Array, balance: int) -> void:
-    for child in shop_panel.get_children():
-        child.queue_free()
-    shop_panel.visible = true
-    var heading := Label.new()
-    heading.text = shop_name + "  •  CREDITS: " + str(balance)
-    heading.position = Vector2(24, 18)
-    heading.add_theme_font_size_override("font_size", 22)
-    shop_panel.add_child(heading)
-    var close := Button.new()
-    close.text = "CLOSE"
-    close.position = Vector2(600, 12)
-    close.pressed.connect(func(): shop_panel.visible = false)
-    shop_panel.add_child(close)
-    for i in range(items.size()):
-        var item: Dictionary = items[i]
-        var buy := Button.new()
-        buy.text = item.name + "  •  " + str(item.price) + " CR"
-        buy.position = Vector2(32 + (i % 2) * 340, 80 + int(i / 2) * 105)
-        buy.custom_minimum_size = Vector2(310, 72)
-        var item_name: String = item.name
-        buy.pressed.connect(func(): commerce_ref.purchase_item(item_name))
-        shop_panel.add_child(buy)
-
-func _toggle_inventory_wheel() -> void:
-    wheel_panel.visible = not wheel_panel.visible
-
-func _select_inventory_item(item_name: String) -> void:
-    if item_name == "Close":
-        wheel_panel.visible = false
+func _update_mission_label() -> void:
+    if mission_label == null:
         return
-    _show_status("SELECTED: " + item_name)
-    wheel_panel.visible = false
+    if mission_step == 0:
+        mission_label.text = "MISSION: FIND THE BLUE MARKER • CREDITS " + str(credits)
+    elif mission_step == 1:
+        mission_label.text = "MISSION: CLEAR THE STREET CREW • CREDITS " + str(credits)
+    else:
+        mission_label.text = "MISSION COMPLETE • CREDITS " + str(credits)
 
-func _show_status(message: String) -> void:
-    if status_label:
+func _set_status(message: String) -> void:
+    if status_label != null:
         status_label.text = message
-
-func _build_vehicle_touch_controls() -> void:
-    var title := Label.new()
-    title.text = "VEHICLE CONTROLS"
-    title.position = Vector2(125, 8)
-    vehicle_controls.add_child(title)
-    var forward := _vehicle_button("THROTTLE", Vector2(135, 38), Vector2(125, 48))
-    forward.button_down.connect(func(): vehicle_ref.set_touch_throttle(1.0))
-    forward.button_up.connect(func(): vehicle_ref.set_touch_throttle(0.0))
-    var reverse := _vehicle_button("BRAKE / REVERSE", Vector2(135, 92), Vector2(125, 48))
-    reverse.button_down.connect(func(): vehicle_ref.set_touch_throttle(-1.0))
-    reverse.button_up.connect(func(): vehicle_ref.set_touch_throttle(0.0))
-    var left := _vehicle_button("◀", Vector2(15, 65), Vector2(90, 58))
-    left.button_down.connect(func(): vehicle_ref.set_touch_steering(-1.0))
-    left.button_up.connect(func(): vehicle_ref.set_touch_steering(0.0))
-    var right := _vehicle_button("▶", Vector2(290, 65), Vector2(90, 58))
-    right.button_down.connect(func(): vehicle_ref.set_touch_steering(1.0))
-    right.button_up.connect(func(): vehicle_ref.set_touch_steering(0.0))
-    flight_up_button = _vehicle_button("ASCEND", Vector2(15, 10), Vector2(90, 48))
-    flight_up_button.button_down.connect(func(): vehicle_ref.set_touch_lift(1.0))
-    flight_up_button.button_up.connect(func(): vehicle_ref.set_touch_lift(0.0))
-    flight_down_button = _vehicle_button("DESCEND", Vector2(290, 10), Vector2(90, 48))
-    flight_down_button.button_down.connect(func(): vehicle_ref.set_touch_lift(-1.0))
-    flight_down_button.button_up.connect(func(): vehicle_ref.set_touch_lift(0.0))
-    flight_up_button.visible = false
-    flight_down_button.visible = false
-
-func _vehicle_button(caption: String, pos: Vector2, size: Vector2) -> Button:
-    var button := Button.new()
-    button.text = caption
-    button.position = pos
-    button.custom_minimum_size = size
-    vehicle_controls.add_child(button)
-    return button
-
-func _on_vehicle_mode_changed(active: bool, is_flight: bool) -> void:
-    if vehicle_controls:
-        vehicle_controls.visible = active
-    if flight_up_button:
-        flight_up_button.visible = active and is_flight
-    if flight_down_button:
-        flight_down_button.visible = active and is_flight
+    _update_mission_label()
