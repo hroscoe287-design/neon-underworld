@@ -38,6 +38,7 @@ var city_environment: Environment
 var city_sky_material: ProceduralSkyMaterial
 var city_key_light: DirectionalLight3D
 var city_clock: float = 0.0
+var food_stands: Array[Dictionary] = []
 var transit_stops: Array[Dictionary] = []
 var transit_director: Node
 var city_event_director: Node
@@ -86,6 +87,7 @@ func _ready() -> void:
     _build_rooftop_silhouette()
     _build_streetscape()
     _build_waterfront_and_greenway()
+    _build_food_stands()
     _build_neon_commons()
     _build_event_venues()
     _build_casino_exterior()
@@ -755,6 +757,52 @@ func _build_nightlife_valet_district() -> void:
             _make_box(self, center + Vector3(planter_x, 0.4, 10.0), Vector3(4.0, 0.8, 2.0), Color(0.07, 0.16, 0.12), true)
             _make_box(self, center + Vector3(planter_x, 1.2, 10.0), Vector3(2.6, 1.2, 1.2), Color(0.12, 0.42, 0.24), false, true)
 
+func _build_food_stands() -> void:
+    # Small independent street vendors distributed across the districts.
+    food_stands = [
+        {"name": "MAYA'S NOODLE CART", "position": Vector3(-34.0, 0.0, -18.0), "accent": Color(1.0, 0.38, 0.12), "meal": "CHILI NOODLE BOWL", "price": 35, "heal": 15},
+        {"name": "NIGHT OWL TACOS", "position": Vector3(34.0, 0.0, -18.0), "accent": Color(0.95, 0.2, 0.42), "meal": "STREET TACO PLATE", "price": 40, "heal": 18},
+        {"name": "HARBOR GRILL", "position": Vector3(34.0, 0.0, 52.0), "accent": Color(0.15, 0.82, 0.72), "meal": "GRILLED FISH BOX", "price": 55, "heal": 25},
+        {"name": "FOUNDRY SKEWER STOP", "position": Vector3(-34.0, 0.0, 52.0), "accent": Color(1.0, 0.58, 0.16), "meal": "EMBER CHICKEN SKEWERS", "price": 45, "heal": 22},
+        {"name": "GREENWAY JUICE BAR", "position": Vector3(-126.0, 0.0, 28.0), "accent": Color(0.28, 0.92, 0.48), "meal": "FRESH ENERGY JUICE", "price": 30, "heal": 12},
+        {"name": "FLOODLINE DUMPLINGS", "position": Vector3(126.0, 0.0, -48.0), "accent": Color(0.88, 0.62, 1.0), "meal": "STEAMED DUMPLING BOX", "price": 40, "heal": 18}
+    ]
+    for stand in food_stands:
+        var center: Vector3 = stand["position"]
+        var accent: Color = stand["accent"]
+        _make_box(self, center + Vector3(0.0, 1.25, 0.0), Vector3(5.8, 2.5, 3.2), Color(0.035, 0.055, 0.085), true)
+        _make_box(self, center + Vector3(0.0, 2.62, 0.0), Vector3(6.4, 0.22, 3.8), accent, false, true)
+        _make_box(self, center + Vector3(0.0, 1.05, 1.72), Vector3(5.2, 0.22, 0.45), Color(0.28, 0.18, 0.12), false, true)
+        for post_x in [-2.7, 2.7]:
+            _make_box(self, center + Vector3(post_x, 1.25, 1.45), Vector3(0.14, 2.5, 0.14), accent, false, true)
+        _make_box(self, center + Vector3(0.0, 2.0, -1.65), Vector3(4.8, 0.85, 0.12), Color(0.025, 0.08, 0.12), false, true)
+        _make_label(str(stand["name"]), center + Vector3(0.0, 4.0, -1.7), accent)
+        _make_label(str(stand["meal"]) + " • " + str(stand["price"]) + " CREDITS", center + Vector3(0.0, 3.2, 2.0), Color(1.0, 0.9, 0.68))
+        for stool_x in [-3.8, 3.8]:
+            _make_box(self, center + Vector3(stool_x, 0.48, 3.1), Vector3(0.8, 0.16, 0.8), Color(0.16, 0.2, 0.27), false, true)
+            _make_box(self, center + Vector3(stool_x, 0.23, 3.1), Vector3(0.12, 0.46, 0.12), Color(0.24, 0.28, 0.34), false, true)
+    _make_label("AFTERGLOW STREET FOOD • SIX LOCAL VENDORS", Vector3(0.0, 5.0, 2.0), Color(1.0, 0.72, 0.32))
+
+func _buy_nearby_street_food() -> bool:
+    if not is_instance_valid(player) or not is_instance_valid(services):
+        return false
+    for stand in food_stands:
+        var center: Vector3 = stand["position"]
+        if player.global_position.distance_to(center) <= 6.5:
+            var meal_name := str(stand["meal"])
+            var cost := int(stand["price"])
+            if not bool(services.call("spend_credits", cost, meal_name)):
+                return true
+            var old_health := float(services.get("health"))
+            var max_health := float(services.get("max_health"))
+            var restored := minf(float(stand["heal"]), max_health - old_health)
+            services.set("health", old_health + restored)
+            services.call("add_experience", 5)
+            services.call("change_faction_reputation", "City Services", 1)
+            _set_status(str(stand["name"]) + " • " + meal_name + " SERVED • HEALTH +" + str(roundi(restored)) + " • +5 XP • -" + str(cost) + " CREDITS.")
+            return true
+    return false
+
 func _build_transit_network() -> void:
     # CITY LINK connects the starter avenues and all six district gateways.
     transit_stops = [
@@ -786,7 +834,13 @@ func _build_transit_network() -> void:
         {"name": "RESIDENTIAL BLOCK", "position": Vector3(145.0, 0.0, 48.0)},
         {"name": "REDLINE SAFE DEN", "position": Vector3(-145.0, 0.0, 48.0)},
         {"name": "CORRECTIONAL FACILITY", "position": Vector3(0.0, 0.0, -128.0)},
-        {"name": "ECLIPSE HOUSE", "position": Vector3(92.0, 0.0, 105.0)}
+        {"name": "ECLIPSE HOUSE", "position": Vector3(92.0, 0.0, 105.0)},
+        {"name": "MAYA NOODLE CART", "position": Vector3(-34.0, 0.0, -18.0)},
+        {"name": "NIGHT OWL TACOS", "position": Vector3(34.0, 0.0, -18.0)},
+        {"name": "HARBOR GRILL", "position": Vector3(34.0, 0.0, 52.0)},
+        {"name": "FOUNDRY SKEWER STOP", "position": Vector3(-34.0, 0.0, 52.0)},
+        {"name": "GREENWAY JUICE BAR", "position": Vector3(-126.0, 0.0, 28.0)},
+        {"name": "FLOODLINE DUMPLINGS", "position": Vector3(126.0, 0.0, -48.0)}
     ]
     for stop in transit_stops:
         var stop_position: Vector3 = stop["position"]
@@ -1642,6 +1696,8 @@ func interact() -> void:
     if _use_transit_stop():
         return
     if _offer_side_contract():
+        return
+    if _buy_nearby_street_food():
         return
     if player_position.distance_to(shop_positions[1]) < 9.0:
         for damaged_vehicle in vehicles:
