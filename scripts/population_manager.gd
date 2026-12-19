@@ -12,6 +12,7 @@ const MOBILE_STREAM_RADIUS: float = 60.0
 const DESKTOP_DESPAWN_RADIUS: float = 104.0
 const MOBILE_DESPAWN_RADIUS: float = 76.0
 const STREAM_INTERVAL: float = 2.0
+const RESIDENT_SPAWNS_PER_FRAME: int = 8
 const CITIZEN_SCRIPT = preload("res://scripts/city_citizen.gd")
 
 const FIRST_NAMES: Array[String] = [
@@ -155,6 +156,7 @@ var world_root: Node3D
 var player: Node3D
 var shared_citizens: Array
 var streamed: Dictionary = {}
+var pending_resident_ids: Array[int] = []
 var resident_records: Dictionary = {}
 var next_resident_id: int = 18
 var stream_clock: float = 0.0
@@ -182,6 +184,24 @@ func _process(delta: float) -> void:
     if stream_clock >= STREAM_INTERVAL:
         stream_clock = maxf(0.0, stream_clock - STREAM_INTERVAL)
         _refresh_stream()
+    _process_pending_spawns()
+
+func _process_pending_spawns() -> void:
+    var spawned := 0
+    while not pending_resident_ids.is_empty() and spawned < RESIDENT_SPAWNS_PER_FRAME and streamed.size() < _get_stream_limit():
+        var resident_id := pending_resident_ids.pop_front()
+        if streamed.has(resident_id):
+            continue
+        var spawn_position := _get_resident_spawn_position(resident_id, player.global_position)
+        _spawn_resident(resident_id, spawn_position)
+        spawned += 1
+
+func _get_resident_spawn_position(resident_id: int, player_position: Vector3) -> Vector3:
+    var angle := float(resident_id * 137 % 360) * PI / 180.0
+    var ring := 12.0 + float((resident_id * 17) % 4300) / 100.0
+    var spawn_position := player_position + Vector3(cos(angle) * minf(ring, _get_stream_radius()), 0.0, sin(angle) * minf(ring, _get_stream_radius()))
+    spawn_position.y = 1.0
+    return spawn_position
 
 func _refresh_stream() -> void:
     if not is_instance_valid(player) or not is_instance_valid(world_root):
@@ -201,7 +221,7 @@ func _refresh_stream() -> void:
         streamed.erase(resident_id)
 
     var attempts := 0
-    while streamed.size() < _get_stream_limit() and attempts < _get_stream_limit() * 4:
+    while streamed.size() + pending_resident_ids.size() < _get_stream_limit() and attempts < _get_stream_limit() * 4:
         attempts += 1
         var resident_id := next_resident_id
         next_resident_id += 1
@@ -209,13 +229,9 @@ func _refresh_stream() -> void:
             next_resident_id = 18
             resident_id = next_resident_id
             next_resident_id += 1
-        if streamed.has(resident_id):
+        if streamed.has(resident_id) or pending_resident_ids.has(resident_id):
             continue
-        var angle := float(resident_id * 137 % 360) * PI / 180.0
-        var ring := 12.0 + float((resident_id * 17) % 4300) / 100.0
-        var spawn_position := player_position + Vector3(cos(angle) * minf(ring, _get_stream_radius()), 0.0, sin(angle) * minf(ring, _get_stream_radius()))
-        spawn_position.y = 1.0
-        _spawn_resident(resident_id, spawn_position)
+        pending_resident_ids.append(resident_id)
 
 func _spawn_resident(resident_id: int, spawn_position: Vector3) -> void:
     var rng := RandomNumberGenerator.new()
