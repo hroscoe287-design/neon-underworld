@@ -195,6 +195,9 @@ func _test_faction_bosses_and_cybernetic_warlord() -> void:
     assert(world_source.contains("PHASE TWO: AGGRESSIVE CYBER-ASSAULT"), "Bosses should escalate when their health falls below half.")
     assert(world_source.contains("BOSS BOUNTY") and world_source.contains("FACTION BOSS DEFEATED"), "Boss victories should award a distinct bounty and victory message.")
     assert(world_source.contains("strike_damage = 16.0 if int(enemy.get_meta(\"boss_phase\", 1)) == 1 else 21.0"), "Boss attacks should become more dangerous in phase two.")
+    assert(world_source.contains("IRON VEIL CAPO • OLD QUARTER") and world_source.contains("SKYGARDEN ORACLE CAPO"), "Bosses should command all six major city districts, not only three.")
+    assert(world_source.contains("var target_max_health := maxi(1, int(target.get_meta(\"max_health\", 3)))"), "Player melee attacks must scale boss health bars using each boss maximum health.")
+    assert(world_source.contains("BOSS TAKEDOWN •") and world_source.contains("BOSS HIT •"), "Companion combat should display boss health and pay boss bounties correctly.")
 
 func _test_dodge_evade_and_mobile_control() -> void:
     var player_source := FileAccess.get_file_as_string("res://scripts/player.gd")
