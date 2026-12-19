@@ -182,3 +182,11 @@
 - Reused the same two-step selection/confirmation and shared purchase transaction as the clothing and technology stores.
 - Owned or unaffordable black-market items now advance to the next selection rather than trapping the player.
 - Added runtime regression coverage for advancing past an already-owned cyberdeck.
+
+
+## 2026-12-19 — Populated business interiors
+
+- Added three visible procedural people to each of the five reusable interiors: clothing, technology, clinic, black market and dojo.
+- Added role-specific labels and uniform accents for consultants, shoppers, technicians, couriers, medical staff, patients, brokers, buyers, lookouts, instructors and students.
+- Added low-amplitude idle bobbing and subtle head scanning to keep interior actors from appearing frozen.
+- Added runtime coverage for all 15 actors, their visible body/head/role nodes and their idle motion.
