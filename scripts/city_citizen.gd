@@ -86,7 +86,14 @@ const STYLE_NAMES: Array[String] = [
     "Neo-Soul Stylist", "Afro-Tech Dancer", "Luxury Street Tailor",
     "Holo-Sports Athlete", "Rave Engineer", "Vintage Futurist",
     "Skate Crew Photographer", "Cybernetic B-Boy", "Indie Pop Star",
-    "Midnight Courier", "Digital Fashion Designer", "Rooftop Athlete"
+    "Midnight Courier", "Digital Fashion Designer", "Rooftop Athlete",
+    "Afro-Tech Executive", "Neo-Tokyo Street Racer", "Solarpunk Gardener",
+    "Underground Battle MC", "Hologram Street Artist", "Quantum Lab Casual",
+    "Harbor Deckhand", "Transit Night Worker", "Vintage Vinyl Collector",
+    "Luxury Minimalist", "Indie Film Crew", "Street Food Entrepreneur",
+    "Climate Activist", "Cybersecurity Freelancer", "Rooftop Mechanic",
+    "Festival Light Artist", "Community Sports Coach", "Future Folk Dancer",
+    "Adaptive Techwear", "Arcade Regular", "Night Market Chef"
 ]
 const ACCENTS: Array[Color] = [
     Color(0.05, 0.82, 1.0), Color(1.0, 0.12, 0.48),
