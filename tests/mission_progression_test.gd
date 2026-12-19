@@ -40,6 +40,7 @@ func _initialize() -> void:
     _test_boss_special_attack_telegraph()
     _test_boss_phase_two_surge_attack()
     _test_bosses_pressure_passive_guard()
+    _test_district_bosses_have_signature_attacks()
     _test_dodge_evade_and_mobile_control()
     _test_citizen_procedural_animation_exists()
     _test_streamed_resident_memory_persistence()
@@ -2154,7 +2155,29 @@ func _test_bosses_pressure_passive_guard() -> void:
     assert(world_source.contains("BREAKS YOUR GUARD"), "Players should receive clear feedback when passive blocking is punished.")
 
 
+func _test_district_bosses_have_signature_attacks() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("func _get_boss_signature(enemy: CharacterBody3D) -> Dictionary:"), "District bosses should resolve a dedicated signature attack profile.")
+    assert(world_source.contains("JADE DRAGON PULSE") and world_source.contains("REDLINE RUSH"), "The Jade Emperor and Neon Jackal should have different signature attacks.")
+    assert(world_source.contains("CHROME EMP DISCHARGE") and world_source.contains("ORACLE PRISM BURST"), "The Chrome Saint and Skygarden Oracle should have distinct signature attacks.")
+    assert(world_source.contains("IRON VEIL BREAKER") and world_source.contains("FOUNDRY OVERDRIVE"), "The Iron Veil and Foundry capo should have dedicated attack identities.")
+    assert(world_source.contains('blast_damage := float(signature["damage"])'), "Boss signature profiles should drive actual damage.")
+    assert(world_source.contains('ring_mesh.outer_radius = attack_radius'), "The warning telegraph should match the boss attack radius.")
+
+
 func _test_boss_phase_two_surge_attack() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("enemy.set_meta(\"boss_surge_cooldown\", 5.0)"), "Bosses should initialize a separate phase-two surge cooldown.")
+    assert(world_source.contains("phase >= 2 and surge_cooldown <= 0.0 and distance >= 5.0 and distance <= 12.0"), "Phase-two bosses should telegraph a mid-range lunge.")
+    assert(world_source.contains("enemy.set_meta(\"boss_surge_windup\", 0.72)"), "The surge should give players a readable evade window.")
+    assert(world_source.contains("CAPO PHASE-TWO SURGE"), "A successful surge should report its distinct damage source.")
+    assert(world_source.contains("BossSurgeWarning"), "The surge should have its own cyan visual telegraph.")
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("enemy.set_meta(\"boss_surge_cooldown\", 5.0)"), "Bosses should initialize a separate phase-two surge cooldown.")
+    assert(world_source.contains("phase >= 2 and surge_cooldown <= 0.0 and distance >= 5.0 and distance <= 12.0"), "Phase-two bosses should telegraph a mid-range lunge.")
+    assert(world_source.contains("enemy.set_meta(\"boss_surge_windup\", 0.72)"), "The surge should give players a readable evade window.")
+    assert(world_source.contains("CAPO PHASE-TWO SURGE"), "A successful surge should report its distinct damage source.")
+    assert(world_source.contains("BossSurgeWarning"), "The surge should have its own cyan visual telegraph.")
     var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
     assert(world_source.contains("enemy.set_meta(\"boss_surge_cooldown\", 5.0)"), "Bosses should initialize a separate phase-two surge cooldown.")
     assert(world_source.contains("phase >= 2 and surge_cooldown <= 0.0 and distance >= 5.0 and distance <= 12.0"), "Phase-two bosses should telegraph a mid-range lunge.")
