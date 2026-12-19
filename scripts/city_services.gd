@@ -488,6 +488,7 @@ func purchase_medical_treatment() -> bool:
     if not spend_credits(40, "CLINIC TREATMENT"):
         return false
     heal(65.0)
+    _advance_contract("business")
     return true
 
 func spend_credits(amount: int, reason: String = "") -> bool:
@@ -579,6 +580,7 @@ func purchase(item_name: String) -> bool:
         if item_name == "Black Market Access":
             _emit("UNDERWORLD NETWORK UNLOCKED • A NEW CONTACT HAS BEEN ADDED TO YOUR MAP.")
     _advance_objective("purchase", 1)
+    _advance_contract("business")
     add_experience(20)
     _emit("PURCHASE COMPLETE • " + item_name + " ADDED TO INVENTORY • BALANCE " + str(credits) + ".")
     return true
@@ -609,6 +611,7 @@ func meet_business_contact(location: String) -> bool:
         return false
     business_contacts_met.append(location)
     _advance_objective("talk", 1)
+    _advance_contract("business")
     add_credits(30, "CONTACT INTRODUCTION")
     add_experience(20)
     _emit(str(contacts[location].name) + " • " + str(contacts[location].line) + " • CONTACT SAVED.")
@@ -620,6 +623,7 @@ func train_style(style_name: String) -> bool:
     combat_styles[style_name] = int(combat_styles[style_name]) + 1
     active_style = style_name
     _advance_objective("train", 1)
+    _advance_contract("business")
     add_experience(35)
     _emit("STYLE TRAINED • " + style_name.to_upper() + " RANK " + str(combat_styles[style_name]) + ".")
     return true
@@ -764,7 +768,9 @@ func accept_side_contract() -> String:
             {"title": "WHEELMAN DELIVERY", "brief": "Drive a vehicle at least twenty meters.", "objective": "vehicle", "target": 1, "reward": 300},
             {"title": "COMMUNITY SUPPORT", "brief": "Help two frightened residents.", "objective": "help", "target": 2, "reward": 260},
             {"title": "LIVE SCENE REPORTER", "brief": "Attend a live neighborhood event.", "objective": "event", "target": 1, "reward": 240},
-            {"title": "NEIGHBORHOOD SURVEY", "brief": "Discover two new districts.", "objective": "district_visit", "target": 2, "reward": 280}
+            {"title": "NEIGHBORHOOD SURVEY", "brief": "Discover two new districts.", "objective": "district_visit", "target": 2, "reward": 280},
+            {"title": "LOCAL BUSINESS RUN", "brief": "Complete two purchases, treatments or training sessions at city businesses.", "objective": "business", "target": 2, "reward": 360},
+            {"title": "FIVE-STAR REGULAR", "brief": "Complete three services across the city's businesses.", "objective": "business", "target": 3, "reward": 520}
         ]
         active_contract = contracts[contract_rotation % contracts.size()].duplicate(true)
         contract_rotation += 1
@@ -899,7 +905,8 @@ func get_save_data() -> Dictionary:
         "transit_rides": transit_rides, "vehicle_entries": vehicle_entries,
         "citizens_helped": citizens_helped, "events_attended": events_attended,
         "active_contract": active_contract.duplicate(true),
-        "contract_progress": contract_progress, "contract_rotation": contract_rotation
+        "contract_progress": contract_progress, "contract_rotation": contract_rotation,
+        "business_contacts_met": business_contacts_met.duplicate()
     }
 
 func load_save_data(data: Dictionary) -> void:
@@ -922,6 +929,9 @@ func load_save_data(data: Dictionary) -> void:
     events_attended = maxi(0, int(data.get("events_attended", 0)))
     active_contract = data.get("active_contract", {}).duplicate(true)
     contract_progress = maxi(0, int(data.get("contract_progress", 0)))
+    business_contacts_met.clear()
+    for location in data.get("business_contacts_met", []):
+        business_contacts_met.append(str(location))
     contract_rotation = maxi(0, int(data.get("contract_rotation", 0)))
     district_influence = data.get("district_influence", district_influence).duplicate(true)
     discovered_districts.clear()
