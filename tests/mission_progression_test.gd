@@ -1225,7 +1225,7 @@ func _test_persistent_district_territory_control() -> void:
     assert(int(services.get("district_influence").get("Foundry Row", 0)) == 34, "A capo defeat should add 12 influence to the district where the player fought.")
     assert(int(services.get("faction_reputation").get("Afterglow Crew", 0)) == 4, "A capo defeat should improve the defeated district's local faction standing.")
     assert(int(services.get("faction_reputation").get("City Services", 0)) == 7, "A capo defeat should also grant the established civic reputation bonus.")
-    assert(int(services.get("experience")) == 120, "A standard capo defeat should grant its 120 XP bonus.")
+    assert(int(services.get("level")) == 2 and int(services.get("experience")) == 20, "A standard capo defeat should grant 120 XP and correctly process the level-up threshold.")
     boss_fight_location.free()
     services.set("player", null)
     services.call("record_district_activity", "Harbor Circuit", "crime")
