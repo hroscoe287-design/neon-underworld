@@ -33,6 +33,9 @@ var memory: Array[String] = []
 var known_player_actions: Dictionary = {"help": 0, "threaten": 0, "talk": 0}
 var _gravity: float = 18.0
 var _gait_clock: float = 0.0
+var _idle_clock: float = 0.0
+var _idle_turn: float = 0.0
+var _movement_blend: float = 0.0
 var _left_leg: Node3D
 var _right_leg: Node3D
 var _left_arm: Node3D
@@ -334,58 +337,91 @@ func _build_style_accessories(parent: Node3D, style_index: int) -> void:
                 _add_box(parent, "WristBand", Vector3(-0.42, 0.82, 0.0), Vector3(0.13, 0.1, 0.15), accent_color, 0.4, true)
 
 func _physics_process(delta: float) -> void:
-    _animate_citizen(delta)
     routine_clock = fposmod(routine_clock + delta, 180.0)
     var schedule_phase := int(fposmod(routine_clock + schedule_offset, 180.0) / 60.0)
     if schedule_phase != _last_routine_phase:
         _choose_routine_destination()
+
     pause_timer = maxf(0.0, pause_timer - delta)
-    if pause_timer <= 0.0:
-        var offset := destination - global_position
-        offset.y = 0.0
-        if offset.length() < 1.3:
-            pause_timer = 3.0 + float(abs(citizen_name.hash()) % 5)
-            _choose_routine_destination()
-        else:
-            var direction := offset.normalized()
-            velocity.x = direction.x * walk_speed
-            velocity.z = direction.z * walk_speed
-            rotation.y = atan2(-direction.x, -direction.z)
-    else:
-        velocity.x = move_toward(velocity.x, 0.0, delta * 2.5)
-        velocity.z = move_toward(velocity.z, 0.0, delta * 2.5)
+    var desired_velocity := Vector3.ZERO
+    var offset := destination - global_position
+    offset.y = 0.0
+    if pause_timer <= 0.0 and offset.length() > 1.15:
+        var direction := offset.normalized()
+        direction += _get_crowd_avoidance()
+        direction.y = 0.0
+        if direction.length_squared() > 0.001:
+            direction = direction.normalized()
+            desired_velocity = direction * walk_speed
+            var target_yaw := atan2(-direction.x, -direction.z)
+            rotation.y = lerp_angle(rotation.y, target_yaw, clampf(delta * 5.5, 0.0, 1.0))
+    elif pause_timer <= 0.0:
+        pause_timer = 1.8 + float(abs(citizen_name.hash()) % 4) * 0.55
+        _choose_routine_destination()
+
+    var acceleration := 3.8
+    velocity.x = move_toward(velocity.x, desired_velocity.x, acceleration * delta)
+    velocity.z = move_toward(velocity.z, desired_velocity.z, acceleration * delta)
     if not is_on_floor():
         velocity.y -= _gravity * delta
     else:
         velocity.y = -0.3
     move_and_slide()
+    _animate_citizen(delta)
+
+func _get_crowd_avoidance() -> Vector3:
+    var avoidance := Vector3.ZERO
+    var neighbors := 0
+    for other in get_parent().get_children():
+        if other == self or not other is CharacterBody3D or not other.get_script() == CITIZEN_SCRIPT:
+            continue
+        var away := global_position - other.global_position
+        away.y = 0.0
+        var distance := away.length()
+        if distance > 0.05 and distance < 1.45:
+            avoidance += away.normalized() * (1.45 - distance)
+            neighbors += 1
+            if neighbors >= 5:
+                break
+    return avoidance * 1.15
+
 
 func _animate_citizen(delta: float) -> void:
     var horizontal_speed := Vector2(velocity.x, velocity.z).length()
-    var movement_amount := clampf(horizontal_speed / maxf(walk_speed, 0.1), 0.0, 1.0)
+    var target_blend := clampf(horizontal_speed / maxf(walk_speed, 0.1), 0.0, 1.0)
+    _movement_blend = move_toward(_movement_blend, target_blend, delta * 4.5)
     _gait_clock += delta * (5.5 + horizontal_speed * 1.8)
-    var stride := sin(_gait_clock) * 0.48 * movement_amount
+    _idle_clock += delta
+    var stride := sin(_gait_clock) * 0.48 * _movement_blend
+    var arm_swing := stride * 0.72
     if is_instance_valid(_left_leg):
         _left_leg.rotation.x = stride
     if is_instance_valid(_right_leg):
         _right_leg.rotation.x = -stride
     if is_instance_valid(_left_arm):
-        _left_arm.rotation.x = -stride * 0.72
+        _left_arm.rotation.x = -arm_swing + sin(_idle_clock * 1.7) * 0.035 * (1.0 - _movement_blend)
     if is_instance_valid(_right_arm):
-        _right_arm.rotation.x = stride * 0.72
+        _right_arm.rotation.x = arm_swing + sin(_idle_clock * 1.35 + 1.2) * 0.035 * (1.0 - _movement_blend)
     if is_instance_valid(_outfit_root):
-        var idle_bob := sin(_gait_clock * 0.5) * 0.018
-        _outfit_root.position.y = idle_bob + absf(stride) * 0.035
+        var idle_bob := sin(_idle_clock * 1.8) * 0.012 * (1.0 - _movement_blend)
+        var walk_bob := absf(stride) * 0.045
+        _outfit_root.position.y = idle_bob + walk_bob
+        _outfit_root.rotation.z = sin(_gait_clock * 0.5) * 0.035 * _movement_blend
 
 func _choose_routine_destination() -> void:
     var phase := int(fposmod(routine_clock + schedule_offset, 180.0) / 60.0)
     _last_routine_phase = phase
+    var anchor := home_position
     if phase == 0:
-        destination = work_position
+        anchor = work_position
     elif phase == 1:
-        destination = social_position
-    else:
-        destination = home_position
+        anchor = social_position
+    var personal_offset := Vector3(
+        sin(schedule_offset * 0.071) * 3.2,
+        0.0,
+        cos(schedule_offset * 0.053) * 3.2
+    )
+    destination = anchor + personal_offset
 
 func _choose_faction() -> String:
     if occupation in ["Police officer", "Detective", "Firefighter", "Paramedic"]:
