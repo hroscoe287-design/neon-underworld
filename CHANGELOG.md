@@ -75,3 +75,10 @@
 - Civilians who witness player violence now retain a specific memory of the incident, become less trusting of the player, and update their known player-action history.
 - Connected the witness response to the existing civilian fear and police-reporting systems, so residents can remember the player after leaving and re-entering the streamed world.
 - Added a regression test for the witness-memory integration.
+
+
+## 2026-12-19 — Witness-led police investigations
+
+- Civilian crime reports now transmit the incident location to city dispatch instead of only increasing wanted heat.
+- Patrol units initialize their search from the last reported incident location, allowing them to investigate where violence was witnessed if the player has already moved away.
+- Added runtime coverage for witness report capture, dispatch location retention and wanted-heat activation.
