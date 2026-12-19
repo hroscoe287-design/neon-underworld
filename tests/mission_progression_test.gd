@@ -21,6 +21,7 @@ func _initialize() -> void:
     _test_vehicle_exit_checks_clearance()
     _test_indoor_wanted_heat_cooldown()
     _test_vehicle_visual_feedback()
+    _test_vehicle_weather_handling()
     _test_procedural_city_audio()
     _test_player_commercial_movement_and_camera()
     _test_player_full_body_locomotion_animation()
@@ -341,6 +342,20 @@ func _test_vehicle_and_police_system_hooks_exist() -> void:
     assert(vehicle_source.contains("bank_target"), "Aircraft should bank while steering.")
     assert(services_source.contains("last_known_player_position"), "Police must retain the last known player position.")
     assert(services_source.contains("search_radius"), "Police must search after losing sight of the player.")
+
+func _test_vehicle_weather_handling() -> void:
+    var vehicle_script: GDScript = load("res://scripts/vehicle.gd")
+    var vehicle: CharacterBody3D = vehicle_script.new()
+    vehicle.call("set_surface_condition", "RAIN")
+    assert(is_equal_approx(float(vehicle.call("_get_surface_grip")), 0.76), "Rain should reduce tire grip.")
+    vehicle.call("set_surface_condition", "STORM")
+    assert(is_equal_approx(float(vehicle.call("_get_surface_grip")), 0.58), "Storms should significantly reduce tire grip.")
+    vehicle.call("set_surface_condition", "CLEAR")
+    assert(is_equal_approx(float(vehicle.call("_get_surface_grip")), 1.0), "Clear weather should restore full tire grip.")
+    vehicle.call("set_surface_condition", "UNKNOWN")
+    assert(str(vehicle.get("surface_condition")) == "CLEAR", "Unknown weather states should safely fall back to clear conditions.")
+    vehicle.free()
+
 
 func _test_vehicle_visual_feedback() -> void:
     var vehicle_script: GDScript = load("res://scripts/vehicle.gd")
