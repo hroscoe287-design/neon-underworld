@@ -94,3 +94,5 @@ Each resident receives a deterministic appearance profile, occupation, temperame
 - Hotel, casino and Velvet Circuit interiors now include larger stylish adult social crowds with distinct evening-wear colors, hairstyles, VIP guests, pool loungers and nightlife visitors.
 
 - Premium nightlife arrival plazas now add dedicated valet canopies, illuminated venue signage, bollards and landscaped planters outside Afterglow Grand Hotel, House of Neon Casino and The Velvet Circuit.
+
+- Mirage Wellness & Massage is an enterable spa venue with a dedicated CITY LINK stop, reception, three massage treatment stations, therapists and paid recovery services.
