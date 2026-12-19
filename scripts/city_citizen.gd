@@ -46,7 +46,12 @@ const SKIN_TONES: Array[Color] = [
 const STYLE_NAMES: Array[String] = [
     "Streetwear", "Corporate Tech", "Neo-Retro", "Utility Worker",
     "Nightlife", "Skater", "Solar Nomad", "Chrome Minimalist",
-    "Afrofuturist", "Analog Punk", "Transit Commuter", "Bio-Urban"
+    "Afrofuturist", "Analog Punk", "Transit Commuter", "Bio-Urban",
+    "Rooftop Luxe", "Industrial Goth", "Retro Arcade", "Desert Runner",
+    "Street Medic", "Metro Professional", "Synthwave Clubber", "Eco Builder",
+    "Underground Racer", "Data Broker", "Community Organizer", "Harbor Workwear",
+    "Neo Western", "DIY Inventor", "Quiet Academic", "Security Contractor",
+    "Festival Nomad", "High-Fashion Experimental"
 ]
 const ACCENTS: Array[Color] = [
     Color(0.05, 0.82, 1.0), Color(1.0, 0.12, 0.48),
@@ -150,6 +155,8 @@ func _build_appearance() -> void:
     else:
         _add_capsule(outfit, "LongHair", Vector3(0.0, 1.77, 0.16), 0.245, 0.48, hair_color)
 
+    _build_face(outfit)
+
     # Personal style cues; small emissive details suggest wearable future tech.
     var jacket := _material(body_color.darkened(0.22))
     var strap := _material(accent_color, 0.35, true)
@@ -168,6 +175,7 @@ func _build_appearance() -> void:
         _add_box(outfit, "WristDevice", Vector3(0.42, 0.83, -0.02), Vector3(0.12, 0.1, 0.16), accent_color, 0.55, true)
     if _rng.randf() > 0.62:
         _add_box(outfit, "ShoulderPatch", Vector3(-0.34, 1.25, -0.01), Vector3(0.16, 0.13, 0.18), accent_color, 0.1, true)
+    _build_style_accessories(outfit, style_index)
 
     var collision := CollisionShape3D.new()
     var shape := CapsuleShape3D.new()
@@ -184,6 +192,47 @@ func _build_appearance() -> void:
     name_tag.modulate = Color(0.82, 0.92, 1.0)
     name_tag.outline_size = 5
     add_child(name_tag)
+
+func _build_face(parent: Node3D) -> void:
+    # Minimal readable facial features: eyes, brows and mouth, kept stylized
+    # so procedural residents remain original rather than resembling real people.
+    for side in [-1.0, 1.0]:
+        var eye := MeshInstance3D.new()
+        var eye_mesh := SphereMesh.new()
+        eye_mesh.radius = 0.035
+        eye_mesh.height = 0.07
+        eye.mesh = eye_mesh
+        eye.position = Vector3(side * 0.078, 1.77, -0.211)
+        eye.material_override = _material(Color(0.025, 0.035, 0.055))
+        parent.add_child(eye)
+        _add_box(parent, "Brow", Vector3(side * 0.078, 1.825, -0.205), Vector3(0.075, 0.018, 0.025), hair_color)
+    _add_box(parent, "Mouth", Vector3(0.0, 1.675, -0.225), Vector3(0.07, 0.018, 0.018), Color(0.22, 0.07, 0.08))
+
+func _build_style_accessories(parent: Node3D, style_index: int) -> void:
+    # Each look gets a recognizable accessory silhouette, not just a color swap.
+    match style_index:
+        0, 5, 14, 20:
+            _add_box(parent, "StreetCap", Vector3(0.0, 1.98, -0.04), Vector3(0.46, 0.09, 0.42), accent_color)
+            _add_box(parent, "CapBrim", Vector3(0.0, 1.93, -0.22), Vector3(0.48, 0.035, 0.25), hair_color)
+        1, 7, 17, 21, 27:
+            _add_box(parent, "SmartGlasses", Vector3(0.0, 1.785, -0.225), Vector3(0.38, 0.055, 0.035), accent_color, 0.55, true)
+            _add_box(parent, "GlassesBridge", Vector3(0.0, 1.785, -0.245), Vector3(0.08, 0.025, 0.025), accent_color, 0.3)
+        4, 12, 18, 28:
+            _add_capsule(parent, "HeadphonesBand", Vector3(0.0, 1.96, 0.02), 0.27, 0.08, accent_color, 0.35)
+            _add_box(parent, "LeftEarCup", Vector3(-0.245, 1.78, 0.0), Vector3(0.08, 0.2, 0.13), accent_color, 0.4, true)
+            _add_box(parent, "RightEarCup", Vector3(0.245, 1.78, 0.0), Vector3(0.08, 0.2, 0.13), accent_color, 0.4, true)
+        3, 15, 16, 23, 27:
+            _add_box(parent, "UtilityPack", Vector3(0.0, 1.0, 0.25), Vector3(0.42, 0.5, 0.22), body_color.darkened(0.25), 0.2)
+            _add_box(parent, "PackBeacon", Vector3(0.0, 1.1, 0.37), Vector3(0.12, 0.08, 0.025), accent_color, 0.2, true)
+        6, 11, 19, 22, 28:
+            _add_box(parent, "EcoTechShoulder", Vector3(0.0, 1.34, 0.0), Vector3(0.62, 0.12, 0.3), accent_color, 0.25)
+        9, 13, 24, 29:
+            _add_box(parent, "StatementCollar", Vector3(0.0, 1.42, -0.12), Vector3(0.48, 0.12, 0.16), accent_color, 0.2)
+        _:
+            if _rng.randf() > 0.45:
+                _add_box(parent, "CrossbodyStrap", Vector3(0.0, 1.02, -0.205), Vector3(0.08, 0.76, 0.035), accent_color, 0.25)
+            if _rng.randf() > 0.55:
+                _add_box(parent, "WristBand", Vector3(-0.42, 0.82, 0.0), Vector3(0.13, 0.1, 0.15), accent_color, 0.4, true)
 
 func _physics_process(delta: float) -> void:
     routine_clock += delta
