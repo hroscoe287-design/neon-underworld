@@ -12,6 +12,8 @@ var vehicle_camera: Camera3D
 var vertical_speed: float = 0.0
 var _gravity: float = 18.0
 var touch_direction: Vector2 = Vector2.ZERO
+var touch_boost: bool = false
+var touch_lift: float = 0.0
 
 func _ready() -> void:
     _build_vehicle()
@@ -110,6 +112,12 @@ func interact_with(player: CharacterBody3D) -> void:
 func set_touch_direction(direction: Vector2) -> void:
     touch_direction = direction.limit_length(1.0)
 
+func set_touch_boost(value: bool) -> void:
+    touch_boost = value
+
+func set_touch_lift(value: float) -> void:
+    touch_lift = clampf(value, -1.0, 1.0)
+
 func exit_vehicle() -> void:
     if occupant == null:
         return
@@ -142,7 +150,7 @@ func _physics_process(delta: float) -> void:
         steering -= 1.0
     if absf(touch_direction.x) > 0.1:
         steering = touch_direction.x
-    var speed := boost_speed if Input.is_key_pressed(KEY_SHIFT) else drive_speed
+    var speed := boost_speed if Input.is_key_pressed(KEY_SHIFT) or touch_boost else drive_speed
     var forward := -global_transform.basis.z
     velocity.x = forward.x * throttle * speed
     velocity.z = forward.z * throttle * speed
@@ -153,6 +161,7 @@ func _physics_process(delta: float) -> void:
             lift += 1.0
         if Input.is_key_pressed(KEY_CTRL):
             lift -= 1.0
+        lift += touch_lift
         vertical_speed = move_toward(vertical_speed, lift * 9.0, delta * 5.0)
         velocity.y = vertical_speed
     else:
