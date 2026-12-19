@@ -74,6 +74,9 @@ var transit_rides: int = 0
 var vehicle_entries: int = 0
 var citizens_helped: int = 0
 var events_attended: int = 0
+var active_contract: Dictionary = {}
+var contract_progress: int = 0
+var contract_rotation: int = 0
 var _rng := RandomNumberGenerator.new()
 
 func initialize(root: Node3D, player_node: CharacterBody3D) -> void:
@@ -535,6 +538,7 @@ func record_district_visit(district_name: String) -> void:
     _emit("DISTRICT DISCOVERED • " + district_name.to_upper() + " • " + str(discovered_districts.size()) + "/6 CITY DISTRICTS MAPPED.")
     add_experience(25)
     _advance_objective("district_visit", 1)
+    _advance_contract("district_visit")
 
 func change_faction_reputation(faction: String, amount: int) -> void:
     var old_tier := get_faction_tier(faction)
@@ -566,10 +570,48 @@ func _advance_objective(objective: String, amount: int) -> void:
     else:
         _emit("MISSION PROGRESS • " + str(mission_progress) + "/" + str(needed) + ".")
 
+func accept_side_contract() -> String:
+    if active_contract.is_empty():
+        var contracts: Array[Dictionary] = [
+            {"title": "STREET CLEAN-UP", "brief": "Defeat three hostile crew members.", "objective": "combat", "target": 3, "reward": 320},
+            {"title": "CITY LINK COURIER", "brief": "Complete a public transit journey.", "objective": "transit", "target": 1, "reward": 180},
+            {"title": "WHEELMAN DELIVERY", "brief": "Drive a vehicle at least twenty meters.", "objective": "vehicle", "target": 1, "reward": 300},
+            {"title": "COMMUNITY SUPPORT", "brief": "Help two frightened residents.", "objective": "help", "target": 2, "reward": 260},
+            {"title": "LIVE SCENE REPORTER", "brief": "Attend a live neighborhood event.", "objective": "event", "target": 1, "reward": 240},
+            {"title": "NEIGHBORHOOD SURVEY", "brief": "Discover two new districts.", "objective": "district_visit", "target": 2, "reward": 280}
+        ]
+        active_contract = contracts[contract_rotation % contracts.size()].duplicate(true)
+        contract_rotation += 1
+        contract_progress = 0
+        _emit("SIDE CONTRACT ACCEPTED • " + str(active_contract.title) + " • " + str(active_contract.brief))
+    return get_side_contract_text()
+
+func get_side_contract_text() -> String:
+    if active_contract.is_empty():
+        return "NO ACTIVE CONTRACT • VISIT A CITY CONTACT."
+    return "CONTRACT: " + str(active_contract.title) + " • " + str(active_contract.brief) + " • " + str(contract_progress) + "/" + str(active_contract.target)
+
+func _advance_contract(objective: String) -> void:
+    if active_contract.is_empty() or str(active_contract.objective) != objective:
+        return
+    contract_progress += 1
+    var target := int(active_contract.target)
+    _emit("CONTRACT PROGRESS • " + str(active_contract.title) + " • " + str(contract_progress) + "/" + str(target))
+    if contract_progress < target:
+        return
+    var title := str(active_contract.title)
+    var reward := int(active_contract.reward)
+    active_contract.clear()
+    contract_progress = 0
+    credits += reward
+    add_experience(40)
+    _emit("CONTRACT COMPLETE • " + title + " • +" + str(reward) + " CREDITS.")
+
 func record_combat_victory() -> void:
     add_experience(30)
     change_faction_reputation("Afterglow Crew", 2)
     _advance_objective("combat", 1)
+    _advance_contract("combat")
 
 func record_fixer_contact() -> void:
     _advance_objective("talk", 1)
@@ -578,23 +620,27 @@ func record_transit_use() -> void:
     transit_rides += 1
     _emit("CITY LINK JOURNEY LOGGED • " + str(transit_rides) + " TOTAL RIDE(S).")
     _advance_objective("transit", 1)
+    _advance_contract("transit")
 
 func record_vehicle_use() -> void:
     vehicle_entries += 1
     _emit("VEHICLE SESSION LOGGED • " + str(vehicle_entries) + " TOTAL SESSION(S).")
     _advance_objective("vehicle", 1)
+    _advance_contract("vehicle")
 
 func record_citizen_help() -> void:
     citizens_helped += 1
     change_faction_reputation("City Services", 2)
     _emit("CIVILIAN ASSISTED • " + str(citizens_helped) + " TOTAL RESCUE(S).")
     _advance_objective("help", 1)
+    _advance_contract("help")
 
 func record_city_event_visit() -> void:
     events_attended += 1
     change_faction_reputation("Nightlife Circuit", 2)
     _emit("NEIGHBORHOOD EVENT ATTENDED • " + str(events_attended) + " TOTAL.")
     _advance_objective("event", 1)
+    _advance_contract("event")
 
 func _complete_mission() -> void:
     var mission: Dictionary = MISSION_CHAIN[mission_index]
@@ -661,7 +707,9 @@ func get_save_data() -> Dictionary:
         "mission_index": mission_index, "mission_progress": mission_progress,
         "discovered_districts": discovered_districts.duplicate(),
         "transit_rides": transit_rides, "vehicle_entries": vehicle_entries,
-        "citizens_helped": citizens_helped, "events_attended": events_attended
+        "citizens_helped": citizens_helped, "events_attended": events_attended,
+        "active_contract": active_contract.duplicate(true),
+        "contract_progress": contract_progress, "contract_rotation": contract_rotation
     }
 
 func load_save_data(data: Dictionary) -> void:
@@ -682,6 +730,9 @@ func load_save_data(data: Dictionary) -> void:
     vehicle_entries = maxi(0, int(data.get("vehicle_entries", 0)))
     citizens_helped = maxi(0, int(data.get("citizens_helped", 0)))
     events_attended = maxi(0, int(data.get("events_attended", 0)))
+    active_contract = data.get("active_contract", {}).duplicate(true)
+    contract_progress = maxi(0, int(data.get("contract_progress", 0)))
+    contract_rotation = maxi(0, int(data.get("contract_rotation", 0)))
     discovered_districts.clear()
     for district in data.get("discovered_districts", []):
         discovered_districts.append(str(district))
