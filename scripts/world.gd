@@ -87,6 +87,7 @@ func _ready() -> void:
     _build_transit_network()
     _build_districts()
     _build_district_life_spaces()
+    _build_outer_venues()
     _build_traffic()
     _build_landmarks()
     _spawn_player()
@@ -354,15 +355,24 @@ func _make_box(parent: Node3D, position: Vector3, size: Vector3, color: Color, s
     return root
 
 func _build_city() -> void:
-    _make_box(self, Vector3(0.0, -0.5, 0.0), Vector3(220.0, 1.0, 220.0), Color(0.035, 0.045, 0.075), true)
-    _make_box(self, Vector3(0.0, 0.015, 0.0), Vector3(18.0, 0.035, 220.0), Color(0.025, 0.03, 0.045))
-    _make_box(self, Vector3(0.0, 0.02, 0.0), Vector3(220.0, 0.04, 18.0), Color(0.025, 0.03, 0.045))
+    # Expand the playable footprint to a connected 320m x 320m city grid.
+    _make_box(self, Vector3(0.0, -0.5, 0.0), Vector3(320.0, 1.0, 320.0), Color(0.035, 0.045, 0.075), true)
+    var road_color := Color(0.025, 0.03, 0.045)
+    for avenue in range(-3, 4):
+        var road_offset := 11.5 + float(avenue) * 46.0
+        _make_box(self, Vector3(road_offset, 0.015, 0.0), Vector3(7.0, 0.035, 320.0), road_color)
+        _make_box(self, Vector3(0.0, 0.02, road_offset), Vector3(320.0, 0.04, 7.0), road_color)
+        for lane_offset in [-2.4, 2.4]:
+            _make_box(self, Vector3(road_offset + lane_offset, 0.045, 0.0), Vector3(0.12, 0.025, 320.0), Color(0.95, 0.72, 0.2), false, true)
+            _make_box(self, Vector3(0.0, 0.05, road_offset + lane_offset), Vector3(320.0, 0.025, 0.12), Color(0.95, 0.72, 0.2), false, true)
+    _make_box(self, Vector3(0.0, 0.015, 0.0), Vector3(18.0, 0.035, 320.0), road_color)
+    _make_box(self, Vector3(0.0, 0.02, 0.0), Vector3(320.0, 0.04, 18.0), road_color)
     for lane_offset in [-4.0, 4.0]:
-        _make_box(self, Vector3(lane_offset, 0.045, 0.0), Vector3(0.16, 0.025, 220.0), Color(0.95, 0.72, 0.2), false, true)
-        _make_box(self, Vector3(0.0, 0.05, lane_offset), Vector3(220.0, 0.025, 0.16), Color(0.95, 0.72, 0.2), false, true)
+        _make_box(self, Vector3(lane_offset, 0.045, 0.0), Vector3(0.16, 0.025, 320.0), Color(0.95, 0.72, 0.2), false, true)
+        _make_box(self, Vector3(0.0, 0.05, lane_offset), Vector3(320.0, 0.025, 0.16), Color(0.95, 0.72, 0.2), false, true)
     var building_colors: Array[Color] = [Color(0.045, 0.07, 0.14), Color(0.09, 0.045, 0.13), Color(0.035, 0.095, 0.12), Color(0.08, 0.07, 0.12)]
-    for grid_x in range(-4, 5):
-        for grid_z in range(-4, 5):
+    for grid_x in range(-6, 7):
+        for grid_z in range(-6, 7):
             if abs(grid_x) <= 1 and abs(grid_z) <= 1:
                 continue
             var height := 9.0 + float(abs(grid_x * 13 + grid_z * 7) % 6) * 3.2
@@ -372,9 +382,13 @@ func _build_city() -> void:
             _make_box(building, Vector3(0.0, height * 0.5 + 0.12, 0.0), Vector3(12.25, 0.18, 12.25), Color(0.05, 0.8, 1.0) if (grid_x + grid_z) % 2 == 0 else Color(1.0, 0.08, 0.48), false, true)
             for floor_index in range(1, int(height / 3.0)):
                 _make_box(building, Vector3(0.0, -height * 0.5 + float(floor_index) * 3.0, 6.08), Vector3(8.5, 0.12, 0.08), Color(0.08, 0.72, 0.95), false, true)
-    for street_index in range(-4, 5):
-        _make_box(self, Vector3(float(street_index) * 23.0, 3.0, -9.5), Vector3(0.22, 6.0, 0.22), Color(0.08, 0.85, 1.0), false, true)
-        _make_box(self, Vector3(-9.5, 3.0, float(street_index) * 23.0), Vector3(0.22, 6.0, 0.22), Color(1.0, 0.12, 0.52), false, true)
+    # Add smaller wayfinding pylons along the new outer avenues.
+    for street_index in range(-6, 7):
+        var street_x := float(street_index) * 23.0
+        _make_box(self, Vector3(street_x, 3.0, -153.0), Vector3(0.22, 6.0, 0.22), Color(0.08, 0.85, 1.0), false, true)
+        _make_box(self, Vector3(street_x, 3.0, 153.0), Vector3(0.22, 6.0, 0.22), Color(0.08, 0.85, 1.0), false, true)
+        _make_box(self, Vector3(-153.0, 3.0, street_x), Vector3(0.22, 6.0, 0.22), Color(1.0, 0.12, 0.52), false, true)
+        _make_box(self, Vector3(153.0, 3.0, street_x), Vector3(0.22, 6.0, 0.22), Color(1.0, 0.12, 0.52), false, true)
 
 
 
@@ -633,6 +647,29 @@ func _update_weather_label() -> void:
     if weather_label == null or not is_instance_valid(weather_director):
         return
     weather_label.text = "WEATHER // " + str(weather_director.call("get_weather_label"))
+
+func _build_outer_venues() -> void:
+    # Six new destinations extend the city beyond the original central business district.
+    var venues: Array[Dictionary] = [
+        {"name": "PIXEL PALACE ARCADE", "location": "arcade", "position": Vector3(-120.0, 0.0, -112.0), "color": Color(0.95, 0.2, 0.72)},
+        {"name": "AFTERHOURS CLUB", "location": "nightclub", "position": Vector3(120.0, 0.0, -112.0), "color": Color(0.68, 0.25, 1.0)},
+        {"name": "TURBO WORKS GARAGE", "location": "garage", "position": Vector3(-120.0, 0.0, 112.0), "color": Color(1.0, 0.48, 0.12)},
+        {"name": "NIGHT MARKET FOOD HALL", "location": "food_hall", "position": Vector3(120.0, 0.0, 112.0), "color": Color(1.0, 0.22, 0.38)},
+        {"name": "FUTURE FORMS GALLERY", "location": "gallery", "position": Vector3(-112.0, 0.0, 0.0), "color": Color(0.12, 0.82, 1.0)},
+        {"name": "SKYLINE ROOFTOP LOUNGE", "location": "rooftop", "position": Vector3(112.0, 0.0, 0.0), "color": Color(0.2, 0.95, 0.68)}
+    ]
+    for venue in venues:
+        var point: Vector3 = venue["position"]
+        var accent: Color = venue["color"]
+        var building := _make_box(self, point + Vector3(0.0, 2.8, 0.0), Vector3(17.0, 5.6, 13.0), Color(0.035, 0.055, 0.09), true)
+        _make_box(building, Vector3(0.0, 2.92, 0.0), Vector3(17.3, 0.18, 13.3), accent, false, true)
+        _make_box(building, Vector3(0.0, -0.2, 6.58), Vector3(5.0, 2.4, 0.18), accent, false, true)
+        _make_box(building, Vector3(-5.6, -0.2, 6.58), Vector3(0.18, 2.4, 0.18), accent, false, true)
+        _make_box(building, Vector3(5.6, -0.2, 6.58), Vector3(0.18, 2.4, 0.18), accent, false, true)
+        _make_label(str(venue["name"]) + "\\nINTERACT TO ENTER", point + Vector3(0.0, 7.2, 0.0), accent)
+        var plaza := _make_box(self, point + Vector3(0.0, 0.06, 10.0), Vector3(22.0, 0.12, 7.0), Color(0.05, 0.07, 0.1), false, true)
+        for side in [-1.0, 1.0]:
+            _make_box(plaza, Vector3(side * 8.0, 0.8, 0.0), Vector3(0.7, 1.6, 0.7), accent, false, true)
 
 func _build_landmarks() -> void:
     _make_box(self, Vector3(-24.0, 2.0, -28.0), Vector3(12.0, 4.0, 9.0), Color(0.09, 0.035, 0.12), false)
@@ -1183,6 +1220,18 @@ func interact() -> void:
     for shop_index in range(shop_positions.size()):
         if player_position.distance_to(shop_positions[shop_index]) < 9.0:
             _shop(shop_index)
+            return
+    var outer_venues: Array[Dictionary] = [
+        {"name": "PIXEL PALACE ARCADE", "location": "arcade", "position": Vector3(-120.0, 0.0, -112.0)},
+        {"name": "AFTERHOURS CLUB", "location": "nightclub", "position": Vector3(120.0, 0.0, -112.0)},
+        {"name": "TURBO WORKS GARAGE", "location": "garage", "position": Vector3(-120.0, 0.0, 112.0)},
+        {"name": "NIGHT MARKET FOOD HALL", "location": "food_hall", "position": Vector3(120.0, 0.0, 112.0)},
+        {"name": "FUTURE FORMS GALLERY", "location": "gallery", "position": Vector3(-112.0, 0.0, 0.0)},
+        {"name": "SKYLINE ROOFTOP LOUNGE", "location": "rooftop", "position": Vector3(112.0, 0.0, 0.0)}
+    ]
+    for venue in outer_venues:
+        if player_position.distance_to(venue["position"]) < 10.0:
+            interior_manager.call("enter_location", str(venue["location"]))
             return
     if player_position.distance_to(safehouse_position) < 8.0:
         interior_manager.call("enter_location", "safehouse")
