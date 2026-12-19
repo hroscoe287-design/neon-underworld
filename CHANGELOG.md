@@ -167,3 +167,10 @@
 - Fixed outfit replacement to synchronously remove both the previous jacket mesh and its accent trim before creating the next look.
 - Prevented duplicate named trim nodes during rapid equipment changes in the same frame.
 - Expanded the runtime outfit test to cover repeated same-frame outfit swaps and verify exactly one trim remains.
+
+
+## 2026-12-19 — Clinic treatment economy
+
+- Converted the clinic counter from unlimited free healing to a 40-credit treatment transaction that restores up to 65 health.
+- Full-health visits do not charge the player, and insufficient funds do not change credits or health.
+- Added runtime coverage for successful treatment, unnecessary treatment prevention and insufficient-credit handling.
