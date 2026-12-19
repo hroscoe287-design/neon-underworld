@@ -19,6 +19,7 @@ var active_event_timer: float = 0.0
 var invitation_clock: float = 0.0
 var active_event: Dictionary = {}
 var player_rewarded_this_event: bool = false
+var player_presence_timer: float = 0.0
 var beacon_animation_clock: float = 0.0
 var event_beacons: Array[Node3D] = []
 
@@ -80,6 +81,7 @@ func _activate_next_event() -> void:
     event_index = (event_index + 1) % EVENTS.size()
     active_event = EVENTS[event_index]
     player_rewarded_this_event = false
+    player_presence_timer = 0.0
     event_clock = 0.0
     active_event_timer = EVENT_DURATION
     invitation_clock = 7.0
@@ -109,6 +111,10 @@ func _check_player_event_participation() -> void:
         return
     var event_position: Vector3 = active_event.position
     if player_node.global_position.distance_to(event_position) > 13.0:
+        player_presence_timer = 0.0
+        return
+    player_presence_timer += get_process_delta_time()
+    if player_presence_timer < 8.0:
         return
     player_rewarded_this_event = true
     var services := world_root.get("services") as Node
