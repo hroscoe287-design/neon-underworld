@@ -16,6 +16,7 @@ func _initialize() -> void:
     _test_city_event_rewards()
     _test_pedestrian_aware_traffic()
     _test_extended_campaign_progression()
+    _test_additional_named_residents()
     _test_ambient_pedestrian_activities()
     _test_pedestrian_social_behavior()
     _test_hip_hop_futurist_npc_style()
@@ -357,3 +358,9 @@ func _test_extended_campaign_progression() -> void:
     assert(int(save_data.get("citizens_helped", 0)) == 3, "Civilian rescue progress should be saved.")
     assert(int(save_data.get("events_attended", 0)) == 2, "Event attendance progress should be saved.")
     services.free()
+
+func _test_additional_named_residents() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("Luca Bianchi") and world_source.contains("Samira El-Amin"), "The expanded named cast should include new distinct residents.")
+    assert(world_source.contains('"Italian and Swiss"') and world_source.contains('"Egyptian"'), "Named residents should preserve distinct fictional cultural backgrounds.")
+    assert(world_source.contains('var lane_z := -70.0 + float(i / 6) * 15.0'), "The larger named cast should remain distributed within the playable city.")
