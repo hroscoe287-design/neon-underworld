@@ -127,3 +127,8 @@ Entering an interior now marks the player as sheltered from street surveillance.
 
 
 The service HUD now refreshes twice per second while the player moves between interiors and streets, showing a HIDEOUT indicator when sheltered so the pursuit tactic is visible during play.
+
+
+### Combat stamina and guard pressure
+
+Melee strikes and dodges now spend stamina from a shared reserve. Guarding continuously drains stamina and automatically breaks at zero; stamina regenerates when the player is not guarding or dodging. The HUD displays the live stamina reserve so combat decisions are readable on desktop and mobile.
