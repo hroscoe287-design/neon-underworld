@@ -256,6 +256,9 @@ func _test_npc_voice_profiles_and_dialogue() -> void:
     assert(citizen_source.contains("func _choose_speech_profile"), "Speech profiles must be assigned per resident.")
     assert(citizen_source.contains("func _voice_opening"), "NPCs need varied conversational openings.")
     assert(citizen_source.contains("func _voice_flavor"), "NPC dialogue needs distinct slang and cadence.")
+    assert(citizen_source.contains("func update_district_control(tier: String)"), "Residents must receive live neighborhood control updates.")
+    assert(citizen_source.contains("func _district_control_dialogue()"), "Residents must comment on the current neighborhood situation.")
+    assert(citizen_source.contains("district_line"), "Spoken dialogue must include local territory context.")
     assert(citizen_source.contains("speech_profile = profiles[voice_rng.randi_range"), "Voice style must be generated independently per resident.")
     assert(citizen_source.contains("return citizen_name + \": \" + _voice_flavor"), "Player conversations must use each NPC's voice profile.")
 
@@ -274,6 +277,7 @@ func _test_expanded_npc_visuals_and_crowd_capacity() -> void:
     assert(world_source.contains("AFTERGLOW TRANSIT"), "City needs transit shelters.")
     assert(world_source.contains("CITY LINK"), "City needs interactive-looking wayfinding landmarks.")
     assert(world_source.contains("func _build_rooftop_silhouette"), "City skyline needs rooftop detail.")
+    assert(world_source.contains("citizen.call(\"update_district_control\", citizen_tier)"), "The world must synchronize live territory state with residents.")
     assert(world_source.contains("var roof_position := Vector3(float(grid.x) * 23.0, height, float(grid.y) * 23.0)"), "Rooftop details must align to procedural building heights.")
 
 func _test_expanded_ambient_npc_activities() -> void:
