@@ -178,7 +178,8 @@ func _get_despawn_radius() -> float:
     return MOBILE_DESPAWN_RADIUS if OS.has_feature("mobile") else DESKTOP_DESPAWN_RADIUS
 
 func _process(delta: float) -> void:
-    if not is_instance_valid(player):
+    if not is_instance_valid(player) or not is_instance_valid(world_root):
+        pending_resident_ids.clear()
         return
     stream_clock += delta
     if stream_clock >= STREAM_INTERVAL:
