@@ -10,6 +10,8 @@ var initialized: bool = false
 var signal_clock: float = 0.0
 var horizontal_green: bool = true
 var signal_lamps: Array[MeshInstance3D] = []
+var pedestrian_scan_clock: float = 0.0
+var pedestrian_positions: Array[Vector3] = []
 const ROAD_LIMIT := 104.0
 const SIGNAL_PHASE_SECONDS := 9.0
 
@@ -133,6 +135,13 @@ func _is_vehicle_stopped_by_signal(vehicle: Node3D, direction: Vector3) -> bool:
 func _process(delta: float) -> void:
     if not initialized:
         return
+    pedestrian_scan_clock += delta
+    if pedestrian_scan_clock >= 0.28:
+        pedestrian_scan_clock = 0.0
+        pedestrian_positions.clear()
+        for pedestrian in get_tree().get_nodes_in_group("city_citizens"):
+            if is_instance_valid(pedestrian):
+                pedestrian_positions.append(pedestrian.global_position)
     signal_clock += delta
     if signal_clock >= SIGNAL_PHASE_SECONDS:
         signal_clock = fposmod(signal_clock, SIGNAL_PHASE_SECONDS)
@@ -153,8 +162,13 @@ func _process(delta: float) -> void:
             continue
         var direction: Vector3 = entry.direction
         var target_speed := float(entry.speed)
-        if not bool(entry.aircraft) and _is_vehicle_stopped_by_signal(vehicle, direction):
-            target_speed = 0.0
+        if not bool(entry.aircraft):
+            if _is_vehicle_stopped_by_signal(vehicle, direction):
+                target_speed = 0.0
+            elif _pedestrian_blocks_lane(vehicle, direction):
+                target_speed = 0.0
+            else:
+                target_speed = minf(target_speed, _vehicle_following_speed(i, vehicle, direction, target_speed))
         entry.current_speed = move_toward(float(entry.current_speed), target_speed, 16.0 * delta)
         vehicle.position += direction * float(entry.current_speed) * delta
         if direction.x > 0.0 and vehicle.position.x > ROAD_LIMIT:
@@ -165,3 +179,39 @@ func _process(delta: float) -> void:
             vehicle.position.z = -ROAD_LIMIT
         elif direction.z < 0.0 and vehicle.position.z < -ROAD_LIMIT:
             vehicle.position.z = ROAD_LIMIT
+
+func _pedestrian_blocks_lane(vehicle: Node3D, direction: Vector3) -> bool:
+    for pedestrian_position in pedestrian_positions:
+        var offset := pedestrian_position - vehicle.position
+        offset.y = 0.0
+        var forward_distance := offset.dot(direction)
+        if forward_distance < 0.0 or forward_distance > 7.5:
+            continue
+        var lateral_offset := offset - direction * forward_distance
+        if lateral_offset.length() < 2.0:
+            return true
+    return false
+
+func _vehicle_following_speed(vehicle_index: int, vehicle: Node3D, direction: Vector3, cruise_speed: float) -> float:
+    var safe_speed := cruise_speed
+    for other_index in range(traffic.size()):
+        if other_index == vehicle_index:
+            continue
+        var other_entry: Dictionary = traffic[other_index]
+        if bool(other_entry.aircraft):
+            continue
+        var other_direction: Vector3 = other_entry.direction
+        if direction.dot(other_direction) < 0.98:
+            continue
+        var other_vehicle: Node3D = other_entry.node
+        if not is_instance_valid(other_vehicle):
+            continue
+        var offset := other_vehicle.position - vehicle.position
+        offset.y = 0.0
+        var forward_distance := offset.dot(direction)
+        if forward_distance <= 0.0 or forward_distance >= 10.0:
+            continue
+        var lateral_offset := offset - direction * forward_distance
+        if lateral_offset.length() < 1.8:
+            safe_speed = minf(safe_speed, cruise_speed * clampf((forward_distance - 2.2) / 7.8, 0.0, 1.0))
+    return safe_speed
