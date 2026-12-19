@@ -2746,3 +2746,4 @@ func _test_stamina_hud_tracks_player_reserve() -> void:
     assert(world_source.contains("func _refresh_stamina_hud() -> void:"), "The stamina HUD should have a dedicated refresh function.")
     assert(world_source.contains('stamina_bar.value = current_stamina'), "The stamina bar should display the live player reserve.")
     assert(world_source.contains("stamina_hud_clock >= 0.1"), "The stamina display should refresh on a small bounded interval rather than every rendered frame.")
+    assert(world_source.contains("stamina_fill_style.bg_color ="), "The HUD should reuse its stamina fill style instead of allocating new theme styles on each refresh.")
