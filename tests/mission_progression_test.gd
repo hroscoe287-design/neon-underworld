@@ -20,6 +20,7 @@ func _initialize() -> void:
     _test_civilians_witness_player_combat()
     _test_signalized_traffic()
     _test_resident_schedule_matches_city_day()
+    _test_store_catalog_selection()
     _test_denser_ambient_traffic()
     _test_vehicle_crash_damage_and_repair()
     _test_vehicle_repair_credit_transaction()
@@ -241,3 +242,11 @@ func _test_resident_schedule_matches_city_day() -> void:
     assert(citizen_source.contains("routine_clock + schedule_offset, 1800.0"), "Resident routines should share the city's 30-minute day.")
     assert(citizen_source.contains("/ 600.0"), "Resident routines should transition through three eight-to-ten-minute day phases.")
     assert(world_source.contains("delta * 0.0035"), "The world day cycle should remain synchronized to the resident schedule.")
+
+func _test_store_catalog_selection() -> void:
+    var interior_source := FileAccess.get_file_as_string("res://scripts/interior_manager.gd")
+    assert(interior_source.contains('"tech": ["Hoverboard Core", "Jetpack Rig", "Flying Boots"'), "Tech store should expose multiple mobility upgrades.")
+    assert(interior_source.contains('"Gundam-Class Frame"'), "Tech store should offer the powered frame.")
+    assert(interior_source.contains("func _interact_with_store_counter(location: String) -> void:"), "Stores need a catalog selection interaction.")
+    assert(interior_source.contains("INTERACT AGAIN TO BUY"), "Store selection should require a clear purchase confirmation.")
+    assert(interior_source.contains('services.call("purchase", item_name)'), "Confirmed store selection should use the shared credit and inventory transaction.")
