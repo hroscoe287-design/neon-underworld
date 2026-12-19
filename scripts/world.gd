@@ -1693,11 +1693,11 @@ func interact() -> void:
             _set_status("ENTERED " + vehicle.vehicle_name + ". WASD TO MOVE • SHIFT TO BOOST • Q TO EXIT" + (" • SPACE/CTRL FOR ALTITUDE" if vehicle.is_aircraft else ""))
             return
     var player_position := player.global_position
+    if _buy_nearby_street_food():
+        return
     if _use_transit_stop():
         return
     if _offer_side_contract():
-        return
-    if _buy_nearby_street_food():
         return
     if player_position.distance_to(shop_positions[1]) < 9.0:
         for damaged_vehicle in vehicles:
