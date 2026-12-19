@@ -542,7 +542,7 @@ func _build_event_venues() -> void:
     for club in clubs:
         var point: Vector3 = club["position"]
         var accent: Color = club["accent"]
-        _make_box(self, point + Vector3(0.0, 4.0, 0.0), Vector3(25.0, 8.0, 19.0), Color(0.025, 0.035, 0.075), true)
+        _make_box(self, point + Vector3(0.0, 4.0, 0.0), Vector3(25.0, 8.0, 19.0), Color(0.025, 0.035, 0.075), false)
         _make_box(self, point + Vector3(0.0, 8.12, 0.0), Vector3(25.5, 0.18, 19.5), accent, false, true)
         _make_box(self, point + Vector3(0.0, 1.8, 9.58), Vector3(8.0, 3.6, 0.18), accent, false, true)
         _make_label(str(club["name"]) + "\nNIGHTLIFE • INTERACT TO ENTER", point + Vector3(0.0, 10.0, 0.0), accent)
@@ -555,7 +555,7 @@ func _build_event_venues() -> void:
     for venue in stadiums:
         var point: Vector3 = venue["position"]
         var accent: Color = venue["accent"]
-        _make_box(self, point + Vector3(0.0, 0.7, 0.0), Vector3(72.0, 1.4, 58.0), Color(0.035, 0.05, 0.075), true)
+        _make_box(self, point + Vector3(0.0, 0.7, 0.0), Vector3(72.0, 1.4, 58.0), Color(0.035, 0.05, 0.075), false)
         _make_box(self, point + Vector3(0.0, 0.78, 0.0), Vector3(38.0, 0.12, 27.0), Color(0.08, 0.19, 0.16), false, true)
         for side in [-1.0, 1.0]:
             for tier in range(4):
