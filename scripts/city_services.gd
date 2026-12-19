@@ -102,6 +102,9 @@ var business_contact_visits: Dictionary = {}
 var business_income_clock: float = 0.0
 var business_income_cycle: int = 0
 var business_lifetime_earnings: int = 0
+var business_customers_served: Dictionary = {}
+var business_gross_sales: Dictionary = {}
+var business_operating_costs: Dictionary = {}
 var business_upgrades: Dictionary = {}
 var business_employees: Dictionary = {}
 var district_market_clock: float = 0.0
@@ -723,8 +726,22 @@ func _update_business_income(delta: float) -> void:
     while business_income_clock >= 180.0:
         business_income_clock -= 180.0
         business_income_cycle += 1
+        var settlement_lines: Array[String] = []
+        for business_name in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
+            var net_profit := get_business_projected_income(business_name)
+            if net_profit <= 0:
+                continue
+            var customers := get_business_foot_traffic(business_name)
+            var staff := clampi(int(business_employees.get(business_name, 0)), 0, 3)
+            var payroll := staff * 20
+            var gross_sales := net_profit + payroll
+            business_customers_served[business_name] = int(business_customers_served.get(business_name, 0)) + customers
+            business_gross_sales[business_name] = int(business_gross_sales.get(business_name, 0)) + gross_sales
+            business_operating_costs[business_name] = int(business_operating_costs.get(business_name, 0)) + payroll
+            settlement_lines.append(business_name + ": " + str(customers) + " customers • SALES " + str(gross_sales) + " • PAYROLL " + str(payroll) + " • NET " + str(net_profit))
         business_lifetime_earnings += income_per_cycle
         add_credits(income_per_cycle, "OWNED BUSINESS REVENUE")
+        _emit("BUSINESS CUSTOMER SETTLEMENT • CYCLE " + str(business_income_cycle) + " • " + " | ".join(settlement_lines))
         _emit("BUSINESS PAYOUT • +" + str(income_per_cycle) + " CREDITS • CYCLE " + str(business_income_cycle) + ".")
 
 func get_business_district(business_name: String) -> String:
@@ -851,6 +868,13 @@ func get_business_payout_seconds_remaining() -> int:
         return -1
     return ceili(maxf(0.0, 180.0 - business_income_clock))
 
+func _get_business_total_metric(values: Dictionary) -> int:
+    var total := 0
+    for value in values.values():
+        total += int(value)
+    return total
+
+
 func get_business_portfolio_text() -> String:
     var owned: Array = inventory.get("property", [])
     var lines: Array[String] = ["CITY BUSINESS PORTFOLIO • PAYOUT EVERY 3 MINUTES"]
@@ -874,6 +898,7 @@ func get_business_portfolio_text() -> String:
         lines.append("NO BUSINESSES OWNED • VISIT THE TECH STORE AND BROWSE PROPERTY STOCK.")
     lines.append("TOTAL PROJECTED PAYOUT: " + str(get_business_income_rate()) + " CREDITS / CYCLE")
     lines.append("LIFETIME BUSINESS EARNINGS: " + str(business_lifetime_earnings) + " CREDITS")
+    lines.append("CUSTOMERS SERVED: " + str(_get_business_total_metric(business_customers_served)) + " • GROSS SALES: " + str(_get_business_total_metric(business_gross_sales)) + " • PAYROLL: " + str(_get_business_total_metric(business_operating_costs)))
     var seconds_remaining := get_business_payout_seconds_remaining()
     if seconds_remaining >= 0:
         lines.append("NEXT PAYOUT IN: " + str(seconds_remaining / 60) + "M " + str(seconds_remaining % 60) + "S")
@@ -1371,6 +1396,9 @@ func get_save_data() -> Dictionary:
         "business_income_clock": business_income_clock,
         "business_income_cycle": business_income_cycle,
         "business_lifetime_earnings": business_lifetime_earnings,
+        "business_customers_served": business_customers_served.duplicate(true),
+        "business_gross_sales": business_gross_sales.duplicate(true),
+        "business_operating_costs": business_operating_costs.duplicate(true),
         "district_market_clock": district_market_clock,
         "district_market_cycle": district_market_cycle,
         "district_market_demand": district_market_demand.duplicate(true),
@@ -1405,6 +1433,9 @@ func load_save_data(data: Dictionary) -> void:
     business_income_clock = clampf(float(data.get("business_income_clock", 0.0)), 0.0, 179.999)
     business_income_cycle = maxi(0, int(data.get("business_income_cycle", 0)))
     business_lifetime_earnings = maxi(0, int(data.get("business_lifetime_earnings", 0)))
+    business_customers_served = data.get("business_customers_served", {}).duplicate(true)
+    business_gross_sales = data.get("business_gross_sales", {}).duplicate(true)
+    business_operating_costs = data.get("business_operating_costs", {}).duplicate(true)
     district_market_clock = clampf(float(data.get("district_market_clock", 0.0)), 0.0, 59.999)
     district_market_cycle = maxi(0, int(data.get("district_market_cycle", 0)))
     var saved_market_demand: Dictionary = data.get("district_market_demand", {})
