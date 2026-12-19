@@ -333,3 +333,10 @@
 - Android patrol squads now widen their surrounding positions as wanted heat rises, covering more escape lanes at higher levels.
 - Kept robotic K9 units on direct tracking behavior while human-sized patrol units use the expanding containment ring.
 - Added regression checks for the wanted-level radius formula and its use by patrol positioning.
+
+
+## 2026-12-19 — Distinct robotic K9 pursuit pressure
+
+- Robotic K9 units now close faster, strike from a slightly longer range and use a shorter attack interval than android patrol officers.
+- K9 hits have their own combat source label and a higher wanted-level-scaled damage profile; blocking and dodge protections still apply.
+- Added regression checks for K9 strike reach, damage scaling and combat attribution.
