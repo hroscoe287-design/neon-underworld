@@ -68,3 +68,5 @@ Each resident receives a deterministic appearance profile, occupation, temperame
 - Live city events now require sustained on-site participation before awarding credits and campaign progress.
 
 - Every third attended public event now awards a 150-credit and 35-XP community milestone bonus.
+
+- Safehouse management terminals let owners upgrade businesses (up to three levels) and recruit up to three employees per location; upgrades raise revenue while employees add revenue and recurring payroll.
