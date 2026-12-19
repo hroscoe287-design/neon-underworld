@@ -121,6 +121,7 @@ func _check_player_event_participation(delta: float) -> void:
     var services := world_root.get("services") as Node
     if is_instance_valid(services):
         services.call("add_credits", 75, "CITY EVENT PARTICIPATION")
+        services.call("add_experience", 20)
         services.call("record_city_event_visit")
     event_changed.emit("EVENT PARTICIPATION REWARDED • +75 CREDITS • " + str(active_event.name))
 
