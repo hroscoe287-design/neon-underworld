@@ -134,3 +134,11 @@
 - Added an independently animated head pivot so pedestrians make subtle idle look-arounds rather than holding a fixed stare.
 - Head scanning is reduced while residents chat or use a phone and becomes more pronounced in tense neighborhoods.
 - Added regression checks for the new animation hook.
+
+
+## 2026-12-19 — Commercial presentation and campaign expansion
+
+- Added visible rotating road wheels and dynamic brake lamps to ambient traffic; rear lights brighten as vehicles slow for signals or pedestrians.
+- Expanded reusable interiors with location-specific storefront racks and garments, technology terminals, clinic beds and monitors, black-market supply crates, and dojo training mats.
+- Added six further main-story chapters using the existing tested progression objectives, extending the campaign beyond the original 17 missions.
+- Added regression checks for traffic presentation, interior dressing, and the new campaign chapters.
