@@ -283,3 +283,10 @@
 - Night markets, clubs, entertainment zones and nightlife districts now bias idle residents toward dancing, listening to music, filming clips, eating and socializing.
 - Social interactions are more likely in those districts, while ordinary districts retain their existing activity mix.
 - Added regression checks for nightlife district recognition.
+
+
+## 2026-12-19 — Friends react to danger together
+
+- Nearby residents with established friendship bonds now react when a friend is threatened, moving away from the danger and remembering the incident.
+- The response is limited by friendship and proximity; it does not spread indiscriminately to unrelated bystanders.
+- Added regression coverage for friend and stranger behavior.
