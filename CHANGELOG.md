@@ -452,3 +452,5 @@
 - Added Mirage Wellness & Massage, a new neon spa with a dedicated interior, reception, three massage tables, ambient guests and a 60-credit treatment that restores up to 35 health and grants 10 XP.
 
 - Added Afterglow Residence (living room, kitchen, dining area and bedroom), Redline Safe Den (gang hideout and sealed fictional contraband props), and Afterglow Correctional (booking desk, guard station and three secure cells), each with a dedicated interior, exterior and CITY LINK stop.
+
+- Added Eclipse House, a 21+ adult hospitality venue with dedicated exterior/interior, reception, lounge, private suites, adult NPC staff and guests, and CITY LINK access.
