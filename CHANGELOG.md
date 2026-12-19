@@ -205,3 +205,11 @@
 - Staff remain near their service stations while customers and visitors make small ambient movements around their assigned area.
 - Added subtle alternating limb motion, head scanning and breathing-like body movement.
 - Extended the runtime test to verify limb geometry and customer movement configuration.
+
+
+## 2026-12-19 — Meetable business contacts
+
+- Moved each business's staff contact to a dedicated side position so the player can approach them separately from the service counter.
+- Added first-meeting dialogue and one-time contact rewards: 30 credits and 20 experience per business.
+- Contact introductions advance the campaign's talk objective; repeat visits provide a short return greeting without repeat rewards.
+- Added runtime tests for first-meeting rewards, repeat-visit protection and independent contact tracking.
