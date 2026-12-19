@@ -1,6 +1,7 @@
 extends SceneTree
 
 func _initialize() -> void:
+    _test_residence_drug_house_and_jail()
     _test_mirage_wellness_spa()
     _test_nightlife_valet_arrival_plazas()
     _test_hospitality_venue_social_crowds()
@@ -1709,3 +1710,13 @@ func _test_mirage_wellness_spa() -> void:
     assert(interior_source.contains('"massage_spa": Vector3(1066.0, 0.0, 420.0)'), "Mirage Wellness needs a dedicated interior.")
     assert(interior_source.contains("MassageTable_") and interior_source.contains("MASSAGE THERAPIST"), "The spa needs treatment rooms and staff.")
     assert(interior_source.contains("MIRAGE SPA MASSAGE TREATMENT") and interior_source.contains("MIRAGE SPA TREATMENT COMPLETE"), "Massage treatments must charge credits and restore health.")
+
+func _test_residence_drug_house_and_jail() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    var interior_source := FileAccess.get_file_as_string("res://scripts/interior_manager.gd")
+    assert(world_source.contains("func _build_residential_and_civic_exteriors()"), "Residential and civic exteriors must be built.")
+    assert(world_source.contains('"location": "residence"') and world_source.contains('"location": "drug_house"') and world_source.contains('"location": "jail"'), "All three locations must be enterable.")
+    assert(world_source.contains('"name": "RESIDENTIAL BLOCK"') and world_source.contains('"name": "REDLINE SAFE DEN"') and world_source.contains('"name": "CORRECTIONAL FACILITY"'), "All three destinations need transit stops.")
+    assert(interior_source.contains('"residence": Vector3(1100.0, 0.0, 420.0)') and interior_source.contains("BedroomBed"), "The residence needs a dedicated furnished interior.")
+    assert(interior_source.contains("StashHouseWorkTable") and interior_source.contains("SealedContrabandCrate_"), "The gang hideout needs fictional contraband set dressing.")
+    assert(interior_source.contains("CellBar_") and interior_source.contains("BookingDesk") and interior_source.contains("CORRECTIONS OFFICER"), "The jail needs booking and secure cells.")
