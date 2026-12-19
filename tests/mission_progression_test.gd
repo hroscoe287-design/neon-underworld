@@ -230,6 +230,8 @@ func _test_signalized_traffic() -> void:
     assert(traffic_source.contains("const SIGNAL_PHASE_SECONDS := 9.0"), "Traffic signals need timed phases.")
     assert(traffic_source.contains("func _build_traffic_signals() -> void:"), "The city needs visible traffic signals.")
     assert(traffic_source.contains("func _is_vehicle_stopped_by_signal"), "Road traffic should obey signal phases.")
+    assert(traffic_source.contains("if not horizontal_green:\n        return false"), "Vertical traffic should move freely on its green phase.")
+    assert(traffic_source.contains("vehicle.position.z < -7.0 and vehicle.position.z > -18.0"), "Vertical traffic should only stop near the intersection.")
     assert(traffic_source.contains("entry.current_speed = move_toward"), "Vehicles should brake and accelerate smoothly at red lights.")
     assert(traffic_source.contains("bool(entry.aircraft)"), "Aircraft should remain independent of road signals.")
 
