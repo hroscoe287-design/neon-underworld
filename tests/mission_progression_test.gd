@@ -72,6 +72,7 @@ func _initialize() -> void:
     _test_signalized_traffic()
     _test_resident_schedule_matches_city_day()
     _test_store_catalog_selection()
+    _test_store_quote_affordability_and_discount()
     _test_witness_police_reporting()
     _test_denser_ambient_traffic()
     _test_vehicle_crash_damage_and_repair()
@@ -704,6 +705,25 @@ func _test_store_catalog_selection() -> void:
     selections = manager.get("shop_selection_index")
     assert(int(selections.get("black_market", 0)) == 3, "An owned black-market item must advance to the next selection instead of trapping the player.")
     manager.free()
+    services.free()
+
+func _test_store_quote_affordability_and_discount() -> void:
+    var service_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = service_script.new()
+    services.set("credits", 0)
+    var unaffordable: Dictionary = services.call("get_shop_item", "Neon Runner Outfit")
+    assert(not bool(unaffordable.get("affordable", true)), "Store quotes should identify items the player cannot afford.")
+    assert(not bool(unaffordable.get("can_purchase", true)), "Unaffordable items should not be marked purchasable.")
+    assert(str(unaffordable.get("purchase_status", "")).begins_with("NEED "), "The quote should show the remaining credit shortfall.")
+    services.set("credits", 5000)
+    services.set("faction_reputation", {"Nightlife Circuit": 25})
+    var discounted: Dictionary = services.call("get_shop_item", "Neon Runner Outfit")
+    assert(int(discounted.get("discount_percent", 0)) == 10, "Nightlife Circuit reputation should expose the clothing discount before purchase.")
+    assert(bool(discounted.get("can_purchase", false)), "A funded player should be able to purchase an unowned item.")
+    services.set("inventory", {"clothing": ["Neon Runner Outfit"]})
+    var owned: Dictionary = services.call("get_shop_item", "Neon Runner Outfit")
+    assert(bool(owned.get("owned", false)), "Store quotes should recognize owned inventory.")
+    assert(not bool(owned.get("can_purchase", true)), "Owned items should not be offered as purchasable.")
     services.free()
 
 func _test_witness_police_reporting() -> void:
