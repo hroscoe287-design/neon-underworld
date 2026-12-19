@@ -6,7 +6,13 @@ class_name DriveableVehicle
 @export var drive_speed: float = 22.0
 @export var boost_speed: float = 34.0
 @export var turn_rate: float = 1.8
+@export var acceleration: float = 16.0
+@export var braking_force: float = 28.0
+@export var rolling_drag: float = 5.5
+@export var steering_speed_floor: float = 0.18
+@export var aircraft_lift_response: float = 7.0
 
+var current_speed: float = 0.0
 var occupant: CharacterBody3D
 var vehicle_camera: Camera3D
 var vertical_speed: float = 0.0
@@ -136,13 +142,15 @@ func exit_vehicle() -> void:
 func _physics_process(delta: float) -> void:
     if occupant == null:
         return
+
     var throttle := 0.0
     if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
         throttle += 1.0
     if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
-        throttle -= 0.65
+        throttle -= 1.0
     if absf(touch_direction.y) > 0.1:
         throttle = -touch_direction.y
+
     var steering := 0.0
     if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
         steering += 1.0
@@ -150,23 +158,57 @@ func _physics_process(delta: float) -> void:
         steering -= 1.0
     if absf(touch_direction.x) > 0.1:
         steering = touch_direction.x
-    var speed := boost_speed if Input.is_key_pressed(KEY_SHIFT) or touch_boost else drive_speed
+
+    var boosting := Input.is_key_pressed(KEY_SHIFT) or touch_boost
+    var target_speed := boost_speed if boosting else drive_speed
+    var max_reverse := drive_speed * 0.32
+    var desired_speed := throttle * (target_speed if throttle >= 0.0 else max_reverse)
+    var response := acceleration
+    if is_aircraft:
+        response *= 0.72
+    if absf(throttle) > 0.05:
+        current_speed = move_toward(current_speed, desired_speed, response * delta)
+    else:
+        current_speed = move_toward(current_speed, 0.0, rolling_drag * delta)
+
+    if not is_aircraft and throttle < -0.05 and current_speed > 0.0:
+        current_speed = move_toward(current_speed, 0.0, braking_force * delta)
+
+    var speed_ratio := clampf(absf(current_speed) / maxf(target_speed, 1.0), 0.0, 1.0)
     var forward := -global_transform.basis.z
-    velocity.x = forward.x * throttle * speed
-    velocity.z = forward.z * throttle * speed
-    rotation.y += steering * turn_rate * delta * clampf(absf(throttle) + 0.2, 0.2, 1.0)
+    var horizontal_velocity := Vector3(velocity.x, 0.0, velocity.z)
+    var desired_velocity := forward * current_speed
+    var grip := 1.0 if is_aircraft else 4.5
+    horizontal_velocity = horizontal_velocity.lerp(desired_velocity, clampf(grip * delta, 0.0, 1.0))
+    velocity.x = horizontal_velocity.x
+    velocity.z = horizontal_velocity.z
+
+    var steering_authority := lerpf(steering_speed_floor, 1.0, speed_ratio)
+    if is_aircraft:
+        steering_authority = lerpf(0.45, 1.0, speed_ratio)
+    rotation.y += steering * turn_rate * steering_authority * delta * (1.0 if current_speed >= 0.0 else -1.0)
+
     if is_aircraft:
         var lift := 0.0
         if Input.is_key_pressed(KEY_SPACE):
             lift += 1.0
         if Input.is_key_pressed(KEY_CTRL):
             lift -= 1.0
-        lift += touch_lift
-        vertical_speed = move_toward(vertical_speed, lift * 9.0, delta * 5.0)
+        lift = clampf(lift + touch_lift, -1.0, 1.0)
+        var lift_target := lift * 10.0
+        vertical_speed = move_toward(vertical_speed, lift_target, delta * aircraft_lift_response)
         velocity.y = vertical_speed
+        var bank_target := -steering * 0.28 * speed_ratio
+        rotation.z = lerpf(rotation.z, bank_target, clampf(delta * 2.8, 0.0, 1.0))
+        var pitch_target := -throttle * 0.12 * speed_ratio
+        rotation.x = lerpf(rotation.x, pitch_target, clampf(delta * 2.0, 0.0, 1.0))
     else:
+        rotation.z = lerpf(rotation.z, 0.0, clampf(delta * 5.0, 0.0, 1.0))
         if not is_on_floor():
             velocity.y -= _gravity * delta
         else:
             velocity.y = -0.5
+
     move_and_slide()
+    if not is_aircraft and is_on_wall():
+        current_speed *= 0.72
