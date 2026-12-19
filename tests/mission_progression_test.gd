@@ -54,6 +54,7 @@ func _initialize() -> void:
     _test_civilian_witnesses_remember_player_violence()
     _test_civilian_relationship_status_and_dialogue()
     _test_resident_friendship_bonds()
+    _test_friend_group_event_gathering()
     _test_signalized_traffic()
     _test_resident_schedule_matches_city_day()
     _test_store_catalog_selection()
@@ -410,6 +411,25 @@ func _test_resident_friendship_bonds() -> void:
     first.call("record_social_interaction", second)
     first.call("record_social_interaction", second)
     assert(str(first.call("get_social_status", "Mika Test")) == "CLOSE FRIEND", "Sustained social contact should build a close friendship.")
+    first.free()
+    second.free()
+
+
+func _test_friend_group_event_gathering() -> void:
+    var citizen_script: GDScript = load("res://scripts/city_citizen.gd")
+    var first: CharacterBody3D = citizen_script.new()
+    var second: CharacterBody3D = citizen_script.new()
+    first.set("citizen_name", "Event Friend A")
+    second.set("citizen_name", "Event Friend B")
+    first.position = Vector3(4.0, 0.0, 4.0)
+    second.position = Vector3(5.0, 0.0, 4.0)
+    first.set_meta("attending_city_event", "Night Market")
+    second.set_meta("attending_city_event", "Night Market")
+    first.set("social_bonds", {"Event Friend B": 0.4})
+    var gathering: Vector3 = first.call("_get_friend_gathering_position", Vector3.ZERO, "Night Market")
+    assert(gathering.distance_to(second.position) < 2.1, "Friends attending the same event should gather near one another.")
+    var unrelated: Vector3 = first.call("_get_friend_gathering_position", Vector3.ZERO, "Rooftop Concert")
+    assert(unrelated == Vector3.ZERO, "Residents should not follow friends to a different event.")
     first.free()
     second.free()
 
