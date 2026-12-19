@@ -77,8 +77,27 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
     _update_enemies(delta)
+    _update_vehicle_trips()
     _update_civilian_threats(delta)
     _update_district_discovery(delta)
+
+func _update_vehicle_trips() -> void:
+    if not is_instance_valid(player) or not is_instance_valid(services):
+        return
+    for vehicle in vehicles:
+        if not is_instance_valid(vehicle) or vehicle.occupant != player:
+            continue
+        if not vehicle.has_meta("trip_start_position"):
+            vehicle.set_meta("trip_start_position", vehicle.global_position)
+            vehicle.set_meta("trip_recorded", false)
+        if bool(vehicle.get_meta("trip_recorded", false)):
+            continue
+        var trip_start: Vector3 = vehicle.get_meta("trip_start_position")
+        var distance_travelled := vehicle.global_position.distance_to(trip_start)
+        if distance_travelled >= 20.0:
+            vehicle.set_meta("trip_recorded", true)
+            services.call("record_vehicle_use")
+            _set_status("DRIVE MILESTONE COMPLETE • 20 METERS TRAVELED.")
 
 func _update_civilian_threats(delta: float) -> void:
     civilian_threat_scan_clock += delta
@@ -739,8 +758,9 @@ func interact() -> void:
             return
         if player.global_position.distance_to(vehicle.global_position) < 5.0:
             vehicle.interact_with(player)
-            if vehicle.occupant == player and is_instance_valid(services):
-                services.call("record_vehicle_use")
+            if vehicle.occupant == player:
+                vehicle.set_meta("trip_start_position", vehicle.global_position)
+                vehicle.set_meta("trip_recorded", false)
             _set_status("ENTERED " + vehicle.vehicle_name + ". WASD TO MOVE • SHIFT TO BOOST • Q TO EXIT" + (" • SPACE/CTRL FOR ALTITUDE" if vehicle.is_aircraft else ""))
             return
     var player_position := player.global_position
