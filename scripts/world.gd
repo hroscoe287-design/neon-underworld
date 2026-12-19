@@ -269,6 +269,19 @@ func _update_vehicle_trips() -> void:
         if not vehicle.has_meta("trip_start_position"):
             vehicle.set_meta("trip_start_position", vehicle.global_position)
             vehicle.set_meta("trip_recorded", false)
+        var charter_type := str(vehicle.get_meta("marina_charter_type", ""))
+        if not charter_type.is_empty():
+            var charter_start: Vector3 = vehicle.get_meta("marina_charter_start", vehicle.global_position)
+            var charter_distance := vehicle.global_position.distance_to(charter_start)
+            var charter_complete := charter_distance >= 85.0
+            if charter_type == "submersible_tour":
+                charter_complete = charter_complete and bool(vehicle.get("is_submerged"))
+            if charter_complete:
+                vehicle.remove_meta("marina_charter_type")
+                vehicle.remove_meta("marina_charter_start")
+                services.call("add_credits", 450 if charter_type == "yacht_charter" else 650, "FLOODLINE MARINA CHARTER PAYOUT")
+                services.call("add_experience", 45 if charter_type == "yacht_charter" else 65)
+                _set_status("MARINA CHARTER COMPLETE • " + ("HARBOR YACHT RUN" if charter_type == "yacht_charter" else "SUBMERSIBLE DIVE") + " • BONUS PAID.")
         if bool(vehicle.get_meta("trip_recorded", false)):
             continue
         var trip_start: Vector3 = vehicle.get_meta("trip_start_position")
@@ -2213,17 +2226,20 @@ func _purchase_owned_business_counter(position: Vector3) -> bool:
         return true
     var service_id := str(business_counter_selection.get(business_name, catalog[0]["id"]))
     var target_vehicle: Node3D = null
-    if business_name == "Floodline Marina" and service_id == "dock_service":
-        var nearest_distance := 14.0
+    if business_name == "Floodline Marina" and service_id in ["dock_service", "yacht_charter", "submersible_tour"]:
+        var nearest_distance := 18.0 if service_id == "dock_service" else 32.0
         for candidate in vehicles:
             if not is_instance_valid(candidate):
                 continue
             var distance := position.distance_to(candidate.global_position)
-            if distance < nearest_distance:
+            if distance < nearest_distance and (service_id == "dock_service" or bool(candidate.get("is_watercraft"))):
                 nearest_distance = distance
                 target_vehicle = candidate
         if target_vehicle == null:
-            _set_status("FLOODLINE MARINA • DOCK SERVICE REQUIRES YOUR VEHICLE WITHIN 14 METERS.")
+            _set_status("FLOODLINE MARINA • " + ("BRING YOUR VEHICLE WITHIN 18 METERS." if service_id == "dock_service" else "BRING YOUR AQUA-GHOST WATERCRAFT WITHIN 32 METERS."))
+            return true
+        if service_id == "submersible_tour" and not bool(target_vehicle.get("is_submerged")):
+            _set_status("FLOODLINE MARINA • SUBMERGE YOUR AQUA-GHOST BEFORE BOOKING THE DIVE TOUR.")
             return true
     var purchased := bool(services.call("purchase_business_counter_service", business_name, service_id))
     if not purchased:
@@ -2251,9 +2267,13 @@ func _purchase_owned_business_counter(position: Vector3) -> bool:
             target_vehicle.call("repair_vehicle")
             _set_status("FLOODLINE MARINA • " + str(target_vehicle.get("vehicle_name")) + " FULLY REPAIRED.")
         "yacht_charter":
-            _set_status("FLOODLINE MARINA • YACHT CHARTER CONFIRMED • YOUR HARBOR TRIP IS LOGGED.")
+            target_vehicle.set_meta("marina_charter_type", "yacht_charter")
+            target_vehicle.set_meta("marina_charter_start", target_vehicle.global_position)
+            _set_status("FLOODLINE MARINA • YACHT CHARTER ACTIVE • TRAVEL 85 METERS FOR YOUR 450-CREDIT PAYOUT.")
         "submersible_tour":
-            _set_status("FLOODLINE MARINA • SUBMERSIBLE TOUR CONFIRMED • DIVE ROUTE RESERVED.")
+            target_vehicle.set_meta("marina_charter_type", "submersible_tour")
+            target_vehicle.set_meta("marina_charter_start", target_vehicle.global_position)
+            _set_status("FLOODLINE MARINA • SUBMERSIBLE TOUR ACTIVE • COMPLETE AN 85-METER SUBMERGED DIVE FOR 650 CREDITS.")
     return true
 
 
