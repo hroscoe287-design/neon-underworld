@@ -138,8 +138,11 @@ func _process_autonomous_service(delta: float) -> void:
     if not is_instance_valid(tram) or stops.size() < 2:
         return
     if idle_dwell_timer > 0.0:
+        var remaining_delta := delta - idle_dwell_timer
         idle_dwell_timer = maxf(0.0, idle_dwell_timer - delta)
-        return
+        if remaining_delta <= 0.0:
+            return
+        delta = remaining_delta
     var segment_distance := _idle_from_position.distance_to(_idle_to_position)
     idle_route_progress = minf(1.0, idle_route_progress + CRUISE_SPEED * delta / maxf(segment_distance, 1.0))
     tram.global_position = _idle_from_position.lerp(_idle_to_position, idle_route_progress) + Vector3(0.0, 0.15, 0.0)
