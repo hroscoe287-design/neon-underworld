@@ -1035,9 +1035,9 @@ func speak_to_player() -> String:
     var hobby_line := "Off the clock, I'm into " + interest.to_lower() + ". "
     var district_line := _district_control_dialogue()
     if temperament == "Hot-headed" and relationship < 0.2:
-        return citizen_name + ": What do you want? Don't waste my time."
+        return citizen_name + ": What do you want? Don't waste my time." + _district_control_dialogue()
     if temperament == "Nervous":
-        return citizen_name + ": " + greeting + "Things feel tense lately. " + _recent_memory_summary()
+        return citizen_name + ": " + greeting + "Things feel tense lately. " + _district_control_dialogue() + _recent_memory_summary()
     return citizen_name + ": " + _voice_flavor(greeting + line + job_line + district_line + hobby_line) + _recent_memory_summary()
 
 func react_to_player_action(action: String) -> void:
