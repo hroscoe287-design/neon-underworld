@@ -38,3 +38,11 @@
 - Added optional moustaches, goatees and sideburns, plus varied ears and facial proportions.
 - Added ten mix-and-match clothing silhouettes including hoodies, long coats, vests, shirts and ties, utility rigs, ponchos, aprons, armor panels and layered jackets.
 - Kept face and clothing generation tied to each resident's identity seed so streamed residents retain their appearance.
+
+
+## 2026-12-19 — Dynamic city weather
+
+- Added a rotating clear/rain/storm/industrial-haze weather director connected to the live city environment.
+- Added a single GPU rain emitter that follows the player and scales its particle budget for mobile.
+- Added storm lightning flashes and weather-driven fog/light color changes.
+- Added automated source-level coverage for weather states, effects, mobile scaling and world integration.
