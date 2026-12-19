@@ -38,6 +38,9 @@ var city_key_light: DirectionalLight3D
 var city_clock: float = 0.0
 var transit_stops: Array[Dictionary] = []
 var city_event_director: Node
+var district_control_labels: Array[Label3D] = []
+var district_control_names: Array[String] = []
+var territory_sign_refresh_clock: float = 0.0
 
 func _process(delta: float) -> void:
     witness_report_cooldown = maxf(0.0, witness_report_cooldown - delta)
@@ -56,6 +59,10 @@ func _process(delta: float) -> void:
     if is_instance_valid(city_key_light):
         city_key_light.light_energy = 0.08 + daylight * 0.9 + twilight * 0.12
         city_key_light.rotation_degrees = Vector3(-90.0 - sin(city_clock) * 68.0, -25.0, 0.0)
+    territory_sign_refresh_clock += delta
+    if territory_sign_refresh_clock >= 2.0:
+        territory_sign_refresh_clock = 0.0
+        _update_district_control_signs()
 
 func _ready() -> void:
     _setup_environment()
@@ -374,6 +381,41 @@ func _build_districts() -> void:
         _make_box(self, district_position + Vector3(2.0, 2.4, 0.0), Vector3(0.32, 4.8, 0.32), district_color, false, true)
         _make_box(self, district_position + Vector3(0.0, 4.7, 0.0), Vector3(4.3, 0.28, 0.32), district_color, false, true)
         _make_label(str(district["name"]), district_position + Vector3(0.0, 5.8, 0.0), district_color)
+        var control_label := Label3D.new()
+        control_label.name = "TerritoryStatus_" + str(district["name"]).replace(" ", "")
+        control_label.text = "CONTESTED • 0%"
+        control_label.position = district_position + Vector3(0.0, 4.45, 0.0)
+        control_label.font_size = 15
+        control_label.outline_size = 5
+        control_label.modulate = Color(1.0, 0.72, 0.24)
+        add_child(control_label)
+        district_control_labels.append(control_label)
+        district_control_names.append({
+            "NEON MARKET": "Neon Market", "GLASSLINE FINANCIAL": "Glassline Financial",
+            "FOUNDRY ROW": "Foundry Row", "HARBOR CIRCUIT": "Harbor Circuit",
+            "OLD QUARTER": "Old Quarter", "SKYGARDEN HEIGHTS": "Skygarden Heights"
+        }.get(str(district["name"]), str(district["name"])))
+
+func _update_district_control_signs() -> void:
+    if not is_instance_valid(services):
+        return
+    var influence: Dictionary = services.get("district_influence")
+    for i in range(mini(district_control_labels.size(), district_control_names.size())):
+        var label := district_control_labels[i]
+        if not is_instance_valid(label):
+            continue
+        var district_name := district_control_names[i]
+        var score := int(influence.get(district_name, 0))
+        var tier := str(services.call("get_district_control_tier", district_name))
+        label.text = tier + " • " + str(score) + "%"
+        if tier == "SECURED" or tier == "PLAYER CONTROL":
+            label.modulate = Color(0.2, 1.0, 0.58)
+        elif tier == "GANG-DOMINATED":
+            label.modulate = Color(1.0, 0.18, 0.2)
+        elif tier == "COMMUNITY-BACKED":
+            label.modulate = Color(0.2, 0.86, 1.0)
+        else:
+            label.modulate = Color(1.0, 0.72, 0.24)
 
 func _build_city_events() -> void:
     city_event_director = Node.new()
