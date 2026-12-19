@@ -296,3 +296,10 @@
 
 - Separated a resident's direct flee response from friend-alert propagation so a single incident cannot recursively cascade through an entire friendship network.
 - Strengthened the runtime regression test to place residents in a live scene tree and verify a bonded friend flees while an unrelated stranger does not.
+
+
+## 2026-12-19 — Coordinated street-crew attack cadence
+
+- Added a shared attack cadence so nearby gang members stagger their attack wind-ups instead of all striking on the same frame.
+- Preserved each enemy's individual cooldown and visible wind-up telegraph while creating clearer dodge and block windows.
+- Added regression coverage for the shared cadence gate and its bounded stagger interval.
