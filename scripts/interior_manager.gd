@@ -53,7 +53,10 @@ func initialize(root: Node3D, player_node: CharacterBody3D, services_node: Node)
         "residence": Vector3(1100.0, 0.0, 420.0),
         "drug_house": Vector3(1134.0, 0.0, 420.0),
         "jail": Vector3(1168.0, 0.0, 420.0),
-        "eclipse_house": Vector3(1202.0, 0.0, 420.0)
+        "eclipse_house": Vector3(1202.0, 0.0, 420.0),
+        "azure_estate": Vector3(1236.0, 0.0, 420.0),
+        "palm_mansion": Vector3(1270.0, 0.0, 420.0),
+        "pearl_palace": Vector3(1304.0, 0.0, 420.0)
     }
 
 func is_inside() -> bool:
@@ -211,7 +214,17 @@ func _build_room(location: String) -> void:
         "eclipse_house":
             accent = Color(0.95, 0.12, 0.34)
             title = "ECLIPSE HOUSE • ADULT HOSPITALITY • 21+"
-    var is_large_event_room := location in ["megadome", "festival_park", "velvet_circuit", "grand_hotel", "jail"]
+        "azure_estate":
+            accent = Color(0.12, 0.82, 1.0)
+            title = "AZURE CROWN ESTATE • SKYLINE WATERFRONT MANSION"
+        "palm_mansion":
+            accent = Color(1.0, 0.68, 0.28)
+            title = "PALM REGALIA • PRIVATE ISLAND MANSION"
+        "pearl_palace":
+            accent = Color(0.34, 0.92, 0.82)
+            title = "NEPTUNE PEARL PALACE • OCEANFRONT RESIDENCE"
+    var is_waterfront_mansion := location in ["azure_estate", "palm_mansion", "pearl_palace"]
+    var is_large_event_room := location in ["megadome", "festival_park", "velvet_circuit", "grand_hotel", "jail"] or is_waterfront_mansion
     var room_width := 48.0 if location == "jail" else 82.0 if is_large_event_room else 22.0
     var room_depth := 32.0 if location == "jail" else 62.0 if is_large_event_room else 18.0
     var wall_height := 8.0 if location == "jail" else 12.0 if is_large_event_room else 4.0
@@ -464,6 +477,16 @@ func _build_location_dressing(room: Node3D, location: String, accent: Color) -> 
     _box(room, "RearWallDisplay", Vector3(0.0, 2.25, -8.68), Vector3(7.0, 0.72, 0.08), accent.darkened(0.25), false, true)
     _box(room, "WelcomeMat", Vector3(0.0, 0.025, 5.4), Vector3(5.0, 0.05, 2.2), accent.darkened(0.55), false, true)
     match location:
+        "azure_estate", "palm_mansion", "pearl_palace":
+            _box(room, "MansionGrandStaircase", Vector3(0.0, 1.1, 2.0), Vector3(12.0, 2.2, 4.0), accent, true)
+            _box(room, "MansionLivingSofa", Vector3(-19.0, 0.65, 4.0), Vector3(12.0, 1.3, 3.0), Color(0.18, 0.22, 0.3), false)
+            _box(room, "MansionGlassCoffeeTable", Vector3(-19.0, 0.9, 0.0), Vector3(8.0, 0.25, 2.0), Color(0.12, 0.42, 0.55), false, true)
+            _box(room, "MansionDiningTable", Vector3(18.0, 1.0, 3.0), Vector3(12.0, 0.3, 4.0), Color(0.28, 0.2, 0.16), false)
+            _box(room, "MansionKitchenIsland", Vector3(18.0, 0.7, -8.0), Vector3(10.0, 1.4, 3.0), Color(0.16, 0.22, 0.28), false)
+            _box(room, "MansionBedroomBed", Vector3(-22.0, 0.5, -18.0), Vector3(10.0, 1.0, 8.0), Color(0.34, 0.28, 0.48), false)
+            _box(room, "MansionIndoorPool", Vector3(0.0, 0.2, -23.0), Vector3(18.0, 0.2, 7.0), Color(0.02, 0.48, 0.72), false, true)
+            _box(room, "MansionCinemaScreen", Vector3(0.0, 4.0, 25.0), Vector3(18.0, 8.0, 0.25), Color(0.12, 0.82, 1.0), false, true)
+            _box(room, "MansionGarageDisplay", Vector3(29.0, 0.8, -22.0), Vector3(12.0, 1.6, 8.0), Color(0.12, 0.18, 0.25), false, true)
         "clothing":
             for rack_index in range(3):
                 var rack_x := -6.5 + float(rack_index) * 6.5
@@ -720,6 +743,12 @@ func _get_location_welcome(location: String) -> String:
             return "DOOR HOST: Welcome to the Velvet Circuit. This is a fictional 21+ nightlife venue with live stage shows, VIP booths and a full bar. Keep it respectful and follow staff directions."
         "eclipse_house":
             return "FRONT DESK: Welcome to Eclipse House. This fictional 21+ adult hospitality venue has a lounge, private suites and house rules. All guests and staff are adults; interactions remain non-explicit and consensual."
+        "azure_estate":
+            return "ESTATE CONCIERGE: Welcome to Azure Crown. Your over-water residence includes a panoramic lounge, indoor pool, cinema and private yacht dock."
+        "palm_mansion":
+            return "ESTATE MANAGER: Palm Regalia is your private island-style mansion with a grand staircase, garden terrace and marina access."
+        "pearl_palace":
+            return "HOUSE AI: Neptune Pearl is online. Enjoy the ocean-view pool, private garage, cinema and secured yacht berth."
         _:
             return "Welcome inside."
 
@@ -833,6 +862,17 @@ func interact_inside() -> void:
         services.set("health", minf(max_health, old_health + 15.0))
         services.call("add_experience", 20)
         services.emit_signal("state_changed", "GRAND HOTEL SKY POOL BREAK • +20 XP • HEALTH RESTORED BY " + str(roundi(float(services.get("health")) - old_health)) + ".")
+        return
+    if active_location in ["azure_estate", "palm_mansion", "pearl_palace"] and player.global_position.distance_to(center + Vector3(-22.0, 0.0, -18.0)) <= 5.0:
+        var rest_health := float(services.get("health"))
+        var rest_max := float(services.get("max_health"))
+        services.set("health", rest_max)
+        services.call("add_experience", 15)
+        services.emit_signal("state_changed", "WATERFRONT ESTATE REST • +15 XP • HEALTH RESTORED BY " + str(roundi(rest_max - rest_health)) + ".")
+        return
+    if active_location in ["azure_estate", "palm_mansion", "pearl_palace"] and player.global_position.distance_to(center + Vector3(0.0, 0.0, -23.0)) <= 7.0:
+        services.call("add_experience", 10)
+        services.emit_signal("state_changed", "PRIVATE INFINITY POOL • ESTATE AMENITY VISITED • +10 XP.")
         return
     if active_location == "residence" and player.global_position.distance_to(center + Vector3(-6.0, 0.0, 6.0)) <= 3.5:
         var old_health := float(services.get("health"))
