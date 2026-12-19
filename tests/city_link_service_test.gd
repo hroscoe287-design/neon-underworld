@@ -46,6 +46,17 @@ func _run_transit_checks() -> void:
     var moving_position: Vector3 = director.get("tram").global_position
     if not _expect(moving_position.distance_to(arrival_position) > 0.1, "Empty tram should resume its autonomous route after station dwell."): return
 
+    # A removed tram must not strand a hidden passenger or disable movement.
+    if not _expect(bool(director.call("board_at_stop", 1)), "Passenger should be able to board at the second station."): return
+    if not _expect(bool(director.get("travelling")), "Second journey should start before interruption."): return
+    var broken_tram: Node3D = director.get("tram")
+    broken_tram.free()
+    director.call("_process", 0.1)
+    if not _expect(not bool(director.get("travelling")), "Interrupted journey should be cleared."): return
+    if not _expect(player.visible, "Interrupted passenger should be made visible again."): return
+    if not _expect(player.is_physics_processing(), "Player physics should be restored after interruption."): return
+    if not _expect(is_instance_valid(director.get("tram")), "Transit director should rebuild its tram after interruption."): return
+
     print("CITY LINK SERVICE CHECKS PASSED")
     root.free()
     quit(0)
