@@ -112,7 +112,7 @@ func enter_location(location: String) -> void:
     _build_room(location)
     return_position = player.global_position
     active_location = location
-    player.global_position = room_positions[location] + Vector3(0.0, 1.0, 3.5)
+    player.global_position = room_positions[location] + Vector3(0.0, 1.0, 1.0)
     player.velocity = Vector3.ZERO
     if is_instance_valid(services):
         services.emit_signal("state_changed", "ENTERED " + location.to_upper().replace("_", " ") + " • APPROACH THE COUNTER TO INTERACT.")
