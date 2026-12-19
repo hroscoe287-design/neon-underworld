@@ -749,6 +749,11 @@ func get_business_income_rate() -> int:
         income += int(round(net_income))
     return maxi(0, income)
 
+func get_business_payout_seconds_remaining() -> int:
+    if get_business_income_rate() <= 0:
+        return -1
+    return ceili(maxf(0.0, 180.0 - business_income_clock))
+
 func get_business_portfolio_text() -> String:
     var owned: Array = inventory.get("property", [])
     var lines: Array[String] = ["CITY BUSINESS PORTFOLIO • PAYOUT EVERY 3 MINUTES"]
@@ -765,6 +770,9 @@ func get_business_portfolio_text() -> String:
     if not found:
         lines.append("NO BUSINESSES OWNED • VISIT THE TECH STORE AND BROWSE PROPERTY STOCK.")
     lines.append("TOTAL PROJECTED PAYOUT: " + str(get_business_income_rate()) + " CREDITS / CYCLE")
+    var seconds_remaining := get_business_payout_seconds_remaining()
+    if seconds_remaining >= 0:
+        lines.append("NEXT PAYOUT IN: " + str(seconds_remaining / 60) + "M " + str(seconds_remaining % 60) + "S")
     return "\n".join(lines)
 
 func upgrade_business(business_name: String) -> bool:
