@@ -6,6 +6,7 @@ func _initialize() -> void:
     _test_district_plazas_match_population_regions()
     _test_vehicle_and_police_system_hooks_exist()
     _test_vehicle_visual_feedback()
+    _test_procedural_city_audio()
     _test_player_commercial_movement_and_camera()
     _test_combat_animation_and_hud_visual_polish()
     _test_enemy_combat_feedback_and_telegraphs()
@@ -263,6 +264,24 @@ func _test_vehicle_visual_feedback() -> void:
     aircraft.call("_animate_vehicle_visuals", 0.1)
     assert(float(thrusters[0].emission_energy_multiplier) > 0.75, "Aircraft engine glow should respond to throttle speed.")
     aircraft.free()
+
+func _test_procedural_city_audio() -> void:
+    var audio_source := FileAccess.get_file_as_string("res://scripts/audio_director.gd")
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(audio_source.contains("AudioStreamWAV.LOOP_FORWARD"), "City ambience should loop continuously.")
+    assert(audio_source.contains("func play_purchase()"), "Purchases should have a dedicated confirmation sound.")
+    assert(audio_source.contains("func play_warning()"), "Failed purchases and wrecks should have an audible warning cue.")
+    assert(world_source.contains("func _build_audio() -> void:"), "The world should initialize its audio director.")
+    assert(world_source.contains('audio_director.call("play_purchase")'), "Successful shop purchases should trigger audio feedback.")
+    var audio_script: GDScript = load("res://scripts/audio_director.gd")
+    var director: Node = audio_script.new()
+    var ambience: AudioStreamWAV = director.call("_make_ambience")
+    assert(ambience.data.size() == 22050 * 8 * 2, "The generated city ambience should contain eight seconds of 16-bit mono audio.")
+    assert(ambience.loop_end == 22050 * 8, "The ambience loop should cover the complete generated buffer.")
+    var cue: AudioStreamWAV = director.call("_make_tone", 440.0, 880.0, 0.2, 0.2)
+    assert(cue.data.size() > 0, "Gameplay sound cues should generate valid audio samples.")
+    director.free()
+
 
 func _test_citizen_procedural_animation_exists() -> void:
     var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
