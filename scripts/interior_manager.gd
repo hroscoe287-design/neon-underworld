@@ -18,6 +18,7 @@ var pending_shop_purchase: Dictionary = {}
 var shop_display_labels: Dictionary = {}
 var interior_people: Array[Node3D] = []
 var interior_idle_clock: float = 0.0
+var spa_treatment_cooldown: float = 0.0
 const STORE_CATALOGS := {
     "clothing": ["Neon Runner Outfit", "Harbor Deck Jacket", "Solar Nomad Wrap", "Chrome Minimal Suit", "Nightlife Circuit Set", "Foundry Utility Rig"],
     "tech": ["Hoverboard Core", "Jetpack Rig", "Flying Boots", "Powered Exosuit", "Gundam-Class Frame", "Pulse Saber", "Street Bike", "Drone Companion", "Cyberdeck", "Safehouse Key"],
@@ -64,6 +65,7 @@ func is_inside() -> bool:
 
 func _process(delta: float) -> void:
     interior_idle_clock += delta
+    spa_treatment_cooldown = maxf(0.0, spa_treatment_cooldown - delta)
     for person in interior_people:
         if not is_instance_valid(person):
             continue
@@ -899,12 +901,16 @@ func interact_inside() -> void:
         var treatment_points := [center + Vector3(-7.0, 0.0, 1.8), center + Vector3(0.0, 0.0, 1.8), center + Vector3(7.0, 0.0, 1.8)]
         for treatment_point in treatment_points:
             if player.global_position.distance_to(treatment_point) <= 3.2:
+                if spa_treatment_cooldown > 0.0:
+                    services.emit_signal("state_changed", "MIRAGE SPA RECOVERY IN PROGRESS • RETURN IN " + str(ceili(spa_treatment_cooldown)) + " SECONDS.")
+                    return
                 if is_instance_valid(services) and bool(services.call("spend_credits", 60, "MIRAGE SPA MASSAGE TREATMENT")):
                     var old_health := float(services.get("health"))
                     var max_health := float(services.get("max_health"))
                     services.set("health", minf(max_health, old_health + 35.0))
                     services.call("add_experience", 10)
-                    services.emit_signal("state_changed", "MIRAGE SPA TREATMENT COMPLETE • 60 CREDITS • +10 XP • HEALTH RESTORED BY " + str(roundi(float(services.get("health")) - old_health)) + ".")
+                    spa_treatment_cooldown = 45.0
+                    services.emit_signal("state_changed", "MIRAGE SPA TREATMENT COMPLETE • 60 CREDITS • +10 XP • HEALTH RESTORED BY " + str(roundi(float(services.get("health")) - old_health)) + " • 45 SECOND RECOVERY COOLDOWN.")
                 return
     if active_location == "casino":
         var casino_games := [
