@@ -17,6 +17,7 @@ var traffic_director: Node
 var population_manager: Node
 var wanted_billboards: Array[Label3D] = []
 var service_label: Label
+var contract_label: Label
 var mission_label: Label
 var credits: int = 500
 var mission_step: int = 0
@@ -884,6 +885,13 @@ func _build_hud() -> void:
     service_label.add_theme_font_size_override("font_size", 15)
     service_label.add_theme_color_override("font_color", Color(0.25, 0.9, 0.72))
     hud.add_child(service_label)
+    contract_label = Label.new()
+    contract_label.position = Vector2(22.0, 164.0)
+    contract_label.size = Vector2(920.0, 44.0)
+    contract_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    contract_label.add_theme_font_size_override("font_size", 14)
+    contract_label.add_theme_color_override("font_color", Color(0.78, 0.62, 1.0))
+    hud.add_child(contract_label)
     _add_touch_button("◀", Vector2(24.0, 570.0), Vector2.LEFT)
     _add_touch_button("▶", Vector2(164.0, 570.0), Vector2.RIGHT)
     _add_touch_button("▲", Vector2(94.0, 500.0), Vector2.UP)
@@ -972,6 +980,8 @@ func _update_mission_label() -> void:
         return
     if is_instance_valid(services):
         mission_label.text = str(services.call("get_mission_text")) + " • " + str(services.call("get_status_text"))
+        if contract_label != null:
+            contract_label.text = str(services.call("get_side_contract_text"))
         return
     if mission_step == 0:
         mission_label.text = "MISSION: FIND THE BLUE MARKER • CREDITS " + str(credits)
