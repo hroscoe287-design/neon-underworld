@@ -250,3 +250,5 @@ func _test_store_catalog_selection() -> void:
     assert(interior_source.contains("func _interact_with_store_counter(location: String) -> void:"), "Stores need a catalog selection interaction.")
     assert(interior_source.contains("INTERACT AGAIN TO BUY"), "Store selection should require a clear purchase confirmation.")
     assert(interior_source.contains('services.call("purchase", item_name)'), "Confirmed store selection should use the shared credit and inventory transaction.")
+    var services_source := FileAccess.get_file_as_string("res://scripts/city_services.gd")
+    assert(services_source.contains("func get_shop_item(item_name: String) -> Dictionary:"), "Storefronts should retrieve catalog details through a public service API.")
