@@ -46,3 +46,10 @@
 - Added a single GPU rain emitter that follows the player and scales its particle budget for mobile.
 - Added storm lightning flashes and weather-driven fog/light color changes.
 - Added automated source-level coverage for weather states, effects, mobile scaling and world integration.
+
+
+## 2026-12-19 — Streamed resident continuity
+
+- Resident save records now preserve position, facing, home/work/social destinations, daily schedule phase, activity state, walking speed, temperament, relationship and player-action memories.
+- Returning streamed residents resume from their prior state instead of being relocated and assigned a fresh routine.
+- Added a runtime round-trip test for resident state restoration and JSON-safe vector serialization.
