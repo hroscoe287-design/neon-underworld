@@ -14,6 +14,7 @@ var status_label: Label
 var services: Node
 var interior_manager: Node
 var traffic_director: Node
+var population_manager: Node
 var wanted_billboards: Array[Label3D] = []
 var service_label: Label
 var mission_label: Label
@@ -322,11 +323,11 @@ func _spawn_citizens() -> void:
         add_child(citizen)
         citizens.append(citizen)
     _spawn_procedural_residents(0)
-    var population := Node.new()
-    population.name = "CityPopulation"
-    population.set_script(load("res://scripts/population_manager.gd"))
-    add_child(population)
-    population.call("initialize_population", self, player, citizens)
+    population_manager = Node.new()
+    population_manager.name = "CityPopulation"
+    population_manager.set_script(load("res://scripts/population_manager.gd"))
+    add_child(population_manager)
+    population_manager.call("initialize_population", self, player, citizens)
     _set_status("AFTERGLOW IS ALIVE • 2,000,000-person city population • " + str(citizens.size()) + " nearby active residents.")
 
 func _spawn_procedural_residents(amount: int) -> void:
@@ -706,6 +707,8 @@ func _save_game() -> void:
     var data := {"credits": credits, "mission_step": mission_step, "player_position": [player.global_position.x, player.global_position.y, player.global_position.z], "player_rotation_y": player.rotation.y, "citizens": citizen_saves, "vehicles": vehicle_saves}
     if is_instance_valid(services):
         data["city_services"] = services.call("get_save_data")
+    if is_instance_valid(population_manager):
+        data["population_manager"] = population_manager.call("get_save_data")
     var result: Dictionary = SAVE_SYSTEM.write_save(data)
     _set_status("GAME SAVED" if bool(result.get("ok", false)) else "SAVE FAILED: " + str(result.get("error", "unknown error")))
 
@@ -719,6 +722,8 @@ func _load_game() -> void:
     mission_step = clampi(int(data.get("mission_step", mission_step)), 0, 2)
     if is_instance_valid(services) and data.get("city_services", {}) is Dictionary:
         services.call("load_save_data", data.get("city_services", {}))
+    if is_instance_valid(population_manager) and data.get("population_manager", {}) is Dictionary:
+        population_manager.call("load_save_data", data.get("population_manager", {}))
     var saved_citizens: Array = data.get("citizens", [])
     for saved_citizen in saved_citizens:
         for citizen in citizens:
