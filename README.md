@@ -144,3 +144,7 @@ Melee strikes and dodges now spend stamina from a shared reserve. Guarding conti
 ### Enemy flanking behavior
 - Flanker enemies now read the player's movement direction and try to intercept from behind, alternating sides by gang slot to avoid stacking on one approach lane.
 - When the player is stationary, flankers use the player's facing direction to choose their approach.
+
+### Commander-led coordinated assaults
+- Crew members within a commander's support radius shorten their attack wind-up and cooldown slightly, creating a coordinated pressure spike.
+- The cooldown retains a 1.2-second floor, preserving readable defensive windows; commanders and bosses are not modified by this rally bonus.
