@@ -933,7 +933,9 @@ func _on_player_attack() -> void:
     var knockback := target.global_position - player.global_position
     knockback.y = 0.0
     if knockback.length_squared() > 0.01:
-        target.velocity = knockback.normalized() * 4.2 + Vector3.UP * 1.15
+        var combo_step := int(player.get_meta("combo_step", 1))
+        var knockback_force := 4.2 + float(maxi(0, combo_step - 1)) * 1.1
+        target.velocity = knockback.normalized() * knockback_force + Vector3.UP * (1.15 + float(maxi(0, combo_step - 1)) * 0.18)
     target.set_meta("hit_stun", 0.24)
     var target_mesh := target.get_node_or_null("MeshInstance3D") as MeshInstance3D
     if target_mesh != null:
