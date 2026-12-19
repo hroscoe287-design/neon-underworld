@@ -45,6 +45,7 @@ func _initialize() -> void:
     _test_city_link_tram_journey()
     _test_repeatable_side_contracts()
     _test_advanced_combat_side_contracts()
+    _test_persistent_story_side_arcs()
     _test_enemy_defeats_change_rival_faction_reputation()
     _test_side_contract_hud()
     _test_additional_named_residents()
@@ -984,6 +985,30 @@ func _test_repeatable_side_contracts() -> void:
     var save_data: Dictionary = services.call("get_save_data")
     assert(save_data.has("contract_rotation") and save_data.has("active_contract"), "Side contract state should persist in saves.")
     services.free()
+
+func _test_persistent_story_side_arcs() -> void:
+    var service_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = service_script.new()
+    services.set("contract_rotation", 10)
+    var accepted := str(services.call("accept_side_contract"))
+    assert(accepted.contains("THE HARBOR SIGNAL"), "The story contract rotation should introduce the Harbor Signal narrative.")
+    services.call("_advance_contract", "event")
+    assert(not services.get("active_contract").is_empty(), "The Harbor Signal should require both community gatherings.")
+    services.call("_advance_contract", "event")
+    assert(services.get("active_contract").is_empty(), "Two gatherings should complete the Harbor Signal story contract.")
+    var completed: Array = services.get("completed_story_arcs")
+    assert(completed.has("harbor_signal"), "Completed narrative arcs should be recorded in the city intelligence archive.")
+    var archive := str(services.call("get_story_archive_text"))
+    assert(archive.contains("distress call"), "The completed Harbor Signal should reveal its story intel.")
+    var save_data: Dictionary = services.call("get_save_data")
+    assert(save_data.get("completed_story_arcs", []).has("harbor_signal"), "Completed story arcs should be included in save data.")
+    var restored: Node = service_script.new()
+    restored.call("load_save_data", save_data)
+    assert(restored.get("completed_story_arcs").has("harbor_signal"), "Completed story arcs should survive save/load.")
+    assert(str(restored.call("get_story_archive_text")).contains("distress call"), "Recovered story intel should remain readable after loading.")
+    services.free()
+    restored.free()
+
 
 func _test_advanced_combat_side_contracts() -> void:
     var service_script: GDScript = load("res://scripts/city_services.gd")
