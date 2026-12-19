@@ -698,7 +698,8 @@ func _test_friends_react_to_danger_together() -> void:
     friend.set("citizen_name", "Friend In Danger")
     bystander.set("citizen_name", "Nearby Friend")
     friend.position = Vector3.ZERO
-    bystander.position = Vector3(4.0, 0.0, 0.0)
+    bystander.position = Vector3(14.0, 0.0, 0.0)
+    bystander.call("update_district_control", "GANG-DOMINATED")
     friend.set("social_bonds", {"Nearby Friend": 0.5})
     bystander.set("social_bonds", {"Friend In Danger": 0.5})
     crowd.add_child(friend)
@@ -706,6 +707,7 @@ func _test_friends_react_to_danger_together() -> void:
     friend.call("react_to_danger", Vector3(-2.0, 0.0, 0.0))
     assert(float(friend.get("panic_timer")) > 0.0, "The threatened resident should flee.")
     assert(float(bystander.get("panic_timer")) > 0.0, "A nearby friend should react to danger affecting a friend.")
+    assert(float(bystander.get("panic_timer")) == 7.0, "A friend in a gang-dominated district should receive the extended high-alert response even at fourteen meters.")
     var stranger: CharacterBody3D = citizen_script.new()
     stranger.set("citizen_name", "Unrelated Stranger")
     stranger.position = Vector3(5.0, 0.0, 0.0)
