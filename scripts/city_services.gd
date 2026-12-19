@@ -718,14 +718,14 @@ func purchase(item_name: String) -> bool:
 func _update_business_income(delta: float) -> void:
     if delta <= 0.0:
         return
-    var income_per_cycle := get_business_income_rate()
-    if income_per_cycle <= 0:
+    if get_business_income_rate() <= 0:
         business_income_clock = 0.0
         return
     business_income_clock += delta
     while business_income_clock >= 180.0:
         business_income_clock -= 180.0
         business_income_cycle += 1
+        var payout_total := 0
         var settlement_lines: Array[String] = []
         for business_name in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
             var net_profit := get_business_projected_income(business_name)
@@ -737,16 +737,26 @@ func _update_business_income(delta: float) -> void:
             var vip_customers := get_business_vip_customers(business_name)
             var vip_sales := get_business_vip_revenue(business_name)
             var gross_sales := net_profit + payroll
+            var robbery_loss := 0
+            if _business_robbery_occurs(business_name, business_income_cycle):
+                robbery_loss = mini(net_profit, maxi(10, int(round(float(net_profit) * 0.35))))
+                business_robbery_incidents[business_name] = int(business_robbery_incidents.get(business_name, 0)) + 1
+                business_robbery_losses[business_name] = int(business_robbery_losses.get(business_name, 0)) + robbery_loss
+                _emit("BUSINESS ROBBERY • " + business_name.to_upper() + " LOST " + str(robbery_loss) + " CREDITS • SECURITY LEVEL " + str(get_business_security_level(business_name)) + ".")
+            var collected_profit := maxi(0, net_profit - robbery_loss)
+            payout_total += collected_profit
             business_vip_visits[business_name] = int(business_vip_visits.get(business_name, 0)) + vip_customers
             business_vip_revenue[business_name] = int(business_vip_revenue.get(business_name, 0)) + vip_sales
             business_customers_served[business_name] = int(business_customers_served.get(business_name, 0)) + customers
             business_gross_sales[business_name] = int(business_gross_sales.get(business_name, 0)) + gross_sales
             business_operating_costs[business_name] = int(business_operating_costs.get(business_name, 0)) + payroll
-            settlement_lines.append(business_name + ": " + str(customers) + " customers • VIP " + str(vip_customers) + " / +" + str(vip_sales) + " • SALES " + str(gross_sales) + " • PAYROLL " + str(payroll) + " • NET " + str(net_profit))
-        business_lifetime_earnings += income_per_cycle
-        add_credits(income_per_cycle, "OWNED BUSINESS REVENUE")
+            settlement_lines.append(business_name + ": " + str(customers) + " customers • VIP " + str(vip_customers) + " / +" + str(vip_sales) + " • SALES " + str(gross_sales) + " • PAYROLL " + str(payroll) + " • SECURITY " + str(get_business_security_level(business_name)) + "/3 • THEFT " + str(robbery_loss) + " • NET " + str(collected_profit))
+        business_lifetime_earnings += payout_total
+        if payout_total > 0:
+            add_credits(payout_total, "OWNED BUSINESS REVENUE")
         _emit("BUSINESS CUSTOMER SETTLEMENT • CYCLE " + str(business_income_cycle) + " • " + " | ".join(settlement_lines))
-        _emit("BUSINESS PAYOUT • +" + str(income_per_cycle) + " CREDITS • CYCLE " + str(business_income_cycle) + ".")
+        _emit("BUSINESS PAYOUT • +" + str(payout_total) + " CREDITS • CYCLE " + str(business_income_cycle) + ".")
+
 
 func get_business_district(business_name: String) -> String:
     match business_name:
@@ -818,6 +828,48 @@ func get_business_vip_spend(business_name: String) -> int:
 
 func get_business_vip_revenue(business_name: String) -> int:
     return get_business_vip_customers(business_name) * get_business_vip_spend(business_name)
+
+
+func get_business_security_level(business_name: String) -> int:
+    if business_name not in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
+        return 0
+    return clampi(int(business_security_levels.get(business_name, 0)), 0, 3)
+
+
+func upgrade_business_security(business_name: String) -> bool:
+    var owned: Array = inventory.get("property", [])
+    if not owned.has(business_name) or business_name not in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
+        _emit("SECURITY UPGRADE FAILED • BUSINESS NOT OWNED.")
+        return false
+    var current := get_business_security_level(business_name)
+    if current >= 3:
+        _emit("SECURITY MAXIMUM REACHED • " + business_name.to_upper() + ".")
+        return false
+    var price := 650 + current * 850
+    if business_name == "Skyline Noodle Bar":
+        price += 250
+    elif business_name == "Floodline Marina":
+        price += 500
+    if not spend_credits(price, "BUSINESS SECURITY UPGRADE"):
+        return false
+    business_security_levels[business_name] = current + 1
+    _emit("SECURITY UPGRADED • " + business_name.to_upper() + " • LEVEL " + str(current + 1) + "/3.")
+    return true
+
+
+func get_business_robbery_risk(business_name: String) -> int:
+    var owned: Array = inventory.get("property", [])
+    if not owned.has(business_name) or business_name not in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
+        return 0
+    var demand := get_business_demand_multiplier(business_name)
+    var risk := 24 + roundi(maxf(0.0, demand - 1.0) * 18.0) - get_business_security_level(business_name) * 7
+    return clampi(risk, 2, 35)
+
+
+func _business_robbery_occurs(business_name: String, cycle: int) -> bool:
+    var risk := get_business_robbery_risk(business_name)
+    var roll := posmod(absi(hash(business_name) + cycle * 37), 100)
+    return roll < risk
 
 
 func get_business_projected_income(business_name: String) -> int:
@@ -921,6 +973,7 @@ func get_business_portfolio_text() -> String:
         var roster_text := "NO STAFF" if roster.is_empty() else " | ".join(roster)
         lines.append(business_name.to_upper() + " • " + district.to_upper() + " • UPGRADE " + str(level_now) + "/3 • STAFF " + str(staff_now) + "/3 • SERVICE " + service_tier + " " + str(service_rating) + "/100 • DEMAND " + str(demand) + "% • EST. " + str(foot_traffic) + " CUSTOMERS / CYCLE • " + str(get_business_projected_income(business_name)) + " CREDITS / CYCLE")
         lines.append("ACTIVE SHIFT: " + get_business_active_shift() + " • TEAM: " + roster_text)
+        lines.append("SECURITY: " + str(get_business_security_level(business_name)) + "/3 • ROBBERY RISK: " + str(get_business_robbery_risk(business_name)) + "% • INCIDENTS: " + str(int(business_robbery_incidents.get(business_name, 0))) + " • LOSSES: " + str(int(business_robbery_losses.get(business_name, 0))) + " CREDITS")
     if not found:
         lines.append("NO BUSINESSES OWNED • VISIT THE TECH STORE AND BROWSE PROPERTY STOCK.")
     lines.append("TOTAL PROJECTED PAYOUT: " + str(get_business_income_rate()) + " CREDITS / CYCLE")
@@ -1429,6 +1482,9 @@ func get_save_data() -> Dictionary:
         "business_operating_costs": business_operating_costs.duplicate(true),
         "business_vip_visits": business_vip_visits.duplicate(true),
         "business_vip_revenue": business_vip_revenue.duplicate(true),
+        "business_security_levels": business_security_levels.duplicate(true),
+        "business_robbery_incidents": business_robbery_incidents.duplicate(true),
+        "business_robbery_losses": business_robbery_losses.duplicate(true),
         "district_market_clock": district_market_clock,
         "district_market_cycle": district_market_cycle,
         "district_market_demand": district_market_demand.duplicate(true),
@@ -1468,6 +1524,9 @@ func load_save_data(data: Dictionary) -> void:
     business_operating_costs = data.get("business_operating_costs", {}).duplicate(true)
     business_vip_visits = data.get("business_vip_visits", {}).duplicate(true)
     business_vip_revenue = data.get("business_vip_revenue", {}).duplicate(true)
+    business_security_levels = data.get("business_security_levels", {}).duplicate(true)
+    business_robbery_incidents = data.get("business_robbery_incidents", {}).duplicate(true)
+    business_robbery_losses = data.get("business_robbery_losses", {}).duplicate(true)
     district_market_clock = clampf(float(data.get("district_market_clock", 0.0)), 0.0, 59.999)
     district_market_cycle = maxi(0, int(data.get("district_market_cycle", 0)))
     var saved_market_demand: Dictionary = data.get("district_market_demand", {})
