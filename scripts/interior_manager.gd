@@ -46,7 +46,8 @@ func initialize(root: Node3D, player_node: CharacterBody3D, services_node: Node)
         "silk_club": Vector3(862.0, 0.0, 420.0),
         "megadome": Vector3(896.0, 0.0, 420.0),
         "festival_park": Vector3(930.0, 0.0, 420.0),
-        "casino": Vector3(964.0, 0.0, 420.0)
+        "casino": Vector3(964.0, 0.0, 420.0),
+        "velvet_circuit": Vector3(998.0, 0.0, 420.0)
     }
 
 func is_inside() -> bool:
@@ -183,7 +184,10 @@ func _build_room(location: String) -> void:
         "casino":
             accent = Color(1.0, 0.62, 0.16)
             title = "THE HOUSE OF NEON • CASINO & LOUNGE"
-    var is_large_event_room := location in ["megadome", "festival_park"]
+        "velvet_circuit":
+            accent = Color(1.0, 0.12, 0.48)
+            title = "THE VELVET CIRCUIT • 21+ SHOW CLUB"
+    var is_large_event_room := location in ["megadome", "festival_park", "velvet_circuit"]
     var room_width := 82.0 if is_large_event_room else 22.0
     var room_depth := 62.0 if is_large_event_room else 18.0
     var wall_height := 12.0 if is_large_event_room else 4.0
@@ -279,6 +283,9 @@ func _build_interior_people(room: Node3D, location: String, accent: Color) -> vo
         "casino":
             roles = ["CASINO HOST", "TABLE DEALER", "VIP FLOOR MANAGER"]
             positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4)]
+        "velvet_circuit":
+            roles = ["DOOR HOST", "STAGE PERFORMER", "STAGE PERFORMER", "VIP HOST", "SECURITY", "BARTENDER", "GUEST"]
+            positions = [Vector3(0.0, 0.0, 25.0), Vector3(-9.0, 0.0, -13.0), Vector3(9.0, 0.0, -13.0), Vector3(-26.0, 0.0, 4.0), Vector3(26.0, 0.0, 4.0), Vector3(0.0, 0.0, 23.0), Vector3(0.0, 0.0, 7.0)]
     for index in range(roles.size()):
         var person := Node3D.new()
         person.name = "InteriorPerson_" + str(index) + "_" + roles[index].replace(" ", "")
@@ -496,6 +503,28 @@ func _build_location_dressing(room: Node3D, location: String, accent: Color) -> 
                 game_label.font_size = 15
                 game_label.modulate = accent
                 room.add_child(game_label)
+        "velvet_circuit":
+            _box(room, "MainStage", Vector3(0.0, 0.85, -21.0), Vector3(34.0, 1.7, 10.0), Color(0.07, 0.025, 0.07), true, true)
+            _box(room, "StageApron", Vector3(0.0, 1.75, -15.7), Vector3(34.0, 0.18, 0.5), accent, false, true)
+            for pole_x in [-10.0, 0.0, 10.0]:
+                _box(room, "StageColumn_" + str(pole_x), Vector3(pole_x, 4.8, -21.0), Vector3(0.16, 6.0, 0.16), Color(0.82, 0.84, 0.92), false, true)
+                _box(room, "StageSpotlight_" + str(pole_x), Vector3(pole_x, 8.0, -21.0), Vector3(1.6, 0.35, 1.6), accent, false, true)
+            for booth_index in range(6):
+                var booth_x := -30.0 + float(booth_index % 3) * 30.0
+                var booth_z := -2.0 + float(booth_index / 3) * 15.0
+                _box(room, "VIPBooth_" + str(booth_index), Vector3(booth_x, 0.65, booth_z), Vector3(12.0, 1.3, 5.0), Color(0.12, 0.025, 0.09), false, true)
+                _box(room, "VIPBoothTrim_" + str(booth_index), Vector3(booth_x, 1.35, booth_z), Vector3(12.2, 0.12, 5.2), accent, false, true)
+            _box(room, "MainBar", Vector3(0.0, 0.9, 26.0), Vector3(26.0, 1.8, 3.0), Color(0.035, 0.045, 0.09), false, true)
+            _box(room, "BarLight", Vector3(0.0, 1.85, 24.35), Vector3(26.0, 0.12, 0.12), Color(0.08, 0.86, 1.0), false, true)
+            for beam_index in range(8):
+                var beam_x := -28.0 + float(beam_index) * 8.0
+                _box(room, "CeilingBeam_" + str(beam_index), Vector3(beam_x, 10.8, -4.0), Vector3(0.25, 0.12, 34.0), accent, false, true)
+            var club_notice := Label3D.new()
+            club_notice.text = "21+ VENUE • STYLIZED LIVE SHOWS • RESPECT THE STAFF"
+            club_notice.position = Vector3(0.0, 4.0, 28.5)
+            club_notice.font_size = 20
+            club_notice.modulate = accent
+            room.add_child(club_notice)
         "rooftop":
             _box(room, "RooftopViewDeck", Vector3(0.0, 0.08, 2.0), Vector3(16.0, 0.16, 8.0), Color(0.08, 0.16, 0.2), false, true)
             for rail_x in [-8.0, 8.0]:
@@ -558,6 +587,8 @@ func _get_location_welcome(location: String) -> String:
             return "LOUNGE HOST: Best skyline view in Afterglow. Stay a while."
         "casino":
             return "CASINO HOST: Welcome to the House of Neon. Slots, roulette and blackjack are open. All wagers use fictional city credits."
+        "velvet_circuit":
+            return "DOOR HOST: Welcome to the Velvet Circuit. This is a fictional 21+ nightlife venue with live stage shows, VIP booths and a full bar. Keep it respectful and follow staff directions."
         _:
             return "Welcome inside."
 
