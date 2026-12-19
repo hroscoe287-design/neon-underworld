@@ -1054,6 +1054,9 @@ func _update_district_control_signs() -> void:
         var citizen_tier := str(services.call("get_district_control_tier", citizen_district))
         if citizen.has_method("update_district_control"):
             citizen.call("update_district_control", citizen_tier)
+        var citizen_faction := str(citizen.get("faction"))
+        if services.has_method("get_faction_tier") and citizen.has_method("update_faction_standing"):
+            citizen.call("update_faction_standing", citizen_faction, str(services.call("get_faction_tier", citizen_faction)))
 
 func _build_city_events() -> void:
     city_event_director = Node.new()
