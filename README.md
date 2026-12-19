@@ -12,7 +12,7 @@ A Godot 4, GDScript-only 3D open-world action-game foundation. This repository h
 - A connected five-stage career mission chain, experience, levels, health, recovery, credits and faction reputation.
 - An inventory and equipment catalog with visible clothing, hoverboard, jetpack, flying boots, exosuit and pulse-saber prototypes.
 - Trainable Boxing, Kung Fu, Tibetan Flow, Saber, Capoeira and Muay Thai style ranks.
-- Enterable clothing, technology, clinic, dojo and underground-exchange interiors.
+- Enterable clothing, technology, clinic, dojo, underground-exchange and player safehouse interiors; the safehouse is gated by a purchased property key and its bed restores health.
 - A five-level wanted system, android patrol officers, robotic K9 response units and citywide wanted-alert billboards.
 - Ambient moving road traffic and aerial shuttles.
 - A rotating city weather system with clear skies, neon rain, electric storms, lightning flashes and industrial haze; GPU rain particles scale down on mobile.
