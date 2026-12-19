@@ -374,7 +374,12 @@ func _spawn_police_unit() -> void:
     var dispatch_origin := last_witness_report_position if has_witness_report else player.global_position
     if not has_witness_report:
         dispatch_last_known_position = player.global_position
-    officer.position = dispatch_origin + Vector3(_rng.randf_range(-24.0, 24.0), 1.0, _rng.randf_range(-24.0, 24.0))
+    var formation_slot := police_units.size()
+    var dispatch_role := _get_dispatch_role(formation_slot, is_k9)
+    var staging_radius := 17.0 + float(formation_slot % 3) * 4.0
+    var staging_angle := float(formation_slot) * 2.399963 + float(wanted_level) * 0.31
+    var staging_offset := Vector3(cos(staging_angle) * staging_radius, 0.0, sin(staging_angle) * staging_radius)
+    officer.position = dispatch_origin + staging_offset + Vector3(0.0, 1.0, 0.0)
     var shell := MeshInstance3D.new()
     var mesh: Mesh
     if is_k9:
@@ -424,11 +429,27 @@ func _spawn_police_unit() -> void:
     officer.set_meta("unit_type", "ROBOTIC K9" if is_k9 else "ANDROID OFFICER")
     officer.set_meta("last_known_player_position", last_witness_report_position if has_witness_report else player.global_position)
     officer.set_meta("search_clock", 0.0)
-    officer.set_meta("search_phase", float(police_units.size()) * 1.7)
-    officer.set_meta("formation_slot", police_units.size())
+    officer.set_meta("search_phase", float(formation_slot) * 1.7)
+    officer.set_meta("formation_slot", formation_slot)
+    officer.set_meta("dispatch_role", dispatch_role)
+    officer.set_meta("dispatch_origin", dispatch_origin)
+    officer.set_meta("radio_status", "EN ROUTE")
     world_root.add_child(officer)
     police_units.append(officer)
     _emit("DISPATCH: ANDROID PATROL UNIT DEPLOYED.")
+
+func _get_dispatch_role(slot: int, is_k9: bool) -> String:
+    if is_k9:
+        return "TRACKER"
+    match slot % 4:
+        0:
+            return "INTERCEPTOR"
+        1:
+            return "LEFT FLANK"
+        2:
+            return "RIGHT FLANK"
+        _:
+            return "PERIMETER"
 
 func _update_police(delta: float) -> void:
     var remove_list: Array[CharacterBody3D] = []
@@ -459,8 +480,11 @@ func _update_police(delta: float) -> void:
             search_clock += delta
             officer.set_meta("search_clock", search_clock)
             # Lost-sight behavior: move to the shared last sighting, then sweep a widening search ring.
-            var search_radius := minf(18.0, maxf(3.0, search_clock * 0.8))
-            var search_angle := search_phase + search_clock * 0.72
+            var dispatch_role := str(officer.get_meta("dispatch_role", "INTERCEPTOR"))
+            var search_rate := 0.48 if dispatch_role == "PERIMETER" else 0.8
+            var search_radius := minf(22.0, maxf(3.0, search_clock * search_rate))
+            var role_phase := 1.1 if dispatch_role == "LEFT FLANK" else (-1.1 if dispatch_role == "RIGHT FLANK" else 0.0)
+            var search_angle := search_phase + search_clock * 0.72 + role_phase
             target_position += Vector3(cos(search_angle) * search_radius, 0.0, sin(search_angle) * search_radius)
         var is_dog := str(officer.get_meta("unit_type", "")) == "ROBOTIC K9"
         if distance < 90.0 and not is_dog and police_units.size() > 1:
