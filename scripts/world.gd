@@ -832,10 +832,13 @@ func _update_enemies(delta: float) -> void:
                 if warning_material != null:
                     warning_material.emission = enemy.get_meta("base_color")
                     warning_material.emission_energy_multiplier = 1.4
-        elif distance < 2.0 and attack_cooldown <= 0.0 and attack_windup <= 0.0:
+        elif distance < 2.0 and attack_cooldown <= 0.0 and attack_windup <= 0.0 and enemy_attack_timer <= 0.0:
+            # A shared crew cadence prevents every nearby attacker from striking
+            # on the same frame. Players get readable dodge/block windows.
             enemy.set_meta("attack_windup", 0.38)
             enemy.set_meta("attack_pending", true)
             enemy.set_meta("attack_cooldown", 1.65)
+            enemy_attack_timer = 0.82
             var warning := enemy.get_node_or_null("MeshInstance3D") as MeshInstance3D
             if warning != null:
                 var warning_material := warning.material_override as StandardMaterial3D
