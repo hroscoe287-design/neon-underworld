@@ -297,7 +297,8 @@ func _spawn_police_unit() -> void:
     var is_k9 := wanted_level >= 3 and police_units.size() % 2 == 1
     var officer := CharacterBody3D.new()
     officer.name = ("Robotic_K9_" if is_k9 else "Android_Patrol_") + str(police_units.size() + 1)
-    officer.position = player.global_position + Vector3(_rng.randf_range(-24.0, 24.0), 1.0, _rng.randf_range(-24.0, 24.0))
+    var dispatch_origin := last_witness_report_position if has_witness_report else player.global_position
+    officer.position = dispatch_origin + Vector3(_rng.randf_range(-24.0, 24.0), 1.0, _rng.randf_range(-24.0, 24.0))
     var shell := MeshInstance3D.new()
     var mesh: Mesh
     if is_k9:
