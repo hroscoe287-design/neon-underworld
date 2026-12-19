@@ -27,6 +27,12 @@ var _movement_blend: float = 0.0
 var touch_direction: Vector2 = Vector2.ZERO
 var touch_sprinting: bool = false
 var blocking: bool = false
+var stamina: float = 100.0
+var max_stamina: float = 100.0
+const ATTACK_STAMINA_COST := 8.0
+const DODGE_STAMINA_COST := 22.0
+const BLOCK_STAMINA_DRAIN := 14.0
+const STAMINA_REGEN_RATE := 18.0
 var camera_pivot: Node3D
 var camera: Camera3D
 var attack_cooldown: float = 0.0
@@ -234,6 +240,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
+    _update_stamina(delta)
     combo_window_timer = maxf(0.0, combo_window_timer - delta)
     if combo_window_timer <= 0.0:
         combo_step = 0
@@ -331,7 +338,7 @@ func _animate_player_body(delta: float) -> void:
 
 
 func dodge() -> void:
-    if dodge_cooldown > 0.0 or blocking or not is_on_floor():
+    if dodge_cooldown > 0.0 or blocking or not is_on_floor() or not spend_stamina(DODGE_STAMINA_COST):
         return
     var direction := Vector3.ZERO
     if touch_direction.length() > 0.1:
@@ -519,7 +526,7 @@ func _sync_equipment_visuals() -> void:
             add_child(blade)
 
 func attack() -> void:
-    if attack_cooldown > 0.0:
+    if attack_cooldown > 0.0 or not spend_stamina(ATTACK_STAMINA_COST):
         return
     if combo_window_timer > 0.0:
         combo_step = mini(3, combo_step + 1)
@@ -539,4 +546,21 @@ func attack() -> void:
     attack_requested.emit()
 
 func set_block(value: bool) -> void:
-    blocking = value
+    blocking = value and stamina > 0.0
+
+func spend_stamina(amount: float) -> bool:
+    if amount <= 0.0:
+        return true
+    if stamina + 0.001 < amount:
+        return false
+    stamina = maxf(0.0, stamina - amount)
+    return true
+
+func _update_stamina(delta: float) -> void:
+    if blocking:
+        stamina = maxf(0.0, stamina - BLOCK_STAMINA_DRAIN * delta)
+        if stamina <= 0.0:
+            blocking = false
+            set_meta("combat_notice", "GUARD BROKEN • RECOVER STAMINA")
+    elif dodge_timer <= 0.0:
+        stamina = minf(max_stamina, stamina + STAMINA_REGEN_RATE * delta)
