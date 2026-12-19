@@ -189,12 +189,40 @@ func set_touch_boost(value: bool) -> void:
 func set_touch_lift(value: float) -> void:
     touch_lift = clampf(value, -1.0, 1.0)
 
+func _find_safe_exit_position(player: CharacterBody3D) -> Vector3:
+    var shape_node := player.get_node_or_null("CollisionShape3D") as CollisionShape3D
+    var right := global_transform.basis.x.normalized()
+    var forward := -global_transform.basis.z.normalized()
+    var candidates: Array[Vector3] = [
+        global_position + right * 2.7 + Vector3.UP,
+        global_position - right * 2.7 + Vector3.UP,
+        global_position + forward * 3.4 + Vector3.UP,
+        global_position - forward * 3.4 + Vector3.UP,
+        global_position + Vector3.UP * 2.4
+    ]
+    if shape_node == null or shape_node.shape == null or not is_inside_tree():
+        return candidates[0]
+    var space := get_world_3d().direct_space_state
+    for candidate in candidates:
+        var query := PhysicsShapeQueryParameters3D.new()
+        query.shape = shape_node.shape
+        query.transform = Transform3D(player.global_basis * shape_node.transform.basis, candidate + player.global_basis * shape_node.position)
+        query.collision_mask = player.collision_mask
+        query.exclude = [player.get_rid(), get_rid()]
+        query.margin = 0.05
+        if space.intersect_shape(query, 1).is_empty():
+            return candidate
+    # If every side is blocked, place the player above the vehicle rather than
+    # embedding them in a wall or another parked vehicle.
+    return global_position + Vector3.UP * 3.0
+
+
 func exit_vehicle() -> void:
     if occupant == null:
         return
     var player := occupant
     occupant = null
-    player.global_position = global_position + global_transform.basis.x * 2.5 + Vector3.UP
+    player.global_position = _find_safe_exit_position(player)
     player.velocity = Vector3.ZERO
     player.visible = true
     player.set_physics_process(true)
