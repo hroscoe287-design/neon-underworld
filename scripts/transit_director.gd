@@ -127,12 +127,35 @@ func _process(delta: float) -> void:
 
 func _process_passenger_ride(delta: float) -> void:
     if not is_instance_valid(tram):
+        _recover_interrupted_ride()
         return
     ride_progress = minf(1.0, ride_progress + CRUISE_SPEED * delta / maxf(ride_distance, 1.0))
     tram.global_position = _from_position.lerp(_to_position, ride_progress) + Vector3(0.0, 0.15, 0.0)
     _face_toward(_to_position - _from_position)
     if ride_progress >= 1.0:
         _complete_ride()
+
+
+func _recover_interrupted_ride() -> void:
+    # Never leave the player hidden or physics-disabled if the transit vehicle
+    # is removed during a ride (for example, by a scene reload or damage event).
+    var recovery_index := origin_index if origin_index >= 0 and origin_index < stops.size() else 0
+    travelling = false
+    if is_instance_valid(player):
+        player.global_position = stops[recovery_index].position + Vector3(0.0, 1.0, 0.0)
+        player.velocity = Vector3.ZERO
+        player.visible = true
+        player.set_physics_process(true)
+    origin_index = -1
+    destination_index = -1
+    ride_progress = 0.0
+    if is_instance_valid(world_root):
+        _build_tram()
+        idle_stop_index = recovery_index
+        tram.global_position = stops[idle_stop_index].position + Vector3(0.0, 0.15, 0.0)
+        _set_idle_route_target()
+        idle_dwell_timer = STATION_DWELL_SECONDS
+    transit_message.emit("CITY LINK SERVICE INTERRUPTED • PASSENGER SAFELY RETURNED TO " + str(stops[recovery_index].name) + ".")
 
 func _process_autonomous_service(delta: float) -> void:
     if not is_instance_valid(tram) or stops.size() < 2:
