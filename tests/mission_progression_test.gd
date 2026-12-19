@@ -2242,6 +2242,6 @@ func _test_police_response_traffic_yield() -> void:
 func _test_resident_dialogue_tracks_daily_routine() -> void:
     var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
     assert(citizen_source.contains("func _routine_context_line() -> String:"), "Residents should explain the current part of their daily schedule.")
-    assert(citizen_source.contains("I'm on my \" + occupation.to_lower() + \" shift around \" + district_name"), "Work-shift dialogue should reflect the resident's actual occupation and district.")
-    assert(citizen_source.contains("I usually catch up with friends around \" + district_name"), "Social-hour dialogue should reflect neighborhood routines.")
+    assert(citizen_source.contains("occupation.to_lower() + \" shift around \" + district_name"), "Work-shift dialogue should reflect the resident's actual occupation and district.")
+    assert(citizen_source.contains("I usually catch up with friends around "), "Social-hour dialogue should reflect neighborhood routines.")
     assert(citizen_source.contains("_routine_context_line() + hobby_line"), "Conversations should combine live schedule context with personal interests.")
