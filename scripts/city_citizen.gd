@@ -808,6 +808,9 @@ func _animate_citizen(delta: float) -> void:
         _outfit_root.rotation.z = sin(_gait_clock * 0.5) * 0.035 * _movement_blend
 
 func _choose_routine_destination() -> void:
+    if weather_condition == "RAIN" or weather_condition == "STORM":
+        destination = _get_weather_shelter_destination()
+        return
     var phase := int(fposmod(routine_clock + schedule_offset, 1800.0) / 600.0)
     _last_routine_phase = phase
     var anchor := home_position
