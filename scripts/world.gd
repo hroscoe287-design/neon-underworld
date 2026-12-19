@@ -102,12 +102,22 @@ func _setup_environment() -> void:
     environment.ambient_light_color = Color(0.32, 0.36, 0.58)
     environment.ambient_light_energy = 0.75
     environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+    environment.fog_enabled = true
+    environment.fog_light_color = Color(0.12, 0.09, 0.2)
+    environment.fog_density = 0.006
+    environment.fog_sky_affect = 0.28
     world_environment.environment = environment
     add_child(world_environment)
     var moon := DirectionalLight3D.new()
     moon.rotation_degrees = Vector3(-48.0, -25.0, 0.0)
     moon.light_energy = 0.55
     add_child(moon)
+    var neon_fill := OmniLight3D.new()
+    neon_fill.position = Vector3(0.0, 15.0, 0.0)
+    neon_fill.light_color = Color(0.16, 0.28, 0.72)
+    neon_fill.light_energy = 1.1
+    neon_fill.omni_range = 72.0
+    add_child(neon_fill)
 
 func _material(color: Color, glow: bool = false) -> StandardMaterial3D:
     var material := StandardMaterial3D.new()
