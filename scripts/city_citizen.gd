@@ -69,6 +69,7 @@ var _path_probe_timer: float = 0.0
 var _path_steering: Vector3 = Vector3.ZERO
 var _crowd_steering: Vector3 = Vector3.ZERO
 var _crowd_scan_cursor: int = 0
+var crowd_registry: Array = []
 var _activity_rng := RandomNumberGenerator.new()
 var _rng := RandomNumberGenerator.new()
 
@@ -782,7 +783,9 @@ func _get_crowd_avoidance() -> Vector3:
     var parent := get_parent()
     if not is_instance_valid(parent):
         return avoidance
-    var residents := parent.get_children()
+    # Population-managed residents share the world's live citizen registry.
+    # This avoids allocating a fresh full child list for every steering scan.
+    var residents: Array = crowd_registry if not crowd_registry.is_empty() else parent.get_children()
     var resident_count := residents.size()
     if resident_count <= 1:
         return avoidance
