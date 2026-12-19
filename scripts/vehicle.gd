@@ -390,7 +390,16 @@ func _apply_vehicle_damage(amount: float, cooldown: float) -> void:
     if vehicle_health <= 0.0:
         wrecked = true
         current_speed = 0.0
+        vertical_speed = 0.0
         velocity = Vector3.ZERO
+        set_touch_direction(Vector2.ZERO)
+        set_touch_boost(false)
+        set_touch_lift(0.0)
+        # A destroyed vehicle must not leave its driver hidden or trapped.
+        if occupant != null:
+            exit_vehicle()
+        else:
+            set_physics_process(false)
 
 
 func _animate_vehicle_visuals(delta: float, steering: float = 0.0) -> void:
