@@ -840,6 +840,7 @@ func _spawn_enemy(position: Vector3, enemy_name: String, color: Color) -> void:
     elif enemy_name.contains("LIEUTENANT"):
         gang_role = "COMMANDER"
     enemy.set_meta("gang_role", gang_role)
+    enemy.add_to_group("hostile_enemies")
     add_child(enemy)
     enemies.append(enemy)
     _make_label(enemy_name, position + Vector3(0.0, 2.0, 0.0), color)
