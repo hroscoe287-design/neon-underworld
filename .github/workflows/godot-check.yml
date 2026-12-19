@@ -4,6 +4,10 @@ on:
   push:
   pull_request:
 
+concurrency:
+  group: godot-validation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   import-check:
     runs-on: ubuntu-latest
