@@ -6,6 +6,10 @@
 
 ## Unreleased
 
+- Expanded the named resident cast with 18 new characters spanning harbor, aviation, nightlife, civic, creative and technical careers.
+- Added a new visual dressing pass with illuminated district gateways, planted rooftop terraces and distant digital landmark totems.
+
+
 - Added Floodline Marina as a purchasable Harbor Circuit business with recurring revenue, district-sensitive demand, three upgrade tiers and up to three employees.
 - Added the P-key business portfolio report and regression coverage for marina purchase, upgrades, staffing, revenue and save/load persistence.
 
