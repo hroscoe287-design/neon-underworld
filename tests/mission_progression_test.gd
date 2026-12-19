@@ -24,6 +24,7 @@ func _initialize() -> void:
     _test_gang_surround_movement()
     _test_persistent_district_territory_control()
     _test_live_district_control_signage()
+    _test_city_link_tram_journey()
     _test_repeatable_side_contracts()
     _test_side_contract_hud()
     _test_additional_named_residents()
@@ -482,3 +483,31 @@ func _test_live_district_control_signage() -> void:
     assert(world_source.contains("func _update_district_control_signs()"), "Territory signs must refresh from live control data.")
     assert(world_source.contains('services.call("get_district_control_tier", district_name)'), "District signs must show the current territory tier.")
     assert(world_source.contains("territory_sign_refresh_clock >= 2.0"), "Territory signage should refresh on a throttled timer.")
+
+
+func _test_city_link_tram_journey() -> void:
+    var transit_script: GDScript = load("res://scripts/transit_director.gd")
+    var service_script: GDScript = load("res://scripts/city_services.gd")
+    var root := Node3D.new()
+    get_root().add_child(root)
+    var player := CharacterBody3D.new()
+    root.add_child(player)
+    var services: Node = service_script.new()
+    root.add_child(services)
+    var director: Node3D = transit_script.new()
+    root.add_child(director)
+    var route: Array[Dictionary] = [
+        {"name": "CENTRAL EXCHANGE", "position": Vector3.ZERO},
+        {"name": "SOUTH ARCADE", "position": Vector3(10.0, 0.0, 0.0)}
+    ]
+    director.call("initialize", root, player, services, route)
+    assert(bool(director.call("board_at_stop", 0)), "A nearby station should allow the player to board CITY LINK.")
+    assert(bool(director.get("travelling")), "Boarding should start a moving transit journey.")
+    assert(not player.visible, "The player should be hidden inside the tram during the ride.")
+    assert(int(services.get("credits")) == 485, "Boarding should charge the 15-credit fare exactly once.")
+    director.call("_process", 1.0)
+    assert(not bool(director.get("travelling")), "The tram should finish the journey after travelling the route distance.")
+    assert(player.visible, "The player should be restored at the destination station.")
+    assert(player.global_position.distance_to(Vector3(10.0, 1.0, 0.0)) < 0.1, "The player should arrive at the selected next station.")
+    assert(int(services.get("transit_rides")) == 1, "A completed ride should count toward transit mission progress.")
+    root.queue_free()
