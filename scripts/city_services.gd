@@ -79,6 +79,7 @@ var district_influence: Dictionary = {
     "Neon Market": 0, "Glassline Financial": 0, "Foundry Row": 0,
     "Harbor Circuit": 0, "Old Quarter": 0, "Skygarden Heights": 0
 }
+var district_control_rewards: Dictionary = {}
 var police_units: Array[CharacterBody3D] = []
 var companion: Node3D
 var _companion_target: Node3D
@@ -899,6 +900,7 @@ func record_district_activity(district: String, activity: String) -> void:
     if change == 0:
         return
     district_influence[district] = clampi(int(district_influence[district]) + change, -100, 100)
+    _award_district_control_milestones(district)
     var district_factions := {
         "Neon Market": "Nightlife Circuit", "Glassline Financial": "City Services",
         "Foundry Row": "Afterglow Crew", "Harbor Circuit": "Underworld Network",
@@ -930,6 +932,24 @@ func record_district_activity(district: String, activity: String) -> void:
     elif change > 0 and int(district_influence[district]) % 20 < change:
         _emit("TERRITORY PROGRESS • " + district.to_upper() + " • " + str(district_influence[district]) + "% • " + new_tier + ".")
     
+func _award_district_control_milestones(district: String) -> void:
+    var milestones := [
+        {"tier": "COMMUNITY-BACKED", "threshold": 40, "credits": 250, "xp": 75},
+        {"tier": "PLAYER CONTROL", "threshold": 70, "credits": 500, "xp": 150},
+        {"tier": "SECURED", "threshold": 100, "credits": 1000, "xp": 250}
+    ]
+    var claimed: Array = district_control_rewards.get(district, [])
+    var influence := int(district_influence.get(district, 0))
+    for milestone in milestones:
+        var tier := str(milestone.tier)
+        if influence < int(milestone.threshold) or claimed.has(tier):
+            continue
+        claimed.append(tier)
+        add_credits(int(milestone.credits), district.to_upper() + " • " + tier + " MILESTONE")
+        add_experience(int(milestone.xp))
+        _emit("DISTRICT CONTROL REWARD • " + district.to_upper() + " • " + tier + " • +" + str(milestone.credits) + " CREDITS • +" + str(milestone.xp) + " XP.")
+    district_control_rewards[district] = claimed
+
 func get_district_control_text() -> String:
     var lines: Array[String] = []
     for district in district_influence.keys():
@@ -1194,6 +1214,7 @@ func get_save_data() -> Dictionary:
         "mission_index": mission_index, "mission_progress": mission_progress,
         "discovered_districts": discovered_districts.duplicate(),
         "district_influence": district_influence.duplicate(true),
+        "district_control_rewards": district_control_rewards.duplicate(true),
         "transit_rides": transit_rides, "vehicle_entries": vehicle_entries,
         "citizens_helped": citizens_helped, "events_attended": events_attended,
         "active_contract": active_contract.duplicate(true),
@@ -1251,6 +1272,7 @@ func load_save_data(data: Dictionary) -> void:
         if str(story_id) not in completed_story_arcs:
             completed_story_arcs.append(str(story_id))
     district_influence = data.get("district_influence", district_influence).duplicate(true)
+    district_control_rewards = data.get("district_control_rewards", {}).duplicate(true)
     discovered_districts.clear()
     for district in data.get("discovered_districts", []):
         discovered_districts.append(str(district))
