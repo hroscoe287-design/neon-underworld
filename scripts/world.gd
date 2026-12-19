@@ -2163,6 +2163,21 @@ func _on_player_attack() -> void:
         var combo_label := " • COMBO " + str(combo_step) + "/3" if combo_step > 1 else ""
         _set_status(("BOSS HIT " if bool(target.get_meta("is_boss", false)) else "HIT CONFIRMED") + combo_label + " • " + str(damage) + " DAMAGE • " + str(target.get_meta("display_name", "ENEMY")) + " HEALTH " + str(health) + "/" + str(target_max_health))
 
+func _purchase_owned_business_counter(position: Vector3) -> bool:
+    if not is_instance_valid(services):
+        return false
+    var counters := [
+        {"name": "Night Market Stall", "position": Vector3(-58.0, 0.0, -58.0)},
+        {"name": "Skyline Noodle Bar", "position": Vector3(0.0, 0.0, 82.0)},
+        {"name": "Floodline Marina", "position": Vector3(58.0, 0.0, 58.0)}
+    ]
+    for counter in counters:
+        if position.distance_to(counter["position"]) <= 7.0:
+            services.call("purchase_business_counter_service", str(counter["name"]))
+            return true
+    return false
+
+
 func interact() -> void:
     if player == null:
         return
@@ -2187,6 +2202,8 @@ func interact() -> void:
     if _purchase_nearby_vehicle():
         return
     if _buy_nearby_street_food():
+        return
+    if _purchase_owned_business_counter(player_position):
         return
     if _use_transit_stop():
         return
