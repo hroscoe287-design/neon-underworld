@@ -97,6 +97,7 @@ func _initialize() -> void:
     _test_business_upgrades_and_staff_management()
     _test_district_business_demand_and_income()
     _test_living_district_market_cycles_and_persistence()
+    _test_expanded_city_and_enterable_venues()
     _test_residents_are_assigned_to_districts_and_public_spaces()
     print("MISSION PROGRESSION TESTS PASSED")
     quit()
@@ -1596,6 +1597,19 @@ func _test_living_district_market_cycles_and_persistence() -> void:
     assert(int(restored.call("get_business_income_rate")) == int(services.call("get_business_income_rate")), "Restored market demand should preserve business revenue.")
     services.free()
     restored.free()
+
+func _test_expanded_city_and_enterable_venues() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    var interior_source := FileAccess.get_file_as_string("res://scripts/interior_manager.gd")
+    var population_source := FileAccess.get_file_as_string("res://scripts/population_manager.gd")
+    assert(world_source.contains("Vector3(320.0, 1.0, 320.0)"), "The playable city footprint should expand to a 320m square.")
+    for venue in ["arcade", "nightclub", "garage", "food_hall", "gallery", "rooftop"]:
+        assert(interior_source.contains('"' + venue + '": Vector3('), "Every new destination needs a persistent enterable interior: " + venue)
+        assert(world_source.contains('"location": "' + venue + '"'), "Every new interior needs a world entrance: " + venue)
+        assert(interior_source.contains('"' + venue + '":'), "Every venue needs its own interior behavior: " + venue)
+    assert(population_source.contains("DESKTOP_RESIDENT_BUDGET: int = 112"), "Desktop exploration should stream more nearby residents.")
+    assert(population_source.contains("MOBILE_RESIDENT_BUDGET: int = 48"), "Mobile exploration should stream a safe but denser crowd.")
+    assert(interior_source.contains("ARCADE RUN COMPLETE") and interior_source.contains("FOOD HALL BREAK") and interior_source.contains("ROOFTOP PHOTO COMMISSION"), "New destinations should provide playable rewards and activities.")
 
 func _test_residents_are_assigned_to_districts_and_public_spaces() -> void:
     var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
