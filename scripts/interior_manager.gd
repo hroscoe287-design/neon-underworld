@@ -341,6 +341,20 @@ func _build_location_dressing(room: Node3D, location: String, accent: Color) -> 
             _box(room, "SafehouseMattress", Vector3(-5.0, 0.78, 1.8), Vector3(3.7, 0.22, 5.7), Color(0.22, 0.34, 0.48))
             _box(room, "SafehousePillow", Vector3(-5.0, 0.94, -0.25), Vector3(2.1, 0.18, 1.0), Color(0.72, 0.82, 0.9))
             _box(room, "SafehouseLocker", Vector3(7.0, 1.2, -1.5), Vector3(2.2, 2.4, 1.1), Color(0.08, 0.18, 0.22), false, true)
+            _box(room, "BusinessUpgradeTerminal", Vector3(5.0, 1.05, -4.0), Vector3(2.0, 2.1, 0.55), Color(0.02, 0.65, 0.9), false, true)
+            _box(room, "BusinessStaffTerminal", Vector3(5.0, 1.05, 4.0), Vector3(2.0, 2.1, 0.55), Color(0.08, 0.8, 0.45), false, true)
+            var upgrade_label := Label3D.new()
+            upgrade_label.text = "BUSINESS UPGRADES" + "\\n" + "INTERACT TO IMPROVE"
+            upgrade_label.position = Vector3(5.0, 2.55, -4.0)
+            upgrade_label.font_size = 17
+            upgrade_label.modulate = Color(0.2, 0.85, 1.0)
+            room.add_child(upgrade_label)
+            var staff_label := Label3D.new()
+            staff_label.text = "STAFF RECRUITMENT" + "\\n" + "INTERACT TO HIRE"
+            staff_label.position = Vector3(5.0, 2.55, 4.0)
+            staff_label.font_size = 17
+            staff_label.modulate = Color(0.2, 1.0, 0.62)
+            room.add_child(staff_label)
             _box(room, "SafehouseWindow", Vector3(0.0, 2.25, -8.68), Vector3(5.5, 1.0, 0.08), accent, false, true)
         "dojo":
             for mat_index in range(3):
@@ -445,6 +459,14 @@ func _interact_with_store_counter(location: String) -> void:
     if not purchased:
         services.emit_signal("state_changed", "PURCHASE NOT COMPLETED • " + item_name.to_upper() + " • NEXT ITEM READY TO BROWSE.")
 
+func _get_next_managed_business(action: String) -> String:
+    var owned: Array = services.get("inventory").get("property", [])
+    var key := "business_upgrades" if action == "upgrade" else "business_employees"
+    for business_name in ["Night Market Stall", "Skyline Noodle Bar"]:
+        if owned.has(business_name) and int(services.get(key).get(business_name, 0)) < 3:
+            return business_name
+    return ""
+
 func interact_inside() -> void:
     if active_location.is_empty() or not is_instance_valid(player):
         return
@@ -454,6 +476,12 @@ func interact_inside() -> void:
         var maximum_health := float(services.get("max_health"))
         services.set("health", maximum_health)
         services.emit_signal("state_changed", "SAFEHOUSE REST COMPLETE • HEALTH RESTORED " + str(roundi(current_health)) + " → " + str(roundi(maximum_health)) + ".")
+        return
+    if active_location == "safehouse" and player.global_position.distance_to(center + Vector3(5.0, 0.0, -4.0)) < 3.5:
+        services.call("upgrade_business", _get_next_managed_business("upgrade"))
+        return
+    if active_location == "safehouse" and player.global_position.distance_to(center + Vector3(5.0, 0.0, 4.0)) < 3.5:
+        services.call("hire_business_employee", _get_next_managed_business("staff"))
         return
     if player.global_position.distance_to(center + Vector3(0.0, 0.0, 7.0)) < 4.0:
         player.global_position = return_position
