@@ -514,19 +514,37 @@ func _spawn_citizens() -> void:
         ["Hiro Sato", "Courier dispatcher", "Organized", "Calm", "language exchange", Color(0.28, 0.7, 0.78)],
         ["Isla MacLeod", "Museum guide", "Empathetic", "Easygoing", "collecting antiques", Color(0.72, 0.56, 0.36)],
         ["Jamal Okoye", "Boxing trainer", "Disciplined", "Bold", "martial arts", Color(0.24, 0.42, 0.72)],
-        ["Kira Van Dijk", "Digital fashion designer", "Ambitious", "Focused", "fashion design", Color(0.68, 0.42, 0.9)]
-    ]
+        ["Kira Van Dijk", "Digital fashion designer", "Ambitious", "Focused", "fashion design", Color(0.68, 0.42, 0.9)],
+        ["Luca Bianchi", "Audio hardware engineer", "Inventive", "Focused", "modular synths", Color(0.42, 0.68, 0.82), "Italian and Swiss"],
+        ["Sana Qureshi", "Urban planner", "Analytical", "Calm", "public-space design", Color(0.78, 0.46, 0.62), "Pakistani"],
+        ["Mateo Ferreira", "Solar electrician", "Practical", "Energetic", "rooftop gardens", Color(0.9, 0.58, 0.26), "Portuguese and Brazilian"],
+        ["Greta Lindholm", "Transit operator", "Patient", "Focused", "night photography", Color(0.38, 0.58, 0.78), "Swedish"],
+        ["Youssef Benali", "Night-market chef", "Outgoing", "Easygoing", "food history", Color(0.82, 0.48, 0.28), "Moroccan"],
+        ["Mei-Ling Zhou", "Robotics teacher", "Curious", "Focused", "maker labs", Color(0.34, 0.72, 0.84), "Chinese"],
+        ["Ronan O'Connell", "Firefighter", "Protective", "Bold", "climbing", Color(0.82, 0.34, 0.24), "Irish"],
+        ["Anaïs Moreau", "Costume designer", "Creative", "Restless", "experimental textiles", Color(0.74, 0.42, 0.86), "French"],
+        ["Kofi Boateng", "Paramedic", "Empathetic", "Calm", "community health", Color(0.28, 0.62, 0.48), "Ghanaian"],
+        ["Ines Costa", "Marine biologist", "Observant", "Focused", "ocean technology", Color(0.24, 0.62, 0.82), "Portuguese"],
+        ["Nikolai Varga", "Urban bicycle mechanic", "Practical", "Calm", "bike restoration", Color(0.48, 0.58, 0.66), "Hungarian"],
+        ["Zara Williams", "Esports commentator", "Charismatic", "Excited", "competitive gaming", Color(0.88, 0.34, 0.58), "Jamaican and British"],
+        ["Miriam Gold", "City archivist", "Patient", "Thoughtful", "local history", Color(0.72, 0.62, 0.38), "Central European diaspora"],
+        ["Santiago Rojas", "Urban farmer", "Optimistic", "Easygoing", "hydroponics", Color(0.32, 0.7, 0.38), "Colombian"],
+        ["Avery Sinclair", "Accessibility engineer", "Thoughtful", "Focused", "adaptive design", Color(0.38, 0.58, 0.82), "Scottish and Canadian"],
+        ["Rui Nakamoto", "Streetwear tailor", "Detail-oriented", "Calm", "garment technology", Color(0.68, 0.42, 0.86), "Japanese and Brazilian"],
+        ["Samira El-Amin", "Investigative journalist", "Bold", "Restless", "documentary film", Color(0.84, 0.48, 0.26), "Egyptian"],
+        ["Pavel Novak", "Drone courier", "Adventurous", "Energetic", "flight systems", Color(0.3, 0.68, 0.78), "Czech"]    ]
     for i in range(profiles.size()):
         var profile: Array = profiles[i]
         # Spread the full named cast across six walkable city lanes.
         var lane_x := -15.0 + float(i % 6) * 6.0
-        var lane_z := -70.0 + float(i / 6) * 19.0
+        var lane_z := -70.0 + float(i / 6) * 15.0
         var home := Vector3(lane_x, 1.0, lane_z)
         var work := Vector3(lane_x, 1.0, clampf(lane_z + 18.0, -85.0, 85.0))
         var social := Vector3(-lane_x, 1.0, clampf(lane_z - 14.0, -85.0, 85.0))
         var citizen := CharacterBody3D.new()
         citizen.set_script(CITIZEN_SCRIPT)
-        citizen.call("configure", str(profile[0]), str(profile[1]), str(profile[2]), str(profile[3]), str(profile[4]), profile[5], home, work, social)
+        var heritage := str(profile[6]) if profile.size() > 6 else "Mixed and multi-heritage"
+        citizen.call("configure", str(profile[0]), str(profile[1]), str(profile[2]), str(profile[3]), str(profile[4]), profile[5], home, work, social, heritage)
         citizen.position = home
         citizen.name = str(profile[0]).replace(" ", "_")
         add_child(citizen)
