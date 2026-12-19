@@ -142,3 +142,10 @@
 - Expanded reusable interiors with location-specific storefront racks and garments, technology terminals, clinic beds and monitors, black-market supply crates, and dojo training mats.
 - Added six further main-story chapters using the existing tested progression objectives, extending the campaign beyond the original 17 missions.
 - Added regression checks for traffic presentation, interior dressing, and the new campaign chapters.
+
+
+## 2026-12-19 — Traffic following correction
+
+- Corrected ambient traffic iteration so every vehicle passes its own array index into the same-lane following-distance check.
+- This prevents a stale loop index from excluding the wrong vehicle and weakening car-following behavior.
+- Added a regression assertion for the per-vehicle index path.
