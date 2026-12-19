@@ -13,6 +13,8 @@ func _initialize() -> void:
     _test_hip_hop_futurist_npc_style()
     _test_npc_voice_profiles_and_dialogue()
     _test_expanded_npc_visuals_and_crowd_capacity()
+    _test_expanded_ambient_npc_activities()
+    _test_denser_ambient_traffic()
     _test_vehicle_crash_damage_and_repair()
     _test_vehicle_repair_credit_transaction()
     print("MISSION PROGRESSION TESTS PASSED")
@@ -160,3 +162,19 @@ func _test_expanded_npc_visuals_and_crowd_capacity() -> void:
     assert(world_source.contains("CITY LINK"), "City needs interactive-looking wayfinding landmarks.")
     assert(world_source.contains("func _build_rooftop_silhouette"), "City skyline needs rooftop detail.")
     assert(world_source.contains("var roof_position := Vector3(float(grid.x) * 23.0, height, float(grid.y) * 23.0)"), "Rooftop details must align to procedural building heights.")
+
+func _test_expanded_ambient_npc_activities() -> void:
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    assert(citizen_source.contains('choices.append("listen_music")'), "Music fans need a listening activity.")
+    assert(citizen_source.contains('choices.append("take_photo")'), "Creative residents need a photography activity.")
+    assert(citizen_source.contains('choices.append("exercise")'), "Fitness-minded residents need exercise activity.")
+    assert(citizen_source.contains('choices.append("street_perform")'), "Street performers need a performance activity.")
+    assert(citizen_source.contains('elif _activity_name == "listen_music"'), "Music listening needs its own idle animation.")
+    assert(citizen_source.contains('elif _activity_name == "take_photo"'), "Taking photos needs its own pose.")
+    assert(citizen_source.contains('elif _activity_name == "exercise"'), "Exercise needs a movement animation.")
+    assert(citizen_source.contains('elif _activity_name == "street_perform"'), "Street performances need a distinct animation.")
+
+func _test_denser_ambient_traffic() -> void:
+    var traffic_source := FileAccess.get_file_as_string("res://scripts/traffic_director.gd")
+    assert(traffic_source.contains("for i in range(8):"), "City traffic needs additional cross-avenue vehicles.")
+    assert(traffic_source.contains("Extra cross-avenue traffic"), "Additional traffic should use a separate road stream.")
