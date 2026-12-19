@@ -20,6 +20,8 @@ var service_label: Label
 var contract_label: Label
 var weather_label: Label
 var mission_label: Label
+var stamina_bar: ProgressBar
+var stamina_hud_clock: float = 0.0
 var credits: int = 500
 var mission_step: int = 0
 var enemy_attack_timer: float = 0.0
@@ -59,6 +61,10 @@ const MANAGED_BUSINESSES := ["Night Market Stall", "Skyline Noodle Bar", "Floodl
 
 func _process(delta: float) -> void:
     witness_report_cooldown = maxf(0.0, witness_report_cooldown - delta)
+    stamina_hud_clock += delta
+    if stamina_hud_clock >= 0.1:
+        stamina_hud_clock = maxf(0.0, stamina_hud_clock - 0.1)
+        _refresh_stamina_hud()
     if is_instance_valid(services) and is_instance_valid(interior_manager):
         services.call("set_player_sheltered", bool(interior_manager.call("is_inside")))
         service_hud_refresh_clock += delta
@@ -2545,6 +2551,23 @@ func _build_hud() -> void:
     mission_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.22))
     hud.add_child(mission_label)
     _update_mission_label()
+    var stamina_title := Label.new()
+    stamina_title.name = "StaminaTitle"
+    stamina_title.text = "STAMINA"
+    stamina_title.position = Vector2(22.0, 214.0)
+    stamina_title.add_theme_font_size_override("font_size", 11)
+    stamina_title.add_theme_color_override("font_color", Color(0.45, 0.85, 1.0))
+    hud.add_child(stamina_title)
+    stamina_bar = ProgressBar.new()
+    stamina_bar.name = "StaminaBar"
+    stamina_bar.position = Vector2(22.0, 232.0)
+    stamina_bar.size = Vector2(190.0, 13.0)
+    stamina_bar.min_value = 0.0
+    stamina_bar.max_value = 100.0
+    stamina_bar.show_percentage = false
+    stamina_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    hud.add_child(stamina_bar)
+    _refresh_stamina_hud()
     status_label = Label.new()
     status_label.position = Vector2(22.0, 82.0)
     status_label.size = Vector2(900.0, 70.0)
@@ -2805,3 +2828,20 @@ func _load_game() -> void:
         player.rotation.y = float(data.get("player_rotation_y", player.rotation.y))
     _update_mission_label()
     _set_status("SAVE LOADED • CREDITS " + str(credits))
+
+
+func _refresh_stamina_hud() -> void:
+    if not is_instance_valid(stamina_bar) or not is_instance_valid(player):
+        return
+    var current_stamina := clampf(float(player.get("stamina")), 0.0, float(player.get("max_stamina")))
+    var stamina_capacity := maxf(1.0, float(player.get("max_stamina")))
+    stamina_bar.max_value = stamina_capacity
+    stamina_bar.value = current_stamina
+    var fill := StyleBoxFlat.new()
+    fill.bg_color = Color(0.12, 0.92, 0.72) if current_stamina / stamina_capacity > 0.35 else Color(1.0, 0.42, 0.16)
+    fill.set_corner_radius_all(4)
+    stamina_bar.add_theme_stylebox_override("fill", fill)
+    var background := StyleBoxFlat.new()
+    background.bg_color = Color(0.015, 0.035, 0.065, 0.94)
+    background.set_corner_radius_all(4)
+    stamina_bar.add_theme_stylebox_override("background", background)
