@@ -180,7 +180,7 @@ func _process(delta: float) -> void:
         return
     stream_clock += delta
     if stream_clock >= STREAM_INTERVAL:
-        stream_clock = 0.0
+        stream_clock = maxf(0.0, stream_clock - STREAM_INTERVAL)
         _refresh_stream()
 
 func _refresh_stream() -> void:
