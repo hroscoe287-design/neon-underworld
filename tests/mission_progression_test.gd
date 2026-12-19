@@ -51,6 +51,8 @@ func _initialize() -> void:
     _test_pedestrian_social_behavior()
     _test_hip_hop_futurist_npc_style()
     _test_npc_voice_profiles_and_dialogue()
+    _test_npc_activity_aware_dialogue()
+    _test_resident_memory_deduplication_and_recall()
     _test_expanded_npc_visuals_and_crowd_capacity()
     _test_adaptive_mobile_crowd_budget()
     _test_expanded_ambient_npc_activities()
@@ -309,6 +311,36 @@ func _test_npc_voice_profiles_and_dialogue() -> void:
     assert(citizen_source.contains("district_line"), "Spoken dialogue must include local territory context.")
     assert(citizen_source.contains("speech_profile = profiles[voice_rng.randi_range"), "Voice style must be generated independently per resident.")
     assert(citizen_source.contains("return citizen_name + \": \" + _voice_flavor"), "Player conversations must use each NPC's voice profile.")
+
+func _test_npc_activity_aware_dialogue() -> void:
+    var citizen_script: GDScript = load("res://scripts/city_citizen.gd")
+    var citizen: CharacterBody3D = citizen_script.new()
+    citizen.set("speech_profile", "Modern City Casual")
+    citizen.set("personality", "Creative")
+    citizen.set("_activity_name", "dance")
+    var activity_line := str(citizen.call("_current_context_line"))
+    assert(activity_line.contains("sound on this block"), "Dancing residents should mention the local music scene.")
+    citizen.set("weather_condition", "STORM")
+    assert(str(citizen.call("_current_context_line")).contains("electric storm"), "Residents should acknowledge severe weather in conversation.")
+    citizen.set("panic_timer", 2.0)
+    assert(str(citizen.call("_current_context_line")).contains("shaken up"), "Residents should acknowledge nearby danger while frightened.")
+    citizen.free()
+
+func _test_resident_memory_deduplication_and_recall() -> void:
+    var citizen_script: GDScript = load("res://scripts/city_citizen.gd")
+    var citizen: CharacterBody3D = citizen_script.new()
+    citizen.call("remember_event", "you helped me")
+    citizen.call("remember_event", "we met at the market")
+    citizen.call("remember_event", "you helped me")
+    var memories: Array = citizen.get("memory")
+    assert(memories.size() == 2, "Repeating an event should refresh it instead of duplicating the memory.")
+    assert(str(memories[1]) == "you helped me", "A repeated event should become the most recent memory.")
+    var summary := str(citizen.call("_recent_memory_summary"))
+    assert(summary.contains("we met at the market") and summary.contains("you helped me"), "Dialogue should recall the two most recent distinct events.")
+    for index in range(10):
+        citizen.call("remember_event", "unique event " + str(index))
+    assert(citizen.get("memory").size() == 8, "Resident memory should remain bounded to eight recent events.")
+    citizen.free()
 
 func _test_expanded_npc_visuals_and_crowd_capacity() -> void:
     var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
