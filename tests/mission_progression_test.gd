@@ -343,6 +343,15 @@ func _test_civilian_witnesses_remember_player_violence() -> void:
     assert(citizen_source.contains('remember_event("I saw you start a fight nearby")'), "Witnesses should retain a specific memory of player violence.")
     assert(citizen_source.contains('known_player_actions["threaten"]'), "Witnessed violence should affect how a resident tracks player behavior.")
     assert(world_source.contains('citizen.call("witness_player_violence", player.global_position)'), "The combat witness system should notify residents through their memory response.")
+    var citizen_script: GDScript = load("res://scripts/city_citizen.gd")
+    var witness := CharacterBody3D.new()
+    witness.set_script(citizen_script)
+    witness.call("witness_player_violence", Vector3(-5.0, 0.0, 0.0))
+    assert(witness.get("memory").has("I saw you start a fight nearby"), "A witness should store the actual incident in resident memory.")
+    assert(int(witness.get("known_player_actions").get("threaten", 0)) == 1, "A witness should count the player's violent action.")
+    assert(float(witness.get("relationship")) < 0.0, "Witnessing player violence should reduce trust.")
+    assert(float(witness.get("panic_timer")) > 0.0, "A witness should enter a panic response.")
+    witness.free()
 
 func _test_signalized_traffic() -> void:
     var traffic_source := FileAccess.get_file_as_string("res://scripts/traffic_director.gd")
