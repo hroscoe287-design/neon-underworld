@@ -41,6 +41,10 @@ var _right_leg: Node3D
 var _left_arm: Node3D
 var _right_arm: Node3D
 var _outfit_root: Node3D
+var _phone_prop: MeshInstance3D
+var _activity_name: String = "look_around"
+var _activity_timer: float = 0.0
+var _activity_rng := RandomNumberGenerator.new()
 var _rng := RandomNumberGenerator.new()
 
 const HAIR_COLORS: Array[Color] = [
@@ -103,6 +107,8 @@ func configure(profile_name: String, job: String, trait: String, mood: String, h
 
 func _ready() -> void:
     _build_appearance()
+    _activity_rng.seed = abs(citizen_name.hash()) + 445566
+    _activity_timer = _activity_rng.randf_range(1.0, 4.0)
     schedule_offset = float(abs(citizen_name.hash()) % 180)
     pause_timer = float(abs(citizen_name.hash()) % 8) * 0.4
     _choose_routine_destination()
@@ -184,6 +190,8 @@ func _build_appearance() -> void:
     _right_arm = _add_capsule(outfit, "RightArm", Vector3(0.39 * shoulder_width, 1.04, 0.0), 0.095 * shoulder_width, 0.72, body_color)
     _add_capsule(outfit, "LeftHand", Vector3(-0.4, 0.63, 0.0), 0.075, 0.17, skin_color)
     _add_capsule(outfit, "RightHand", Vector3(0.4, 0.63, 0.0), 0.075, 0.17, skin_color)
+    _phone_prop = _add_box(outfit, "PersonalDevice", Vector3(0.43, 0.84, -0.13), Vector3(0.105, 0.17, 0.025), Color(0.025, 0.04, 0.065), 0.45, true)
+    _phone_prop.visible = false
     _add_box(outfit, "LeftShoe", Vector3(-0.13, 0.055, -0.075), Vector3(0.2, 0.12, 0.34), accent_color)
     _add_box(outfit, "RightShoe", Vector3(0.13, 0.055, -0.075), Vector3(0.2, 0.12, 0.34), accent_color)
 
@@ -367,7 +375,26 @@ func _physics_process(delta: float) -> void:
     else:
         velocity.y = -0.3
     move_and_slide()
+    if _movement_blend < 0.12:
+        _activity_timer -= delta
+        if _activity_timer <= 0.0:
+            _choose_ambient_activity()
+    else:
+        _activity_name = "walking"
+        if is_instance_valid(_phone_prop):
+            _phone_prop.visible = false
     _animate_citizen(delta)
+
+func _choose_ambient_activity() -> void:
+    var choices: Array[String] = ["phone", "look_around", "stretch", "wait"]
+    if occupation in ["Street vendor", "Night-market vendor", "Barista", "Retail worker", "Bartender", "Chef"]:
+        choices.append("work_gesture")
+    if occupation in ["Courier", "Delivery rider", "Street racer", "Skater", "Fitness coach"]:
+        choices.append("restless")
+    _activity_name = choices[_activity_rng.randi_range(0, choices.size() - 1)]
+    _activity_timer = _activity_rng.randf_range(2.5, 7.5)
+    if is_instance_valid(_phone_prop):
+        _phone_prop.visible = _activity_name == "phone"
 
 func _get_crowd_avoidance() -> Vector3:
     var avoidance := Vector3.ZERO
@@ -402,6 +429,20 @@ func _animate_citizen(delta: float) -> void:
         _left_arm.rotation.x = -arm_swing + sin(_idle_clock * 1.7) * 0.035 * (1.0 - _movement_blend)
     if is_instance_valid(_right_arm):
         _right_arm.rotation.x = arm_swing + sin(_idle_clock * 1.35 + 1.2) * 0.035 * (1.0 - _movement_blend)
+    if _movement_blend < 0.12:
+        var idle_weight := 1.0 - _movement_blend
+        if _activity_name == "phone" and is_instance_valid(_right_arm):
+            _right_arm.rotation.x = -0.85 * idle_weight
+            _right_arm.rotation.z = -0.22 * idle_weight
+        elif _activity_name == "stretch":
+            if is_instance_valid(_left_arm):
+                _left_arm.rotation.x = -1.2 * idle_weight
+            if is_instance_valid(_right_arm):
+                _right_arm.rotation.x = -1.2 * idle_weight
+        elif _activity_name == "work_gesture" and is_instance_valid(_right_arm):
+            _right_arm.rotation.x = sin(_idle_clock * 3.0) * 0.42 * idle_weight
+        elif _activity_name == "restless" and is_instance_valid(_left_arm):
+            _left_arm.rotation.x = sin(_idle_clock * 2.5) * 0.18 * idle_weight
     if is_instance_valid(_outfit_root):
         var idle_bob := sin(_idle_clock * 1.8) * 0.012 * (1.0 - _movement_blend)
         var walk_bob := absf(stride) * 0.045
