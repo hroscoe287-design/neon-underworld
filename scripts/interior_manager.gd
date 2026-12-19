@@ -15,6 +15,8 @@ var built_rooms: Dictionary = {}
 var dojo_style_index: int = 0
 var shop_selection_index: Dictionary = {"clothing": 0, "tech": 0, "black_market": 0}
 var pending_shop_purchase: Dictionary = {}
+var interior_people: Array[Node3D] = []
+var interior_idle_clock: float = 0.0
 const STORE_CATALOGS := {
     "clothing": ["Neon Runner Outfit", "Harbor Deck Jacket", "Solar Nomad Wrap", "Chrome Minimal Suit", "Nightlife Circuit Set", "Foundry Utility Rig"],
     "tech": ["Hoverboard Core", "Jetpack Rig", "Flying Boots", "Powered Exosuit", "Gundam-Class Frame", "Pulse Saber", "Street Bike", "Drone Companion", "Cyberdeck", "Safehouse Key"],
@@ -36,6 +38,18 @@ func initialize(root: Node3D, player_node: CharacterBody3D, services_node: Node)
 
 func is_inside() -> bool:
     return not active_location.is_empty()
+
+func _process(delta: float) -> void:
+    interior_idle_clock += delta
+    for person in interior_people:
+        if not is_instance_valid(person):
+            continue
+        var phase := float(person.get_meta("idle_phase", 0.0))
+        var base_y := float(person.get_meta("base_y", person.position.y))
+        person.position.y = base_y + sin(interior_idle_clock * 1.7 + phase) * 0.025
+        var head := person.get_node_or_null("Head")
+        if head is Node3D:
+            head.rotation.y = sin(interior_idle_clock * 0.55 + phase) * 0.12
 
 func _mat(color: Color, glow: bool = false) -> StandardMaterial3D:
     var material := StandardMaterial3D.new()
@@ -112,7 +126,72 @@ func _build_room(location: String) -> void:
     lamp.omni_range = 20.0
     room.add_child(lamp)
     _build_location_dressing(room, location, accent)
+    _build_interior_people(room, location, accent)
     built_rooms[location] = room
+
+
+func _build_interior_people(room: Node3D, location: String, accent: Color) -> void:
+    var roles: Array[String] = []
+    var positions: Array[Vector3] = []
+    match location:
+        "clothing":
+            roles = ["STYLE CONSULTANT", "SHOPPER", "SHOPPER"]
+            positions = [Vector3(0.0, 0.0, -5.8), Vector3(-7.2, 0.0, 1.0), Vector3(7.2, 0.0, 1.0)]
+        "tech":
+            roles = ["SYSTEMS TECH", "CUSTOMER", "COURIER"]
+            positions = [Vector3(0.0, 0.0, -5.8), Vector3(-6.8, 0.0, 1.0), Vector3(6.8, 0.0, 1.0)]
+        "clinic":
+            roles = ["MEDIC", "PATIENT", "NURSE"]
+            positions = [Vector3(0.0, 0.0, -5.8), Vector3(-5.0, 0.0, 2.5), Vector3(5.0, 0.0, 2.5)]
+        "black_market":
+            roles = ["MARKET BROKER", "BUYER", "LOOKOUT"]
+            positions = [Vector3(0.0, 0.0, -5.8), Vector3(-7.0, 0.0, 2.5), Vector3(7.0, 0.0, 2.5)]
+        "dojo":
+            roles = ["DOJO INSTRUCTOR", "STUDENT", "STUDENT"]
+            positions = [Vector3(0.0, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4)]
+    for index in range(roles.size()):
+        var person := Node3D.new()
+        person.name = "InteriorPerson_" + str(index) + "_" + roles[index].replace(" ", "")
+        person.position = positions[index]
+        person.set_meta("base_y", positions[index].y)
+        person.set_meta("idle_phase", float(index) * 2.1 + float(location.hash() % 17))
+        var uniform_color := accent if index == 0 else Color(0.12 + float(index) * 0.08, 0.16, 0.24 + float(index) * 0.06)
+        var torso := MeshInstance3D.new()
+        torso.name = "Torso"
+        var torso_mesh := CapsuleMesh.new()
+        torso_mesh.radius = 0.25
+        torso_mesh.height = 0.92
+        torso.mesh = torso_mesh
+        torso.position.y = 0.82
+        torso.material_override = _mat(uniform_color, index == 0)
+        person.add_child(torso)
+        var head := MeshInstance3D.new()
+        head.name = "Head"
+        var head_mesh := SphereMesh.new()
+        head_mesh.radius = 0.23
+        head_mesh.height = 0.46
+        head.mesh = head_mesh
+        head.position.y = 1.52
+        head.material_override = _mat(Color(0.58 + float(index) * 0.08, 0.38 + float(index) * 0.05, 0.28 + float(index) * 0.04))
+        person.add_child(head)
+        var badge := MeshInstance3D.new()
+        badge.name = "UniformBadge"
+        var badge_mesh := BoxMesh.new()
+        badge_mesh.size = Vector3(0.12, 0.16, 0.035)
+        badge.mesh = badge_mesh
+        badge.position = Vector3(0.13, 1.0, -0.235)
+        badge.material_override = _mat(accent, true)
+        person.add_child(badge)
+        var label := Label3D.new()
+        label.name = "RoleLabel"
+        label.text = roles[index]
+        label.position.y = 2.0
+        label.font_size = 18
+        label.modulate = accent.lightened(0.2)
+        label.outline_size = 4
+        person.add_child(label)
+        room.add_child(person)
+        interior_people.append(person)
 
 func _build_location_dressing(room: Node3D, location: String, accent: Color) -> void:
     # Layered architectural details make each reusable room read as a distinct
