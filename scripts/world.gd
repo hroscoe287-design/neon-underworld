@@ -82,6 +82,7 @@ func _ready() -> void:
     _build_audio()
     _setup_environment()
     _build_city()
+    _build_skyline_district()
     _build_rooftop_silhouette()
     _build_streetscape()
     _build_waterfront_and_greenway()
@@ -378,10 +379,13 @@ func _build_city() -> void:
     for lane_offset in [-4.0, 4.0]:
         _make_box(self, Vector3(lane_offset, 0.045, 0.0), Vector3(0.16, 0.025, 320.0), Color(0.95, 0.72, 0.2), false, true)
         _make_box(self, Vector3(0.0, 0.05, lane_offset), Vector3(320.0, 0.025, 0.16), Color(0.95, 0.72, 0.2), false, true)
+    var skyline_lots: Array[Vector2i] = [Vector2i(-4, -4), Vector2i(4, -4), Vector2i(-4, 4), Vector2i(4, 4), Vector2i(-4, -2), Vector2i(4, -2), Vector2i(-4, 2), Vector2i(4, 2), Vector2i(-2, -4), Vector2i(2, -4), Vector2i(-2, 4), Vector2i(2, 4)]
     var building_colors: Array[Color] = [Color(0.045, 0.07, 0.14), Color(0.09, 0.045, 0.13), Color(0.035, 0.095, 0.12), Color(0.08, 0.07, 0.12)]
     for grid_x in range(-6, 7):
         for grid_z in range(-6, 7):
             if abs(grid_x) <= 1 and abs(grid_z) <= 1:
+                continue
+            if skyline_lots.has(Vector2i(grid_x, grid_z)):
                 continue
             # Reserve the six outer-grid lots for named interactive destinations.
             if (abs(grid_x) == 5 and (abs(grid_z) == 5 or grid_z == 0)) or (abs(grid_z) == 5 and abs(grid_x) == 5):
@@ -402,6 +406,52 @@ func _build_city() -> void:
         _make_box(self, Vector3(153.0, 3.0, street_x), Vector3(0.22, 6.0, 0.22), Color(1.0, 0.12, 0.52), false, true)
 
 
+
+func _build_skyline_district() -> void:
+    # Twelve landmark towers replace their low-rise procedural lots, creating a
+    # recognizable high-rise skyline with distinct crowns and illuminated glass.
+    var towers: Array[Dictionary] = [
+        {"name": "AURORA SPIRE", "grid": Vector2i(-4, -4), "height": 104.0, "width": 19.0, "depth": 19.0, "accent": Color(0.08, 0.86, 1.0)},
+        {"name": "CROWN FINANCIAL", "grid": Vector2i(4, -4), "height": 92.0, "width": 21.0, "depth": 18.0, "accent": Color(1.0, 0.68, 0.22)},
+        {"name": "VIOLET NEEDLE", "grid": Vector2i(-4, 4), "height": 116.0, "width": 17.0, "depth": 17.0, "accent": Color(0.72, 0.38, 1.0)},
+        {"name": "SKYBRIDGE ONE", "grid": Vector2i(4, 4), "height": 98.0, "width": 22.0, "depth": 19.0, "accent": Color(0.12, 1.0, 0.72)},
+        {"name": "BLUE HORIZON", "grid": Vector2i(-4, -2), "height": 78.0, "width": 18.0, "depth": 18.0, "accent": Color(0.08, 0.72, 1.0)},
+        {"name": "NOVA TOWER", "grid": Vector2i(4, -2), "height": 88.0, "width": 18.0, "depth": 20.0, "accent": Color(1.0, 0.18, 0.55)},
+        {"name": "GARDEN GLASS", "grid": Vector2i(-4, 2), "height": 84.0, "width": 20.0, "depth": 18.0, "accent": Color(0.18, 0.96, 0.62)},
+        {"name": "AFTERGLOW CENTRAL", "grid": Vector2i(4, 2), "height": 128.0, "width": 22.0, "depth": 22.0, "accent": Color(0.1, 0.82, 1.0)},
+        {"name": "PRISM HEIGHTS", "grid": Vector2i(-2, -4), "height": 72.0, "width": 17.0, "depth": 17.0, "accent": Color(1.0, 0.22, 0.58)},
+        {"name": "SOLARIS PLAZA", "grid": Vector2i(2, -4), "height": 82.0, "width": 19.0, "depth": 18.0, "accent": Color(1.0, 0.62, 0.2)},
+        {"name": "CLOUDLINE TOWER", "grid": Vector2i(-2, 4), "height": 94.0, "width": 18.0, "depth": 19.0, "accent": Color(0.52, 0.58, 1.0)},
+        {"name": "ZENITH 88", "grid": Vector2i(2, 4), "height": 108.0, "width": 20.0, "depth": 20.0, "accent": Color(0.08, 0.92, 0.82)}
+    ]
+    for tower in towers:
+        var grid: Vector2i = tower["grid"]
+        var point := Vector3(float(grid.x) * 23.0, 0.0, float(grid.y) * 23.0)
+        var height := float(tower["height"])
+        var width := float(tower["width"])
+        var depth := float(tower["depth"])
+        var accent: Color = tower["accent"]
+        var shell_color := Color(0.025, 0.055, 0.105)
+        var shell := _make_box(self, point + Vector3(0.0, height * 0.5, 0.0), Vector3(width, height, depth), shell_color, true)
+        _make_box(shell, Vector3(0.0, height * 0.5 + 0.2, 0.0), Vector3(width + 0.7, 0.35, depth + 0.7), accent, false, true)
+        _make_box(shell, Vector3(0.0, -height * 0.5 + 1.2, 0.0), Vector3(width + 2.5, 2.4, depth + 2.5), Color(0.035, 0.045, 0.085), false)
+        for side in [-1.0, 1.0]:
+            _make_box(shell, Vector3(side * (width * 0.5 - 0.22), 0.0, depth * 0.5 + 0.09), Vector3(0.16, height - 3.0, 0.12), accent, false, true)
+            _make_box(shell, Vector3(side * (width * 0.5 - 0.22), 0.0, -depth * 0.5 - 0.09), Vector3(0.16, height - 3.0, 0.12), accent, false, true)
+        for floor_index in range(2, int(height / 5.0)):
+            var floor_y := -height * 0.5 + float(floor_index) * 5.0
+            var band_color := Color(0.12, 0.58, 0.78) if floor_index % 3 == 0 else Color(0.06, 0.2, 0.32)
+            _make_box(shell, Vector3(0.0, floor_y, depth * 0.5 + 0.1), Vector3(width - 1.2, 0.12, 0.1), band_color, false, true)
+        # Signature stepped crown, antenna and illuminated rooftop crownline.
+        _make_box(shell, Vector3(0.0, height * 0.5 + 2.0, 0.0), Vector3(width * 0.72, 3.5, depth * 0.72), Color(0.035, 0.07, 0.13), false, true)
+        _make_box(shell, Vector3(0.0, height * 0.5 + 4.0, 0.0), Vector3(width * 0.78, 0.18, depth * 0.78), accent, false, true)
+        _make_box(shell, Vector3(0.0, height * 0.5 + 7.0, 0.0), Vector3(0.18, 6.0, 0.18), Color(0.25, 0.3, 0.42))
+        _make_box(shell, Vector3(0.0, height * 0.5 + 10.2, 0.0), Vector3(0.7, 0.22, 0.7), accent, false, true)
+        _make_label(str(tower["name"]), point + Vector3(0.0, height + 13.0, 0.0), accent)
+    # A raised illuminated skyway visually links two towers across the business core.
+    _make_box(self, Vector3(0.0, 42.0, -92.0), Vector3(88.0, 1.0, 1.2), Color(0.08, 0.2, 0.32), false, true)
+    _make_box(self, Vector3(0.0, 42.7, -92.0), Vector3(88.0, 0.12, 0.12), Color(0.08, 0.86, 1.0), false, true)
+    _make_label("AFTERGLOW SKYWAY", Vector3(0.0, 45.0, -92.0), Color(0.12, 0.88, 1.0))
 
 func _build_rooftop_silhouette() -> void:
     # Match the procedural building height formula so every antenna sits on a roof.
