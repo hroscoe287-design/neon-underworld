@@ -1518,6 +1518,7 @@ func _test_streamed_resident_full_state_persistence() -> void:
     assert(population_source.contains("pending_resident_ids.size() >= _get_stream_limit()"), "Restoring a desktop save on mobile must cap queued residents to the current device budget.")
     assert(population_source.contains("active_resident_ids.sort()"), "Saved resident identity order should be deterministic across runs.")
     assert(population_source.contains("if not is_instance_valid(player) or not is_instance_valid(world_root):"), "Pending spawns must be cancelled safely if the world is torn down.")
+    assert(population_source.contains("func _process(delta: float) -> void:\\n    if not is_instance_valid(player) or not is_instance_valid(world_root):\\n        pending_resident_ids.clear()"), "The manager's main process must clear pending residents before returning when the world is torn down.")
     var population_script: GDScript = load("res://scripts/population_manager.gd")
     var citizen_script: GDScript = load("res://scripts/city_citizen.gd")
     var population: Node = population_script.new()
