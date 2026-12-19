@@ -98,3 +98,5 @@ Each resident receives a deterministic appearance profile, occupation, temperame
 - Mirage Wellness & Massage is an enterable spa venue with a dedicated CITY LINK stop, reception, three massage treatment stations, therapists and paid recovery services.
 
 - Added three new enterable locations: a fully furnished private residence, the Redline gang hideout with fictional sealed contraband evidence props, and Afterglow Correctional with booking, guards and secure cell blocks.
+
+- Eclipse House is a fictional 21+ adult hospitality venue with a crimson-and-gold exterior, reception, lounge, private suites, adult staff and guests, and a dedicated CITY LINK stop. All interactions are non-explicit and based on consent.
