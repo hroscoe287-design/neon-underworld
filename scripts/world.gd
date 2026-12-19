@@ -281,7 +281,14 @@ func _spawn_vehicle(position: Vector3, vehicle_name: String, aircraft: bool) -> 
     vehicle.set("is_aircraft", aircraft)
     vehicle.position = position
     add_child(vehicle)
+    vehicle.connect("vehicle_damaged", Callable(self, "_on_vehicle_damaged"))
     vehicles.append(vehicle)
+
+func _on_vehicle_damaged(vehicle_label: String, health: float, maximum: float) -> void:
+    if health <= 0.0:
+        _set_status(vehicle_label + " WRECKED • EXIT THE VEHICLE AND REPAIR IT BEFORE DRIVING AGAIN.")
+    else:
+        _set_status(vehicle_label + " DAMAGE • CONDITION " + str(roundi(health)) + "/" + str(roundi(maximum)))
 
 func _spawn_citizens() -> void:
     var profiles := [
