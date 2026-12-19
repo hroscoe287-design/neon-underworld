@@ -254,3 +254,11 @@
 - Added five readable resident relationship tiers: hostile, distrustful, neutral, friendly and trusted.
 - Civilian greetings now use relationship-specific responses at the stronger positive and negative tiers while retaining personality dialogue for neutral interactions.
 - Added runtime coverage for relationship changes after help and repeated threats, plus dialogue reactions.
+
+
+## 2026-12-19 — Persistent resident friendships
+
+- Residents now track social bonds with named neighbors, progressing from acquaintance to friend and close friend.
+- Successful ambient conversations strengthen bonds reciprocally and add neighborhood memories after familiarity develops.
+- Social bond dictionaries are saved with streamed resident records and restored with a safe empty default for older saves.
+- Added runtime tests for friendship progression and close-friend thresholds.
