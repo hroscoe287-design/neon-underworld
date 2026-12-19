@@ -2520,6 +2520,10 @@ func _test_mobile_controls_release_on_focus_loss() -> void:
     assert(vehicle_source.contains("# Never carry held touch input into the next driver or a later re-entry."), "Vehicle exit should clear controls before another driver can use it.")
     assert(vehicle_source.contains("set_touch_boost(false)"), "Vehicle exit should release any held boost.")
     assert(vehicle_source.contains("set_touch_lift(0.0)"), "Vehicle exit should release any held lift.")
+    var entry_index := vehicle_source.find("func interact_with")
+    var occupant_index := vehicle_source.find("occupant = player", entry_index)
+    var entry_reset_index := vehicle_source.find("set_touch_direction(Vector2.ZERO)", entry_index)
+    assert(entry_reset_index >= 0 and entry_reset_index < occupant_index, "Vehicle entry should reset touch controls before enabling a new driver.")
 
 
 func _test_hud_scales_to_mobile_viewports() -> void:
