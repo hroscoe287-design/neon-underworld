@@ -442,3 +442,5 @@
 - Stationary attendees who meet now become mutual conversation partners and use the existing animated chat pose, instead of only gaining invisible relationship points.
 - Added runtime regression coverage for reciprocal introductions, duplicate prevention from either attendee, and event isolation.
 - Canonicalized resident-pair keys and marked both attendees atomically so alternating physics updates cannot award duplicate introductions.
+
+- Added Afterglow Grand Hotel: a skyline-side luxury hotel with an enterable lobby, staffed guest spaces, suite lounges, rooftop sky pool, cabanas, CITY LINK access and playable check-in/pool rewards.
