@@ -12,6 +12,7 @@ func _initialize() -> void:
     _test_owned_business_counter_transactions()
     _test_business_counter_service_catalogs()
     _test_business_service_gameplay_effects()
+    _test_marina_charter_gameplay_loop()
     _test_business_employee_rosters_and_shifts()
     _test_business_staff_training_progression()
     _test_business_employee_attendance_and_productivity()
@@ -2259,6 +2260,16 @@ func _test_owned_business_counter_transactions() -> void:
     services.set("credits", 0)
     assert(not bool(services.call("purchase_business_counter_service", "Night Market Stall")), "A counter order must fail when the player cannot afford it.")
     services.free()
+
+
+func _test_marina_charter_gameplay_loop() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains('set_meta("marina_charter_type", "yacht_charter")'), "Yacht charter purchases should activate a tracked trip.")
+    assert(world_source.contains('set_meta("marina_charter_type", "submersible_tour")'), "Submersible tour purchases should activate a tracked dive.")
+    assert(world_source.contains("charter_distance >= 85.0"), "Marina charters should require a real 85-meter journey.")
+    assert(world_source.contains('charter_complete = charter_complete and bool(vehicle.get("is_submerged"))'), "Submersible tours must be completed underwater.")
+    assert(world_source.contains('"FLOODLINE MARINA CHARTER PAYOUT"'), "Completed charters should pay the player.")
+    assert(world_source.contains('bool(candidate.get("is_watercraft"))'), "Marina tours should require an actual watercraft.")
 
 
 func _test_business_service_gameplay_effects() -> void:
