@@ -243,6 +243,10 @@ func _test_boss_special_attack_telegraph() -> void:
     assert(world_source.contains("CAPO CYBER SHOCKWAVE"), "A successful boss shockwave should use a distinct damage reason.")
     assert(world_source.contains("blast_distance <= 6.0"), "The boss shockwave should only hit players inside its area.")
     assert(world_source.contains("DODGE NOW!"), "The boss should clearly announce its area attack before it lands.")
+    assert(world_source.contains('warning_ring.name = "BossShockwaveWarning"'), "The boss should create a dedicated visible danger ring before the shockwave.")
+    assert(world_source.contains("ring_mesh.outer_radius = 5.8") and world_source.contains("ring_mesh.inner_radius = 5.35"), "The warning ring should outline the six-unit shockwave danger zone.")
+    assert(world_source.contains("warning_ring.visible = true") and world_source.contains("shockwave_warning.visible = special_windup > 0.0"), "The danger ring should appear during the dodge window and disappear when the blast resolves.")
+    assert(world_source.contains("ring_material.emission_energy_multiplier = 2.8"), "The danger ring should glow clearly against the arena floor.")
 
 
 func _test_faction_bosses_and_cybernetic_warlord() -> void:
