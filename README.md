@@ -14,6 +14,7 @@ A Godot 4, GDScript-only 3D open-world action-game foundation. This repository h
 - Trainable Boxing, Kung Fu, Tibetan Flow, Saber, Capoeira and Muay Thai style ranks.
 - Enterable clothing, technology, clinic, dojo, underground-exchange and player safehouse interiors; the safehouse is gated by a purchased property key and its bed restores health.
 - Player-owned Night Market Stall and Skyline Noodle Bar properties generate recurring in-game revenue every three minutes of active play; ownership, payout timer and completed payout cycles persist in saves.
+- Owned business revenue responds to local territory influence: the Night Market Stall tracks Neon Market and Skyline Noodle Bar tracks Skygarden Heights, with demand scaling from 60% to 140% as players improve or neglect those districts.
 - A five-level wanted system, android patrol officers, robotic K9 response units and citywide wanted-alert billboards.
 - Ambient moving road traffic and aerial shuttles.
 - A rotating city weather system with clear skies, neon rain, electric storms, lightning flashes and industrial haze; GPU rain particles scale down on mobile.
