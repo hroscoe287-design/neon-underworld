@@ -10,6 +10,7 @@ func _initialize() -> void:
     _test_crowd_lifelike_movement_hooks()
     _test_obstacle_aware_pedestrian_routing()
     _test_city_link_transit_network()
+    _test_extended_campaign_and_dispatch_systems()
     _test_ambient_pedestrian_activities()
     _test_pedestrian_social_behavior()
     _test_hip_hop_futurist_npc_style()
@@ -284,3 +285,15 @@ func _test_city_link_transit_network() -> void:
     assert(world_source.contains('services.call("spend_credits", 15, "CITY LINK TRANSIT")'), "Transit should charge the shared credits balance.")
     assert(world_source.contains("player.global_position = destination_position + Vector3(0.0, 1.0, 0.0)"), "Transit should move the player to the next station.")
     assert(world_source.contains("if _use_transit_stop():"), "The main interaction control should activate nearby transit.")
+
+func _test_extended_campaign_and_dispatch_systems() -> void:
+    var services_source := FileAccess.get_file_as_string("res://scripts/city_services.gd")
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(services_source.contains('"title": "Ride the Grid"') and services_source.contains('"title": "Take the Wheel"'), "Campaign should continue into transit and vehicle gameplay.")
+    assert(services_source.contains("func record_transit_use() -> void:"), "Transit should advance campaign progress.")
+    assert(services_source.contains("func record_vehicle_use() -> void:"), "Vehicle use should advance campaign progress.")
+    assert(services_source.contains("func _spawn_dispatch_drone() -> void:"), "High wanted levels should deploy visible aerial surveillance.")
+    assert(services_source.contains("AIR SURVEILLANCE AUTHORIZED"), "Dispatch should escalate to aerial surveillance.")
+    assert(services_source.contains('"transit_rides": transit_rides') and services_source.contains('"vehicle_entries": vehicle_entries'), "Travel milestones must persist in saves.")
+    assert(world_source.contains('services.call("record_transit_use")'), "CITY LINK journeys should be recorded.")
+    assert(world_source.contains('services.call("record_vehicle_use")'), "Entering a vehicle should be recorded.")
