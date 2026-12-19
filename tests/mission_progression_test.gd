@@ -127,6 +127,7 @@ func _initialize() -> void:
     _test_close_friends_share_routine_routes()
     _test_nightlife_district_activities()
     _test_friends_react_to_danger_together()
+    _test_social_scans_reuse_crowd_registry()
     _test_signalized_traffic()
     _test_police_response_traffic_yield()
     _test_resident_schedule_matches_city_day()
@@ -2703,3 +2704,8 @@ func _test_civilian_threat_scan_is_bounded() -> void:
     assert(world_source.contains("const MAX_CIVILIANS_PER_SCAN := 48"), "Civilian danger scans should cap work per scan to protect frame time.")
     assert(world_source.contains("civilian_threat_scan_cursor = (civilian_threat_scan_cursor + scan_count) % bystanders.size()"), "Bounded civilian scans should rotate through the entire crowd.")
     assert(world_source.contains("var nearest_threat_distance := response_radius * response_radius"), "Each scanned civilian should react only to a nearby hostile.")
+
+
+func _test_social_scans_reuse_crowd_registry() -> void:
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    assert(citizen_source.count("for other in (crowd_registry if not crowd_registry.is_empty() else get_parent().get_children()):") >= 4, "Resident social, event, and friend-route scans should reuse the shared crowd registry.")
