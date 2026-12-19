@@ -119,3 +119,8 @@ Each resident receives a deterministic appearance profile, occupation, temperame
 - Each landmark includes an elevated platform on support pylons, illuminated glass architecture, private yacht dock, infinity pool and rooftop deck.
 - Dedicated interiors include a grand staircase, luxury lounge, dining room, kitchen island, bedroom, indoor pool, cinema and garage display.
 - Estate rest and pool interactions award health recovery and progression XP; all three destinations are connected to CITY LINK.
+
+
+### Tactical hideouts
+
+Entering an interior now marks the player as sheltered from street surveillance. When police are sufficiently far away, wanted heat cools three times faster indoors; stepping back outside restores the normal pursuit cooldown. This is a tactical escape option, not an automatic wanted-level wipe.
