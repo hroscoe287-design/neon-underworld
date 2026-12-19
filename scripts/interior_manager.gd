@@ -381,7 +381,7 @@ func _build_interior_people(room: Node3D, location: String, accent: Color) -> vo
         label.text = roles[index]
         label.position.y = 2.0
         label.font_size = 18
-        label.modulate = guest_style and Color(1.0, 0.82, 0.92) or accent.lightened(0.2)
+        label.modulate = Color(1.0, 0.82, 0.92) if guest_style else accent.lightened(0.2)
         label.outline_size = 4
         person.add_child(label)
         room.add_child(person)
