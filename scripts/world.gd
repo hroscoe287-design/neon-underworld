@@ -2212,7 +2212,48 @@ func _purchase_owned_business_counter(position: Vector3) -> bool:
     if catalog.is_empty():
         return true
     var service_id := str(business_counter_selection.get(business_name, catalog[0]["id"]))
-    services.call("purchase_business_counter_service", business_name, service_id)
+    var target_vehicle: Node3D = null
+    if business_name == "Floodline Marina" and service_id == "dock_service":
+        var nearest_distance := 14.0
+        for candidate in vehicles:
+            if not is_instance_valid(candidate):
+                continue
+            var distance := position.distance_to(candidate.global_position)
+            if distance < nearest_distance:
+                nearest_distance = distance
+                target_vehicle = candidate
+        if target_vehicle == null:
+            _set_status("FLOODLINE MARINA • DOCK SERVICE REQUIRES YOUR VEHICLE WITHIN 14 METERS.")
+            return true
+    var purchased := bool(services.call("purchase_business_counter_service", business_name, service_id))
+    if not purchased:
+        return true
+    match service_id:
+        "street_bowl":
+            services.call("heal", 12.0)
+            _set_status("NIGHT MARKET • STREET BOWL SERVED • HEALTH RESTORED +12.")
+        "market_feast":
+            services.call("heal", 25.0)
+            _set_status("NIGHT MARKET • FEAST SERVED • HEALTH RESTORED +25.")
+        "energy_drink":
+            services.call("heal", 8.0)
+            _set_status("NIGHT MARKET • ENERGY DRINK SERVED • HEALTH RESTORED +8.")
+        "signature_ramen":
+            services.call("heal", 30.0)
+            _set_status("SKYLINE NOODLE BAR • SIGNATURE RAMEN • HEALTH RESTORED +30.")
+        "skyline_omakase":
+            services.call("heal", 40.0)
+            _set_status("SKYLINE NOODLE BAR • OMAKASE • HEALTH RESTORED +40.")
+        "recovery_tea":
+            services.call("heal", 10.0)
+            _set_status("SKYLINE NOODLE BAR • RECOVERY TEA • HEALTH RESTORED +10.")
+        "dock_service":
+            target_vehicle.call("repair_vehicle")
+            _set_status("FLOODLINE MARINA • " + str(target_vehicle.get("vehicle_name")) + " FULLY REPAIRED.")
+        "yacht_charter":
+            _set_status("FLOODLINE MARINA • YACHT CHARTER CONFIRMED • YOUR HARBOR TRIP IS LOGGED.")
+        "submersible_tour":
+            _set_status("FLOODLINE MARINA • SUBMERSIBLE TOUR CONFIRMED • DIVE ROUTE RESERVED.")
     return true
 
 
