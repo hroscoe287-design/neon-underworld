@@ -1873,8 +1873,17 @@ func _update_enemies(delta: float) -> void:
                 if bool(enemy.get_meta("is_boss", false)):
                     strike_damage = 16.0 if int(enemy.get_meta("boss_phase", 1)) == 1 else 21.0
                     strike_source = "FACTION CAPO"
+                    # Bosses pressure a passive guard, rewarding a timed dodge
+                    # instead of allowing the player to hold block indefinitely.
+                    var player_is_blocking := bool(player.get("blocking"))
+                    if player_is_blocking:
+                        strike_damage += 5.0 if int(enemy.get_meta("boss_phase", 1)) == 1 else 8.0
+                        strike_source = "CAPO GUARD BREAK"
                 services.call("apply_damage", strike_damage, strike_source)
-                _set_status(str(enemy.get_meta("display_name", "STREET CREW")) + " STRIKE • BLOCK OR DODGE!")
+                var strike_message := " STRIKE • BLOCK OR DODGE!"
+                if bool(enemy.get_meta("is_boss", false)) and bool(player.get("blocking")):
+                    strike_message = " BREAKS YOUR GUARD • DODGE THE NEXT ATTACK!"
+                _set_status(str(enemy.get_meta("display_name", "STREET CREW")) + strike_message)
             var warning_mesh := enemy.get_node_or_null("MeshInstance3D") as MeshInstance3D
             if warning_mesh != null:
                 var warning_material := warning_mesh.material_override as StandardMaterial3D
