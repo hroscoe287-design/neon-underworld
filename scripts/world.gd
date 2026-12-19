@@ -2033,6 +2033,7 @@ func _build_hud() -> void:
     _add_touch_button("▶", Vector2(164.0, 570.0), Vector2.RIGHT)
     _add_touch_button("▲", Vector2(94.0, 500.0), Vector2.UP)
     _add_touch_button("▼", Vector2(94.0, 640.0), Vector2.DOWN)
+    _add_hold_action_button("SPRINT", Vector2(230.0, 630.0), Callable(player, "set_touch_sprint"))
     _add_action_button("ATTACK", Vector2(1080.0, 550.0), Callable(player, "attack"))
     _add_action_button("JUMP", Vector2(940.0, 620.0), Callable(player, "jump"))
     _add_action_button("DODGE", Vector2(800.0, 620.0), Callable(player, "dodge"))
@@ -2049,7 +2050,7 @@ func _build_hud() -> void:
     _add_action_button("DIVE", Vector2(610.0, 660.0), Callable(self, "_toggle_vehicle_mode").bind("submerge"))
     var help_label := Label.new()
     help_label.name = "GameplayHelp"
-    help_label.text = "Q / E INTERACT  •  M MARKET  •  , / . BROWSE STOCK  •  F6 SAVE  •  F7 LOAD  •  F8 STORY INTEL"
+    help_label.text = "SPRINT  •  Q / E INTERACT  •  M MARKET  •  F6 SAVE  •  F7 LOAD  •  F8 STORY INTEL"
     help_label.position = Vector2(245.0, 680.0)
     help_label.size = Vector2(500.0, 20.0)
     help_label.add_theme_font_size_override("font_size", 11)
@@ -2097,6 +2098,17 @@ func _add_touch_button(caption: String, position: Vector2, direction: Vector2) -
     hud.add_child(button)
     button.button_down.connect(func(): _set_touch_direction(direction))
     button.button_up.connect(func(): _set_touch_direction(Vector2.ZERO))
+
+func _add_hold_action_button(caption: String, position: Vector2, action: Callable) -> void:
+    var button := Button.new()
+    button.text = caption
+    button.position = position
+    button.size = Vector2(130.0, 48.0)
+    _style_hud_button(button, Color(0.16, 0.72, 0.48))
+    button.add_theme_font_size_override("font_size", 14)
+    hud.add_child(button)
+    button.button_down.connect(func(): action.call(true))
+    button.button_up.connect(func(): action.call(false))
 
 func _add_block_button(caption: String, position: Vector2) -> void:
     var button := Button.new()
