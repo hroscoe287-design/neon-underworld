@@ -14,6 +14,7 @@ func _initialize() -> void:
     _test_civilian_assistance_loop()
     _test_recurring_city_events()
     _test_city_event_rewards()
+    _test_pedestrian_aware_traffic()
     _test_ambient_pedestrian_activities()
     _test_pedestrian_social_behavior()
     _test_hip_hop_futurist_npc_style()
@@ -331,3 +332,10 @@ func _test_city_event_rewards() -> void:
     assert(event_source.contains('services.call("add_credits", 75, "CITY EVENT PARTICIPATION")'), "Live events should award credits.")
     assert(services_source.contains('"objective": "event"'), "The campaign should include a recurring event objective.")
     assert(services_source.contains('"events_attended": events_attended'), "Event attendance progress should persist in saves.")
+
+func _test_pedestrian_aware_traffic() -> void:
+    var traffic_source := FileAccess.get_file_as_string("res://scripts/traffic_director.gd")
+    assert(traffic_source.contains("func _pedestrian_blocks_lane("), "Road traffic should yield to pedestrians.")
+    assert(traffic_source.contains("func _vehicle_following_speed("), "Cars should maintain distance from slower traffic.")
+    assert(traffic_source.contains('get_nodes_in_group("city_citizens")'), "Traffic should use the live pedestrian population.")
+    assert(traffic_source.contains("pedestrian_scan_clock >= 0.28"), "Pedestrian sensing should be throttled for performance.")
