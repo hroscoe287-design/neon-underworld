@@ -944,7 +944,7 @@ func _on_player_attack() -> void:
         credits += 75
         if is_instance_valid(services):
             services.call("add_credits", 75, "BOUNTY")
-            services.call("record_combat_victory")
+            services.call("record_enemy_defeat", str(target.get_meta("display_name", "HOSTILE")))
             services.call("record_crime", 4.0, "PUBLIC ASSAULT")
         _set_status("ENEMY DEFEATED • +75 CREDITS • BALANCE " + str(credits))
         target.queue_free()
