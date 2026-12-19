@@ -569,7 +569,7 @@ func _test_civilian_fear_response() -> void:
     var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
     assert(citizen_source.contains('add_to_group("city_citizens")'), "All streamed and named residents should be discoverable by threat scans.")
     assert(citizen_source.contains("func react_to_danger(threat_position: Vector3) -> void:"), "Citizens need a civilian danger response.")
-    assert(citizen_source.contains("panic_timer = 5.5"), "Bystanders should flee for a finite panic window.")
+    assert(citizen_source.contains("panic_timer = lerpf(4.5, 7.0, district_watchfulness)"), "Bystander recovery time should scale with local district safety.")
     assert(citizen_source.contains("Witnessed violence nearby"), "Residents should remember nearby violence.")
     assert(world_source.contains("func _update_civilian_threats(delta: float) -> void:"), "The world should scan for nearby civilian threats.")
     assert(world_source.contains("citizen.call(\"react_to_danger\", enemy.global_position)"), "Hostile NPCs should trigger nearby civilian flight.")
@@ -1309,12 +1309,20 @@ func _test_district_control_changes_pedestrian_behavior() -> void:
     assert(is_equal_approx(float(citizen.get("district_social_chance")), 0.22), "Gang-controlled blocks should make residents less socially confident.")
     assert(is_equal_approx(float(citizen.get("district_watchfulness")), 1.0), "Gang-controlled blocks should make residents more watchful.")
     assert(is_equal_approx(float(citizen.call("get_danger_response_radius")), 16.0), "Residents in gang-dominated blocks should detect nearby threats from farther away.")
+    citizen.call("react_to_danger", Vector3.ZERO)
+    assert(is_equal_approx(float(citizen.get("panic_timer")), 7.0), "Residents in gang-dominated blocks should remain shaken longer after danger.")
     citizen.call("update_district_control", "COMMUNITY-BACKED")
     assert(is_equal_approx(float(citizen.get("district_social_chance")), 0.76), "Community-backed blocks should encourage neighbor interaction.")
     assert(is_equal_approx(float(citizen.call("get_danger_response_radius")), 12.25), "Community-backed residents should keep a moderate threat-awareness buffer.")
+    citizen.set("panic_timer", 0.0)
+    citizen.call("react_to_danger", Vector3.ZERO)
+    assert(is_equal_approx(float(citizen.get("panic_timer")), 5.125), "Community-backed residents should recover at a middle pace after danger.")
     citizen.call("update_district_control", "SECURED")
     assert(is_equal_approx(float(citizen.get("district_social_chance")), 0.82), "Secured blocks should support more relaxed social behavior.")
     assert(is_equal_approx(float(citizen.call("get_danger_response_radius")), 11.75), "Secured districts should reduce false-alarm distance without removing civilian danger reactions.")
+    citizen.set("panic_timer", 0.0)
+    citizen.call("react_to_danger", Vector3.ZERO)
+    assert(is_equal_approx(float(citizen.get("panic_timer")), 4.875), "Residents in secured districts should recover faster after danger.")
     citizen.free()
 
 
@@ -1324,6 +1332,7 @@ func _test_live_district_control_signage() -> void:
     assert(world_source.contains("func _update_district_control_signs()"), "Territory signs must refresh from live control data.")
     assert(world_source.contains('services.call("get_district_control_tier", district_name)'), "District signs must show the current territory tier.")
     assert(world_source.contains("territory_sign_refresh_clock >= 2.0"), "Territory signage should refresh on a throttled timer.")
+    assert(world_source.contains("get_danger_response_radius") and world_source.contains("response_radius * response_radius"), "Civilian threat scans should use each resident's district-aware alert radius.")
     assert(world_source.contains("get_danger_response_radius") and world_source.contains("response_radius * response_radius"), "Civilian threat scans should use each resident's district-aware alert radius.")
 
 
