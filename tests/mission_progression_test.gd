@@ -49,6 +49,7 @@ func _initialize() -> void:
     _test_indoor_wanted_heat_cooldown()
     _test_vehicle_visual_feedback()
     _test_vehicle_keyboard_and_touch_inputs_combine()
+    _test_vehicle_damage_lifecycle()
     _test_vehicle_weather_handling()
     _test_procedural_city_audio()
     _test_player_commercial_movement_and_camera()
@@ -386,6 +387,27 @@ func _test_vehicle_keyboard_and_touch_inputs_combine() -> void:
     assert(vehicle_source.contains("throttle = clampf(throttle - touch_direction.y, -1.0, 1.0)"), "Touch throttle should combine with keyboard throttle and clamp to a safe axis range.")
     assert(vehicle_source.contains("steering = clampf(steering + touch_direction.x, -1.0, 1.0)"), "Touch steering should combine with keyboard steering and clamp to a safe axis range.")
     assert(vehicle_source.contains("# Combine keyboard and touch axes so either input can assist the other."), "The vehicle input path should preserve simultaneous keyboard and touch input.")
+
+
+func _test_vehicle_damage_lifecycle() -> void:
+    var vehicle_script: GDScript = load("res://scripts/vehicle.gd")
+    var vehicle: CharacterBody3D = vehicle_script.new()
+    var damage_events: Array = []
+    vehicle.vehicle_damaged.connect(func(name: String, health: float, maximum: float): damage_events.append([name, health, maximum]))
+    vehicle.set("vehicle_health", 12.0)
+    vehicle.set("current_speed", 18.0)
+    vehicle.call("_apply_vehicle_damage", 5.0, 0.8)
+    assert(is_equal_approx(float(vehicle.get("vehicle_health")), 7.0), "Vehicle damage should subtract health without going below zero.")
+    assert(is_equal_approx(float(vehicle.get("crash_damage_cooldown")), 0.8), "Vehicle damage should apply its impact cooldown.")
+    assert(damage_events.size() == 1, "Each successful damage event should emit one health update.")
+    vehicle.call("_apply_vehicle_damage", 20.0, 0.5)
+    assert(is_equal_approx(float(vehicle.get("vehicle_health")), 0.0), "Lethal damage should clamp vehicle health to zero.")
+    assert(bool(vehicle.get("wrecked")), "Lethal damage should mark the vehicle wrecked.")
+    assert(is_equal_approx(float(vehicle.get("current_speed")), 0.0), "A wrecked vehicle should stop moving.")
+    assert(damage_events.size() == 2, "Lethal damage should emit its final health update.")
+    vehicle.call("_apply_vehicle_damage", 10.0, 1.0)
+    assert(damage_events.size() == 2, "A wrecked vehicle must not emit repeated damage events.")
+    vehicle.free()
 
 
 func _test_vehicle_weather_handling() -> void:
