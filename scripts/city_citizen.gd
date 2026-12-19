@@ -50,6 +50,8 @@ var _phone_prop: MeshInstance3D
 var _activity_name: String = "look_around"
 var _social_partner: Node3D
 var _activity_timer: float = 0.0
+var _path_probe_timer: float = 0.0
+var _path_steering: Vector3 = Vector3.ZERO
 var _activity_rng := RandomNumberGenerator.new()
 var _rng := RandomNumberGenerator.new()
 
@@ -472,6 +474,11 @@ func _physics_process(delta: float) -> void:
     offset.y = 0.0
     if pause_timer <= 0.0 and offset.length() > 1.15:
         var direction := offset.normalized()
+        _path_probe_timer -= delta
+        if _path_probe_timer <= 0.0:
+            _path_steering = _get_obstacle_avoidance(direction)
+            _path_probe_timer = 0.32 + float(abs(citizen_name.hash()) % 7) * 0.035
+        direction += _path_steering
         direction += _get_crowd_avoidance()
         direction.y = 0.0
         if direction.length_squared() > 0.001:
@@ -551,6 +558,29 @@ func _find_social_partner() -> Node3D:
             nearest_distance = distance
             nearest = other
     return nearest
+
+func _get_obstacle_avoidance(direction: Vector3) -> Vector3:
+    if not is_inside_tree() or get_world_3d() == null:
+        return Vector3.ZERO
+    var forward := direction.normalized()
+    var origin := global_position + Vector3.UP * 0.72
+    var space := get_world_3d().direct_space_state
+    var query := PhysicsRayQueryParameters3D.create(origin, origin + forward * 2.8, collision_mask, [get_rid()])
+    var hit := space.intersect_ray(query)
+    if hit.is_empty():
+        return Vector3.ZERO
+    var side := Vector3(-forward.z, 0.0, forward.x).normalized()
+    var left_query := PhysicsRayQueryParameters3D.create(origin, origin + forward * 1.15 - side * 1.55, collision_mask, [get_rid()])
+    var right_query := PhysicsRayQueryParameters3D.create(origin, origin + forward * 1.15 + side * 1.55, collision_mask, [get_rid()])
+    var left_clear := space.intersect_ray(left_query).is_empty()
+    var right_clear := space.intersect_ray(right_query).is_empty()
+    if left_clear and right_clear:
+        return side * (-1.0 if abs(citizen_name.hash()) % 2 == 0 else 1.0) * 1.35
+    if left_clear:
+        return -side * 1.5
+    if right_clear:
+        return side * 1.5
+    return Vector3.ZERO
 
 func _get_crowd_avoidance() -> Vector3:
     var avoidance := Vector3.ZERO
