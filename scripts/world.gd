@@ -4,6 +4,7 @@ const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const TRAINING_SCRIPT = preload("res://scripts/training_station.gd")
 const OPEN_WORLD_SCRIPT = preload("res://scripts/open_world_system.gd")
 const CITY_LIFE_SCRIPT = preload("res://scripts/city_life.gd")
+const ECOSYSTEM_SCRIPT = preload("res://scripts/world_ecosystem.gd")
 
 var hud_layer: CanvasLayer
 var status_label: Label
@@ -11,6 +12,7 @@ var wheel_panel: Panel
 var player_ref: CharacterBody3D
 var open_world_ref: Node3D
 var city_life_ref: Node3D
+var ecosystem_ref: Node3D
 
 func _ready() -> void:
     _setup_environment()
@@ -19,12 +21,15 @@ func _ready() -> void:
     _build_training_district()
     _spawn_player()
     _build_city_life()
+    _build_ecosystem()
     _build_hud()
 
 func _unhandled_input(event: InputEvent) -> void:
     if event.is_action_pressed("ui_focus_next") or (event is InputEventKey and event.pressed and event.keycode == KEY_Q):
         if open_world_ref:
             if city_life_ref and city_life_ref.interact():
+                return
+            if ecosystem_ref and ecosystem_ref.interact():
                 return
             if open_world_ref:
                 open_world_ref.interact()
@@ -72,7 +77,7 @@ func _box(parent: Node3D, pos: Vector3, size: Vector3, material: Material) -> vo
     parent.add_child(body)
 
 func _build_city() -> void:
-    _box(self, Vector3(0, -0.35, 0), Vector3(260, 0.6, 260), _mat(Color(0.035, 0.045, 0.07)))
+    _box(self, Vector3(0, -0.35, 0), Vector3(520, 0.6, 520), _mat(Color(0.035, 0.045, 0.07)))
     var building_colors := [Color(0.055,0.07,0.13), Color(0.09,0.055,0.14), Color(0.045,0.09,0.12)]
     for x in range(-3, 4):
         for z in range(-3, 4):
@@ -124,6 +129,13 @@ func _build_city_life() -> void:
     city_life_ref.set_script(CITY_LIFE_SCRIPT)
     city_life_ref.crowd_message.connect(_show_status)
     add_child(city_life_ref)
+
+func _build_ecosystem() -> void:
+    ecosystem_ref = Node3D.new()
+    ecosystem_ref.name = "PolicePublicLifeAndOldWorldRegions"
+    ecosystem_ref.set_script(ECOSYSTEM_SCRIPT)
+    ecosystem_ref.ecosystem_message.connect(_show_status)
+    add_child(ecosystem_ref)
 
 func _build_training_district() -> void:
     var stations := [
@@ -195,8 +207,11 @@ func _build_hud() -> void:
     inventory.pressed.connect(_toggle_inventory_wheel)
     var interact := _make_button("INTERACT", Vector2(720, 510), Vector2(150, 68))
     interact.pressed.connect(func():
-        if not city_life_ref.interact():
-            open_world_ref.interact())
+        if city_life_ref.interact():
+            return
+        if ecosystem_ref.interact():
+            return
+        open_world_ref.interact())
     _build_inventory_wheel()
 
     var pad := HBoxContainer.new()
