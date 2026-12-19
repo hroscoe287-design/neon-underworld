@@ -274,6 +274,9 @@ func _test_procedural_city_audio() -> void:
     assert(audio_source.contains("func play_warning()"), "Failed purchases and wrecks should have an audible warning cue.")
     assert(world_source.contains("func _build_audio() -> void:"), "The world should initialize its audio director.")
     assert(world_source.contains('audio_director.call("play_purchase")'), "Successful shop purchases should trigger audio feedback.")
+    assert(audio_source.contains("func set_engine_state(active: bool, speed_ratio: float, aircraft: bool = false)"), "Vehicles should have a live engine loop controlled by speed.")
+    assert(world_source.contains("_update_vehicle_audio()"), "The world should continuously synchronize engine audio with the occupied vehicle.")
+    assert(audio_source.contains("func _make_engine_loop(aircraft: bool) -> AudioStreamWAV:"), "Cars and aircraft should have distinct engine timbres.")
     var audio_script: GDScript = load("res://scripts/audio_director.gd")
     var director: Node = audio_script.new()
     var ambience: AudioStreamWAV = director.call("_make_ambience")
@@ -281,6 +284,10 @@ func _test_procedural_city_audio() -> void:
     assert(ambience.loop_end == 22050 * 8, "The ambience loop should cover the complete generated buffer.")
     var cue: AudioStreamWAV = director.call("_make_tone", 440.0, 880.0, 0.2, 0.2)
     assert(cue.data.size() > 0, "Gameplay sound cues should generate valid audio samples.")
+    var engine_loop: AudioStreamWAV = director.call("_make_engine_loop", false)
+    var aircraft_loop: AudioStreamWAV = director.call("_make_engine_loop", true)
+    assert(engine_loop.data.size() == 22050 * 2 * 2, "Vehicle engine loops should contain two seconds of continuous 16-bit audio.")
+    assert(aircraft_loop.data.size() == engine_loop.data.size(), "Aircraft and car loops should use consistent audio buffer lengths.")
     director.free()
 
 
