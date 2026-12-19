@@ -108,6 +108,10 @@ Each resident receives a deterministic appearance profile, occupation, temperame
 
 - Added AFTERGLOW MOTOR EXCHANGE and AFTERGLOW MARINA, with a purchasable Nighthawk Coupe and the Aqua-Ghost hover-sub yacht. The yacht supports surface cruising, H-key hover mode, C-key submarine dive mode, and Space/Ctrl depth control in the deep-water test zone, plus dedicated HOVER and DIVE touchscreen buttons.
 
+## Expanded cast and visual city pass
+- Added 18 named residents across harbor rescue, aviation, architecture, nightlife, street culture, public safety, hospitality and engineering roles, each with an individual routine profile and color identity.
+- Added illuminated district gateways, rooftop garden terraces and tall digital wayfinding totems to strengthen the skyline silhouette and make major districts easier to recognize.
+
 ## Waterfront Mansion District
 - Added three enterable over-water estates: Azure Crown Estate, Palm Regalia Mansion and Neptune Pearl Palace.
 - Each landmark includes an elevated platform on support pylons, illuminated glass architecture, private yacht dock, infinity pool and rooftop deck.
