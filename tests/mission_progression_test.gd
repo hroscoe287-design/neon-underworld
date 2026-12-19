@@ -6,6 +6,7 @@ func _initialize() -> void:
     _test_district_plazas_match_population_regions()
     _test_vehicle_and_police_system_hooks_exist()
     _test_citizen_procedural_animation_exists()
+    _test_streamed_resident_memory_persistence()
     print("MISSION PROGRESSION TESTS PASSED")
     quit()
 
@@ -63,3 +64,13 @@ func _test_citizen_procedural_animation_exists() -> void:
     assert(citizen_source.contains("func _animate_citizen"), "Citizens need a procedural animation update.")
     assert(citizen_source.contains("_left_leg.rotation.x"), "Citizen walk cycles must animate leg movement.")
     assert(citizen_source.contains("_right_arm.rotation.x"), "Citizen walk cycles must animate opposing arm movement.")
+
+func _test_streamed_resident_memory_persistence() -> void:
+    var population_source := FileAccess.get_file_as_string("res://scripts/population_manager.gd")
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(population_source.contains("func _capture_resident_record"), "Streamed residents must save their personal memory before despawning.")
+    assert(population_source.contains("func _restore_resident_record"), "Streamed residents must recover their personal memory when they return.")
+    assert(population_source.contains("func get_save_data"), "Population manager must expose persistent save data.")
+    assert(population_source.contains("func load_save_data"), "Population manager must restore persistent save data.")
+    assert(world_source.contains('data["population_manager"] = population_manager.call("get_save_data")'), "World saves must include streamed resident records.")
+    assert(world_source.contains('population_manager.call("load_save_data"'), "World loads must restore streamed resident records.")
