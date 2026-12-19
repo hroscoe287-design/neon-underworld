@@ -427,6 +427,16 @@ func _update_district_control_signs() -> void:
         else:
             label.modulate = Color(1.0, 0.72, 0.24)
 
+
+    # Keep active residents aware of the control state in their own neighborhood.
+    for citizen in citizens:
+        if not is_instance_valid(citizen):
+            continue
+        var citizen_district := str(citizen.get("district_name"))
+        var citizen_tier := str(services.call("get_district_control_tier", citizen_district))
+        if citizen.has_method("update_district_control"):
+            citizen.call("update_district_control", citizen_tier)
+
 func _build_city_events() -> void:
     city_event_director = Node.new()
     city_event_director.name = "CityEventDirector"
