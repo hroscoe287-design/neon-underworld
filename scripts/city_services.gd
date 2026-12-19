@@ -1037,6 +1037,9 @@ func accept_side_contract() -> String:
             {"title": "THE LAST CAPO", "brief": "Defeat six hostile crew members guarding the stolen estate security ledger.", "objective": "combat", "target": 6, "reward": 1400, "story_id": "last_capo"},
             {"title": "CAPO HUNT", "brief": "Defeat two named faction bosses and bring their districts under control.", "objective": "boss", "target": 2, "reward": 2200, "story_id": "capo_hunt"},
             {"title": "DISTRICT RECLAMATION", "brief": "Complete five positive actions that strengthen neighborhood control.", "objective": "territory", "target": 5, "reward": 1100, "story_id": "district_reclamation"}
+            ,{"title": "SKYGARDEN BLACKOUT", "brief": "Survey two districts and trace the stolen solar relay powering a hidden rooftop network.", "objective": "district_visit", "target": 2, "reward": 1250, "story_id": "skygarden_blackout"}
+            ,{"title": "THE VELVET CIPHER", "brief": "Attend three nightlife gatherings and decode a message hidden in the city event network.", "objective": "event", "target": 3, "reward": 1350, "story_id": "velvet_cipher"}
+            ,{"title": "IRON VEIL UPRISING", "brief": "Defeat seven Iron Veil enforcers and expose their plan to seize the district power grid.", "objective": "combat", "target": 7, "reward": 1650, "story_id": "iron_veil_uprising"}
         ]
         var attempts := 0
         while attempts < contracts.size():
@@ -1067,7 +1070,10 @@ func get_story_archive_text() -> String:
         "ghost_yacht": "GHOST YACHT • An unmapped beacon beneath the lagoon belongs to a retired survey craft carrying evidence of a hidden smuggling tunnel.",
         "last_capo": "THE LAST CAPO • The recovered security ledger exposes a paid alliance between three street crews. Their district lieutenants are now operating independently.",
         "capo_hunt": "CAPO HUNT • Two district capos have fallen. Their ledgers expose the Jade Emperor's supply chain and identify the next lieutenants competing to control the city.",
-        "district_reclamation": "DISTRICT RECLAMATION • The neighborhood coalition has restored public confidence. Local vendors reopen, residents share safe routes, and civic patrols agree to protect community spaces rather than intimidate them."
+        "district_reclamation": "DISTRICT RECLAMATION • The neighborhood coalition has restored public confidence. Local vendors reopen, residents share safe routes, and civic patrols agree to protect community spaces rather than intimidate them.",
+        "skygarden_blackout": "SKYGARDEN BLACKOUT • A stolen solar relay was rerouted into a private rooftop network. The recovered control map reveals a hidden power exchange above the skyline.",
+        "velvet_cipher": "THE VELVET CIPHER • Three nightlife events carried fragments of an encrypted dispatch. Together they identify the brokers coordinating the citywide signal theft.",
+        "iron_veil_uprising": "IRON VEIL UPRISING • The enforcers planned to seize the district grid and sell emergency power back to the neighborhoods. Their recovered orders expose the command chain."
     }
     var lines: Array[String] = ["RECOVERED CITY INTELLIGENCE"]
     for story_id in completed_story_arcs:
