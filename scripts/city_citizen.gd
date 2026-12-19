@@ -1,5 +1,4 @@
 extends CharacterBody3D
-class_name CityCitizen
 
 ## Original procedural NPC art direction: grounded open-world crowd variety,
 ## bold graphic-novel silhouettes, and optimistic/dystopian future-city details.
