@@ -61,10 +61,10 @@ func _update_district_discovery(delta: float) -> void:
     if not is_instance_valid(player) or not is_instance_valid(services):
         return
     var districts: Array[Dictionary] = [
-        {"name": "Neon Market", "center": Vector3(-46.0, 0.0, -46.0)},
-        {"name": "Glassline Financial", "center": Vector3(46.0, 0.0, -46.0)},
-        {"name": "Foundry Row", "center": Vector3(-46.0, 0.0, 46.0)},
-        {"name": "Harbor Circuit", "center": Vector3(46.0, 0.0, 46.0)},
+        {"name": "Neon Market", "center": Vector3(-58.0, 0.0, -58.0)},
+        {"name": "Glassline Financial", "center": Vector3(58.0, 0.0, -58.0)},
+        {"name": "Foundry Row", "center": Vector3(-58.0, 0.0, 58.0)},
+        {"name": "Harbor Circuit", "center": Vector3(58.0, 0.0, 58.0)},
         {"name": "Old Quarter", "center": Vector3(0.0, 0.0, -82.0)},
         {"name": "Skygarden Heights", "center": Vector3(0.0, 0.0, 82.0)}
     ]
@@ -165,10 +165,10 @@ func _build_city() -> void:
 func _build_districts() -> void:
     # Six readable district gateways give the starter city a clear sense of place.
     var districts: Array[Dictionary] = [
-        {"name": "NEON MARKET", "position": Vector3(-46.0, 0.0, -46.0), "color": Color(1.0, 0.12, 0.52)},
-        {"name": "GLASSLINE FINANCIAL", "position": Vector3(46.0, 0.0, -46.0), "color": Color(0.08, 0.82, 1.0)},
-        {"name": "FOUNDRY ROW", "position": Vector3(-46.0, 0.0, 46.0), "color": Color(1.0, 0.58, 0.18)},
-        {"name": "HARBOR CIRCUIT", "position": Vector3(46.0, 0.0, 46.0), "color": Color(0.18, 0.92, 0.58)},
+        {"name": "NEON MARKET", "position": Vector3(-58.0, 0.0, -58.0), "color": Color(1.0, 0.12, 0.52)},
+        {"name": "GLASSLINE FINANCIAL", "position": Vector3(58.0, 0.0, -58.0), "color": Color(0.08, 0.82, 1.0)},
+        {"name": "FOUNDRY ROW", "position": Vector3(-58.0, 0.0, 58.0), "color": Color(1.0, 0.58, 0.18)},
+        {"name": "HARBOR CIRCUIT", "position": Vector3(58.0, 0.0, 58.0), "color": Color(0.18, 0.92, 0.58)},
         {"name": "OLD QUARTER", "position": Vector3(0.0, 0.0, -82.0), "color": Color(0.72, 0.48, 1.0)},
         {"name": "SKYGARDEN HEIGHTS", "position": Vector3(0.0, 0.0, 82.0), "color": Color(0.88, 0.9, 0.48)}
     ]
