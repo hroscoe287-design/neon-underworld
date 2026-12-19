@@ -101,6 +101,7 @@ func _initialize() -> void:
     _test_expanded_city_and_enterable_venues()
     _test_house_of_neon_casino()
     _test_velvet_circuit_nightclub()
+    _test_afterglow_skyscraper_skyline()
     _test_residents_are_assigned_to_districts_and_public_spaces()
     print("MISSION PROGRESSION TESTS PASSED")
     quit()
@@ -1629,6 +1630,14 @@ func _test_expanded_city_and_enterable_venues() -> void:
     assert(population_source.contains("DESKTOP_RESIDENT_BUDGET: int = 112"), "Desktop exploration should stream more nearby residents.")
     assert(population_source.contains("MOBILE_RESIDENT_BUDGET: int = 48"), "Mobile exploration should stream a safe but denser crowd.")
     assert(interior_source.contains("ARCADE RUN COMPLETE") and interior_source.contains("FOOD HALL BREAK") and interior_source.contains("ROOFTOP PHOTO COMMISSION"), "New destinations should provide playable rewards and activities.")
+
+func _test_afterglow_skyscraper_skyline() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("func _build_skyline_district()"), "The city needs a dedicated skyline builder.")
+    assert(world_source.contains('"name": "AFTERGLOW CENTRAL"') and world_source.contains('"name": "VIOLET NEEDLE"'), "The skyline needs named signature towers.")
+    assert(world_source.contains('"height": 128.0') and world_source.contains('"height": 116.0'), "The skyline needs true landmark skyscraper heights.")
+    assert(world_source.contains("AFTERGLOW SKYWAY"), "The high-rise district needs an elevated skyline connection.")
+    assert(world_source.contains("skyline_lots.has(Vector2i(grid_x, grid_z))"), "Procedural low-rise buildings must leave the skyscraper lots clear.")
 
 func _test_velvet_circuit_nightclub() -> void:
     var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
