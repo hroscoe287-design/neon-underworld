@@ -406,6 +406,18 @@ func _test_expanded_clothing_store_and_equipment_visuals() -> void:
     player.call("_sync_equipment_visuals")
     assert(player.get_node_or_null("OutfitVisual") != null, "Changing outfits must rebuild the visible equipment.")
     assert(player.get_node_or_null("OutfitTrim") != null, "Changing outfits must rebuild the outfit trim.")
+    var trim_count := 0
+    for child in player.get_children():
+        if child.name == "OutfitTrim":
+            trim_count += 1
+    assert(trim_count == 1, "Changing outfits repeatedly in one frame must not leave duplicate trim nodes.")
+    player.set_meta("outfit_item", "Nightlife Circuit Set")
+    player.call("_sync_equipment_visuals")
+    trim_count = 0
+    for child in player.get_children():
+        if child.name == "OutfitTrim":
+            trim_count += 1
+    assert(trim_count == 1, "Rapid outfit changes must always keep exactly one trim node.")
     player.free()
     services.free()
 
