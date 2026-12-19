@@ -37,8 +37,6 @@ func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo:
         if event.keycode == KEY_Q or event.keycode == KEY_E:
             interact()
-        elif event.keycode == KEY_F:
-            player.call("attack")
         elif event.keycode == KEY_F6:
             _save_game()
         elif event.keycode == KEY_F7:
