@@ -269,7 +269,8 @@ func _physics_process(delta: float) -> void:
     if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
         throttle -= 1.0
     if absf(touch_direction.y) > 0.1:
-        throttle = -touch_direction.y
+        # Combine keyboard and touch axes so either input can assist the other.
+        throttle = clampf(throttle - touch_direction.y, -1.0, 1.0)
 
     var steering := 0.0
     if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
@@ -277,7 +278,7 @@ func _physics_process(delta: float) -> void:
     if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
         steering -= 1.0
     if absf(touch_direction.x) > 0.1:
-        steering = touch_direction.x
+        steering = clampf(steering + touch_direction.x, -1.0, 1.0)
 
     var boosting := Input.is_key_pressed(KEY_SHIFT) or touch_boost
     var target_speed := boost_speed if boosting else drive_speed
