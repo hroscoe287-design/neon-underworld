@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added Volt Underground and Silk District Social as enterable clubs with distinct interiors, DJ booths, dance floors, nightlife staff and visit rewards.
+- Added Afterglow Megadome and Crownline Festival Park as large event venues, with exterior stadium architecture, large enterable arena interiors, tiered seating, stages, screens, staff and attendance rewards. Added four CITY LINK stops.
+
+## Unreleased
+
 - Added Neon Commons, a public recreation hub with dual streetball courts, skate obstacles, seating, plaza lighting and a new CITY LINK stop.
 
 ## Unreleased
