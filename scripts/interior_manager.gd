@@ -487,11 +487,12 @@ func _build_location_dressing(room: Node3D, location: String, accent: Color) -> 
                 _box(room, "CasinoTableTrim_" + str(table_x), Vector3(table_x, 1.12, -1.2), Vector3(5.1, 0.08, 3.5), accent, false, true)
             _box(room, "VIPBar", Vector3(0.0, 0.8, -6.5), Vector3(10.0, 1.6, 1.2), Color(0.08, 0.06, 0.12), false, true)
             _box(room, "CasinoChandelier", Vector3(0.0, 3.55, 0.0), Vector3(12.0, 0.12, 0.12), accent, false, true)
-            for sign_index in range(3):
-                var sign_x := -6.0 + float(sign_index) * 6.0
+            var game_names := ["ROULETTE • 25 CREDITS", "BLACKJACK • 25 CREDITS", "SLOTS • 25 CREDITS"]
+            var game_positions := [Vector3(-6.0, 2.3, -3.2), Vector3(6.0, 2.3, -3.2), Vector3(6.0, 2.3, 1.4)]
+            for sign_index in range(game_names.size()):
                 var game_label := Label3D.new()
-                game_label.text = ["ROULETTE • 25 CREDITS", "BLACKJACK • 25 CREDITS", "SLOTS • 25 CREDITS"][sign_index]
-                game_label.position = Vector3(sign_x, 2.3, -3.2)
+                game_label.text = game_names[sign_index]
+                game_label.position = game_positions[sign_index]
                 game_label.font_size = 15
                 game_label.modulate = accent
                 room.add_child(game_label)
