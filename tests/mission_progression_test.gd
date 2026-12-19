@@ -376,6 +376,7 @@ func _test_vehicle_visual_feedback() -> void:
     assert(absf(float(wheels[0].rotation.x)) > 0.001, "Car wheels should visibly rotate while moving.")
     assert(absf(float(wheels[0].rotation.y)) > 0.001, "Front wheels should visibly turn with steering input.")
     var body_mesh := car.get_child(0) as MeshInstance3D
+    assert(absf(body_mesh.rotation.z) > 0.001, "Car body should lean subtly into a speed-scaled turn.")
     var body_material := body_mesh.material_override as StandardMaterial3D
     assert(body_material.emission_energy_multiplier > 1.2, "Vehicle damage should intensify its visual warning glow.")
     car.free()
