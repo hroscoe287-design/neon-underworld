@@ -13,6 +13,7 @@ A Godot 4, GDScript-only 3D open-world action-game foundation. This repository h
 - Enterable clothing, technology, clinic, dojo and underground-exchange interiors.
 - A five-level wanted system, android patrol officers, robotic K9 response units and citywide wanted-alert billboards.
 - Ambient moving road traffic and aerial shuttles.
+- A rotating city weather system with clear skies, neon rain, electric storms, lightning flashes and industrial haze; GPU rain particles scale down on mobile.
 - A drivable car and pilotable VTOL with separate cameras, steering, boost and altitude control; touch controls now steer vehicles too.
 - On-screen Android-friendly movement, attack, jump, block, interact, equipment, boost and lift controls.
 - Versioned save/load for career progression, equipment, citizen relationships and memories, player position and vehicle positions.
