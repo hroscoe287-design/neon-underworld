@@ -32,6 +32,7 @@ func _initialize() -> void:
     _test_police_drone_search_memory()
     _test_coordinated_police_and_drone_scanning()
     _test_gang_surround_movement()
+    _test_gang_attack_cadence_is_staggered()
     _test_persistent_district_territory_control()
     _test_live_district_control_signage()
     _test_district_control_changes_pedestrian_behavior()
@@ -800,6 +801,14 @@ func _test_gang_surround_movement() -> void:
     assert(world_source.contains('"gang_slot"'), "Gang members need stable formation slots.")
     assert(world_source.contains("var formation_angle := float(slot) * TAU / float(active_count)"), "Gang members should spread around the player.")
     assert(world_source.contains("target_position += Vector3(cos(formation_angle)"), "Gang movement should use distinct surround positions.")
+
+
+func _test_gang_attack_cadence_is_staggered() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("var enemy_attack_timer: float = 0.0"), "Gang attack coordination needs a shared cadence timer.")
+    assert(world_source.contains("and enemy_attack_timer <= 0.0:"), "Only one nearby gang member should begin a wind-up per cadence window.")
+    assert(world_source.contains("enemy_attack_timer = 0.82"), "Crew attacks should be staggered to create readable defensive windows.")
+    assert(world_source.contains("enemy.set_meta(\"attack_windup\", 0.38)"), "Staggered attacks must retain their visible wind-up.")
 
 
 func _test_persistent_district_territory_control() -> void:
