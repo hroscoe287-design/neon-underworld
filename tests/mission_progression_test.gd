@@ -8,6 +8,7 @@ func _initialize() -> void:
     _test_citizen_procedural_animation_exists()
     _test_streamed_resident_memory_persistence()
     _test_crowd_lifelike_movement_hooks()
+    _test_obstacle_aware_pedestrian_routing()
     _test_ambient_pedestrian_activities()
     _test_pedestrian_social_behavior()
     _test_hip_hop_futurist_npc_style()
@@ -266,3 +267,10 @@ func _test_witness_police_reporting() -> void:
     assert(world_source.contains('services.call("record_crime", 1.5, "CIVILIAN WITNESS REPORTED PUBLIC VIOLENCE")'), "Nearby witnesses should be able to report public violence.")
     assert(world_source.contains("witness_report_cooldown = 10.0"), "Witness reports should not spam wanted heat during one attack combo.")
     assert(world_source.contains("closest_witness_distance <= 12.0"), "Only nearby witnesses should make a report.")
+
+func _test_obstacle_aware_pedestrian_routing() -> void:
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    assert(citizen_source.contains("func _get_obstacle_avoidance"), "Pedestrians need obstacle-aware route steering.")
+    assert(citizen_source.contains("PhysicsRayQueryParameters3D.create"), "Pedestrians should probe walkable space before moving.")
+    assert(citizen_source.contains("_path_probe_timer = 0.32"), "Obstacle probes should be throttled for crowd performance.")
+    assert(citizen_source.contains("direction += _path_steering"), "Pedestrian movement should use its obstacle avoidance result.")
