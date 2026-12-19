@@ -5,7 +5,7 @@ class_name CityPopulationManager
 ## instantiated as full 3D actors. This avoids creating millions of scene nodes.
 
 const TOTAL_POPULATION: int = 2000000
-const MAX_STREAMED_RESIDENTS: int = 36
+const MAX_STREAMED_RESIDENTS: int = 48
 const STREAM_RADIUS: float = 58.0
 const DESPAWN_RADIUS: float = 78.0
 const STREAM_INTERVAL: float = 2.0
