@@ -227,9 +227,15 @@ func _sync_equipment_visuals() -> void:
     var weapon_item := str(get_meta("weapon_item", ""))
     var outfit_item := str(get_meta("outfit_item", ""))
     if outfit_item != _last_outfit_item:
+        # Remove both pieces synchronously: queue_free() leaves the old
+        # named child in the tree until frame end and can collide with the
+        # replacement when equipment changes twice in one frame.
         var old_outfit := get_node_or_null("OutfitVisual")
         if old_outfit != null:
-            old_outfit.queue_free()
+            old_outfit.free()
+        var old_trim := get_node_or_null("OutfitTrim")
+        if old_trim != null:
+            old_trim.free()
         _last_outfit_item = outfit_item
         if outfit_item in ["Neon Runner Outfit", "Harbor Deck Jacket", "Solar Nomad Wrap", "Chrome Minimal Suit", "Nightlife Circuit Set", "Foundry Utility Rig"]:
             var jacket := MeshInstance3D.new()
