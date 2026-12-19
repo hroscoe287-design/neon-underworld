@@ -1006,6 +1006,13 @@ func _update_event_socializing() -> void:
         other_pairs[pair_key] = true
         record_social_interaction(other)
         other.call("record_social_interaction", self)
+        if _movement_blend < 0.12 and float(other.get("_movement_blend")) < 0.12:
+            _social_partner = other
+            other.set("_social_partner", self)
+            _activity_name = "chat"
+            other.set("_activity_name", "chat")
+            _activity_timer = maxf(_activity_timer, 4.0)
+            other.set("_activity_timer", maxf(float(other.get("_activity_timer")), 4.0))
         remember_event("I met " + other_name + " at " + event_name)
 
 
