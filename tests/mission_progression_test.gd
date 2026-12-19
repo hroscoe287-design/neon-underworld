@@ -104,6 +104,7 @@ func _initialize() -> void:
     _test_nightlife_district_activities()
     _test_friends_react_to_danger_together()
     _test_signalized_traffic()
+    _test_police_response_traffic_yield()
     _test_resident_schedule_matches_city_day()
     _test_store_catalog_selection()
     _test_store_quote_affordability_and_discount()
@@ -2226,3 +2227,12 @@ func _test_boss_phase_two_surge_attack() -> void:
     assert(world_source.contains("enemy.set_meta(\"boss_surge_windup\", 0.72)"), "The surge should give players a readable evade window.")
     assert(world_source.contains("CAPO PHASE-TWO SURGE"), "A successful surge should report its distinct damage source.")
     assert(world_source.contains("BossSurgeWarning"), "The surge should have its own cyan visual telegraph.")
+
+
+func _test_police_response_traffic_yield() -> void:
+    var traffic_source := FileAccess.get_file_as_string("res://scripts/traffic_director.gd")
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(traffic_source.contains("func connect_city_services(services: Node)"), "Traffic should receive the live city-services police state.")
+    assert(traffic_source.contains("func _police_response_nearby(vehicle: Node3D) -> bool"), "Traffic should detect nearby active police response units.")
+    assert(traffic_source.contains("elif _police_response_nearby(vehicle):\n                target_speed = 0.0"), "Ambient cars should yield when an active police unit is close.")
+    assert(world_source.contains("traffic_director.call(\"connect_city_services\", services)"), "World setup should connect traffic and police dispatch.")
