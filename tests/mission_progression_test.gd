@@ -74,6 +74,7 @@ func _initialize() -> void:
     _test_resident_schedule_matches_city_day()
     _test_store_catalog_selection()
     _test_store_quote_affordability_and_discount()
+    _test_interior_stock_browsing_and_terminal()
     _test_witness_police_reporting()
     _test_denser_ambient_traffic()
     _test_vehicle_crash_damage_and_repair()
@@ -748,6 +749,34 @@ func _test_store_quote_affordability_and_discount() -> void:
     assert(bool(owned.get("owned", false)), "Store quotes should recognize owned inventory.")
     assert(not bool(owned.get("can_purchase", true)), "Owned items should not be offered as purchasable.")
     services.free()
+
+func _test_interior_stock_browsing_and_terminal() -> void:
+    var interior_script: GDScript = load("res://scripts/interior_manager.gd")
+    var service_script: GDScript = load("res://scripts/city_services.gd")
+    var manager: Node = interior_script.new()
+    var services: Node = service_script.new()
+    var root := Node3D.new()
+    get_root().add_child(root)
+    manager.set("world_root", root)
+    manager.set("services", services)
+    manager.set("room_positions", {"clothing": Vector3(420.0, 0.0, 420.0)})
+    manager.set("active_location", "clothing")
+    manager.call("_build_room", "clothing")
+    var labels: Dictionary = manager.get("shop_display_labels")
+    assert(labels.has("clothing"), "A shop should have a visible stock terminal above its counter.")
+    var stock_label: Label3D = labels["clothing"]
+    assert(stock_label.text.contains("NEON RUNNER OUTFIT"), "The stock terminal should show the currently selected item.")
+    manager.set("pending_shop_purchase", {"clothing": true})
+    assert(bool(manager.call("browse_shop_item", 1)), "Players should be able to browse the next stock item.")
+    assert(int(manager.get("shop_selection_index").get("clothing", 0)) == 1, "Browsing should advance the selected catalog item.")
+    assert(not bool(manager.get("pending_shop_purchase").get("clothing", true)), "Browsing should cancel the previous item's pending purchase confirmation.")
+    assert(stock_label.text.contains("HARBOR DECK JACKET"), "The visible stock terminal should refresh when the selected item changes.")
+    assert(bool(manager.call("browse_shop_item", -1)), "Players should be able to browse backward through stock.")
+    assert(int(manager.get("shop_selection_index").get("clothing", 0)) == 0, "Backward browsing should wrap correctly to the previous item.")
+    manager.free()
+    services.free()
+    root.free()
+
 
 func _test_witness_police_reporting() -> void:
     var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
