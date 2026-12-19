@@ -62,3 +62,9 @@
 - Storms trigger a faster shelter response; clear and haze conditions return residents to their normal schedules.
 - Added deterministic umbrella props to a portion of the population and periodic synchronization for newly streamed residents.
 - Added automated coverage for citizen weather behavior and weather-director integration.
+
+
+## 2026-12-19 — Police dispatch stability
+
+- Removed a duplicate dispatch timer declaration from the city services controller so police surveillance and dispatch timing share one authoritative clock.
+- Added an automated regression check to prevent the duplicate declaration from returning.
