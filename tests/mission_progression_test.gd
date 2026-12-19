@@ -5,6 +5,7 @@ func _initialize() -> void:
     _test_early_exploration_is_credited()
     _test_district_plazas_match_population_regions()
     _test_vehicle_and_police_system_hooks_exist()
+    _test_player_commercial_movement_and_camera()
     _test_citizen_procedural_animation_exists()
     _test_streamed_resident_memory_persistence()
     _test_crowd_lifelike_movement_hooks()
@@ -48,6 +49,16 @@ func _initialize() -> void:
     _test_vehicle_repair_credit_transaction()
     print("MISSION PROGRESSION TESTS PASSED")
     quit()
+
+
+func _test_player_commercial_movement_and_camera() -> void:
+    var player_source := FileAccess.get_file_as_string("res://scripts/player.gd")
+    assert(player_source.contains("SpringArm3D.new()"), "The third-person camera needs collision-aware camera shortening.")
+    assert(player_source.contains("ground_acceleration"), "Player movement should accelerate instead of snapping instantly to full speed.")
+    assert(player_source.contains("ground_braking"), "Player movement should decelerate smoothly when input is released.")
+    assert(player_source.contains("air_control"), "Air steering should be weaker than grounded steering.")
+    assert(player_source.contains("jump_buffer_timer"), "Jump input should be buffered for responsive platforming.")
+    assert(player_source.contains("coyote_timer"), "Jumping should allow a short grace window after leaving an edge.")
 
 func _test_district_mission_counts_only_unique_visits() -> void:
     var service_script: GDScript = load("res://scripts/city_services.gd")
