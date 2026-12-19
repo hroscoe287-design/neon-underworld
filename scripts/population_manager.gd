@@ -288,6 +288,7 @@ func _capture_resident_record(resident_id: int, actor: CharacterBody3D) -> void:
         "relationship": float(actor.get("relationship")),
         "memory": actor.get("memory").duplicate(true),
         "known_actions": actor.get("known_player_actions").duplicate(true),
+        "social_bonds": actor.get("social_bonds").duplicate(true),
         "routine_clock": float(actor.get("routine_clock")),
         "schedule_offset": float(actor.get("schedule_offset")),
         "last_routine_phase": int(actor.get("_last_routine_phase")),
@@ -312,6 +313,7 @@ func _restore_resident_record(resident_id: int, actor: CharacterBody3D) -> void:
     actor.set("relationship", float(record.get("relationship", 0.0)))
     actor.set("memory", record.get("memory", []).duplicate(true))
     actor.set("known_player_actions", record.get("known_actions", {}).duplicate(true))
+    actor.set("social_bonds", record.get("social_bonds", {}).duplicate(true))
     actor.set("routine_clock", float(record.get("routine_clock", 0.0)))
     actor.set("schedule_offset", float(record.get("schedule_offset", actor.get("schedule_offset"))))
     actor.set("_last_routine_phase", int(record.get("last_routine_phase", -1)))
