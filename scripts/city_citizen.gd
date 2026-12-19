@@ -43,6 +43,7 @@ var _right_arm: Node3D
 var _outfit_root: Node3D
 var _phone_prop: MeshInstance3D
 var _activity_name: String = "look_around"
+var _social_partner: Node3D
 var _activity_timer: float = 0.0
 var _activity_rng := RandomNumberGenerator.new()
 var _rng := RandomNumberGenerator.new()
@@ -96,6 +97,10 @@ func configure(profile_name: String, job: String, trait: String, mood: String, h
     social_position = social
     destination = work_position
     walk_speed = 1.0 + float(abs(profile_name.hash()) % 9) * 0.12
+    if job in ["Courier", "Delivery rider", "Fitness coach", "Street racer", "Skater", "Jogger"]:
+        walk_speed *= 1.28
+    elif job in ["Elder", "Retired", "Accessibility assistant"]:
+        walk_speed *= 0.78
     _rng.seed = abs(profile_name.hash()) + 918273
     skin_color = SKIN_TONES[_rng.randi_range(0, SKIN_TONES.size() - 1)]
     hair_color = HAIR_COLORS[_rng.randi_range(0, HAIR_COLORS.size() - 1)]
@@ -391,10 +396,28 @@ func _choose_ambient_activity() -> void:
         choices.append("work_gesture")
     if occupation in ["Courier", "Delivery rider", "Street racer", "Skater", "Fitness coach"]:
         choices.append("restless")
-    _activity_name = choices[_activity_rng.randi_range(0, choices.size() - 1)]
+    _social_partner = _find_social_partner()
+    if is_instance_valid(_social_partner) and _activity_rng.randf() < 0.58:
+        _activity_name = "chat"
+    else:
+        _activity_name = choices[_activity_rng.randi_range(0, choices.size() - 1)]
     _activity_timer = _activity_rng.randf_range(2.5, 7.5)
     if is_instance_valid(_phone_prop):
         _phone_prop.visible = _activity_name == "phone"
+
+func _find_social_partner() -> Node3D:
+    var nearest: Node3D
+    var nearest_distance := 3.2
+    for other in get_parent().get_children():
+        if other == self or not other is CharacterBody3D or other.get_script() != CITIZEN_SCRIPT:
+            continue
+        if other.get("_movement_blend") > 0.12:
+            continue
+        var distance := global_position.distance_to(other.global_position)
+        if distance < nearest_distance:
+            nearest_distance = distance
+            nearest = other
+    return nearest
 
 func _get_crowd_avoidance() -> Vector3:
     var avoidance := Vector3.ZERO
@@ -443,6 +466,16 @@ func _animate_citizen(delta: float) -> void:
             _right_arm.rotation.x = sin(_idle_clock * 3.0) * 0.42 * idle_weight
         elif _activity_name == "restless" and is_instance_valid(_left_arm):
             _left_arm.rotation.x = sin(_idle_clock * 2.5) * 0.18 * idle_weight
+        elif _activity_name == "chat":
+            if is_instance_valid(_social_partner):
+                var to_partner := _social_partner.global_position - global_position
+                to_partner.y = 0.0
+                if to_partner.length_squared() > 0.01:
+                    rotation.y = lerp_angle(rotation.y, atan2(-to_partner.x, -to_partner.z), delta * 2.8)
+            if is_instance_valid(_right_arm):
+                _right_arm.rotation.x = sin(_idle_clock * 2.2) * 0.48 * idle_weight
+            if is_instance_valid(_left_arm):
+                _left_arm.rotation.x = sin(_idle_clock * 1.7 + 1.0) * 0.3 * idle_weight
     if is_instance_valid(_outfit_root):
         var idle_bob := sin(_idle_clock * 1.8) * 0.012 * (1.0 - _movement_blend)
         var walk_bob := absf(stride) * 0.045
