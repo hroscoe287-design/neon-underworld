@@ -18,6 +18,8 @@ var work_position: Vector3
 var social_position: Vector3
 var relationship: float = 0.0
 var routine_clock: float = 0.0
+var schedule_offset: float = 0.0
+var _last_routine_phase: int = -1
 var destination: Vector3
 var pause_timer: float = 0.0
 var walk_speed: float = 1.5
@@ -90,7 +92,9 @@ func configure(profile_name: String, job: String, trait: String, mood: String, h
 
 func _ready() -> void:
     _build_appearance()
+    schedule_offset = float(abs(citizen_name.hash()) % 180)
     pause_timer = float(abs(citizen_name.hash()) % 8) * 0.4
+    _choose_routine_destination()
 
 func _material(color: Color, metallic: float = 0.0, glow: bool = false) -> StandardMaterial3D:
     var material := StandardMaterial3D.new()
@@ -321,9 +325,9 @@ func _build_style_accessories(parent: Node3D, style_index: int) -> void:
                 _add_box(parent, "WristBand", Vector3(-0.42, 0.82, 0.0), Vector3(0.13, 0.1, 0.15), accent_color, 0.4, true)
 
 func _physics_process(delta: float) -> void:
-    routine_clock += delta
-    if routine_clock >= 45.0:
-        routine_clock = 0.0
+    routine_clock = fposmod(routine_clock + delta, 180.0)
+    var schedule_phase := int(fposmod(routine_clock + schedule_offset, 180.0) / 60.0)
+    if schedule_phase != _last_routine_phase:
         _choose_routine_destination()
     pause_timer = maxf(0.0, pause_timer - delta)
     if pause_timer <= 0.0:
@@ -347,7 +351,8 @@ func _physics_process(delta: float) -> void:
     move_and_slide()
 
 func _choose_routine_destination() -> void:
-    var phase := int(Time.get_ticks_msec() / 45000) % 3
+    var phase := int(fposmod(routine_clock + schedule_offset, 180.0) / 60.0)
+    _last_routine_phase = phase
     if phase == 0:
         destination = work_position
     elif phase == 1:
