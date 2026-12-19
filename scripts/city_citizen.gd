@@ -665,12 +665,34 @@ func _choose_routine_destination() -> void:
         anchor = work_position
     elif phase == 1:
         anchor = social_position
+    elif phase == 2 and abs(citizen_name.hash()) % 4 != 0:
+        # Residents make regular trips into the public city instead of endlessly
+        # cycling between three arbitrary points around their spawn location.
+        anchor = _get_civic_destination()
     var personal_offset := Vector3(
-        sin(schedule_offset * 0.071) * 3.2,
+        sin(schedule_offset * 0.071) * 2.1,
         0.0,
-        cos(schedule_offset * 0.053) * 3.2
+        cos(schedule_offset * 0.053) * 2.1
     )
     destination = anchor + personal_offset
+
+func _get_civic_destination() -> Vector3:
+    var destinations: Array[Vector3] = []
+    if occupation in ["Nurse", "Doctor", "Paramedic", "Veterinarian", "Social worker"]:
+        destinations.append(Vector3(-38.0, 1.0, 44.0))
+    if occupation in ["Fitness coach", "Personal trainer", "Boxing trainer", "Athlete", "Jogger"]:
+        destinations.append(Vector3(0.0, 1.0, 44.0))
+    if occupation in ["Software engineer", "Drone technician", "Electrician", "DIY inventor", "Research assistant"]:
+        destinations.append(Vector3(25.0, 1.0, -28.0))
+    if occupation in ["Retail worker", "Fashion designer", "Hair stylist", "Photographer", "Artist"]:
+        destinations.append(Vector3(-24.0, 1.0, -28.0))
+    if occupation in ["Courier", "Delivery rider", "Bus driver", "Taxi driver", "Warehouse worker"]:
+        destinations.append(Vector3(-15.0, 1.0, -34.0))
+        destinations.append(Vector3(15.0, 1.0, 34.0))
+    destinations.append(Vector3(38.0, 1.0, 44.0))
+    destinations.append(Vector3(0.0, 1.0, 0.0))
+    var index := abs(citizen_name.hash() + int(schedule_offset)) % destinations.size()
+    return destinations[index]
 
 func _choose_speech_profile() -> void:
     # Voice is a personal style, not assigned from skin tone or heritage.
