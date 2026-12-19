@@ -450,3 +450,5 @@
 - Added three premium nightlife valet arrival plazas with illuminated canopies, bollards, signage and landscaped edges for the Grand Hotel, casino and Velvet Circuit.
 
 - Added Mirage Wellness & Massage, a new neon spa with a dedicated interior, reception, three massage tables, ambient guests and a 60-credit treatment that restores up to 35 health and grants 10 XP.
+
+- Added Afterglow Residence (living room, kitchen, dining area and bedroom), Redline Safe Den (gang hideout and sealed fictional contraband props), and Afterglow Correctional (booking desk, guard station and three secure cells), each with a dedicated interior, exterior and CITY LINK stop.
