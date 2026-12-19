@@ -1,6 +1,7 @@
 extends SceneTree
 
 func _initialize() -> void:
+    _test_sprint_exhaustion_recovers_while_held()
     _test_sprinting_uses_stamina_reserve()
     _test_mobile_controls_release_on_focus_loss()
     _test_hud_scales_to_mobile_viewports()
@@ -2509,6 +2510,24 @@ func _test_sprinting_uses_stamina_reserve() -> void:
     assert(player_source.contains("var is_sprinting: bool = false"), "The player should expose the actual sprint state for HUD feedback.")
     assert(player_source.contains("and not blocking"), "Guarding should not drain sprint stamina while the player cannot sprint.")
     assert(world_source.contains('elif bool(player.get("is_sprinting")):\n            stamina_state = "SPRINTING"'), "The stamina HUD should identify actual movement sprinting, not merely a held button.")
+
+
+func _test_sprint_exhaustion_recovers_while_held() -> void:
+    var player_script: GDScript = load("res://scripts/player.gd")
+    var player := CharacterBody3D.new()
+    player.set_script(player_script)
+    player.set("stamina", 0.0)
+    player.set("stamina_regen_delay", 0.0)
+    player.set("sprint_exhausted", true)
+    player.call("_update_stamina", 1.0)
+    assert(is_equal_approx(float(player.get("stamina")), 18.0), "An exhausted runner should recover stamina even if sprint remains held.")
+    assert(bool(player.get("sprint_exhausted")), "Sprint exhaustion should remain latched below the recovery threshold.")
+    player.call("_update_stamina", 0.2)
+    assert(float(player.get("stamina")) >= 20.0, "The reserve should reach the sprint recovery threshold.")
+    assert(not bool(player.get("sprint_exhausted")), "Sprint exhaustion should clear once the recovery threshold is reached.")
+    var hud_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(hud_source.contains('stamina_state = "SPRINT RECOVERY"'), "The HUD should explain why sprint is unavailable while stamina rebuilds.")
+    player.free()
 
 
 func _test_mobile_controls_release_on_focus_loss() -> void:
