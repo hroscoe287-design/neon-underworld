@@ -64,6 +64,7 @@ func _initialize() -> void:
     _test_weather_hud_indicator()
     _test_police_dispatch_clock_is_declared_once()
     _test_clinic_treatment_credit_transaction()
+    _test_interior_staff_and_customer_population()
     print("MISSION PROGRESSION TESTS PASSED")
     quit()
 
@@ -874,3 +875,33 @@ func _test_clinic_treatment_credit_transaction() -> void:
     assert(int(services.get("credits")) == 20, "Failed treatment must not change the credit balance.")
     assert(is_equal_approx(float(services.get("health")), 10.0), "Failed treatment must not change health.")
     services.free()
+
+
+func _test_interior_staff_and_customer_population() -> void:
+    var interior_script: GDScript = load("res://scripts/interior_manager.gd")
+    var manager: Node = interior_script.new()
+    var root := Node3D.new()
+    get_root().add_child(root)
+    manager.set("world_root", root)
+    manager.set("room_positions", {
+        "clothing": Vector3(420.0, 0.0, 420.0),
+        "tech": Vector3(454.0, 0.0, 420.0),
+        "clinic": Vector3(488.0, 0.0, 420.0),
+        "black_market": Vector3(522.0, 0.0, 420.0),
+        "dojo": Vector3(556.0, 0.0, 420.0)
+    })
+    for location in ["clothing", "tech", "clinic", "black_market", "dojo"]:
+        manager.call("_build_room", location)
+    var people: Array = manager.get("interior_people")
+    assert(people.size() == 15, "Each of the five business interiors should have three staff or customer characters.")
+    for person in people:
+        assert(person is Node3D, "Interior workers and customers must be scene actors.")
+        assert(person.get_node_or_null("Torso") != null, "Interior people need visible body geometry.")
+        assert(person.get_node_or_null("Head") != null, "Interior people need visible head geometry.")
+        assert(person.get_node_or_null("RoleLabel") != null, "Interior people should show their distinct job or visitor role.")
+    var first_person: Node3D = people[0]
+    var base_y := float(first_person.get_meta("base_y"))
+    manager.call("_process", 0.5)
+    assert(absf(first_person.position.y - base_y) <= 0.03, "Interior people should use subtle idle motion rather than remaining perfectly static.")
+    manager.free()
+    root.free()
