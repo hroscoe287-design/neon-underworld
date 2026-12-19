@@ -695,6 +695,9 @@ func _test_city_event_rewards() -> void:
     assert(event_source.contains('services.call("add_credits", 75, "CITY EVENT PARTICIPATION")'), "Live events should award credits.")
     assert(services_source.contains('"objective": "event"'), "The campaign should include a recurring event objective.")
     assert(services_source.contains('"events_attended": events_attended'), "Event attendance progress should persist in saves.")
+    assert(services_source.contains("if events_attended % 3 == 0:"), "Every third attended event should trigger a community regular milestone.")
+    assert(services_source.contains('add_credits(150, "COMMUNITY REGULAR MILESTONE")'), "The three-event milestone should award a 150-credit bonus.")
+    assert(services_source.contains("add_experience(35)"), "The three-event milestone should award bonus experience.")
 
 func _test_pedestrian_aware_traffic() -> void:
     var traffic_source := FileAccess.get_file_as_string("res://scripts/traffic_director.gd")
