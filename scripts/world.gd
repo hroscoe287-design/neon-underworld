@@ -713,6 +713,10 @@ func _spawn_enemy(position: Vector3, enemy_name: String, color: Color) -> void:
     enemy.add_child(collision)
     enemy.set_meta("health", 3)
     enemy.set_meta("display_name", enemy_name)
+    enemy.set_meta("base_color", color)
+    enemy.set_meta("hit_stun", 0.0)
+    enemy.set_meta("attack_windup", 0.0)
+    enemy.set_meta("attack_cooldown", 0.6 + float(enemies.size() % 4) * 0.22)
     enemy.set_meta("gang_slot", enemies.size())
     add_child(enemy)
     enemies.append(enemy)
@@ -725,6 +729,18 @@ func _update_enemies(delta: float) -> void:
     for enemy in enemies:
         if not is_instance_valid(enemy):
             continue
+        var hit_stun := maxf(0.0, float(enemy.get_meta("hit_stun", 0.0)) - delta)
+        enemy.set_meta("hit_stun", hit_stun)
+        if hit_stun > 0.0:
+            enemy.velocity.y -= 18.0 * delta
+            enemy.velocity.x = move_toward(enemy.velocity.x, 0.0, delta * 3.0)
+            enemy.velocity.z = move_toward(enemy.velocity.z, 0.0, delta * 3.0)
+            enemy.move_and_slide()
+            continue
+        var attack_cooldown := maxf(0.0, float(enemy.get_meta("attack_cooldown", 0.0)) - delta)
+        var attack_windup := maxf(0.0, float(enemy.get_meta("attack_windup", 0.0)) - delta)
+        enemy.set_meta("attack_cooldown", attack_cooldown)
+        enemy.set_meta("attack_windup", attack_windup)
         var offset := player.global_position - enemy.global_position
         var distance := offset.length()
         var target_position := player.global_position
@@ -749,11 +765,27 @@ func _update_enemies(delta: float) -> void:
             enemy.velocity.z = move_toward(enemy.velocity.z, 0.0, delta * 5.0)
             enemy.velocity.y -= 18.0 * delta
             enemy.move_and_slide()
-        if distance < 1.8 and enemy_attack_timer <= 0.0:
-            enemy_attack_timer = 1.1
+        if distance < 2.0 and attack_cooldown <= 0.0 and attack_windup <= 0.0:
+            enemy.set_meta("attack_windup", 0.38)
+            enemy.set_meta("attack_cooldown", 1.65)
+            var warning := enemy.get_node_or_null("MeshInstance3D") as MeshInstance3D
+            if warning != null:
+                var warning_material := warning.material_override as StandardMaterial3D
+                if warning_material != null:
+                    warning_material.emission = Color(1.0, 0.22, 0.06)
+                    warning_material.emission_energy_multiplier = 2.6
+            _set_status(str(enemy.get_meta("display_name", "HOSTILE")) + " IS WINDING UP • DODGE OR BLOCK!")
+        elif distance < 2.0 and attack_windup <= 0.0 and attack_cooldown > 1.3 and attack_cooldown < 1.65:
             if is_instance_valid(services):
                 services.call("apply_damage", 7.0, "STREET CREW")
-            _set_status("YOU ARE UNDER ATTACK! Press F to fight or move away.")
+            enemy.set_meta("attack_cooldown", 1.65)
+            var warning_mesh := enemy.get_node_or_null("MeshInstance3D") as MeshInstance3D
+            if warning_mesh != null:
+                var warning_material := warning_mesh.material_override as StandardMaterial3D
+                if warning_material != null:
+                    warning_material.emission = enemy.get_meta("base_color")
+                    warning_material.emission_energy_multiplier = 1.4
+            _set_status("STREET CREW STRIKE • BLOCK OR CREATE DISTANCE.")
 
 func _notify_civilians_of_violence() -> void:
     if not is_instance_valid(player):
@@ -792,6 +824,18 @@ func _on_player_attack() -> void:
     var damage := maxi(1, roundi(damage_multiplier))
     var health := int(target.get_meta("health", 1)) - damage
     target.set_meta("health", health)
+    var knockback := target.global_position - player.global_position
+    knockback.y = 0.0
+    if knockback.length_squared() > 0.01:
+        target.velocity = knockback.normalized() * 4.2 + Vector3.UP * 1.15
+    target.set_meta("hit_stun", 0.24)
+    var target_mesh := target.get_node_or_null("MeshInstance3D") as MeshInstance3D
+    if target_mesh != null:
+        var hit_material := target_mesh.material_override as StandardMaterial3D
+        if hit_material != null:
+            hit_material.albedo_color = Color(1.0, 0.82, 0.72)
+            var flash_tween := create_tween()
+            flash_tween.tween_property(hit_material, "albedo_color", target.get_meta("base_color", Color.WHITE), 0.2)
     if health <= 0:
         credits += 75
         if is_instance_valid(services):
