@@ -8,6 +8,8 @@ var citizen_name: String = "Unknown"
 var cultural_heritage: String = "Mixed and multi-heritage"
 var district_name: String = "Neon Market"
 var district_control_tier: String = "CONTESTED"
+var district_social_chance: float = 0.58
+var district_watchfulness: float = 0.0
 var weather_condition: String = "CLEAR"
 var _weather_umbrella: Node3D
 var occupation: String = "Resident"
@@ -609,8 +611,19 @@ func _choose_ambient_activity() -> void:
         choices.append("wave_greet")
     if occupation in ["Streetball coach", "Boxing trainer", "Dance instructor", "Athlete"] or interest in ["Basketball", "Dance", "Martial arts"]:
         choices.append("practice_move")
+    # Neighborhood conditions alter visible pedestrian routines without
+    # changing the resident's identity or permanently overriding their schedule.
+    if district_control_tier == "GANG-DOMINATED":
+        choices.append("look_around")
+        choices.append("look_around")
+    elif district_control_tier == "COMMUNITY-BACKED":
+        choices.append("wave_greet")
+        choices.append("wave_greet")
+    elif district_control_tier == "PLAYER CONTROL" or district_control_tier == "SECURED":
+        choices.append("chat")
+        choices.append("wave_greet")
     _social_partner = _find_social_partner()
-    if is_instance_valid(_social_partner) and _activity_rng.randf() < 0.58:
+    if is_instance_valid(_social_partner) and _activity_rng.randf() < district_social_chance:
         _activity_name = "chat"
     else:
         _activity_name = choices[_activity_rng.randi_range(0, choices.size() - 1)]
@@ -985,6 +998,24 @@ func update_district_control(tier: String) -> void:
     if tier == district_control_tier:
         return
     district_control_tier = tier
+    # Territory changes influence the resident's social confidence and vigilance.
+    match district_control_tier:
+        "GANG-DOMINATED":
+            district_social_chance = 0.22
+            district_watchfulness = 1.0
+        "COMMUNITY-BACKED":
+            district_social_chance = 0.76
+            district_watchfulness = 0.25
+        "PLAYER CONTROL", "SECURED":
+            district_social_chance = 0.82
+            district_watchfulness = 0.15
+        "LOCAL INFLUENCE":
+            district_social_chance = 0.64
+            district_watchfulness = 0.45
+        _:
+            district_social_chance = 0.48
+            district_watchfulness = 0.7
+    _activity_timer = minf(_activity_timer, 0.8)
 
 func _district_control_dialogue() -> String:
     match district_control_tier:
