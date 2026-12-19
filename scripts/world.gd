@@ -195,8 +195,13 @@ func _spawn_citizens() -> void:
         citizen.name = str(profile[0]).replace(" ", "_")
         add_child(citizen)
         citizens.append(citizen)
-    _spawn_procedural_residents(72)
-    _set_status("AFTERGLOW IS ALIVE • " + str(citizens.size()) + " residents across many real-world jobs, lifestyles and personality types.")
+    _spawn_procedural_residents(0)
+    var population := Node.new()
+    population.name = "CityPopulation"
+    population.set_script(load("res://scripts/population_manager.gd"))
+    add_child(population)
+    population.call("initialize_population", self, player, citizens)
+    _set_status("AFTERGLOW IS ALIVE • 2,000,000-person city population • " + str(citizens.size()) + " nearby active residents.")
 
 func _spawn_procedural_residents(amount: int) -> void:
     # Everyday fictional residents: broad human variety, not copies of real individuals.
