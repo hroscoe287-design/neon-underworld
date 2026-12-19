@@ -105,6 +105,7 @@ var business_lifetime_earnings: int = 0
 var business_customers_served: Dictionary = {}
 var business_live_visitors: Dictionary = {}
 var business_gross_sales: Dictionary = {}
+var business_counter_revenue: Dictionary = {}
 var business_operating_costs: Dictionary = {}
 var business_upgrades: Dictionary = {}
 var business_employees: Dictionary = {}
@@ -746,14 +747,16 @@ func _update_business_income(delta: float) -> void:
             var payroll := staff * 20
             var vip_customers := get_business_vip_customers(business_name)
             var vip_sales := get_business_vip_revenue(business_name)
-            var gross_sales := net_profit + payroll
+            var counter_revenue := int(business_counter_revenue.get(business_name, 0))
+            var gross_sales := net_profit + payroll + counter_revenue
             var robbery_loss := 0
             if _business_robbery_occurs(business_name, business_income_cycle):
                 robbery_loss = mini(net_profit, maxi(10, int(round(float(net_profit) * 0.35))))
                 business_robbery_incidents[business_name] = int(business_robbery_incidents.get(business_name, 0)) + 1
                 business_robbery_losses[business_name] = int(business_robbery_losses.get(business_name, 0)) + robbery_loss
                 _emit("BUSINESS ROBBERY • " + business_name.to_upper() + " LOST " + str(robbery_loss) + " CREDITS • SECURITY LEVEL " + str(get_business_security_level(business_name)) + ".")
-            var collected_profit := maxi(0, net_profit - robbery_loss)
+            var collected_profit := maxi(0, net_profit + counter_revenue - robbery_loss)
+            business_counter_revenue[business_name] = 0
             payout_total += collected_profit
             business_vip_visits[business_name] = int(business_vip_visits.get(business_name, 0)) + vip_customers
             business_vip_revenue[business_name] = int(business_vip_revenue.get(business_name, 0)) + vip_sales
@@ -766,6 +769,21 @@ func _update_business_income(delta: float) -> void:
             add_credits(payout_total, "OWNED BUSINESS REVENUE")
         _emit("BUSINESS CUSTOMER SETTLEMENT • CYCLE " + str(business_income_cycle) + " • " + " | ".join(settlement_lines))
         _emit("BUSINESS PAYOUT • +" + str(payout_total) + " CREDITS • CYCLE " + str(business_income_cycle) + ".")
+
+
+func purchase_business_counter_service(business_name: String) -> bool:
+    var owned: Array = inventory.get("property", [])
+    if business_name not in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"] or not owned.has(business_name):
+        _emit("BUSINESS COUNTER • THIS SERVICE IS NOT AVAILABLE.")
+        return false
+    var price := 30 if business_name == "Night Market Stall" else (65 if business_name == "Skyline Noodle Bar" else 120)
+    if not spend_credits(price, business_name.to_upper() + " CUSTOMER ORDER"):
+        return false
+    business_counter_revenue[business_name] = int(business_counter_revenue.get(business_name, 0)) + price
+    business_customers_served[business_name] = int(business_customers_served.get(business_name, 0)) + 1
+    _advance_contract("business")
+    _emit("ORDER COMPLETE • " + business_name.to_upper() + " • +" + str(price) + " CREDITS RECORDED AS BUSINESS SALES • CUSTOMER SERVICE RATING " + str(get_business_service_rating(business_name)) + "/100.")
+    return true
 
 
 func get_business_district(business_name: String) -> String:
@@ -1591,6 +1609,7 @@ func get_save_data() -> Dictionary:
         "business_lifetime_earnings": business_lifetime_earnings,
         "business_customers_served": business_customers_served.duplicate(true),
         "business_gross_sales": business_gross_sales.duplicate(true),
+        "business_counter_revenue": business_counter_revenue.duplicate(true),
         "business_operating_costs": business_operating_costs.duplicate(true),
         "business_vip_visits": business_vip_visits.duplicate(true),
         "business_vip_revenue": business_vip_revenue.duplicate(true),
@@ -1638,6 +1657,7 @@ func load_save_data(data: Dictionary) -> void:
     business_lifetime_earnings = maxi(0, int(data.get("business_lifetime_earnings", 0)))
     business_customers_served = data.get("business_customers_served", {}).duplicate(true)
     business_gross_sales = data.get("business_gross_sales", {}).duplicate(true)
+    business_counter_revenue = data.get("business_counter_revenue", {}).duplicate(true)
     business_operating_costs = data.get("business_operating_costs", {}).duplicate(true)
     business_vip_visits = data.get("business_vip_visits", {}).duplicate(true)
     business_vip_revenue = data.get("business_vip_revenue", {}).duplicate(true)
