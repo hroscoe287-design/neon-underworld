@@ -115,6 +115,7 @@ func _initialize() -> void:
     _test_citizens_visit_civic_destinations()
     _test_dynamic_day_night_cycle()
     _test_civilian_fear_response()
+    _test_civilian_threat_scan_is_bounded()
     _test_civilians_witness_player_combat()
     _test_civilian_witnesses_remember_player_violence()
     _test_civilian_relationship_status_and_dialogue()
@@ -2695,3 +2696,10 @@ func _test_harbor_control_room_archive_recovery() -> void:
     assert(interior_source.contains('services.call("record_harbor_control_recovery")'), "The control console should recover the archived evidence.")
     services.free()
     restored.free()
+
+
+func _test_civilian_threat_scan_is_bounded() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("const MAX_CIVILIANS_PER_SCAN := 48"), "Civilian danger scans should cap work per scan to protect frame time.")
+    assert(world_source.contains("civilian_threat_scan_cursor = (civilian_threat_scan_cursor + scan_count) % bystanders.size()"), "Bounded civilian scans should rotate through the entire crowd.")
+    assert(world_source.contains("var nearest_threat_distance := response_radius * response_radius"), "Each scanned civilian should react only to a nearby hostile.")
