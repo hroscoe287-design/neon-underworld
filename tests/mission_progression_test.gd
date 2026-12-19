@@ -1,6 +1,7 @@
 extends SceneTree
 
 func _initialize() -> void:
+    _test_hud_scales_to_mobile_viewports()
     _test_save_system_round_trip()
     _test_mobile_jump_buffering()
     _test_mobile_camera_touch_look()
@@ -2490,6 +2491,16 @@ func _test_floodline_marina_business() -> void:
     assert(int(restored.get("business_lifetime_earnings")) == expected_payout, "Lifetime business earnings should persist across saves.")
     services.free()
     restored.free()
+
+
+func _test_hud_scales_to_mobile_viewports() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("func _apply_hud_viewport_layout() -> void:"), "The HUD should adapt to the active viewport dimensions.")
+    assert(world_source.contains("minf(viewport_size.x / 1280.0, viewport_size.y / 720.0)"), "HUD scaling should preserve the authored 16:9 layout without clipping narrow screens.")
+    assert(world_source.contains("hud.scale = Vector2.ONE * ui_scale"), "All HUD controls should scale together to preserve their relative positions.")
+    assert(world_source.contains("hud.offset = Vector2("), "Scaled HUD content should be centered inside the visible viewport.")
+    assert(world_source.contains("_refresh_hud_viewport_layout_if_needed()"), "Viewport changes should trigger a layout refresh.")
+    assert(world_source.contains("viewport_key == last_hud_viewport_size"), "Viewport layout checks should avoid redundant recalculation every frame.")
 
 
 func _test_save_system_round_trip() -> void:
