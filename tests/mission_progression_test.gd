@@ -544,6 +544,16 @@ func _test_expanded_ambient_npc_activities() -> void:
     assert(citizen_source.contains('choices.append("eat")'), "Food workers need eating downtime.")
     assert(citizen_source.contains('elif _activity_name == "read"'), "Reading needs a distinct pose.")
     assert(citizen_source.contains('elif _activity_name == "eat"'), "Eating needs a distinct pose.")
+    assert(citizen_source.contains('choices.append("repair_gear")'), "Mechanics and technicians need visible repair routines.")
+    assert(citizen_source.contains('choices.append("medical_check")'), "Medical workers need visible care routines.")
+    assert(citizen_source.contains('choices.append("security_scan")'), "Security workers need active patrol scanning.")
+    assert(citizen_source.contains('choices.append("serve_customer")'), "Hospitality workers need customer-service routines.")
+    assert(citizen_source.contains('choices.append("teach_skill")'), "Teachers and mentors need instructional routines.")
+    assert(citizen_source.contains('elif _activity_name == "repair_gear"'), "Repair routines need a distinct animation.")
+    assert(citizen_source.contains('elif _activity_name == "medical_check"'), "Medical routines need a distinct animation.")
+    assert(citizen_source.contains('elif _activity_name == "security_scan"'), "Security routines need a distinct animation.")
+    assert(citizen_source.contains('elif _activity_name == "serve_customer"'), "Hospitality routines need a distinct animation.")
+    assert(citizen_source.contains('elif _activity_name == "teach_skill"'), "Teaching routines need a distinct animation.")
 
 func _test_denser_ambient_traffic() -> void:
     var traffic_source := FileAccess.get_file_as_string("res://scripts/traffic_director.gd")
