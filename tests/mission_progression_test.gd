@@ -7,6 +7,7 @@ func _initialize() -> void:
     _test_vehicle_and_police_system_hooks_exist()
     _test_player_commercial_movement_and_camera()
     _test_combat_animation_and_hud_visual_polish()
+    _test_enemy_combat_feedback_and_telegraphs()
     _test_citizen_procedural_animation_exists()
     _test_streamed_resident_memory_persistence()
     _test_crowd_lifelike_movement_hooks()
@@ -72,6 +73,15 @@ func _test_combat_animation_and_hud_visual_polish() -> void:
     assert(world_source.contains("HUDControlsPanel"), "Touch controls should sit over a legible control backing.")
     assert(world_source.contains("func _style_hud_button"), "Interactive HUD buttons should share a consistent visual style.")
     assert(world_source.contains("set_corner_radius_all(8)"), "HUD buttons should use softened commercial UI corners.")
+
+
+func _test_enemy_combat_feedback_and_telegraphs() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains('enemy.set_meta("hit_stun", 0.24)'), "Enemies should briefly react to confirmed hits.")
+    assert(world_source.contains("knockback.normalized() * 4.2"), "Player attacks should push enemies back.")
+    assert(world_source.contains('enemy.set_meta("attack_windup", 0.38)'), "Hostile attacks should have a readable wind-up.")
+    assert(world_source.contains("STREET CREW STRIKE"), "The combat loop should communicate when a telegraphed strike lands.")
+    assert(world_source.contains("flash_tween.tween_property"), "Confirmed hits should have a brief visual flash.")
 
 func _test_district_mission_counts_only_unique_visits() -> void:
     var service_script: GDScript = load("res://scripts/city_services.gd")
