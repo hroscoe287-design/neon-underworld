@@ -8,7 +8,8 @@ const EVENTS: Array[Dictionary] = [
     {"name": "NEON MARKET NIGHT BAZAAR", "position": Vector3(58.0, 0.0, -58.0), "activity": "eat", "color": Color(1.0, 0.62, 0.18)},
     {"name": "FOUNDRY STREETBALL RUN", "position": Vector3(-58.0, 0.0, 58.0), "activity": "practice_move", "color": Color(0.15, 0.82, 1.0)},
     {"name": "HARBOR SOUNDCLASH", "position": Vector3(58.0, 0.0, 58.0), "activity": "street_perform", "color": Color(0.58, 0.28, 1.0)},
-    {"name": "SKYGARDEN CREATOR MEETUP", "position": Vector3(0.0, 0.0, 82.0), "activity": "record_clip", "color": Color(0.18, 0.92, 0.58)}
+    {"name": "SKYGARDEN CREATOR MEETUP", "position": Vector3(0.0, 0.0, 82.0), "activity": "record_clip", "color": Color(0.18, 0.92, 0.58)},
+    {"name": "MEGADOME CHAMPIONSHIP NIGHT", "position": Vector3(-58.0, 0.0, -58.0), "activity": "practice_move", "color": Color(1.0, 0.82, 0.18)}
 ]
 const EVENT_INTERVAL := 105.0
 const EVENT_DURATION := 78.0
