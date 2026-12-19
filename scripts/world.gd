@@ -1048,6 +1048,7 @@ func _build_hud() -> void:
     _add_touch_button("▼", Vector2(94.0, 640.0), Vector2.DOWN)
     _add_action_button("ATTACK", Vector2(1080.0, 550.0), Callable(player, "attack"))
     _add_action_button("JUMP", Vector2(940.0, 620.0), Callable(player, "jump"))
+    _add_action_button("DODGE", Vector2(800.0, 620.0), Callable(player, "dodge"))
     _add_action_button("INTERACT", Vector2(1080.0, 630.0), Callable(self, "interact"))
     _add_block_button("BLOCK", Vector2(940.0, 550.0))
     _add_purchase_button("HOVERBOARD", Vector2(760.0, 480.0), "Hoverboard Core")
