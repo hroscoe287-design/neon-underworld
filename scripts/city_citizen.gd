@@ -80,7 +80,11 @@ const STYLE_NAMES: Array[String] = [
     "Adaptive Everyday", "Ceremonial Future Formal",
     "Neo-Hip-Hop", "Luxury Rap Couture", "Rooftop DJ", "Streetball Icon",
     "Cyber Skater", "Metro Graffiti Artist", "Afrofuture Soundclash",
-    "Chrome Sneakerhead", "Night Market Trendsetter", "Underground Producer"
+    "Chrome Sneakerhead", "Night Market Trendsetter", "Underground Producer",
+    "Neo-Soul Stylist", "Afro-Tech Dancer", "Luxury Street Tailor",
+    "Holo-Sports Athlete", "Rave Engineer", "Vintage Futurist",
+    "Skate Crew Photographer", "Cybernetic B-Boy", "Indie Pop Star",
+    "Midnight Courier", "Digital Fashion Designer", "Rooftop Athlete"
 ]
 const ACCENTS: Array[Color] = [
     Color(0.05, 0.82, 1.0), Color(1.0, 0.12, 0.48),
@@ -210,8 +214,8 @@ func _build_appearance() -> void:
     _add_box(outfit, "LeftShoe", Vector3(-0.13, 0.055, -0.075), Vector3(0.2, 0.12, 0.34), accent_color)
     _add_box(outfit, "RightShoe", Vector3(0.13, 0.055, -0.075), Vector3(0.2, 0.12, 0.34), accent_color)
 
-    # Hair silhouette variation: cropped cap, swept crest, bun, or hood-like profile.
-    var hair_style := _rng.randi_range(0, 4)
+    # Expanded hair silhouettes: distinct cuts, curls, braids, locs and futuristic styles.
+    var hair_style := _rng.randi_range(0, 11)
     if hair_style == 0:
         _add_capsule(outfit, "HairCap", Vector3(0.0, 1.94, 0.015), 0.24, 0.2, hair_color)
     elif hair_style == 1:
@@ -221,8 +225,32 @@ func _build_appearance() -> void:
         _add_capsule(outfit, "HairTop", Vector3(0.0, 1.96, 0.0), 0.23, 0.12, hair_color)
     elif hair_style == 3:
         _add_box(outfit, "Hood", Vector3(0.0, 1.76, 0.09), Vector3(0.48, 0.43, 0.2), body_color)
-    else:
+    elif hair_style == 4:
         _add_capsule(outfit, "LongHair", Vector3(0.0, 1.77, 0.16), 0.245, 0.48, hair_color)
+    elif hair_style == 5:
+        _add_sphere(outfit, "CurlyHairMass", Vector3(0.0, 1.94, 0.02), Vector3(0.29, 0.22, 0.27), hair_color)
+        for curl_index in range(5):
+            var curl_x := -0.19 + float(curl_index) * 0.095
+            _add_sphere(outfit, "CurlDetail", Vector3(curl_x, 1.99, -0.045), Vector3(0.09, 0.09, 0.09), hair_color.lightened(0.08))
+    elif hair_style == 6:
+        _add_box(outfit, "BraidedTop", Vector3(0.0, 1.98, 0.0), Vector3(0.32, 0.14, 0.3), hair_color)
+        for braid_index in range(4):
+            _add_capsule(outfit, "SideBraid", Vector3(-0.2 + float(braid_index % 2) * 0.4, 1.76 - float(braid_index / 2) * 0.12, 0.04), 0.045, 0.28, hair_color)
+    elif hair_style == 7:
+        _add_sphere(outfit, "LocTop", Vector3(0.0, 1.96, 0.0), Vector3(0.27, 0.18, 0.27), hair_color)
+        for loc_index in range(5):
+            var loc_x := -0.18 + float(loc_index) * 0.09
+            _add_capsule(outfit, "Loc", Vector3(loc_x, 1.79, 0.02), 0.045, 0.34, hair_color)
+    elif hair_style == 8:
+        _add_capsule(outfit, "Mohawk", Vector3(0.0, 2.02, 0.0), 0.095, 0.38, hair_color)
+    elif hair_style == 9:
+        _add_sphere(outfit, "AfroSilhouette", Vector3(0.0, 1.96, 0.02), Vector3(0.32, 0.3, 0.31), hair_color)
+    elif hair_style == 10:
+        _add_box(outfit, "AsymmetricCut", Vector3(-0.07, 1.97, 0.0), Vector3(0.4, 0.18, 0.3), hair_color)
+        _add_capsule(outfit, "LongSideCut", Vector3(0.2, 1.79, 0.04), 0.07, 0.42, hair_color)
+    else:
+        _add_sphere(outfit, "CyberHairBase", Vector3(0.0, 1.95, 0.0), Vector3(0.27, 0.18, 0.27), hair_color)
+        _add_box(outfit, "CyberHairStripe", Vector3(0.0, 2.04, -0.11), Vector3(0.3, 0.035, 0.025), accent_color, 0.25, true)
 
     _build_face(outfit)
 
