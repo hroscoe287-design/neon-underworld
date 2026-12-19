@@ -90,7 +90,7 @@ func _test_crowd_lifelike_movement_hooks() -> void:
     assert(citizen_source.contains("lerp_angle(rotation.y"), "Pedestrians should turn smoothly toward their direction of travel.")
     assert(citizen_source.contains("_movement_blend"), "Walk cycles should blend naturally when starting and stopping.")
     assert(citizen_source.contains("_idle_clock"), "Pedestrians need subtle idle movement while waiting.")
-    assert(population_source.contains("const MAX_STREAMED_RESIDENTS: int = 48"), "Crowd streaming should support a denser nearby city population.")
+    assert(population_source.contains("const MAX_STREAMED_RESIDENTS: int = 64"), "Crowd streaming should support a denser nearby city population.")
 
 func _test_ambient_pedestrian_activities() -> void:
     var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
@@ -155,3 +155,6 @@ func _test_expanded_npc_visuals_and_crowd_capacity() -> void:
     assert(population_source.contains("MAX_STREAMED_RESIDENTS: int = 64"), "Nearby city crowd capacity should increase.")
     assert(world_source.contains("environment.fog_enabled = true"), "City environment needs atmospheric depth.")
     assert(world_source.contains("var neon_fill := OmniLight3D.new()"), "City needs additional ambient neon illumination.")
+    assert(world_source.contains("func _build_streetscape"), "City needs street furniture and public-space details.")
+    assert(world_source.contains("AFTERGLOW TRANSIT"), "City needs transit shelters.")
+    assert(world_source.contains("CITY LINK"), "City needs interactive-looking wayfinding landmarks.")
