@@ -74,7 +74,10 @@ const STYLE_NAMES: Array[String] = [
     "Pacific Weave Tech", "Diaspora Street Couture", "Global Market Mix",
     "Neo-Baroque Formal", "Solarpunk Artisan", "Monsoon Commuter",
     "Future Folk Layering", "Cyber-Cowboy", "Transnational Clubwear",
-    "Adaptive Everyday", "Ceremonial Future Formal"
+    "Adaptive Everyday", "Ceremonial Future Formal",
+    "Neo-Hip-Hop", "Luxury Rap Couture", "Rooftop DJ", "Streetball Icon",
+    "Cyber Skater", "Metro Graffiti Artist", "Afrofuture Soundclash",
+    "Chrome Sneakerhead", "Night Market Trendsetter", "Underground Producer"
 ]
 const ACCENTS: Array[Color] = [
     Color(0.05, 0.82, 1.0), Color(1.0, 0.12, 0.48),
@@ -106,7 +109,10 @@ func configure(profile_name: String, job: String, trait: String, mood: String, h
     hair_color = HAIR_COLORS[_rng.randi_range(0, HAIR_COLORS.size() - 1)]
     accent_color = ACCENTS[_rng.randi_range(0, ACCENTS.size() - 1)]
     pants_color = Color(clampf(body_color.r * 0.28, 0.025, 0.28), clampf(body_color.g * 0.28, 0.025, 0.3), clampf(body_color.b * 0.32, 0.035, 0.36))
-    style_archetype = STYLE_NAMES[_rng.randi_range(0, STYLE_NAMES.size() - 1)]
+    if _rng.randf() < 0.36:
+        style_archetype = STYLE_NAMES[_rng.randi_range(48, STYLE_NAMES.size() - 1)]
+    else:
+        style_archetype = STYLE_NAMES[_rng.randi_range(0, 47)]
     faction = _choose_faction()
     background = _make_background()
 
@@ -236,6 +242,8 @@ func _build_appearance() -> void:
         _add_box(outfit, "ShoulderPatch", Vector3(-0.34, 1.25, -0.01), Vector3(0.16, 0.13, 0.18), accent_color, 0.1, true)
     _build_clothing_layers(outfit, style_index)
     _build_style_accessories(outfit, style_index)
+    if style_index >= 48:
+        _build_hiphop_futurist_details(outfit, style_index)
 
     var collision := CollisionShape3D.new()
     var shape := CapsuleShape3D.new()
@@ -348,6 +356,62 @@ func _build_style_accessories(parent: Node3D, style_index: int) -> void:
                 _add_box(parent, "CrossbodyStrap", Vector3(0.0, 1.02, -0.205), Vector3(0.08, 0.76, 0.035), accent_color, 0.25)
             if _rng.randf() > 0.55:
                 _add_box(parent, "WristBand", Vector3(-0.42, 0.82, 0.0), Vector3(0.13, 0.1, 0.15), accent_color, 0.4, true)
+
+func _build_hiphop_futurist_details(parent: Node3D, style_index: int) -> void:
+    # Original hip-hop silhouettes fused with functional future-city materials.
+    var dark_fabric := body_color.darkened(0.38)
+    var bright_trim := accent_color
+    match style_index:
+        48: # Neo-Hip-Hop: oversized hoodie and layered street utility.
+            _add_box(parent, "OversizedHoodie", Vector3(0.0, 1.03, -0.015), Vector3(0.68, 0.68, 0.48), body_color, 0.05)
+            _add_box(parent, "HoodieFrontGraphic", Vector3(0.0, 1.12, -0.265), Vector3(0.34, 0.22, 0.025), bright_trim, 0.0, true)
+            _add_box(parent, "HoodSilhouette", Vector3(0.0, 1.52, 0.13), Vector3(0.48, 0.34, 0.34), dark_fabric)
+        49: # Luxury rap-inspired tailoring, fully fictional insignia.
+            _add_box(parent, "LongLuxuryCoat", Vector3(0.0, 0.92, 0.015), Vector3(0.62, 0.82, 0.3), dark_fabric, 0.25)
+            _add_box(parent, "MetallicLapel", Vector3(-0.16, 1.28, -0.17), Vector3(0.12, 0.3, 0.035), bright_trim, 0.8, true)
+            _add_box(parent, "CustomEmblem", Vector3(0.17, 1.18, -0.19), Vector3(0.09, 0.09, 0.025), bright_trim, 0.75)
+        50: # DJ headphones and audio-reactive chest unit.
+            _add_capsule(parent, "DJHeadphoneBand", Vector3(0.0, 1.99, 0.015), 0.27, 0.075, dark_fabric, 0.35)
+            _add_box(parent, "DJLeftCup", Vector3(-0.25, 1.77, 0.015), Vector3(0.11, 0.2, 0.16), bright_trim, 0.45, true)
+            _add_box(parent, "DJRightCup", Vector3(0.25, 1.77, 0.015), Vector3(0.11, 0.2, 0.16), bright_trim, 0.45, true)
+            _add_box(parent, "AudioVisualizer", Vector3(0.0, 1.05, -0.23), Vector3(0.3, 0.12, 0.035), bright_trim, 0.4, true)
+        51: # Streetball-inspired warm-up layers and high-top shoes.
+            _add_box(parent, "BasketballJersey", Vector3(0.0, 1.03, -0.19), Vector3(0.52, 0.58, 0.06), body_color.lightened(0.18))
+            _add_box(parent, "JerseyNumber", Vector3(0.0, 1.08, -0.235), Vector3(0.18, 0.2, 0.025), bright_trim, 0.0, true)
+            _add_box(parent, "LeftHighTop", Vector3(-0.13, 0.08, -0.08), Vector3(0.23, 0.19, 0.38), bright_trim)
+            _add_box(parent, "RightHighTop", Vector3(0.13, 0.08, -0.08), Vector3(0.23, 0.19, 0.38), bright_trim)
+        52: # Skate silhouette with protective tech gear.
+            _add_box(parent, "SkateShoulderLayer", Vector3(0.0, 1.28, 0.0), Vector3(0.66, 0.2, 0.42), dark_fabric)
+            _add_box(parent, "KneeGuardLeft", Vector3(-0.13, 0.38, -0.12), Vector3(0.19, 0.2, 0.08), bright_trim, 0.45)
+            _add_box(parent, "KneeGuardRight", Vector3(0.13, 0.38, -0.12), Vector3(0.19, 0.2, 0.08), bright_trim, 0.45)
+        53: # Graffiti artist with paint rig and respirator.
+            _add_box(parent, "ArtistUtilityVest", Vector3(0.0, 1.04, -0.22), Vector3(0.5, 0.48, 0.08), dark_fabric)
+            for side in [-1.0, 1.0]:
+                _add_box(parent, "PaintCan", Vector3(side * 0.29, 0.87, -0.08), Vector3(0.11, 0.25, 0.11), bright_trim, 0.35)
+            _add_box(parent, "HalfMask", Vector3(0.0, 1.68, -0.23), Vector3(0.27, 0.13, 0.08), dark_fabric, 0.25)
+        54: # Soundclash-inspired layered fabric and bright jewelry.
+            _add_box(parent, "LayeredSash", Vector3(0.0, 1.05, -0.24), Vector3(0.58, 0.14, 0.045), bright_trim, 0.35, true)
+            _add_sphere(parent, "Pendant", Vector3(0.0, 1.34, -0.27), Vector3(0.12, 0.15, 0.05), bright_trim)
+        55: # Sneakerhead: custom luminous sole accents.
+            _add_box(parent, "LeftCustomSneaker", Vector3(-0.13, 0.07, -0.08), Vector3(0.24, 0.16, 0.4), body_color.lightened(0.2))
+            _add_box(parent, "RightCustomSneaker", Vector3(0.13, 0.07, -0.08), Vector3(0.24, 0.16, 0.4), body_color.lightened(0.2))
+            _add_box(parent, "LeftSoleGlow", Vector3(-0.13, 0.015, -0.08), Vector3(0.24, 0.035, 0.4), bright_trim, 0.2, true)
+            _add_box(parent, "RightSoleGlow", Vector3(0.13, 0.015, -0.08), Vector3(0.24, 0.035, 0.4), bright_trim, 0.2, true)
+        56: # Market trendsetter with layered bag and visor.
+            _add_box(parent, "CrossbodyUtilityBag", Vector3(0.27, 0.86, 0.13), Vector3(0.24, 0.28, 0.16), dark_fabric, 0.3)
+            _add_box(parent, "ColorLensVisor", Vector3(0.0, 1.82, -0.22), Vector3(0.42, 0.09, 0.045), bright_trim, 0.55, true)
+        57: # Underground producer with modular sound gear.
+            _add_box(parent, "ProducerHarness", Vector3(0.0, 1.02, -0.22), Vector3(0.5, 0.42, 0.065), dark_fabric, 0.45)
+            _add_box(parent, "SamplerController", Vector3(0.0, 0.83, -0.27), Vector3(0.26, 0.18, 0.055), bright_trim, 0.35, true)
+            _add_box(parent, "EarMonitorLeft", Vector3(-0.25, 1.76, 0.0), Vector3(0.08, 0.12, 0.09), bright_trim, 0.4, true)
+            _add_box(parent, "EarMonitorRight", Vector3(0.25, 1.76, 0.0), Vector3(0.08, 0.12, 0.09), bright_trim, 0.4, true)
+    # Modular accessories vary the look while keeping every resident recognizable.
+    if _rng.randf() > 0.38:
+        _add_box(parent, "FuturistChain", Vector3(0.0, 1.39, -0.24), Vector3(0.24, 0.035, 0.025), Color(0.88, 0.72, 0.32), 0.9)
+    if _rng.randf() > 0.48:
+        _add_box(parent, "SmartLens", Vector3(0.0, 1.82, -0.245), Vector3(0.42, 0.075, 0.035), bright_trim, 0.5, true)
+    if _rng.randf() > 0.52:
+        _add_box(parent, "ModularCargoPocket", Vector3(0.28, 0.55, -0.12), Vector3(0.16, 0.22, 0.08), dark_fabric, 0.2)
 
 func _physics_process(delta: float) -> void:
     routine_clock = fposmod(routine_clock + delta, 180.0)
