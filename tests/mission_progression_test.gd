@@ -10,6 +10,7 @@ func _initialize() -> void:
     _test_business_customer_foot_traffic()
     _test_business_live_visitor_tracking()
     _test_owned_business_counter_transactions()
+    _test_business_counter_service_catalogs()
     _test_business_employee_rosters_and_shifts()
     _test_business_staff_training_progression()
     _test_business_employee_attendance_and_productivity()
@@ -2256,6 +2257,21 @@ func _test_owned_business_counter_transactions() -> void:
     assert(not bool(services.call("purchase_business_counter_service", "Skyline Noodle Bar")), "An unowned business counter must reject orders.")
     services.set("credits", 0)
     assert(not bool(services.call("purchase_business_counter_service", "Night Market Stall")), "A counter order must fail when the player cannot afford it.")
+    services.free()
+
+
+func _test_business_counter_service_catalogs() -> void:
+    var services_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = services_script.new()
+    services.set("inventory", {"property": ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]})
+    assert(int(services.call("get_business_counter_price", "Night Market Stall", "market_feast")) == 55, "Market feast should use its listed price.")
+    assert(int(services.call("get_business_counter_price", "Skyline Noodle Bar", "skyline_omakase")) == 110, "Omakase should use its listed price.")
+    assert(int(services.call("get_business_counter_price", "Floodline Marina", "submersible_tour")) == 340, "Submersible tour should use its listed price.")
+    var starting_credits := int(services.get("credits"))
+    assert(bool(services.call("purchase_business_counter_service", "Floodline Marina", "yacht_charter")), "Owned marina should sell a yacht charter.")
+    assert(int(services.get("credits")) == starting_credits - 260, "Yacht charter should charge the exact catalog price.")
+    assert(int(services.get("business_counter_revenue").get("Floodline Marina", 0)) == 260, "Yacht charter should record exact revenue.")
+    assert(not bool(services.call("purchase_business_counter_service", "Floodline Marina", "invalid_service")), "Unknown counter services must be rejected.")
     services.free()
 
 
