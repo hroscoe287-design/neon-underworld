@@ -38,3 +38,14 @@ A Godot 4, GDScript-only 3D open-world action-game foundation. This repository h
 This is a playable first slice, not a finished commercial-scale open-world game. The city, player controller, opening combat encounter, mission step, credit rewards and store interactions are implemented with original procedural geometry and GDScript. Character art, animation, voice, save/load, full traffic, drivable/flying vehicles, deep NPC memory/social networks, complete interiors, branching story content and final Android packaging are not yet part of this build. Those should be added in tested increments on top of this stable foundation.
 
 The project targets Godot 4.x and uses the Compatibility renderer for broader mobile-device support. The two-million figure is the virtual city population capacity, not two million simultaneously animated 3D actors. A GitHub Actions workflow runs a headless Godot editor import check on pushes and pull requests.
+
+## Resident art direction
+
+NPCs use an original visual language informed by broad open-world crowd-design principles, graphic-novel shape language, cyberpunk fiction, and real urban-design themes:
+- **Grounded city life:** recognizable workwear, commuter outfits, service uniforms, nightlife looks, practical clothing and neighborhood-specific variation.
+- **Graphic-novel readability:** strong silhouettes, high-contrast accent colors, expressive hair shapes and readable faction details.
+- **Future-city details:** wearable interfaces, utility straps, subtle emissive accessories, techwear and bio-urban/solar-nomad styling.
+- **Social variety:** residents span public services, trades, education, care work, business, art, technology, nightlife and fictional underworld roles.
+- **Originality:** the game does not reproduce named GTA characters, comic-book characters, actors, or real people. It uses genre-level inspiration and generated fictional identities.
+
+Each resident receives a deterministic appearance profile, occupation, temperament, interests, faction affiliation, short background and a small memory of player interactions. This is a procedural character foundation; bespoke face models, voice acting, advanced animation and persistent world-scale relationship simulation remain future work.
