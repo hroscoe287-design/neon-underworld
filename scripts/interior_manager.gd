@@ -231,6 +231,21 @@ func _build_location_dressing(room: Node3D, location: String, accent: Color) -> 
                 _box(room, "TrainingMat_" + str(mat_index), Vector3(mat_x, 0.035, 2.2), Vector3(4.4, 0.07, 5.0), Color(0.08, 0.1, 0.14))
                 _box(room, "MatTrim_" + str(mat_index), Vector3(mat_x, 0.08, -0.32), Vector3(4.4, 0.035, 0.08), accent, false, true)
 
+func _get_location_welcome(location: String) -> String:
+    match location:
+        "clothing":
+            return "STYLE CONSULTANT: Welcome in. New looks just landed—take your time."
+        "tech":
+            return "SYSTEMS TECH: Welcome to Nova Forge. Keep your hands clear of the live prototypes."
+        "clinic":
+            return "MEDIC: You're safe here. Let me know if you need treatment."
+        "black_market":
+            return "MARKET BROKER: No names, no pressure. Browse the stock and make your choice."
+        "dojo":
+            return "INSTRUCTOR: Respect the mat. Pick a discipline and put in the work."
+        _:
+            return "Welcome inside."
+
 func enter_location(location: String) -> void:
     if not room_positions.has(location) or not is_instance_valid(player):
         return
@@ -239,10 +254,11 @@ func enter_location(location: String) -> void:
     active_location = location
     player.global_position = room_positions[location] + Vector3(0.0, 1.0, 1.0)
     player.velocity = Vector3.ZERO
+    var welcome := _get_location_welcome(location)
     if is_instance_valid(services):
-        services.emit_signal("state_changed", "ENTERED " + location.to_upper().replace("_", " ") + " • APPROACH THE COUNTER TO INTERACT.")
+        services.emit_signal("state_changed", "ENTERED " + location.to_upper().replace("_", " ") + " • " + welcome + " • APPROACH THE COUNTER TO INTERACT.")
     else:
-        print("Entered ", location)
+        print("Entered ", location, " • ", welcome)
 
 func _interact_with_store_counter(location: String) -> void:
     if not is_instance_valid(services):
