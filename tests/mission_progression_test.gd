@@ -386,6 +386,28 @@ func _test_resident_schedule_matches_city_day() -> void:
     assert(citizen_source.contains("/ 600.0"), "Resident routines should transition through three eight-to-ten-minute day phases.")
     assert(world_source.contains("delta * 0.0035"), "The world day cycle should remain synchronized to the resident schedule.")
 
+func _test_expanded_clothing_store_and_equipment_visuals() -> void:
+    var service_script: GDScript = load("res://scripts/city_services.gd")
+    var player_script: GDScript = load("res://scripts/player.gd")
+    var services: Node = service_script.new()
+    var clothing_items: Array[String] = ["Neon Runner Outfit", "Harbor Deck Jacket", "Solar Nomad Wrap", "Chrome Minimal Suit", "Nightlife Circuit Set", "Foundry Utility Rig"]
+    for item_name in clothing_items:
+        var item: Dictionary = services.call("get_shop_item", item_name)
+        assert(not item.is_empty(), "Every clothing-store selection must exist in the shared shop catalog: " + item_name)
+        assert(str(item.get("type", "")) == "clothing", "Every fashion selection must be categorized as clothing.")
+    var player := CharacterBody3D.new()
+    player.set_script(player_script)
+    player.set_meta("outfit_item", "Harbor Deck Jacket")
+    player.call("_sync_equipment_visuals")
+    assert(player.get_node_or_null("OutfitVisual") != null, "Purchasing a supported outfit must create its visible jacket.")
+    assert(player.get_node_or_null("OutfitTrim") != null, "Purchased outfits must include their accent trim.")
+    player.set_meta("outfit_item", "Chrome Minimal Suit")
+    player.call("_sync_equipment_visuals")
+    assert(player.get_node_or_null("OutfitVisual") != null, "Changing outfits must rebuild the visible equipment.")
+    assert(player.get_node_or_null("OutfitTrim") != null, "Changing outfits must rebuild the outfit trim.")
+    player.free()
+    services.free()
+
 func _test_store_catalog_selection() -> void:
     var interior_source := FileAccess.get_file_as_string("res://scripts/interior_manager.gd")
     assert(interior_source.contains('"tech": ["Hoverboard Core", "Jetpack Rig", "Flying Boots"'), "Tech store should expose multiple mobility upgrades.")
