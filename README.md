@@ -124,3 +124,6 @@ Each resident receives a deterministic appearance profile, occupation, temperame
 ### Tactical hideouts
 
 Entering an interior now marks the player as sheltered from street surveillance. When police are sufficiently far away, wanted heat cools three times faster indoors; stepping back outside restores the normal pursuit cooldown. This is a tactical escape option, not an automatic wanted-level wipe.
+
+
+The service HUD now refreshes twice per second while the player moves between interiors and streets, showing a HIDEOUT indicator when sheltered so the pursuit tactic is visible during play.
