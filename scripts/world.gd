@@ -251,6 +251,8 @@ func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo:
         if event.keycode == KEY_Q or event.keycode == KEY_E:
             interact()
+        elif is_instance_valid(interior_manager) and bool(interior_manager.call("is_inside")) and (event.keycode == KEY_COMMA or event.keycode == KEY_PERIOD):
+            interior_manager.call("browse_shop_item", -1 if event.keycode == KEY_COMMA else 1)
         elif event.keycode == KEY_F6:
             _save_game()
         elif event.keycode == KEY_F7:
