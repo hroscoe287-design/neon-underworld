@@ -9,6 +9,7 @@ func _initialize() -> void:
     _test_business_service_quality_rating()
     _test_business_customer_foot_traffic()
     _test_business_employee_rosters_and_shifts()
+    _test_business_staff_training_progression()
     _test_business_customer_settlement_ledger()
     _test_business_vip_customer_revenue()
     _test_business_security_and_robbery_risk()
@@ -2116,6 +2117,25 @@ func _test_business_customer_settlement_ledger() -> void:
     assert(restored.get("business_customers_served") == served, "Customer totals should persist across save/load.")
     assert(restored.get("business_gross_sales") == gross, "Gross sales should persist across save/load.")
     assert(restored.get("business_operating_costs") == costs, "Payroll totals should persist across save/load.")
+    services.free()
+    restored.free()
+
+
+func _test_business_staff_training_progression() -> void:
+    var services_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = services_script.new()
+    services.set("credits", 5000)
+    services.set("inventory", {"property": ["Night Market Stall"]})
+    services.set("business_employees", {"Night Market Stall": 2})
+    var rating_before := int(services.call("get_business_service_rating", "Night Market Stall"))
+    assert(bool(services.call("train_business_employees", "Night Market Stall")), "Owned businesses with staff should be able to purchase training.")
+    assert(int(services.call("get_business_service_rating", "Night Market Stall")) == rating_before + 5, "Each training certification should improve service quality by five points.")
+    assert(not bool(services.call("train_business_employees", "Unowned Casino")), "Training must reject unsupported or unowned businesses.")
+    var saved: Dictionary = services.call("get_save_data")
+    var restored: Node = services_script.new()
+    restored.call("load_save_data", saved)
+    assert(int(restored.get("business_training_levels").get("Night Market Stall", 0)) == 1, "Staff training certifications should persist across saves.")
+    assert(str(restored.call("get_business_portfolio_text")).contains("TRAINING 1/3"), "The business portfolio should display staff certification level.")
     services.free()
     restored.free()
 
