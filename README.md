@@ -6,7 +6,8 @@ A Godot 4, GDScript-only 3D open-world action-game foundation. This repository h
 
 - Third-person player movement, sprinting, jumping, camera look and touch movement controls.
 - A 320m x 320m connected procedural city grid with a larger road network, collision-enabled building blocks, skyline lighting and outer-district wayfinding.
-- Six district public spaces now have distinct gateway plazas, seating, planters, illuminated kiosks and neighborhood signage; named and generated residents are assigned to their nearest district and favor local destinations during their civic routine phase.
+- Six district public spaces now have distinct gateway plazas, seating, planters, illuminated kiosks and neighborhood signage;
+- New edge-of-city public realm: the Eastern Floodline waterfront boardwalk has three walkable piers, lighting and lookout points, while the West Greenway adds a long landscaped pedestrian park with tree groves and seating; named and generated residents are assigned to their nearest district and favor local destinations during their civic routine phase.
 - A citywide faction-boss network across all six major districts: the Jade Emperor in Neon Market, Neon Jackal in Harbor Circuit, Chrome Saint in Glassline Financial, Iron Veil in the Old Quarter, and Skygarden Oracle in Skygarden Heights, plus their guards and enforcers. Each boss has a large health pool, a second combat phase and a major bounty. The Foundry Row territory is also contested by roaming crews and lieutenants; commander rally support, staggered attack timing, faction reputation consequences, melee combat, timed three-hit player combos, repeatable gang waves and rewards.
 - Repeatable side contracts include advanced five- and eight-defeat combat challenges with career rewards.
 - Coordinated police radio searches, wanted-level containment formations, surveillance drone scan locks, and faster, harder-hitting robotic K9 pursuit units.
