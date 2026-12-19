@@ -208,10 +208,10 @@ func _spawn_resident(resident_id: int, spawn_position: Vector3) -> void:
 
 func _district_for_position(position: Vector3) -> String:
     var districts: Array[Dictionary] = [
-        {"name": "Neon Market", "center": Vector3(-46.0, 0.0, -46.0)},
-        {"name": "Glassline Financial", "center": Vector3(46.0, 0.0, -46.0)},
-        {"name": "Foundry Row", "center": Vector3(-46.0, 0.0, 46.0)},
-        {"name": "Harbor Circuit", "center": Vector3(46.0, 0.0, 46.0)},
+        {"name": "Neon Market", "center": Vector3(-58.0, 0.0, -58.0)},
+        {"name": "Glassline Financial", "center": Vector3(58.0, 0.0, -58.0)},
+        {"name": "Foundry Row", "center": Vector3(-58.0, 0.0, 58.0)},
+        {"name": "Harbor Circuit", "center": Vector3(58.0, 0.0, 58.0)},
         {"name": "Old Quarter", "center": Vector3(0.0, 0.0, -82.0)},
         {"name": "Skygarden Heights", "center": Vector3(0.0, 0.0, 82.0)}
     ]
