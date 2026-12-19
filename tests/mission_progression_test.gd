@@ -8,6 +8,7 @@ func _initialize() -> void:
     _test_player_commercial_movement_and_camera()
     _test_combat_animation_and_hud_visual_polish()
     _test_enemy_combat_feedback_and_telegraphs()
+    _test_guard_reduces_incoming_damage()
     _test_citizen_procedural_animation_exists()
     _test_streamed_resident_memory_persistence()
     _test_crowd_lifelike_movement_hooks()
@@ -83,6 +84,24 @@ func _test_enemy_combat_feedback_and_telegraphs() -> void:
     assert(world_source.contains('enemy.set_meta("attack_pending", true)'), "Telegraphed attacks should resolve from a pending strike state.")
     assert(world_source.contains("STREET CREW STRIKE"), "The combat loop should communicate when a telegraphed strike lands.")
     assert(world_source.contains("flash_tween.tween_property"), "Confirmed hits should have a brief visual flash.")
+
+
+func _test_guard_reduces_incoming_damage() -> void:
+    var service_script: GDScript = load("res://scripts/city_services.gd")
+    var player_script: GDScript = load("res://scripts/player.gd")
+    var services: Node = service_script.new()
+    var player := CharacterBody3D.new()
+    player.set_script(player_script)
+    player.set("blocking", true)
+    services.set("player", player)
+    services.set("health", 100.0)
+    services.call("apply_damage", 20.0, "TEST ATTACK")
+    assert(is_equal_approx(float(services.get("health")), 93.0), "Holding guard should reduce a 20-point hit to 7 damage.")
+    player.set("blocking", false)
+    services.call("apply_damage", 20.0, "TEST ATTACK")
+    assert(is_equal_approx(float(services.get("health")), 73.0), "Unguarded hits should retain their full damage.")
+    player.free()
+    services.free()
 
 func _test_district_mission_counts_only_unique_visits() -> void:
     var service_script: GDScript = load("res://scripts/city_services.gd")
