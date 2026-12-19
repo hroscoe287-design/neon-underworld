@@ -285,14 +285,14 @@ func _build_interior_people(room: Node3D, location: String, accent: Color) -> vo
             roles = ["EVENT COORDINATOR", "SECURITY STEWARD", "MERCH VENDOR"]
             positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4)]
         "casino":
-            roles = ["CASINO HOST", "TABLE DEALER", "VIP FLOOR MANAGER"]
-            positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4)]
+            roles = ["CASINO HOST", "TABLE DEALER", "VIP FLOOR MANAGER", "VIP SOCIALITE", "FASHION GUEST", "COCKTAIL GUEST", "HIGH-ROLLER GUEST", "LOUNGE GUEST", "NIGHTLIFE GUEST"]
+            positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4), Vector3(-8.0, 0.0, 6.0), Vector3(8.0, 0.0, 6.0), Vector3(-2.0, 0.0, 7.0), Vector3(2.0, 0.0, -7.0), Vector3(-8.0, 0.0, -1.0), Vector3(8.0, 0.0, -1.0)]
         "velvet_circuit":
-            roles = ["DOOR HOST", "STAGE PERFORMER", "STAGE PERFORMER", "VIP HOST", "SECURITY", "BARTENDER", "GUEST"]
-            positions = [Vector3(0.0, 0.0, 25.0), Vector3(-9.0, 0.0, -13.0), Vector3(9.0, 0.0, -13.0), Vector3(-26.0, 0.0, 4.0), Vector3(26.0, 0.0, 4.0), Vector3(0.0, 0.0, 23.0), Vector3(0.0, 0.0, 7.0)]
+            roles = ["DOOR HOST", "STAGE PERFORMER", "STAGE PERFORMER", "VIP HOST", "SECURITY", "BARTENDER", "GUEST", "VIP SOCIALITE", "NIGHTLIFE GUEST", "DANCE FLOOR GUEST", "LOUNGE GUEST", "FASHION GUEST"]
+            positions = [Vector3(0.0, 0.0, 25.0), Vector3(-9.0, 0.0, -13.0), Vector3(9.0, 0.0, -13.0), Vector3(-26.0, 0.0, 4.0), Vector3(26.0, 0.0, 4.0), Vector3(0.0, 0.0, 23.0), Vector3(0.0, 0.0, 7.0), Vector3(-30.0, 0.0, -12.0), Vector3(30.0, 0.0, -12.0), Vector3(-20.0, 0.0, 18.0), Vector3(20.0, 0.0, 18.0), Vector3(0.0, 0.0, 12.0)]
         "grand_hotel":
-            roles = ["CONCIERGE", "LOUNGE GUEST", "POOL ATTENDANT", "HOTEL SECURITY", "TRAVELER", "BELL ATTENDANT"]
-            positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-22.0, 0.0, 10.0), Vector3(22.0, 0.0, 10.0), Vector3(30.0, 0.0, 20.0), Vector3(12.0, 0.0, 12.0), Vector3(-12.0, 0.0, 12.0)]
+            roles = ["CONCIERGE", "LOUNGE GUEST", "POOL ATTENDANT", "HOTEL SECURITY", "TRAVELER", "BELL ATTENDANT", "VIP GUEST", "POOL LOUNGER", "FASHION GUEST", "TRAVEL GUEST", "LOUNGE SOCIALITE", "ROOFTOP GUEST"]
+            positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-22.0, 0.0, 10.0), Vector3(22.0, 0.0, 10.0), Vector3(30.0, 0.0, 20.0), Vector3(12.0, 0.0, 12.0), Vector3(-12.0, 0.0, 12.0), Vector3(-28.0, 0.0, -10.0), Vector3(28.0, 0.0, -10.0), Vector3(-12.0, 0.0, 24.0), Vector3(0.0, 0.0, 24.0), Vector3(12.0, 0.0, 24.0), Vector3(0.0, 0.0, 8.0)]
     for index in range(roles.size()):
         var person := Node3D.new()
         person.name = "InteriorPerson_" + str(index) + "_" + roles[index].replace(" ", "")
@@ -309,7 +309,9 @@ func _build_interior_people(room: Node3D, location: String, accent: Color) -> vo
             person.set_meta("customer_state_transitions", 0)
             person.set_meta("customer_slot", index - 1)
             person.set_meta("customer_target", positions[index])
-        var uniform_color := accent if index == 0 else Color(0.12 + float(index) * 0.08, 0.16, 0.24 + float(index) * 0.06)
+        var guest_style := location in ["grand_hotel", "casino", "velvet_circuit"] and index >= 6
+        var guest_palette := [Color(0.82, 0.22, 0.48), Color(0.12, 0.68, 0.76), Color(0.78, 0.55, 0.22), Color(0.42, 0.28, 0.78), Color(0.16, 0.62, 0.42), Color(0.82, 0.38, 0.24)]
+        var uniform_color := accent if index == 0 else guest_palette[(index - 6) % guest_palette.size()] if guest_style else Color(0.12 + float(index) * 0.08, 0.16, 0.24 + float(index) * 0.06)
         var torso := MeshInstance3D.new()
         torso.name = "Torso"
         var torso_mesh := CapsuleMesh.new()
@@ -347,6 +349,25 @@ func _build_interior_people(room: Node3D, location: String, accent: Color) -> vo
         head.position.y = 1.52
         head.material_override = _mat(Color(0.58 + float(index) * 0.08, 0.38 + float(index) * 0.05, 0.28 + float(index) * 0.04))
         person.add_child(head)
+        if guest_style:
+            var hair := MeshInstance3D.new()
+            hair.name = "StyledHair"
+            var hair_mesh := SphereMesh.new()
+            hair_mesh.radius = 0.245
+            hair_mesh.height = 0.32
+            hair.mesh = hair_mesh
+            hair.position = Vector3(0.0, 1.69, 0.045)
+            var hair_colors := [Color(0.08, 0.045, 0.035), Color(0.32, 0.12, 0.055), Color(0.68, 0.42, 0.16), Color(0.12, 0.1, 0.18)]
+            hair.material_override = _mat(hair_colors[(index - 6) % hair_colors.size()])
+            person.add_child(hair)
+            var outfit_detail := MeshInstance3D.new()
+            outfit_detail.name = "EveningWearDetail"
+            var detail_mesh := BoxMesh.new()
+            detail_mesh.size = Vector3(0.12, 0.58, 0.29)
+            outfit_detail.mesh = detail_mesh
+            outfit_detail.position = Vector3(0.0, 0.92, -0.19)
+            outfit_detail.material_override = _mat(accent.lightened(0.22), true)
+            person.add_child(outfit_detail)
         var badge := MeshInstance3D.new()
         badge.name = "UniformBadge"
         var badge_mesh := BoxMesh.new()
@@ -360,7 +381,7 @@ func _build_interior_people(room: Node3D, location: String, accent: Color) -> vo
         label.text = roles[index]
         label.position.y = 2.0
         label.font_size = 18
-        label.modulate = accent.lightened(0.2)
+        label.modulate = guest_style and Color(1.0, 0.82, 0.92) or accent.lightened(0.2)
         label.outline_size = 4
         person.add_child(label)
         room.add_child(person)
