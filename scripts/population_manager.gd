@@ -5,12 +5,12 @@ class_name CityPopulationManager
 ## instantiated as full 3D actors. This avoids creating millions of scene nodes.
 
 const TOTAL_POPULATION: int = 2000000
-const DESKTOP_RESIDENT_BUDGET: int = 96
-const MOBILE_RESIDENT_BUDGET: int = 42
-const DESKTOP_STREAM_RADIUS: float = 72.0
-const MOBILE_STREAM_RADIUS: float = 54.0
-const DESKTOP_DESPAWN_RADIUS: float = 92.0
-const MOBILE_DESPAWN_RADIUS: float = 68.0
+const DESKTOP_RESIDENT_BUDGET: int = 112
+const MOBILE_RESIDENT_BUDGET: int = 48
+const DESKTOP_STREAM_RADIUS: float = 80.0
+const MOBILE_STREAM_RADIUS: float = 60.0
+const DESKTOP_DESPAWN_RADIUS: float = 104.0
+const MOBILE_DESPAWN_RADIUS: float = 76.0
 const STREAM_INTERVAL: float = 2.0
 const CITIZEN_SCRIPT = preload("res://scripts/city_citizen.gd")
 
@@ -213,7 +213,7 @@ func _refresh_stream() -> void:
             continue
         var angle := float(resident_id * 137 % 360) * PI / 180.0
         var ring := 12.0 + float((resident_id * 17) % 4300) / 100.0
-        var spawn_position := player_position + Vector3(cos(angle) * minf(ring, _get_stream_radius()), 0.0, sin(angle) * minf(ring, STREAM_RADIUS))
+        var spawn_position := player_position + Vector3(cos(angle) * minf(ring, _get_stream_radius()), 0.0, sin(angle) * minf(ring, _get_stream_radius()))
         spawn_position.y = 1.0
         _spawn_resident(resident_id, spawn_position)
 
