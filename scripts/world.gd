@@ -39,6 +39,7 @@ var city_clock: float = 0.0
 var transit_stops: Array[Dictionary] = []
 var transit_director: Node
 var city_event_director: Node
+var weather_director: Node
 var district_control_labels: Array[Label3D] = []
 var district_control_names: Array[String] = []
 var territory_sign_refresh_clock: float = 0.0
@@ -67,6 +68,7 @@ func _process(delta: float) -> void:
 
 func _ready() -> void:
     _setup_environment()
+    _build_weather()
     _build_city()
     _build_rooftop_silhouette()
     _build_streetscape()
@@ -441,6 +443,17 @@ func _build_traffic() -> void:
     traffic_director.set_script(load("res://scripts/traffic_director.gd"))
     add_child(traffic_director)
     traffic_director.call("initialize", self)
+
+func _build_weather() -> void:
+    weather_director = Node.new()
+    weather_director.name = "WeatherDirector"
+    weather_director.set_script(load("res://scripts/weather_director.gd"))
+    add_child(weather_director)
+    weather_director.connect("weather_changed", Callable(self, "_on_weather_changed"))
+    weather_director.call("initialize", self, city_environment, city_key_light, player)
+
+func _on_weather_changed(message: String) -> void:
+    _set_status(message)
 
 func _build_landmarks() -> void:
     _make_box(self, Vector3(-24.0, 2.0, -28.0), Vector3(12.0, 4.0, 9.0), Color(0.09, 0.035, 0.12), false)
