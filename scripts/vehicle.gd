@@ -175,7 +175,8 @@ func interact_with(player: CharacterBody3D) -> void:
     var player_camera := player.get_node_or_null("CameraPivot/ThirdPersonCamera") as Camera3D
     if player_camera != null:
         player_camera.current = false
-    vehicle_camera.current = true
+    if vehicle_camera != null:
+        vehicle_camera.current = true
     set_physics_process(true)
 
 func toggle_water_mode(mode: String) -> void:
@@ -252,7 +253,8 @@ func exit_vehicle() -> void:
     player.velocity = Vector3.ZERO
     player.visible = true
     player.set_physics_process(true)
-    vehicle_camera.current = false
+    if vehicle_camera != null:
+        vehicle_camera.current = false
     var player_camera := player.get_node_or_null("CameraPivot/ThirdPersonCamera") as Camera3D
     if player_camera != null:
         player_camera.current = true
