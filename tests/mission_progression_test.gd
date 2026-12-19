@@ -100,6 +100,7 @@ func _initialize() -> void:
     _test_civilian_relationship_status_and_dialogue()
     _test_resident_friendship_bonds()
     _test_resident_social_circle_summary()
+    _test_resident_faction_standing_reactions()
     _test_friend_group_event_gathering()
     _test_city_event_attendees_form_social_bonds()
     _test_close_friends_share_routine_routes()
@@ -688,6 +689,23 @@ func _test_resident_social_circle_summary() -> void:
     assert(summary.begins_with("NEIGHBORHOOD CIRCLE"), "The social summary should have a recognizable heading.")
     assert(summary.find("Milo Neighbor") < summary.find("Rex Rival") and summary.find("Rex Rival") < summary.find("Zara Friend"), "Social-circle entries should be sorted consistently by resident name.")
     assert(summary.contains("CLOSE FRIEND") and summary.contains("ACQUAINTANCE") and summary.contains("RIVAL"), "The summary should expose the resident's current relationship tiers.")
+    citizen.free()
+
+
+func _test_resident_faction_standing_reactions() -> void:
+    var citizen_script: GDScript = load("res://scripts/city_citizen.gd")
+    var citizen: CharacterBody3D = citizen_script.new()
+    citizen.set("faction", "Nightlife Circuit")
+    citizen.call("update_faction_standing", "Nightlife Circuit", "RESPECTED")
+    assert(str(citizen.get("faction_standing")) == "RESPECTED", "Residents should track the standing of their own faction.")
+    assert(str(citizen.call("_faction_standing_dialogue")).contains("earned real respect"), "Respected faction standing should affect resident dialogue.")
+    var prior_memory_count: int = citizen.get("memory").size()
+    citizen.call("update_faction_standing", "Nightlife Circuit", "RESPECTED")
+    assert(citizen.get("memory").size() == prior_memory_count, "Unchanged faction standing should not duplicate memories.")
+    citizen.call("update_faction_standing", "City Services", "ALLIED")
+    assert(str(citizen.get("faction_standing")) == "RESPECTED", "Residents should ignore standing changes for unrelated factions.")
+    citizen.call("update_faction_standing", "Nightlife Circuit", "HOSTILE")
+    assert(str(citizen.call("_faction_standing_dialogue")).contains("don't trust"), "Hostile faction standing should change resident dialogue.")
     citizen.free()
 
 
