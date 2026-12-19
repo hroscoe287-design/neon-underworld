@@ -103,6 +103,7 @@ var business_income_clock: float = 0.0
 var business_income_cycle: int = 0
 var business_lifetime_earnings: int = 0
 var business_customers_served: Dictionary = {}
+var business_live_visitors: Dictionary = {}
 var business_gross_sales: Dictionary = {}
 var business_operating_costs: Dictionary = {}
 var business_upgrades: Dictionary = {}
@@ -941,6 +942,12 @@ func get_business_active_shift() -> String:
     return "NIGHT"
 
 
+func update_business_live_visitors(visitor_counts: Dictionary) -> void:
+    for business_name in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
+        var owned: Array = inventory.get("property", [])
+        business_live_visitors[business_name] = clampi(int(visitor_counts.get(business_name, 0)), 0, 200) if owned.has(business_name) else 0
+
+
 func get_business_foot_traffic(business_name: String) -> int:
     var owned: Array = inventory.get("property", [])
     if not owned.has(business_name) or business_name not in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
@@ -1009,6 +1016,7 @@ func get_business_portfolio_text() -> String:
         var roster := get_business_employee_roster(business_name)
         var roster_text := "NO STAFF" if roster.is_empty() else " | ".join(roster)
         lines.append(business_name.to_upper() + " • " + district.to_upper() + " • UPGRADE " + str(level_now) + "/3 • STAFF " + str(staff_now) + "/3 • SERVICE " + service_tier + " " + str(service_rating) + "/100 • DEMAND " + str(demand) + "% • EST. " + str(foot_traffic) + " CUSTOMERS / CYCLE • " + str(get_business_projected_income(business_name)) + " CREDITS / CYCLE")
+        lines.append("LIVE WALK-IN VISITORS: " + str(int(business_live_visitors.get(business_name, 0))) + " • ESTIMATED CYCLE TRAFFIC: " + str(foot_traffic))
         lines.append("ACTIVE SHIFT: " + get_business_active_shift() + " • TEAM: " + roster_text + " • ATTENDANCE " + str(get_business_attendance_rate(business_name)) + "% • PRODUCTIVITY " + str(snappedf(get_business_productivity_multiplier(business_name) * 100.0, 1.0)) + "%")
         lines.append("STAFF MORALE: " + str(get_business_employee_morale(business_name)) + "/100 • BONUS PROGRAM " + str(int(business_staff_bonus_levels.get(business_name, 0))) + "/3")
         lines.append("LAST SETTLEMENT: ATTENDANCE " + str(int(business_last_attendance.get(business_name, get_business_attendance_rate(business_name)))) + "% • PRODUCTIVITY " + str(snappedf(float(business_last_productivity.get(business_name, get_business_productivity_multiplier(business_name))) * 100.0, 1.0)) + "%")
