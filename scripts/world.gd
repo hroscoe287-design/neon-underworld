@@ -6,6 +6,7 @@ const OPEN_WORLD_SCRIPT = preload("res://scripts/open_world_system.gd")
 const CITY_LIFE_SCRIPT = preload("res://scripts/city_life.gd")
 const ECOSYSTEM_SCRIPT = preload("res://scripts/world_ecosystem.gd")
 const COMMERCE_SCRIPT = preload("res://scripts/commerce_system.gd")
+const POPULATION_SCRIPT = preload("res://scripts/population_system.gd")
 
 var hud_layer: CanvasLayer
 var status_label: Label
@@ -16,6 +17,7 @@ var city_life_ref: Node3D
 var ecosystem_ref: Node3D
 var commerce_ref: Node3D
 var shop_panel: Panel
+var population_ref: Node3D
 
 func _ready() -> void:
     _setup_environment()
@@ -26,6 +28,7 @@ func _ready() -> void:
     _build_city_life()
     _build_ecosystem()
     _build_commerce()
+    _build_population()
     _build_hud()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -36,6 +39,8 @@ func _unhandled_input(event: InputEvent) -> void:
             if ecosystem_ref and ecosystem_ref.interact():
                 return
             if commerce_ref and commerce_ref.interact():
+                return
+            if population_ref and population_ref.interact():
                 return
             if open_world_ref:
                 open_world_ref.interact()
@@ -136,6 +141,13 @@ func _build_city_life() -> void:
     city_life_ref.crowd_message.connect(_show_status)
     add_child(city_life_ref)
 
+func _build_population() -> void:
+    population_ref = Node3D.new()
+    population_ref.name = "StreamingCityPopulationAndShadowMarket"
+    population_ref.set_script(POPULATION_SCRIPT)
+    population_ref.population_message.connect(_show_status)
+    add_child(population_ref)
+
 func _build_commerce() -> void:
     commerce_ref = Node3D.new()
     commerce_ref.name = "ClothingAndTechStores"
@@ -227,6 +239,8 @@ func _build_hud() -> void:
         if ecosystem_ref.interact():
             return
         if commerce_ref.interact():
+            return
+        if population_ref.interact():
             return
         open_world_ref.interact())
     _build_inventory_wheel()
