@@ -2080,6 +2080,7 @@ func _test_indoor_wanted_heat_cooldown() -> void:
     services.set("wanted_decay_clock", 3.0)
     services.call("set_player_sheltered", true)
     services.call("_update_wanted", 0.0)
+    assert(str(services.call("get_status_text")).contains("HIDEOUT"), "The HUD should visibly identify when the player is sheltered.")
     assert(is_equal_approx(float(services.get("wanted_heat")), 5.8), "Hiding inside an enterable venue should cool wanted heat three times faster than staying exposed.")
     services.set("wanted_heat", 10.0)
     services.set("wanted_decay_clock", 3.0)
