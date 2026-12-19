@@ -1,6 +1,7 @@
 extends SceneTree
 
 func _initialize() -> void:
+    _test_sprinting_uses_stamina_reserve()
     _test_mobile_controls_release_on_focus_loss()
     _test_hud_scales_to_mobile_viewports()
     _test_save_system_round_trip()
@@ -2492,6 +2493,17 @@ func _test_floodline_marina_business() -> void:
     assert(int(restored.get("business_lifetime_earnings")) == expected_payout, "Lifetime business earnings should persist across saves.")
     services.free()
     restored.free()
+
+
+func _test_sprinting_uses_stamina_reserve() -> void:
+    var player_source := FileAccess.get_file_as_string("res://scripts/player.gd")
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(player_source.contains("const SPRINT_STAMINA_DRAIN := 10.0"), "Sprinting should consume a bounded stamina reserve.")
+    assert(player_source.contains("var wants_sprint :="), "Sprint drain should only apply when the player is actively moving.")
+    assert(player_source.contains("var can_sprint := wants_sprint and stamina > 0.0"), "An empty stamina reserve should prevent sprint speed.")
+    assert(player_source.contains("stamina = maxf(0.0, stamina - SPRINT_STAMINA_DRAIN * delta)"), "Sprint stamina drain should scale with elapsed physics time.")
+    assert(player_source.contains("stamina_regen_delay = maxf(stamina_regen_delay, SPRINT_REGEN_DELAY)"), "Sprinting should delay stamina recovery.")
+    assert(world_source.contains('stamina_state = "SPRINTING"'), "The stamina HUD should identify active sprinting.")
 
 
 func _test_mobile_controls_release_on_focus_loss() -> void:
