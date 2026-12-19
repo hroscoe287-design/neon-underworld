@@ -465,7 +465,6 @@ func _test_crowd_lifelike_movement_hooks() -> void:
     assert(population_source.contains("streamed.size() + pending_resident_ids.size() < _get_stream_limit()"), "Queued and active residents together must respect the platform crowd budget.")
     assert(population_source.contains("pending_resident_ids.append(resident_id)"), "The stream refresh should queue resident identities rather than instantiate the whole crowd at once.")
     var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
-    var population_source := FileAccess.get_file_as_string("res://scripts/population_manager.gd")
     assert(citizen_source.contains("func _get_crowd_avoidance"), "Pedestrians need local crowd avoidance.")
     assert(citizen_source.contains("lerp_angle(rotation.y"), "Pedestrians should turn smoothly toward their direction of travel.")
     assert(citizen_source.contains("_movement_blend"), "Walk cycles should blend naturally when starting and stopping.")
