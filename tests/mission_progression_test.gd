@@ -8,6 +8,7 @@ func _initialize() -> void:
     _test_citizen_procedural_animation_exists()
     _test_streamed_resident_memory_persistence()
     _test_crowd_lifelike_movement_hooks()
+    _test_ambient_pedestrian_activities()
     print("MISSION PROGRESSION TESTS PASSED")
     quit()
 
@@ -84,3 +85,11 @@ func _test_crowd_lifelike_movement_hooks() -> void:
     assert(citizen_source.contains("_movement_blend"), "Walk cycles should blend naturally when starting and stopping.")
     assert(citizen_source.contains("_idle_clock"), "Pedestrians need subtle idle movement while waiting.")
     assert(population_source.contains("const MAX_STREAMED_RESIDENTS: int = 48"), "Crowd streaming should support a denser nearby city population.")
+
+func _test_ambient_pedestrian_activities() -> void:
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    assert(citizen_source.contains("func _choose_ambient_activity"), "Pedestrians need varied ambient activities.")
+    assert(citizen_source.contains("\"phone\""), "Some pedestrians should check personal devices.")
+    assert(citizen_source.contains("\"stretch\""), "Idle pedestrians should sometimes stretch.")
+    assert(citizen_source.contains("\"work_gesture\""), "Service workers should have work-specific gestures.")
+    assert(citizen_source.contains("_phone_prop.visible = _activity_name == \"phone\""), "Phone prop should only appear during phone activity.")
