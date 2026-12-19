@@ -390,6 +390,7 @@ func _test_witness_police_reporting() -> void:
     assert(world_source.contains("closest_witness_distance <= 12.0"), "Only nearby witnesses should make a report.")
     assert(services_source.contains("func report_witnessed_crime(report_position: Vector3"), "Dispatch should accept a witness-reported incident location.")
     assert(services_source.contains('officer.set_meta("last_known_player_position", last_witness_report_position if has_witness_report else player.global_position)'), "Patrol units should search the reported location if the suspect has moved.")
+    assert(services_source.contains("var dispatch_origin := last_witness_report_position if has_witness_report else player.global_position"), "Patrol units should stage near the reported scene rather than teleporting directly beside a fleeing player.")
     var service_script: GDScript = load("res://scripts/city_services.gd")
     var services: Node = service_script.new()
     var reported_position := Vector3(17.0, 0.0, -23.0)
