@@ -1,6 +1,8 @@
 extends CharacterBody3D
 class_name DriveableVehicle
 
+signal vehicle_damaged(vehicle_name: String, health: float, max_health: float)
+
 @export var vehicle_name: String = "NIGHTRUNNER"
 @export var is_aircraft: bool = false
 @export var drive_speed: float = 22.0
@@ -20,6 +22,10 @@ var _gravity: float = 18.0
 var touch_direction: Vector2 = Vector2.ZERO
 var touch_boost: bool = false
 var touch_lift: float = 0.0
+var max_vehicle_health: float = 100.0
+var vehicle_health: float = 100.0
+var crash_damage_cooldown: float = 0.0
+var wrecked: bool = false
 
 func _ready() -> void:
     _build_vehicle()
@@ -140,8 +146,9 @@ func exit_vehicle() -> void:
     set_physics_process(false)
 
 func _physics_process(delta: float) -> void:
-    if occupant == null:
+    if occupant == null or wrecked:
         return
+    crash_damage_cooldown = maxf(0.0, crash_damage_cooldown - delta)
 
     var throttle := 0.0
     if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
@@ -211,4 +218,19 @@ func _physics_process(delta: float) -> void:
 
     move_and_slide()
     if not is_aircraft and is_on_wall():
+        if crash_damage_cooldown <= 0.0 and absf(current_speed) >= 8.0:
+            var impact_damage := clampf((absf(current_speed) - 6.0) * 0.85, 4.0, 22.0)
+            vehicle_health = maxf(0.0, vehicle_health - impact_damage)
+            crash_damage_cooldown = 0.8
+            vehicle_damaged.emit(vehicle_name, vehicle_health, max_vehicle_health)
+            if vehicle_health <= 0.0:
+                wrecked = true
+                current_speed = 0.0
+                velocity = Vector3.ZERO
         current_speed *= 0.72
+
+func repair_vehicle() -> void:
+    vehicle_health = max_vehicle_health
+    wrecked = false
+    crash_damage_cooldown = 0.0
+    vehicle_damaged.emit(vehicle_name, vehicle_health, max_vehicle_health)
