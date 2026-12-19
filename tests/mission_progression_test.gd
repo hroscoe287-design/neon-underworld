@@ -1,6 +1,7 @@
 extends SceneTree
 
 func _initialize() -> void:
+    _test_eclipse_house_adult_hospitality()
     _test_residence_drug_house_and_jail()
     _test_mirage_wellness_spa()
     _test_nightlife_valet_arrival_plazas()
@@ -1720,3 +1721,12 @@ func _test_residence_drug_house_and_jail() -> void:
     assert(interior_source.contains('"residence": Vector3(1100.0, 0.0, 420.0)') and interior_source.contains("BedroomBed"), "The residence needs a dedicated furnished interior.")
     assert(interior_source.contains("StashHouseWorkTable") and interior_source.contains("SealedContrabandCrate_"), "The gang hideout needs fictional contraband set dressing.")
     assert(interior_source.contains("CellBar_") and interior_source.contains("BookingDesk") and interior_source.contains("CORRECTIONS OFFICER"), "The jail needs booking and secure cells.")
+
+func _test_eclipse_house_adult_hospitality() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    var interior_source := FileAccess.get_file_as_string("res://scripts/interior_manager.gd")
+    assert(world_source.contains("func _build_eclipse_house_exterior()"), "Eclipse House needs a dedicated exterior.")
+    assert(world_source.contains('"location": "eclipse_house"') and world_source.contains('"name": "ECLIPSE HOUSE"'), "Eclipse House must be enterable and have transit access.")
+    assert(interior_source.contains('"eclipse_house": Vector3(1202.0, 0.0, 420.0)'), "Eclipse House needs a dedicated interior.")
+    assert(interior_source.contains("PrivateSuiteDoor_") and interior_source.contains("ReceptionCounter"), "Eclipse House needs a reception and private suites.")
+    assert(interior_source.contains("ADULT GUEST") and interior_source.contains("21+"), "The venue must be restricted to adult guests.")
