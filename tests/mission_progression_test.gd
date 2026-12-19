@@ -56,6 +56,7 @@ func _initialize() -> void:
     _test_dynamic_weather_cycle()
     _test_weather_changes_citizen_behavior()
     _test_weather_hud_indicator()
+    _test_police_dispatch_clock_is_declared_once()
     print("MISSION PROGRESSION TESTS PASSED")
     quit()
 
@@ -672,3 +673,12 @@ func _test_weather_hud_indicator() -> void:
     assert(world_source.contains('weather_label.text = "WEATHER // "'), "The HUD should display the active city weather.")
     assert(world_source.contains("func _update_weather_label()"), "The weather label should refresh through a dedicated update path.")
     assert(world_source.contains("_update_weather_label()"), "Weather transitions should refresh the visible HUD indicator.")
+
+
+func _test_police_dispatch_clock_is_declared_once() -> void:
+    var services_source := FileAccess.get_file_as_string("res://scripts/city_services.gd")
+    var declaration_count := 0
+    for line in services_source.split("\n"):
+        if line.strip_edges() == "var dispatch_clock: float = 0.0":
+            declaration_count += 1
+    assert(declaration_count == 1, "Police dispatch timing must have exactly one authoritative clock.")
