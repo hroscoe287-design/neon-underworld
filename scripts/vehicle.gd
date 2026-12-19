@@ -180,7 +180,7 @@ func interact_with(player: CharacterBody3D) -> void:
     set_physics_process(true)
 
 func toggle_water_mode(mode: String) -> void:
-    if not is_watercraft:
+    if not is_watercraft or wrecked:
         return
     if mode == "hover":
         hover_mode = not hover_mode
@@ -468,6 +468,10 @@ func repair_vehicle() -> void:
     current_speed = 0.0
     vertical_speed = 0.0
     velocity = Vector3.ZERO
+    hover_mode = false
+    is_submerged = false
+    rotation.x = 0.0
+    rotation.z = 0.0
     set_touch_direction(Vector2.ZERO)
     set_touch_boost(false)
     set_touch_lift(0.0)
