@@ -97,3 +97,11 @@
 - Witness-led patrols now stage around the reported incident location, not directly beside the fleeing player, while retaining the reported last-known position for their search.
 - Neighborhood event beacons now float subtly, rotate and pulse their neon platforms to make live event locations easier to notice in the city.
 - Added regression coverage for crime-scene staging and animated event beacon behavior.
+
+
+## 2026-12-19 — Living faction reputation
+
+- District activities now affect faction standing as well as territory influence.
+- Street combat builds Afterglow Crew recognition; helping residents improves City Services standing; live events build Nightlife Circuit standing; missions strengthen the local district faction.
+- Public crime raises Underworld Network recognition while reducing City Services reputation.
+- Added regression checks for reputation changes caused by combat, civilian assistance and crime.
