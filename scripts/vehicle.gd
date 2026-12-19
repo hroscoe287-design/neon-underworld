@@ -20,6 +20,7 @@ var occupant: CharacterBody3D
 var vehicle_camera: Camera3D
 var vertical_speed: float = 0.0
 var is_submerged: bool = false
+var surface_condition: String = "CLEAR"
 var hover_mode: bool = false
 var _gravity: float = 18.0
 var touch_direction: Vector2 = Vector2.ZERO
@@ -180,6 +181,20 @@ func toggle_water_mode(mode: String) -> void:
         is_submerged = not is_submerged
         hover_mode = false
 
+func set_surface_condition(condition: String) -> void:
+    surface_condition = condition if condition in ["CLEAR", "RAIN", "STORM", "HAZE"] else "CLEAR"
+
+
+func _get_surface_grip() -> float:
+    match surface_condition:
+        "RAIN":
+            return 0.76
+        "STORM":
+            return 0.58
+        _:
+            return 1.0
+
+
 func set_touch_direction(direction: Vector2) -> void:
     touch_direction = direction.limit_length(1.0)
 
@@ -266,13 +281,13 @@ func _physics_process(delta: float) -> void:
         current_speed = move_toward(current_speed, 0.0, rolling_drag * delta)
 
     if not is_aircraft and throttle < -0.05 and current_speed > 0.0:
-        current_speed = move_toward(current_speed, 0.0, braking_force * delta)
+        current_speed = move_toward(current_speed, 0.0, braking_force * _get_surface_grip() * delta)
 
     var speed_ratio := clampf(absf(current_speed) / maxf(target_speed, 1.0), 0.0, 1.0)
     var forward := -global_transform.basis.z
     var horizontal_velocity := Vector3(velocity.x, 0.0, velocity.z)
     var desired_velocity := forward * current_speed
-    var grip := 1.0 if is_aircraft else (1.8 if is_watercraft else 4.5)
+    var grip := 1.0 if is_aircraft else (1.8 if is_watercraft else 4.5 * _get_surface_grip())
     horizontal_velocity = horizontal_velocity.lerp(desired_velocity, clampf(grip * delta, 0.0, 1.0))
     velocity.x = horizontal_velocity.x
     velocity.z = horizontal_velocity.z
@@ -280,6 +295,8 @@ func _physics_process(delta: float) -> void:
     var steering_authority := lerpf(steering_speed_floor, 1.0, speed_ratio)
     if is_aircraft:
         steering_authority = lerpf(0.45, 1.0, speed_ratio)
+    elif not is_watercraft:
+        steering_authority *= _get_surface_grip()
     rotation.y += steering * turn_rate * steering_authority * delta * (1.0 if current_speed >= 0.0 else -1.0)
 
     if is_watercraft:
