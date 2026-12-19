@@ -18,6 +18,7 @@ func _initialize() -> void:
     _test_extended_campaign_progression()
     _test_earlier_civic_progress_is_credited()
     _test_faction_perk_economy()
+    _test_vehicle_mission_requires_driving()
     _test_additional_named_residents()
     _test_expanded_fashion_archetypes()
     _test_ambient_pedestrian_activities()
@@ -305,7 +306,8 @@ func _test_extended_campaign_and_dispatch_systems() -> void:
     assert(services_source.contains("AIR SURVEILLANCE AUTHORIZED"), "Dispatch should escalate to aerial surveillance.")
     assert(services_source.contains('"transit_rides": transit_rides') and services_source.contains('"vehicle_entries": vehicle_entries'), "Travel milestones must persist in saves.")
     assert(world_source.contains('services.call("record_transit_use")'), "CITY LINK journeys should be recorded.")
-    assert(world_source.contains('services.call("record_vehicle_use")'), "Entering a vehicle should be recorded.")
+    assert(world_source.contains("func _update_vehicle_trips() -> void:"), "Vehicle campaign progress should require driving, not just entering.")
+    assert(world_source.contains("distance_travelled >= 20.0"), "Vehicle progress should require a real travel distance.")
 
 func _test_civilian_assistance_loop() -> void:
     var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
@@ -395,3 +397,9 @@ func _test_faction_perk_economy() -> void:
     services.call("change_faction_reputation", "Underworld Network", 60)
     assert(str(services.call("get_faction_tier", "Underworld Network")) == "ALLIED", "High faction standing should form an alliance.")
     services.free()
+
+func _test_vehicle_mission_requires_driving() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains('vehicle.set_meta("trip_start_position", vehicle.global_position)'), "Vehicle entry should establish a trip start point.")
+    assert(world_source.contains('vehicle.set_meta("trip_recorded", true)'), "A vehicle trip should only count once.")
+    assert(world_source.contains('services.call("record_vehicle_use")'), "Completed driving should advance the campaign.")
