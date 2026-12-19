@@ -1383,6 +1383,22 @@ func _current_context_line() -> String:
             return ""
 
 
+func _routine_context_line() -> String:
+    var phase := int(fposmod(routine_clock + schedule_offset, 1800.0) / 600.0)
+    if weather_condition == "RAIN" or weather_condition == "STORM":
+        return "I'm adjusting my plans to stay out of the weather. "
+    match phase:
+        0:
+            return "I'm on my " + occupation.to_lower() + " shift around " + district_name + ". "
+        1:
+            if event_timer > 0.0:
+                return "I'm making time for the neighborhood tonight. "
+            return "I usually catch up with friends around " + district_name + " about now. "
+        _:
+            if abs(citizen_name.hash()) % 4 == 0:
+                return "I'm heading back toward home after a long day. "
+            return "I'm making a stop around the city before I call it a night. "
+
 func speak_to_player() -> String:
     relationship = clampf(relationship + 0.08, -1.0, 1.0)
     known_player_actions["talk"] = int(known_player_actions.get("talk", 0)) + 1
@@ -1426,7 +1442,7 @@ func speak_to_player() -> String:
         return citizen_name + ": What do you want? Don't waste my time." + _district_control_dialogue()
     if temperament == "Nervous":
         return citizen_name + ": " + greeting + "Things feel tense lately. " + _district_control_dialogue() + _recent_memory_summary()
-    return citizen_name + ": " + _voice_flavor(greeting + line + job_line + district_line + context_line + hobby_line) + _recent_memory_summary()
+    return citizen_name + ": " + _voice_flavor(greeting + line + job_line + district_line + context_line + _routine_context_line() + hobby_line) + _recent_memory_summary()
 
 func react_to_player_action(action: String) -> void:
     if action == "help":
