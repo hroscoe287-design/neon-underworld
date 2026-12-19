@@ -14,6 +14,7 @@ func _initialize() -> void:
     _test_npc_voice_profiles_and_dialogue()
     _test_expanded_npc_visuals_and_crowd_capacity()
     _test_expanded_ambient_npc_activities()
+    _test_citizens_visit_civic_destinations()
     _test_denser_ambient_traffic()
     _test_vehicle_crash_damage_and_repair()
     _test_vehicle_repair_credit_transaction()
@@ -184,3 +185,12 @@ func _test_denser_ambient_traffic() -> void:
     assert(traffic_source.contains("Extra cross-avenue traffic"), "Additional traffic should use a separate road stream.")
     assert(traffic_source.contains("for i in range(8):"), "Ambient air traffic should populate the skyline with multiple shuttles.")
     assert(traffic_source.contains("var altitude := 22.0 + float(i % 4) * 5.0"), "Air traffic should use varied flight levels.")
+
+func _test_citizens_visit_civic_destinations() -> void:
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    assert(citizen_source.contains("func _get_civic_destination"), "Citizens need a public destination routine.")
+    assert(citizen_source.contains('Vector3(-38.0, 1.0, 44.0)'), "Healthcare workers should visit the city clinic.")
+    assert(citizen_source.contains('Vector3(0.0, 1.0, 44.0)'), "Fitness residents should visit the dojo.")
+    assert(citizen_source.contains('Vector3(25.0, 1.0, -28.0)'), "Technology workers should visit the tech store.")
+    assert(citizen_source.contains('Vector3(-15.0, 1.0, -34.0)'), "Transit workers should visit public transport.")
+    assert(citizen_source.contains("phase == 2 and abs(citizen_name.hash()) % 4 != 0"), "Residents should include civic trips in their daily cycle.")
