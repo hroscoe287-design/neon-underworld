@@ -7,6 +7,7 @@ func _initialize() -> void:
     _test_waterfront_story_contracts()
     _test_floodline_marina_business()
     _test_business_service_quality_rating()
+    _test_business_customer_foot_traffic()
     _test_vehicle_dealership_and_hover_sub_yacht()
     _test_interactive_street_food_stands()
     _test_jail_bail_and_eclipse_vip_loop()
@@ -2044,6 +2045,23 @@ func _test_waterfront_story_contracts() -> void:
     services.call("_advance_contract", "vehicle")
     assert(services.get("active_contract").is_empty(), "A completed watercraft journey should resolve the yacht investigation.")
     assert(str(services.call("get_story_archive_text")).contains("hidden smuggling tunnel"), "The yacht investigation should unlock its story evidence.")
+    services.free()
+
+
+func _test_business_customer_foot_traffic() -> void:
+    var services_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = services_script.new()
+    services.set("inventory", {"property": ["Night Market Stall"]})
+    services.set("business_upgrades", {"Night Market Stall": 0})
+    services.set("business_employees", {"Night Market Stall": 0})
+    var baseline_visitors := int(services.call("get_business_foot_traffic", "Night Market Stall"))
+    assert(baseline_visitors > 0, "An owned business should estimate positive customer foot traffic.")
+    services.set("business_upgrades", {"Night Market Stall": 3})
+    services.set("business_employees", {"Night Market Stall": 3})
+    var improved_visitors := int(services.call("get_business_foot_traffic", "Night Market Stall"))
+    assert(improved_visitors > baseline_visitors, "Better service capacity should attract more estimated customers.")
+    assert(int(services.call("get_business_foot_traffic", "Unowned Casino")) == 0, "Unowned businesses should not report customer traffic.")
+    assert(str(services.call("get_business_portfolio_text")).contains("CUSTOMERS / CYCLE"), "The portfolio should show estimated customer traffic.")
     services.free()
 
 
