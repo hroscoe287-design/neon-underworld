@@ -15,6 +15,7 @@ const EVENT_DURATION := 78.0
 var world_root: Node3D
 var event_index: int = -1
 var event_clock: float = 0.0
+var active_event_timer: float = 0.0
 var invitation_clock: float = 0.0
 var active_event: Dictionary = {}
 var event_beacons: Array[Node3D] = []
@@ -58,6 +59,11 @@ func _build_event_beacons() -> void:
 func _process(delta: float) -> void:
     event_clock += delta
     invitation_clock += delta
+    if not active_event.is_empty():
+        active_event_timer = maxf(0.0, active_event_timer - delta)
+        if active_event_timer <= 0.0:
+            event_changed.emit("CITY EVENT WRAPPED • RESIDENTS RETURN TO THEIR ROUTINES.")
+            active_event.clear()
     if event_clock >= EVENT_INTERVAL:
         event_clock = 0.0
         _activate_next_event()
@@ -68,7 +74,8 @@ func _process(delta: float) -> void:
 func _activate_next_event() -> void:
     event_index = (event_index + 1) % EVENTS.size()
     active_event = EVENTS[event_index]
-    event_clock = -EVENT_DURATION
+    event_clock = 0.0
+    active_event_timer = EVENT_DURATION
     invitation_clock = 7.0
     event_changed.emit("CITY EVENT LIVE • " + str(active_event.name) + " • RESIDENTS ARE GATHERING.")
     _invite_nearby_residents()
