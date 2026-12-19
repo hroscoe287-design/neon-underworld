@@ -21,6 +21,7 @@ func _initialize() -> void:
     _test_vehicle_mission_requires_driving()
     _test_police_drone_search_memory()
     _test_coordinated_police_and_drone_scanning()
+    _test_gang_surround_movement()
     _test_repeatable_side_contracts()
     _test_side_contract_hud()
     _test_additional_named_residents()
@@ -445,3 +446,10 @@ func _test_coordinated_police_and_drone_scanning() -> void:
     assert(services_source.contains("SURVEILLANCE LOCK"), "A completed drone scan should announce a confirmed lock.")
     assert(services_source.contains('player.set_meta("surveillance_marked", surveillance_active)'), "Drone lock state must be relayed to patrol AI.")
     assert(services_source.contains('player.get_meta("surveillance_marked", false)'), "Marked suspects should trigger faster coordinated patrol pursuit.")
+
+
+func _test_gang_surround_movement() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains('"gang_slot"'), "Gang members need stable formation slots.")
+    assert(world_source.contains("var formation_angle := float(slot) * TAU / float(active_count)"), "Gang members should spread around the player.")
+    assert(world_source.contains("target_position += Vector3(cos(formation_angle)"), "Gang movement should use distinct surround positions.")
