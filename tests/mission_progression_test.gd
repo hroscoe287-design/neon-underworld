@@ -15,6 +15,7 @@ func _initialize() -> void:
     _test_expanded_npc_visuals_and_crowd_capacity()
     _test_expanded_ambient_npc_activities()
     _test_citizens_visit_civic_destinations()
+    _test_dynamic_day_night_cycle()
     _test_denser_ambient_traffic()
     _test_vehicle_crash_damage_and_repair()
     _test_vehicle_repair_credit_transaction()
@@ -194,3 +195,11 @@ func _test_citizens_visit_civic_destinations() -> void:
     assert(citizen_source.contains('Vector3(25.0, 1.0, -28.0)'), "Technology workers should visit the tech store.")
     assert(citizen_source.contains('Vector3(-15.0, 1.0, -34.0)'), "Transit workers should visit public transport.")
     assert(citizen_source.contains("phase == 2 and abs(citizen_name.hash()) % 4 != 0"), "Residents should include civic trips in their daily cycle.")
+
+func _test_dynamic_day_night_cycle() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("func _process(delta: float) -> void:"), "World needs a live environment update.")
+    assert(world_source.contains("city_clock = fposmod(city_clock + delta * 0.0035, TAU)"), "The city needs a continuous day/night clock.")
+    assert(world_source.contains("city_environment.ambient_light_energy = lerpf"), "Ambient lighting should change with daylight.")
+    assert(world_source.contains("city_sky_material.sky_top_color ="), "Sky colors should transition over the day.")
+    assert(world_source.contains("city_key_light.light_energy ="), "Directional sunlight should track the time of day.")
