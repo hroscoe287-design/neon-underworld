@@ -187,6 +187,9 @@ func _process(delta: float) -> void:
     _process_pending_spawns()
 
 func _process_pending_spawns() -> void:
+    if not is_instance_valid(player) or not is_instance_valid(world_root):
+        pending_resident_ids.clear()
+        return
     var spawned := 0
     while not pending_resident_ids.is_empty() and spawned < RESIDENT_SPAWNS_PER_FRAME and streamed.size() < _get_stream_limit():
         var resident_id := pending_resident_ids.pop_front()
@@ -348,6 +351,7 @@ func get_save_data() -> Dictionary:
         if is_instance_valid(actor):
             _capture_resident_record(int(resident_id), actor)
             active_resident_ids.append(int(resident_id))
+    active_resident_ids.sort()
     return {
         "next_resident_id": next_resident_id,
         "active_resident_ids": active_resident_ids,
@@ -376,8 +380,13 @@ func load_save_data(data: Dictionary) -> void:
     if saved_active_ids is Array:
         for saved_id in saved_active_ids:
             var resident_id := int(saved_id)
-            if resident_id >= 18 and resident_id < TOTAL_POPULATION and not pending_resident_ids.has(resident_id):
-                pending_resident_ids.append(resident_id)
+            if resident_id < 18 or resident_id >= TOTAL_POPULATION:
+                continue
+            if pending_resident_ids.has(resident_id):
+                continue
+            if pending_resident_ids.size() >= _get_stream_limit():
+                break
+            pending_resident_ids.append(resident_id)
     _refresh_stream()
 
 func get_population_count() -> int:
