@@ -397,6 +397,7 @@ func _test_expanded_clothing_store_and_equipment_visuals() -> void:
         assert(str(item.get("type", "")) == "clothing", "Every fashion selection must be categorized as clothing.")
     var player := CharacterBody3D.new()
     player.set_script(player_script)
+    add_child(player)
     player.set_meta("outfit_item", "Harbor Deck Jacket")
     player.call("_sync_equipment_visuals")
     assert(player.get_node_or_null("OutfitVisual") != null, "Purchasing a supported outfit must create its visible jacket.")
