@@ -34,7 +34,8 @@ func initialize(root: Node3D, player_node: CharacterBody3D, services_node: Node)
         "tech": Vector3(454.0, 0.0, 420.0),
         "clinic": Vector3(488.0, 0.0, 420.0),
         "black_market": Vector3(522.0, 0.0, 420.0),
-        "dojo": Vector3(556.0, 0.0, 420.0)
+        "dojo": Vector3(556.0, 0.0, 420.0),
+        "safehouse": Vector3(590.0, 0.0, 420.0)
     }
 
 func is_inside() -> bool:
@@ -135,6 +136,9 @@ func _build_room(location: String) -> void:
         "dojo":
             accent = Color(0.95, 0.65, 0.18)
             title = "SIX DISCIPLINES DOJO"
+        "safehouse":
+            accent = Color(0.12, 0.92, 0.72)
+            title = "AFTERGLOW SAFEHOUSE"
     _box(room, "Floor", Vector3(0.0, -0.25, 0.0), Vector3(22.0, 0.5, 18.0), Color(0.025, 0.035, 0.065), true)
     _box(room, "BackWall", Vector3(0.0, 2.0, -9.0), Vector3(22.0, 4.0, 0.5), Color(0.045, 0.06, 0.1), true)
     _box(room, "LeftWall", Vector3(-11.0, 2.0, 0.0), Vector3(0.5, 4.0, 18.0), Color(0.045, 0.06, 0.1), true)
@@ -332,6 +336,12 @@ func _build_location_dressing(room: Node3D, location: String, accent: Color) -> 
                 var crate_z := -1.0 + float(crate_index / 2) * 5.0
                 _box(room, "SupplyCrate_" + str(crate_index), Vector3(crate_x, 0.55, crate_z), Vector3(2.2, 1.1, 1.8), Color(0.12, 0.14, 0.19))
                 _box(room, "CrateMark_" + str(crate_index), Vector3(crate_x, 1.13, crate_z), Vector3(1.3, 0.035, 0.08), accent, false, true)
+        "safehouse":
+            _box(room, "SafehouseBedFrame", Vector3(-5.0, 0.35, 1.8), Vector3(4.0, 0.7, 6.0), Color(0.08, 0.12, 0.19))
+            _box(room, "SafehouseMattress", Vector3(-5.0, 0.78, 1.8), Vector3(3.7, 0.22, 5.7), Color(0.22, 0.34, 0.48))
+            _box(room, "SafehousePillow", Vector3(-5.0, 0.94, -0.25), Vector3(2.1, 0.18, 1.0), Color(0.72, 0.82, 0.9))
+            _box(room, "SafehouseLocker", Vector3(7.0, 1.2, -1.5), Vector3(2.2, 2.4, 1.1), Color(0.08, 0.18, 0.22), false, true)
+            _box(room, "SafehouseWindow", Vector3(0.0, 2.25, -8.68), Vector3(5.5, 1.0, 0.08), accent, false, true)
         "dojo":
             for mat_index in range(3):
                 var mat_x := -6.0 + float(mat_index) * 6.0
@@ -350,11 +360,16 @@ func _get_location_welcome(location: String) -> String:
             return "MARKET BROKER: No names, no pressure. Browse the stock and make your choice."
         "dojo":
             return "INSTRUCTOR: Respect the mat. Pick a discipline and put in the work."
+        "safehouse":
+            return "SAFEHOUSE SYSTEM: Secure room unlocked. Rest, recover and plan your next move."
         _:
             return "Welcome inside."
 
 func enter_location(location: String) -> void:
     if not room_positions.has(location) or not is_instance_valid(player):
+        return
+    if location == "safehouse" and (not is_instance_valid(services) or not (services.get("inventory") as Dictionary).get("property", []).has("Safehouse Key")):
+        services.emit_signal("state_changed", "SAFEHOUSE LOCKED • PURCHASE A SAFEHOUSE KEY FROM THE TECH STORE OR UNDERGROUND EXCHANGE.")
         return
     _build_room(location)
     return_position = player.global_position
@@ -434,6 +449,12 @@ func interact_inside() -> void:
     if active_location.is_empty() or not is_instance_valid(player):
         return
     var center: Vector3 = room_positions[active_location]
+    if active_location == "safehouse" and player.global_position.distance_to(center + Vector3(-5.0, 0.0, 1.8)) < 4.0:
+        var current_health := float(services.get("health"))
+        var maximum_health := float(services.get("max_health"))
+        services.set("health", maximum_health)
+        services.emit_signal("state_changed", "SAFEHOUSE REST COMPLETE • HEALTH RESTORED " + str(roundi(current_health)) + " → " + str(roundi(maximum_health)) + ".")
+        return
     if player.global_position.distance_to(center + Vector3(0.0, 0.0, 7.0)) < 4.0:
         player.global_position = return_position
         player.velocity = Vector3.ZERO
