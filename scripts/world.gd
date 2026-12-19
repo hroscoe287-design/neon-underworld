@@ -86,6 +86,7 @@ func _ready() -> void:
     _build_streetscape()
     _build_transit_network()
     _build_districts()
+    _build_district_life_spaces()
     _build_traffic()
     _build_landmarks()
     _spawn_player()
@@ -514,6 +515,52 @@ func _build_districts() -> void:
             "OLD QUARTER": "Old Quarter", "SKYGARDEN HEIGHTS": "Skygarden Heights"
         }.get(str(district["name"]), str(district["name"])))
 
+func _build_district_life_spaces() -> void:
+    # Each district gateway gets a small, readable public-space identity.
+    var spaces: Array[Dictionary] = [
+        {"name": "Neon Market", "center": Vector3(-58.0, 0.0, -58.0), "accent": Color(1.0, 0.12, 0.52), "kind": "market"},
+        {"name": "Glassline Financial", "center": Vector3(58.0, 0.0, -58.0), "accent": Color(0.08, 0.82, 1.0), "kind": "plaza"},
+        {"name": "Foundry Row", "center": Vector3(-58.0, 0.0, 58.0), "accent": Color(1.0, 0.58, 0.18), "kind": "industrial"},
+        {"name": "Harbor Circuit", "center": Vector3(58.0, 0.0, 58.0), "accent": Color(0.18, 0.92, 0.58), "kind": "harbor"},
+        {"name": "Old Quarter", "center": Vector3(0.0, 0.0, -82.0), "accent": Color(0.72, 0.48, 1.0), "kind": "cultural"},
+        {"name": "Skygarden Heights", "center": Vector3(0.0, 0.0, 82.0), "accent": Color(0.88, 0.9, 0.48), "kind": "garden"}
+    ]
+    for space in spaces:
+        var center: Vector3 = space["center"]
+        var accent: Color = space["accent"]
+        var plaza := Node3D.new()
+        plaza.name = str(space["name"]).replace(" ", "") + "PublicSpace"
+        plaza.position = center + Vector3(0.0, 0.08, 0.0)
+        add_child(plaza)
+        _make_box(plaza, center + Vector3(0.0, 0.025, 10.0) - plaza.position, Vector3(18.0, 0.08, 9.0), Color(0.055, 0.075, 0.105), false, true)
+        for side in [-1.0, 1.0]:
+            _make_box(plaza, Vector3(side * 6.0, 0.42, 10.0), Vector3(3.2, 0.72, 0.72), Color(0.12, 0.16, 0.22), false)
+            _make_box(plaza, Vector3(side * 6.0, 0.82, 10.0), Vector3(3.0, 0.08, 0.58), accent, false, true)
+            var planter := _make_box(plaza, Vector3(side * 7.0, 0.36, 4.0), Vector3(1.6, 0.7, 1.6), Color(0.08, 0.12, 0.14), false)
+            _make_box(planter, Vector3(0.0, 0.62, 0.0), Vector3(1.2, 0.5, 1.2), Color(0.12, 0.42, 0.28), false, true)
+        var kiosk := _make_box(plaza, Vector3(0.0, 1.15, 14.0), Vector3(2.8, 2.3, 1.8), Color(0.07, 0.1, 0.16), false)
+        _make_box(kiosk, Vector3(0.0, 0.55, -0.94), Vector3(2.35, 0.55, 0.08), accent, false, true)
+        _make_label(str(space["name"]).to_upper() + " • " + str(space["kind"]).to_upper(), center + Vector3(0.0, 3.1, 18.0), accent)
+
+func _district_for_position(position: Vector3) -> String:
+    var centers: Array[Dictionary] = [
+        {"name": "Neon Market", "center": Vector2(-58.0, -58.0)},
+        {"name": "Glassline Financial", "center": Vector2(58.0, -58.0)},
+        {"name": "Foundry Row", "center": Vector2(-58.0, 58.0)},
+        {"name": "Harbor Circuit", "center": Vector2(58.0, 58.0)},
+        {"name": "Old Quarter", "center": Vector2(0.0, -82.0)},
+        {"name": "Skygarden Heights", "center": Vector2(0.0, 82.0)}
+    ]
+    var nearest_name := "Neon Market"
+    var nearest_distance := INF
+    for entry in centers:
+        var center: Vector2 = entry["center"]
+        var distance := Vector2(position.x, position.z).distance_squared_to(center)
+        if distance < nearest_distance:
+            nearest_distance = distance
+            nearest_name = str(entry["name"])
+    return nearest_name
+
 func _update_district_control_signs() -> void:
     if not is_instance_valid(services):
         return
@@ -763,7 +810,7 @@ func _spawn_citizens() -> void:
         var citizen := CharacterBody3D.new()
         citizen.set_script(CITIZEN_SCRIPT)
         var heritage := str(profile[6]) if profile.size() > 6 else "Mixed and multi-heritage"
-        citizen.call("configure", str(profile[0]), str(profile[1]), str(profile[2]), str(profile[3]), str(profile[4]), profile[5], home, work, social, heritage)
+        citizen.call("configure", str(profile[0]), str(profile[1]), str(profile[2]), str(profile[3]), str(profile[4]), profile[5], home, work, social, heritage, _district_for_position(home))
         citizen.position = home
         citizen.name = str(profile[0]).replace(" ", "_")
         add_child(citizen)
@@ -812,7 +859,7 @@ func _spawn_procedural_residents(amount: int) -> void:
         var profile_color: Color = colors[rng.randi_range(0, colors.size() - 1)]
         var citizen := CharacterBody3D.new()
         citizen.set_script(CITIZEN_SCRIPT)
-        citizen.call("configure", full_name, jobs[rng.randi_range(0, jobs.size() - 1)], traits[rng.randi_range(0, traits.size() - 1)], moods[rng.randi_range(0, moods.size() - 1)], hobbies[rng.randi_range(0, hobbies.size() - 1)], profile_color, home, work, social)
+        citizen.call("configure", full_name, jobs[rng.randi_range(0, jobs.size() - 1)], traits[rng.randi_range(0, traits.size() - 1)], moods[rng.randi_range(0, moods.size() - 1)], hobbies[rng.randi_range(0, hobbies.size() - 1)], profile_color, home, work, social, "Mixed and multi-heritage", _district_for_position(home))
         citizen.position = home
         citizen.name = "Resident_" + str(seed_value)
         add_child(citizen)
