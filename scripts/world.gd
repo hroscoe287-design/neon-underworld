@@ -22,6 +22,7 @@ var weather_label: Label
 var mission_label: Label
 var stamina_bar: ProgressBar
 var stamina_value_label: Label
+var last_hud_viewport_size: Vector2i = Vector2i.ZERO
 var stamina_fill_style: StyleBoxFlat
 var stamina_hud_clock: float = 0.0
 var credits: int = 500
@@ -62,6 +63,7 @@ var deep_current_scan_clock: float = 0.0
 const MANAGED_BUSINESSES := ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]
 
 func _process(delta: float) -> void:
+    _refresh_hud_viewport_layout_if_needed()
     witness_report_cooldown = maxf(0.0, witness_report_cooldown - delta)
     stamina_hud_clock += delta
     if stamina_hud_clock >= 0.1:
@@ -93,6 +95,32 @@ func _process(delta: float) -> void:
     if territory_sign_refresh_clock >= 2.0:
         territory_sign_refresh_clock = maxf(0.0, territory_sign_refresh_clock - 2.0)
         _update_district_control_signs()
+
+func _refresh_hud_viewport_layout_if_needed() -> void:
+    if not is_instance_valid(hud):
+        return
+    var viewport_size := get_viewport().get_visible_rect().size
+    var viewport_key := Vector2i(roundi(viewport_size.x), roundi(viewport_size.y))
+    if viewport_key == last_hud_viewport_size:
+        return
+    _apply_hud_viewport_layout()
+
+
+func _apply_hud_viewport_layout() -> void:
+    if not is_instance_valid(hud):
+        return
+    var viewport_size := get_viewport().get_visible_rect().size
+    if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+        return
+    var fit_scale := minf(viewport_size.x / 1280.0, viewport_size.y / 720.0)
+    var ui_scale := clampf(fit_scale, 0.6, 1.0)
+    hud.scale = Vector2.ONE * ui_scale
+    hud.offset = Vector2(
+        maxf(0.0, (viewport_size.x - 1280.0 * ui_scale) * 0.5),
+        maxf(0.0, (viewport_size.y - 720.0 * ui_scale) * 0.5)
+    )
+    last_hud_viewport_size = Vector2i(roundi(viewport_size.x), roundi(viewport_size.y))
+
 
 func _build_audio() -> void:
     var audio_script: GDScript = load("res://scripts/audio_director.gd")
@@ -140,6 +168,7 @@ func _ready() -> void:
     _build_city_events()
     _spawn_enemies()
     _build_hud()
+    _apply_hud_viewport_layout()
     _set_status("WELCOME TO AFTERGLOW. Explore, fight, earn credits and complete the opening job.")
 
 func _physics_process(delta: float) -> void:
