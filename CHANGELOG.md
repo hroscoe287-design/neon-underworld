@@ -311,3 +311,11 @@
 - Officers that lose sight use the shared last-known position as the center of their search sweep, instead of investigating only their own stale sighting.
 - Dispatch initializes the shared position for pursuits that begin without a civilian witness report.
 - Added regression coverage for radio-position updates, lost-sight handoff and initial dispatch state.
+
+
+## 2026-12-19 — Distinct street-crew combat roles
+
+- Redline runners now use wider, faster flanking approaches instead of following the same path as every melee enemy.
+- Null Syndicate scouts use lateral skirmishing movement while closing, making their approach less predictable.
+- Chrome Serpent lieutenants receive a distinct commander role and movement profile.
+- Kept the existing attack wind-up and shared crew cadence intact; added regression coverage for role assignment and movement differences.
