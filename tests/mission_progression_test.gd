@@ -62,6 +62,7 @@ func _initialize() -> void:
     _test_civilian_relationship_status_and_dialogue()
     _test_resident_friendship_bonds()
     _test_friend_group_event_gathering()
+    _test_city_event_attendees_form_social_bonds()
     _test_close_friends_share_routine_routes()
     _test_nightlife_district_activities()
     _test_friends_react_to_danger_together()
@@ -444,6 +445,33 @@ func _test_resident_friendship_bonds() -> void:
     assert(str(first.call("get_social_status", "Mika Test")) == "CLOSE FRIEND", "Sustained social contact should build a close friendship.")
     first.free()
     second.free()
+
+
+func _test_city_event_attendees_form_social_bonds() -> void:
+    var citizen_script: GDScript = load("res://scripts/city_citizen.gd")
+    var root := Node3D.new()
+    get_root().add_child(root)
+    var first: CharacterBody3D = citizen_script.new()
+    var second: CharacterBody3D = citizen_script.new()
+    first.set("citizen_name", "Event Resident A")
+    second.set("citizen_name", "Event Resident B")
+    root.add_child(first)
+    root.add_child(second)
+    first.global_position = Vector3.ZERO
+    second.global_position = Vector3(2.0, 0.0, 0.0)
+    first.set("event_timer", 20.0)
+    second.set("event_timer", 20.0)
+    first.set_meta("attending_city_event", "AFTERGLOW BLOCK PARTY")
+    second.set_meta("attending_city_event", "AFTERGLOW BLOCK PARTY")
+    first.call("_update_event_socializing")
+    assert(is_equal_approx(float(first.call("get_social_bond", "Event Resident B")), 0.08), "Nearby attendees should form a reciprocal social bond.")
+    assert(is_equal_approx(float(second.call("get_social_bond", "Event Resident A")), 0.08), "Both attendees should remember the new connection.")
+    first.call("_update_event_socializing")
+    assert(is_equal_approx(float(first.call("get_social_bond", "Event Resident B")), 0.08), "Repeated physics frames must not farm the same event introduction.")
+    second.set_meta("attending_city_event", "HARBOR SOUNDCLASH")
+    first.call("_update_event_socializing")
+    assert(is_equal_approx(float(first.call("get_social_bond", "Event Resident B")), 0.08), "Residents at different events must not socialize together.")
+    root.free()
 
 
 func _test_close_friends_share_routine_routes() -> void:
