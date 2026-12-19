@@ -11,6 +11,7 @@ func _initialize() -> void:
     _test_obstacle_aware_pedestrian_routing()
     _test_city_link_transit_network()
     _test_extended_campaign_and_dispatch_systems()
+    _test_civilian_assistance_loop()
     _test_ambient_pedestrian_activities()
     _test_pedestrian_social_behavior()
     _test_hip_hop_futurist_npc_style()
@@ -297,3 +298,14 @@ func _test_extended_campaign_and_dispatch_systems() -> void:
     assert(services_source.contains('"transit_rides": transit_rides') and services_source.contains('"vehicle_entries": vehicle_entries'), "Travel milestones must persist in saves.")
     assert(world_source.contains('services.call("record_transit_use")'), "CITY LINK journeys should be recorded.")
     assert(world_source.contains('services.call("record_vehicle_use")'), "Entering a vehicle should be recorded.")
+
+func _test_civilian_assistance_loop() -> void:
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    var services_source := FileAccess.get_file_as_string("res://scripts/city_services.gd")
+    assert(citizen_source.contains("func accept_help() -> bool:"), "A frightened civilian should be able to accept player assistance.")
+    assert(citizen_source.contains('remember_event("you helped me get somewhere safe after the street incident")'), "Citizens should remember being rescued.")
+    assert(world_source.contains('nearest_citizen.call("accept_help")'), "Player interaction should rescue nearby frightened civilians.")
+    assert(world_source.contains('services.call("record_citizen_help")'), "Civilian assistance should advance progression.")
+    assert(services_source.contains('"objective": "help"'), "The campaign should include a community-assistance objective.")
+    assert(services_source.contains('"citizens_helped": citizens_helped'), "Civilian assistance progress should persist.")
