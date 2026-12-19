@@ -128,8 +128,8 @@ func _build_hud() -> void:
     jump.custom_minimum_size = Vector2(100, 70)
     jump.position = Vector2(1110, 590)
     layer.add_child(jump)
-    jump.button_down.connect(func(): Input.action_press("jump"))
-    jump.button_up.connect(func(): Input.action_release("jump"))
+    jump.button_down.connect(func(): Input.action_press("ui_accept"))
+    jump.button_up.connect(func(): Input.action_release("ui_accept"))
 
 func _add_move_button(parent: Control, caption: String, direction: Vector2, player: Node) -> void:
     var button := Button.new()
