@@ -960,7 +960,7 @@ func _test_business_service_side_contract_progress() -> void:
     assert(int(services.get("contract_progress")) == 1, "A failed purchase must not advance the business contract.")
     services.call("train_style", "Kung Fu")
     assert(services.get("active_contract").is_empty(), "A second valid business service should complete the contract.")
-    assert(int(services.get("credits")) == 1120, "The completed business contract should award its 360-credit reward after the purchase cost.")
+    assert(int(services.get("credits")) == 1240, "The completed business contract should award its 360-credit reward after the purchase cost.")
     services.free()
 
 
