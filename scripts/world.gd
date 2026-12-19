@@ -553,7 +553,9 @@ func _build_hud() -> void:
     _add_purchase_button("HOVERBOARD", Vector2(760.0, 480.0), "Hoverboard Core")
     _add_purchase_button("JETPACK", Vector2(900.0, 480.0), "Jetpack Rig")
     _add_purchase_button("EXOSUIT", Vector2(1040.0, 480.0), "Powered Exosuit")
-    _add_purchase_button("SABER", Vector2(760.0, 545.0), "Pulse Saber")
+    _add_purchase_button("SABER", Vector2(760.0, 415.0), "Pulse Saber")
+    _add_vehicle_control_button("BOOST", Vector2(760.0, 545.0), "boost")
+    _add_vehicle_control_button("LIFT", Vector2(760.0, 610.0), "lift")
 
 func _set_touch_direction(direction: Vector2) -> void:
     for vehicle in vehicles:
@@ -582,6 +584,25 @@ func _add_block_button(caption: String, position: Vector2) -> void:
     hud.add_child(button)
     button.button_down.connect(func(): player.call("set_block", true))
     button.button_up.connect(func(): player.call("set_block", false))
+
+func _set_vehicle_control(control: String, pressed: bool) -> void:
+    for vehicle in vehicles:
+        if is_instance_valid(vehicle) and vehicle.occupant == player:
+            if control == "boost":
+                vehicle.call("set_touch_boost", pressed)
+            elif control == "lift":
+                vehicle.call("set_touch_lift", 1.0 if pressed else 0.0)
+            return
+
+func _add_vehicle_control_button(caption: String, position: Vector2, control: String) -> void:
+    var button := Button.new()
+    button.text = caption
+    button.position = position
+    button.size = Vector2(130.0, 48.0)
+    button.add_theme_font_size_override("font_size", 14)
+    hud.add_child(button)
+    button.button_down.connect(func(): _set_vehicle_control(control, true))
+    button.button_up.connect(func(): _set_vehicle_control(control, false))
 
 func _add_purchase_button(caption: String, position: Vector2, item_name: String) -> void:
     var button := Button.new()
