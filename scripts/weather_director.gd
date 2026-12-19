@@ -115,6 +115,10 @@ func _apply_weather(index: int) -> void:
         lightning_light.light_energy = 0.0
     weather_changed.emit("WEATHER UPDATE • " + str(state.label) + " • CITY CONDITIONS HAVE SHIFTED.")
 
+func get_weather_id() -> String:
+    return str(WEATHER_STATES[weather_index].id)
+
+
 func get_weather_label() -> String:
     return str(WEATHER_STATES[weather_index].label)
 
