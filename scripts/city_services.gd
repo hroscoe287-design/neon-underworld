@@ -411,6 +411,14 @@ func _complete_mission() -> void:
     if mission_index < MISSION_CHAIN.size():
         var next: Dictionary = MISSION_CHAIN[mission_index]
         _emit("NEW MISSION • " + str(next.title).to_upper() + " • " + str(next.brief))
+        # Exploration can happen before this chapter unlocks. Credit districts
+        # already mapped so the player never has to revisit old locations.
+        if str(next.objective) == "district_visit":
+            mission_progress = mini(discovered_districts.size(), 3)
+            if mission_progress >= 3:
+                _emit("CITY MAP COMPLETE • PREVIOUSLY DISCOVERED DISTRICTS COUNT.")
+                _complete_mission()
+                return
     else:
         _emit("AFTERGLOW STORY ARC COMPLETE • FREE ROAM UNLOCKED.")
 
