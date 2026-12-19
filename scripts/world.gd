@@ -652,7 +652,15 @@ func _set_status(message: String) -> void:
 func _save_game() -> void:
     if not is_instance_valid(player):
         return
-    var data := {"credits": credits, "mission_step": mission_step, "player_position": [player.global_position.x, player.global_position.y, player.global_position.z], "player_rotation_y": player.rotation.y}
+    var citizen_saves: Array[Dictionary] = []
+    for citizen in citizens:
+        if is_instance_valid(citizen):
+            citizen_saves.append({"name": str(citizen.get("citizen_name")), "relationship": float(citizen.get("relationship")), "memory": citizen.get("memory").duplicate(true), "known_actions": citizen.get("known_player_actions").duplicate(true)})
+    var vehicle_saves: Array[Dictionary] = []
+    for vehicle in vehicles:
+        if is_instance_valid(vehicle):
+            vehicle_saves.append({"name": str(vehicle.vehicle_name), "position": [vehicle.global_position.x, vehicle.global_position.y, vehicle.global_position.z], "rotation_y": vehicle.rotation.y})
+    var data := {"credits": credits, "mission_step": mission_step, "player_position": [player.global_position.x, player.global_position.y, player.global_position.z], "player_rotation_y": player.rotation.y, "citizens": citizen_saves, "vehicles": vehicle_saves}
     if is_instance_valid(services):
         data["city_services"] = services.call("get_save_data")
     var result: Dictionary = SAVE_SYSTEM.write_save(data)
@@ -668,6 +676,23 @@ func _load_game() -> void:
     mission_step = clampi(int(data.get("mission_step", mission_step)), 0, 2)
     if is_instance_valid(services) and data.get("city_services", {}) is Dictionary:
         services.call("load_save_data", data.get("city_services", {}))
+    var saved_citizens: Array = data.get("citizens", [])
+    for saved_citizen in saved_citizens:
+        for citizen in citizens:
+            if is_instance_valid(citizen) and str(citizen.get("citizen_name")) == str(saved_citizen.get("name", "")):
+                citizen.set("relationship", float(saved_citizen.get("relationship", 0.0)))
+                citizen.set("memory", saved_citizen.get("memory", []).duplicate(true))
+                citizen.set("known_player_actions", saved_citizen.get("known_actions", {}).duplicate(true))
+                break
+    var saved_vehicles: Array = data.get("vehicles", [])
+    for saved_vehicle in saved_vehicles:
+        for vehicle in vehicles:
+            if is_instance_valid(vehicle) and str(vehicle.vehicle_name) == str(saved_vehicle.get("name", "")):
+                var vehicle_position: Array = saved_vehicle.get("position", [])
+                if vehicle_position.size() == 3:
+                    vehicle.global_position = Vector3(float(vehicle_position[0]), float(vehicle_position[1]), float(vehicle_position[2]))
+                    vehicle.rotation.y = float(saved_vehicle.get("rotation_y", vehicle.rotation.y))
+                break
     var saved_position: Array = data.get("player_position", [])
     if saved_position.size() == 3 and is_instance_valid(player):
         player.global_position = Vector3(float(saved_position[0]), float(saved_position[1]), float(saved_position[2]))
