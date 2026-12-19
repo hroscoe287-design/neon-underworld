@@ -39,16 +39,16 @@ func _ready() -> void:
     add_child(camera)
 
 func _physics_process(delta: float) -> void:
-    var keyboard := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+    var keyboard := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
     var direction_input := move_input if move_input.length() > 0.1 else keyboard
     var direction := Vector3(direction_input.x, 0, direction_input.y)
     direction = direction.rotated(Vector3.UP, rotation.y).normalized()
-    var speed := sprint_speed if sprinting or Input.is_action_pressed("sprint") else walk_speed
+    var speed := sprint_speed if sprinting or Input.is_key_pressed(KEY_SHIFT) else walk_speed
     velocity.x = direction.x * speed
     velocity.z = direction.z * speed
     if not is_on_floor():
         velocity.y -= gravity * delta
-    elif Input.is_action_just_pressed("jump"):
+    elif Input.is_action_just_pressed("ui_accept"):
         velocity.y = jump_velocity
     move_and_slide()
 
