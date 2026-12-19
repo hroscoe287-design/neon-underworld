@@ -877,6 +877,10 @@ func record_city_event_visit() -> void:
     events_attended += 1
     change_faction_reputation("Nightlife Circuit", 2)
     _emit("NEIGHBORHOOD EVENT ATTENDED • " + str(events_attended) + " TOTAL.")
+    if events_attended % 3 == 0:
+        add_credits(150, "COMMUNITY REGULAR MILESTONE")
+        add_experience(35)
+        _emit("COMMUNITY REGULAR • THREE EVENTS ATTENDED • BONUS +150 CREDITS • +35 XP.")
     _advance_objective("event", 1)
     _advance_contract("event")
 
