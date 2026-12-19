@@ -100,3 +100,5 @@ Each resident receives a deterministic appearance profile, occupation, temperame
 - Added three new enterable locations: a fully furnished private residence, the Redline gang hideout with fictional sealed contraband evidence props, and Afterglow Correctional with booking, guards and secure cell blocks.
 
 - Eclipse House is a fictional 21+ adult hospitality venue with a crimson-and-gold exterior, reception, lounge, private suites, adult staff and guests, and a dedicated CITY LINK stop. All interactions are non-explicit and based on consent.
+
+- Jail booking now supports tiered bail (250 credits plus 150 per wanted star), clearing active wanted heat when paid. Eclipse House guests can purchase a VIP lounge reservation for XP and Nightlife Circuit reputation.
