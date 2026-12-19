@@ -1,5 +1,7 @@
 # Changelog
 
+- Added twelve named high-rise landmarks (up to 128m), glass facade lighting, distinctive rooftop crowns and a raised illuminated skyway to create a major Afterglow skyline.
+
 - Added The Velvet Circuit, a large enterable 21+ nightlife club with stage, show lighting, VIP seating, bar, staff and stylized fully clothed performers, plus exterior landmark and CITY LINK stop.
 
 ## Unreleased
