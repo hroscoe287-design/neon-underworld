@@ -585,8 +585,17 @@ func get_faction_tier(faction: String) -> String:
 func get_shop_item(item_name: String) -> Dictionary:
     var item: Dictionary = SHOP_ITEMS.get(item_name, {}).duplicate(true)
     if not item.is_empty():
-        item["price"] = get_item_price(item_name)
-        item["base_price"] = int(SHOP_ITEMS[item_name].price)
+        var category := str(item.type)
+        var base_price := int(SHOP_ITEMS[item_name].price)
+        var price := get_item_price(item_name)
+        var owned: Array = inventory.get(category, [])
+        item["price"] = price
+        item["base_price"] = base_price
+        item["discount_percent"] = roundi((1.0 - float(price) / maxf(float(base_price), 1.0)) * 100.0)
+        item["owned"] = owned.has(item_name)
+        item["affordable"] = credits >= price
+        item["can_purchase"] = credits >= price and not owned.has(item_name)
+        item["purchase_status"] = "OWNED" if owned.has(item_name) else ("AVAILABLE" if credits >= price else "NEED " + str(price - credits) + " MORE CREDITS")
     return item
 
 func purchase(item_name: String) -> bool:
