@@ -13,6 +13,9 @@ signal player_message(message: String)
 var jump_buffer_timer: float = 0.0
 var coyote_timer: float = 0.0
 var attack_animation_timer: float = 0.0
+var dodge_timer: float = 0.0
+var dodge_cooldown: float = 0.0
+var dodge_direction: Vector3 = Vector3.ZERO
 var _attack_arm: Node3D
 
 var touch_direction: Vector2 = Vector2.ZERO
@@ -117,12 +120,16 @@ func _unhandled_input(event: InputEvent) -> void:
             blocking = true
         elif event.keycode == KEY_SPACE:
             jump_buffer_timer = 0.16
+        elif event.keycode == KEY_C:
+            dodge()
     if event is InputEventKey and not event.pressed and event.keycode == KEY_G:
         blocking = false
 
 func _physics_process(delta: float) -> void:
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
     attack_animation_timer = maxf(0.0, attack_animation_timer - delta)
+    dodge_timer = maxf(0.0, dodge_timer - delta)
+    dodge_cooldown = maxf(0.0, dodge_cooldown - delta)
     if is_instance_valid(_attack_arm):
         var swing := sin((attack_animation_timer / 0.22) * PI)
         _attack_arm.rotation.z = lerpf(_attack_arm.rotation.z, -1.15 * swing, clampf(delta * 18.0, 0.0, 1.0))
@@ -150,6 +157,15 @@ func _physics_process(delta: float) -> void:
         keyboard.y += 1.0
     var input_vector := touch_direction if touch_direction.length() > 0.1 else keyboard
     input_vector = input_vector.limit_length(1.0)
+    if dodge_timer > 0.0:
+        velocity.x = dodge_direction.x * 13.0
+        velocity.z = dodge_direction.z * 13.0
+        if not is_on_floor():
+            velocity.y -= gravity * delta
+        else:
+            velocity.y = -0.3
+        move_and_slide()
+        return
     var forward := -camera_pivot.global_transform.basis.z
     var right := camera_pivot.global_transform.basis.x
     var move_direction := right * input_vector.x + forward * -input_vector.y
@@ -176,6 +192,23 @@ func _physics_process(delta: float) -> void:
     if not is_on_floor():
         velocity.y -= gravity * delta
     move_and_slide()
+
+
+func dodge() -> void:
+    if dodge_cooldown > 0.0 or blocking or not is_on_floor():
+        return
+    var direction := Vector3.ZERO
+    if touch_direction.length() > 0.1:
+        direction = camera_pivot.global_transform.basis.x * touch_direction.x + (-camera_pivot.global_transform.basis.z) * -touch_direction.y
+    else:
+        direction = -global_transform.basis.z
+    direction.y = 0.0
+    dodge_direction = direction.normalized() if direction.length_squared() > 0.01 else -global_transform.basis.z
+    dodge_timer = 0.28
+    dodge_cooldown = 0.9
+
+func is_dodging() -> bool:
+    return dodge_timer > 0.0
 
 func set_touch_direction(direction: Vector2) -> void:
     touch_direction = direction
