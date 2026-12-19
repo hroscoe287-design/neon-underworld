@@ -13,6 +13,7 @@ func _initialize() -> void:
     _test_three_hit_combo_chain()
     _test_guard_reduces_incoming_damage()
     _test_enemy_health_bar_and_neon_rendering()
+    _test_faction_bosses_and_cybernetic_warlord()
     _test_dodge_evade_and_mobile_control()
     _test_citizen_procedural_animation_exists()
     _test_streamed_resident_memory_persistence()
@@ -182,6 +183,18 @@ func _test_enemy_health_bar_and_neon_rendering() -> void:
     assert(world_source.contains("city_environment.glow_enabled = true"), "Neon signage should use restrained scene glow.")
     assert(world_source.contains('city_key_light.shadow_enabled = not OS.has_feature("mobile")'), "Desktop shadows should be enabled while mobile rendering protects frame time.")
 
+
+func _test_faction_bosses_and_cybernetic_warlord() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("JADE EMPEROR LIU • CHINESE WARLORD"), "The Old Quarter needs its named Chinese cyber-warlord boss.")
+    assert(world_source.contains("NEON JACKAL CAPO") and world_source.contains("CHROME SAINT CAPO"), "Rival districts need additional named faction capos.")
+    assert(world_source.contains("JADE GUARD BODYGUARD"), "The warlord should have a guarded stronghold approach.")
+    assert(world_source.contains("func _build_boss_armor"), "Bosses need a dedicated layered visual armor builder.")
+    assert(world_source.contains("crest_mesh") and world_source.contains("visor_mesh") and world_source.contains("back_banner"), "The Jade Emperor should combine an ancient warlord silhouette with advanced cybernetic details.")
+    assert(world_source.contains("enemy_max_health := 3 if not is_boss else (90 if is_jade_warlord else 58)"), "Capos need boss-scale health pools.")
+    assert(world_source.contains("PHASE TWO: AGGRESSIVE CYBER-ASSAULT"), "Bosses should escalate when their health falls below half.")
+    assert(world_source.contains("BOSS BOUNTY") and world_source.contains("FACTION BOSS DEFEATED"), "Boss victories should award a distinct bounty and victory message.")
+    assert(world_source.contains("strike_damage = 16.0 if int(enemy.get_meta(\"boss_phase\", 1)) == 1 else 21.0"), "Boss attacks should become more dangerous in phase two.")
 
 func _test_dodge_evade_and_mobile_control() -> void:
     var player_source := FileAccess.get_file_as_string("res://scripts/player.gd")
