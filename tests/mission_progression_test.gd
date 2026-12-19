@@ -21,6 +21,7 @@ func _initialize() -> void:
     _test_vehicle_visual_feedback()
     _test_procedural_city_audio()
     _test_player_commercial_movement_and_camera()
+    _test_player_full_body_locomotion_animation()
     _test_combat_animation_and_hud_visual_polish()
     _test_enemy_combat_feedback_and_telegraphs()
     _test_three_hit_combo_chain()
@@ -129,6 +130,15 @@ func _test_player_commercial_movement_and_camera() -> void:
     assert(player_source.contains("air_control"), "Air steering should be weaker than grounded steering.")
     assert(player_source.contains("jump_buffer_timer"), "Jump input should be buffered for responsive platforming.")
     assert(player_source.contains("coyote_timer"), "Jumping should allow a short grace window after leaving an edge.")
+
+
+func _test_player_full_body_locomotion_animation() -> void:
+    var player_source := FileAccess.get_file_as_string("res://scripts/player.gd")
+    assert(player_source.contains("_attack_arm.rotation.x = lerpf"), "The right arm should join the locomotion cycle when not attacking.")
+    assert(player_source.contains("var head_bob := absf(sin(_gait_clock * 2.0))"), "The head should subtly follow the running gait.")
+    assert(player_source.contains("1.78 + head_bob"), "Head bob should preserve the authored head height.")
+    assert(player_source.contains("attack_animation_timer <= 0.0"), "Locomotion must not overwrite an active punch animation.")
+    assert(player_source.contains("-0.85 if blocking else arm_swing"), "Both arms should transition into a readable guard pose.")
 
 
 func _test_combat_animation_and_hud_visual_polish() -> void:
