@@ -28,6 +28,13 @@ A Godot 4, GDScript-only 3D open-world action-game foundation. This repository h
 - Live story HUD progression: the current chapter number and objective counter are shown alongside the mission brief.
 - A scalable **2,000,000-resident city population** generated from deterministic resident identities. Desktop streaming now supports up to 112 nearby 3D residents and mobile supports up to 48, with distant residents remaining lightweight virtual identities. The city keeps only 18 hand-authored named residents plus up to 36 nearby streamed 3D residents active at once; distant residents remain lightweight virtual identities instead of thousands or millions of scene nodes. Generated residents draw from 100+ occupations (including public services, trades, technology, nightlife and the underworld), 50 fashion archetypes, 29 personality traits, 50+ hobbies, varied body proportions, oval/round/narrow head silhouettes, different eye spacing and colors, nose and mouth shapes, brows, cheek marks, optional facial hair, style-specific accessories, 10 layered garment silhouettes, and individual routines, and 70+ cultural and diaspora heritage backgrounds including Chinese, Dutch, Scottish, German, Portuguese, Spanish, Mexican, Italian, Greek, Jewish diaspora, African and many other communities. Heritage is identity/lore metadata, not a shortcut for assigning facial features or stereotypes; each resident's appearance and wardrobe are independently generated. Walk close and press Q or E to talk.
 
+## Faction bosses and capos
+
+- The Old Quarter is now guarded by the Jade Emperor, Liu: an original Chinese cyber-warlord with a layered historical armor silhouette, tall helmet crest, red-and-gold armor plates, glowing visor, and a high-tech back banner.
+- The Jade Emperor has a 90-point boss health pool, a phase-two aggression increase below half health, hard-hitting telegraphed strikes, and a 2,500-credit bounty. Jade guards protect his territory.
+- The Neon Jackal and Chrome Saint capos anchor two other rival territories. Each has a 58-point boss health pool, faction-specific cyber armor, phase escalation, and a 1,500-credit bounty.
+- Bosses are built from procedural 3D meshes and materials in this prototype; bespoke character models, animation sets, voice acting, and cinematic boss introductions remain future polish work.
+
 ## Controls
 
 | Action | Desktop | Touch UI |
