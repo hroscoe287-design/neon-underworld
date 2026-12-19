@@ -223,6 +223,12 @@ func _update_dispatch_drones(delta: float) -> void:
             var scanner_material := scanner.material_override as StandardMaterial3D
             if scanner_material != null:
                 scanner_material.emission_energy_multiplier = 1.0 + scan_progress * 1.1
+    var surveillance_active := false
+    for drone in dispatch_drones:
+        if is_instance_valid(drone) and bool(drone.get_meta("scan_announced", false)):
+            surveillance_active = true
+            break
+    player.set_meta("surveillance_marked", surveillance_active)
 
 func _spawn_dispatch_drone() -> void:
     if not is_instance_valid(world_root) or not is_instance_valid(player):
