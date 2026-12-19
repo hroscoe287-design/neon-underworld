@@ -149,3 +149,11 @@
 - Corrected ambient traffic iteration so every vehicle passes its own array index into the same-lane following-distance check.
 - This prevents a stale loop index from excluding the wrong vehicle and weakening car-following behavior.
 - Added a regression assertion for the per-vehicle index path.
+
+
+## 2026-12-19 — Expanded wearable fashion and store progression
+
+- Expanded the clothing store from one outfit to six purchasable looks: Neon Runner, Harbor Deck, Solar Nomad, Chrome Minimal, Nightlife Circuit and Foundry Utility.
+- Added distinct player-worn jacket silhouettes, material finishes and luminous trim for each outfit.
+- Kept purchases in the shared inventory/equipment system so store ownership and the player's visible outfit stay synchronized.
+- Added runtime coverage for catalog entries, outfit creation and changing between purchased looks.
