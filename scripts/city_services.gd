@@ -29,7 +29,8 @@ const SHOP_ITEMS := {
     "Black Market Access": {"price": 1200, "type": "property", "description": "Unlocks the underground dealer network."},
     "Safehouse Key": {"price": 1500, "type": "property", "description": "Access to a personal safehouse."},
     "Night Market Stall": {"price": 2800, "type": "property", "description": "A player-owned street-food stall with recurring neighborhood revenue."},
-    "Skyline Noodle Bar": {"price": 5200, "type": "property", "description": "A premium late-night restaurant with higher recurring revenue."}
+    "Skyline Noodle Bar": {"price": 5200, "type": "property", "description": "A premium late-night restaurant with higher recurring revenue."},
+    "Floodline Marina": {"price": 8000, "type": "property", "description": "A waterfront yacht-charter and docking business with recurring harbor revenue."}
 }
 const MISSION_CHAIN := [
     {"title": "First Contact", "brief": "Meet the fixer in Afterglow.", "reward": 150, "objective": "talk"},
@@ -685,6 +686,8 @@ func get_business_district(business_name: String) -> String:
             return "Neon Market"
         "Skyline Noodle Bar":
             return "Skygarden Heights"
+        "Floodline Marina":
+            return "Harbor Circuit"
     return ""
 
 func _update_district_market(delta: float) -> void:
@@ -729,10 +732,10 @@ func get_business_demand_multiplier(business_name: String) -> float:
 func get_business_income_rate() -> int:
     var owned_properties: Array = inventory.get("property", [])
     var income := 0
-    for business_name in ["Night Market Stall", "Skyline Noodle Bar"]:
+    for business_name in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
         if not owned_properties.has(business_name):
             continue
-        var base_income := 90 if business_name == "Night Market Stall" else 190
+        var base_income := 90 if business_name == "Night Market Stall" else (190 if business_name == "Skyline Noodle Bar" else 260)
         var upgrades := clampi(int(business_upgrades.get(business_name, 0)), 0, 3)
         var employees := clampi(int(business_employees.get(business_name, 0)), 0, 3)
         var improved_income := float(base_income) * (1.0 + float(upgrades) * 0.35 + float(employees) * 0.40)
@@ -740,16 +743,34 @@ func get_business_income_rate() -> int:
         income += int(round(net_income))
     return maxi(0, income)
 
+func get_business_portfolio_text() -> String:
+    var owned: Array = inventory.get("property", [])
+    var lines: Array[String] = ["CITY BUSINESS PORTFOLIO • PAYOUT EVERY 3 MINUTES"]
+    var found := false
+    for business_name in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
+        if not owned.has(business_name):
+            continue
+        found = true
+        var district := get_business_district(business_name)
+        var level_now := clampi(int(business_upgrades.get(business_name, 0)), 0, 3)
+        var staff_now := clampi(int(business_employees.get(business_name, 0)), 0, 3)
+        var demand := snappedf(get_business_demand_multiplier(business_name) * 100.0, 1.0)
+        lines.append(business_name.to_upper() + " • " + district.to_upper() + " • UPGRADE " + str(level_now) + "/3 • STAFF " + str(staff_now) + "/3 • DEMAND " + str(demand) + "%")
+    if not found:
+        lines.append("NO BUSINESSES OWNED • VISIT THE TECH STORE AND BROWSE PROPERTY STOCK.")
+    lines.append("TOTAL PROJECTED PAYOUT: " + str(get_business_income_rate()) + " CREDITS / CYCLE")
+    return "\n".join(lines)
+
 func upgrade_business(business_name: String) -> bool:
     var owned: Array = inventory.get("property", [])
-    if not owned.has(business_name) or business_name not in ["Night Market Stall", "Skyline Noodle Bar"]:
+    if not owned.has(business_name) or business_name not in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
         _emit("BUSINESS UPGRADE FAILED • YOU DO NOT OWN THAT BUSINESS.")
         return false
     var current_level := clampi(int(business_upgrades.get(business_name, 0)), 0, 3)
     if current_level >= 3:
         _emit("BUSINESS FULLY UPGRADED • " + business_name.to_upper() + ".")
         return false
-    var price := 800 + current_level * 700 if business_name == "Night Market Stall" else 1500 + current_level * 1200
+    var price := 800 + current_level * 700 if business_name == "Night Market Stall" else (1500 + current_level * 1200 if business_name == "Skyline Noodle Bar" else 2200 + current_level * 1600)
     if not spend_credits(price, "BUSINESS UPGRADE"):
         return false
     business_upgrades[business_name] = current_level + 1
@@ -758,7 +779,7 @@ func upgrade_business(business_name: String) -> bool:
 
 func hire_business_employee(business_name: String) -> bool:
     var owned: Array = inventory.get("property", [])
-    if not owned.has(business_name) or business_name not in ["Night Market Stall", "Skyline Noodle Bar"]:
+    if not owned.has(business_name) or business_name not in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
         _emit("HIRING FAILED • YOU DO NOT OWN THAT BUSINESS.")
         return false
     var current_staff := clampi(int(business_employees.get(business_name, 0)), 0, 3)
