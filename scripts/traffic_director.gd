@@ -1,0 +1,96 @@
+extends Node
+class_name TrafficDirector
+
+## Lightweight ambient traffic simulation: simple meshes move along the
+## Afterglow arterial roads without expensive physics bodies.
+
+var world_root: Node3D
+var traffic: Array[Dictionary] = []
+var initialized: bool = false
+const ROAD_LIMIT := 104.0
+
+func initialize(root: Node3D) -> void:
+    world_root = root
+    _spawn_road_traffic()
+    _spawn_air_traffic()
+    initialized = true
+
+func _material(color: Color, glow: bool = false) -> StandardMaterial3D:
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color
+    material.metallic = 0.72
+    material.roughness = 0.28
+    if glow:
+        material.emission_enabled = true
+        material.emission = color
+        material.emission_energy_multiplier = 1.4
+    return material
+
+func _make_vehicle(position: Vector3, direction: Vector3, color: Color, speed: float, aircraft: bool) -> void:
+    var root := Node3D.new()
+    root.name = "Ambient_Air_Traffic" if aircraft else "Ambient_City_Traffic"
+    root.position = position
+    root.rotation.y = atan2(-direction.x, -direction.z)
+    var body := MeshInstance3D.new()
+    var body_mesh := BoxMesh.new()
+    body_mesh.size = Vector3(2.0, 0.62, 4.0) if not aircraft else Vector3(2.8, 0.5, 4.8)
+    body.mesh = body_mesh
+    body.position.y = 0.65
+    body.material_override = _material(color, true)
+    root.add_child(body)
+    var canopy := MeshInstance3D.new()
+    var canopy_mesh := BoxMesh.new()
+    canopy_mesh.size = Vector3(1.25, 0.48, 1.5)
+    canopy.mesh = canopy_mesh
+    canopy.position = Vector3(0.0, 1.12, -0.35)
+    canopy.material_override = _material(Color(0.025, 0.3, 0.42), true)
+    root.add_child(canopy)
+    for side in [-1.0, 1.0]:
+        var lamp := MeshInstance3D.new()
+        var lamp_mesh := BoxMesh.new()
+        lamp_mesh.size = Vector3(0.18, 0.12, 0.08)
+        lamp.mesh = lamp_mesh
+        lamp.position = Vector3(side * 0.68, 0.58, -2.02)
+        lamp.material_override = _material(Color(0.15, 0.9, 1.0), true)
+        root.add_child(lamp)
+    world_root.add_child(root)
+    traffic.append({"node": root, "direction": direction, "speed": speed, "aircraft": aircraft})
+
+func _spawn_road_traffic() -> void:
+    var colors := [Color(0.06, 0.22, 0.34), Color(0.45, 0.08, 0.18), Color(0.12, 0.28, 0.2), Color(0.3, 0.27, 0.38), Color(0.62, 0.42, 0.12)]
+    for i in range(10):
+        var lane := -3.0 if i % 2 == 0 else 3.0
+        var direction := Vector3.RIGHT if i % 2 == 0 else Vector3.LEFT
+        var x := -90.0 + float(i) * 19.0
+        var z := lane
+        _make_vehicle(Vector3(x, 0.0, z), direction, colors[i % colors.size()], 7.0 + float(i % 4) * 1.5, false)
+    for i in range(6):
+        var lane := -3.0 if i % 2 == 0 else 3.0
+        var direction := Vector3.FORWARD if i % 2 == 0 else Vector3.BACK
+        var z := -85.0 + float(i) * 30.0
+        _make_vehicle(Vector3(lane, 0.0, z), direction, colors[(i + 2) % colors.size()], 6.0 + float(i % 3) * 1.7, false)
+
+func _spawn_air_traffic() -> void:
+    for i in range(4):
+        var direction := Vector3.RIGHT if i % 2 == 0 else Vector3.LEFT
+        var x := -95.0 + float(i) * 45.0
+        var z := -48.0 if i % 2 == 0 else 52.0
+        _make_vehicle(Vector3(x, 24.0 + float(i % 2) * 8.0, z), direction, Color(0.08, 0.55, 0.82), 12.0 + float(i), true)
+
+func _process(delta: float) -> void:
+    if not initialized:
+        return
+    for entry in traffic:
+        var vehicle: Node3D = entry.node
+        if not is_instance_valid(vehicle):
+            continue
+        var direction: Vector3 = entry.direction
+        vehicle.position += direction * float(entry.speed) * delta
+        if direction.x > 0.0 and vehicle.position.x > ROAD_LIMIT:
+            vehicle.position.x = -ROAD_LIMIT
+        elif direction.x < 0.0 and vehicle.position.x < -ROAD_LIMIT:
+            vehicle.position.x = ROAD_LIMIT
+        elif direction.z > 0.0 and vehicle.position.z > ROAD_LIMIT:
+            vehicle.position.z = -ROAD_LIMIT
+        elif direction.z < 0.0 and vehicle.position.z < -ROAD_LIMIT:
+            vehicle.position.z = ROAD_LIMIT
