@@ -964,6 +964,12 @@ func react_to_friend_danger(friend: Node3D, threat_position: Vector3) -> void:
         remember_event("I ran when " + friend_name + " was in danger")
 
 
+func get_danger_response_radius() -> float:
+    # Residents in gang-dominated areas stay alert and react from farther away.
+    # Safer districts reduce unnecessary panic while preserving a clear buffer.
+    return 11.0 + district_watchfulness * 5.0
+
+
 func react_to_danger(threat_position: Vector3) -> void:
     _flee_from_danger(threat_position)
     if not is_inside_tree():
