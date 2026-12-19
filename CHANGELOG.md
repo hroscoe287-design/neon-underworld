@@ -30,3 +30,11 @@
 - Added broader name pools, personality traits and hobbies to increase identity combinations.
 - Added randomized height, overall build, shoulder width, torso width and leg proportions so crowds have more varied silhouettes.
 - Residents remain procedurally generated and fictional; the 2,000,000 figure is a virtual identity population, with nearby characters streamed as 3D actors.
+
+
+## 2026-12-18 — Facial and wardrobe variety
+
+- Added deterministic head-shape, eye-spacing, eye-color, nose, mouth, brow and cheek-detail variation.
+- Added optional moustaches, goatees and sideburns, plus varied ears and facial proportions.
+- Added ten mix-and-match clothing silhouettes including hoodies, long coats, vests, shirts and ties, utility rigs, ponchos, aprons, armor panels and layered jackets.
+- Kept face and clothing generation tied to each resident's identity seed so streamed residents retain their appearance.
