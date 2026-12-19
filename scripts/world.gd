@@ -1819,19 +1819,29 @@ func _notify_civilians_of_violence() -> void:
         return
     var witnesses := get_tree().get_nodes_in_group("city_citizens")
     var closest_witness_distance := 9999.0
+    var witness_count := 0
+    var strongest_witness_alertness := 0.0
     for node in witnesses:
         var citizen := node as CharacterBody3D
         if citizen == null or not is_instance_valid(citizen):
             continue
         var distance_squared := citizen.global_position.distance_squared_to(player.global_position)
         if distance_squared <= 324.0:
+            witness_count += 1
+            strongest_witness_alertness = maxf(strongest_witness_alertness, float(citizen.get("district_watchfulness")))
             citizen.call("witness_player_violence", player.global_position)
             closest_witness_distance = minf(closest_witness_distance, sqrt(distance_squared))
-    # A nearby witness can report public violence, but a single cooldown prevents
-    # one rapid attack combo from creating dozens of duplicate police calls.
+    # More witnesses and higher-alert districts create a stronger, but still
+    # single, dispatch report. The cooldown prevents one combo spamming calls.
     if closest_witness_distance <= 12.0 and witness_report_cooldown <= 0.0 and is_instance_valid(services):
-        services.call("report_witnessed_crime", player.global_position, 1.5, "CIVILIAN WITNESS REPORTED PUBLIC VIOLENCE")
+        var report_severity := _calculate_witness_report_severity(witness_count, strongest_witness_alertness)
+        var report_text := "CIVILIAN WITNESSES REPORTED PUBLIC VIOLENCE • " + str(witness_count) + " WITNESS(ES)"
+        services.call("report_witnessed_crime", player.global_position, report_severity, report_text)
         witness_report_cooldown = 10.0
+
+func _calculate_witness_report_severity(witness_count: int, district_watchfulness: float) -> float:
+    var crowd_pressure := minf(maxi(0, witness_count - 1) * 0.25, 1.0)
+    return clampf(1.5 + crowd_pressure + clampf(district_watchfulness, 0.0, 1.0) * 0.4, 1.5, 2.9)
 
 func _on_player_attack() -> void:
     _notify_civilians_of_violence()
