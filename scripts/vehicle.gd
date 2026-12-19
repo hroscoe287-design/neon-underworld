@@ -238,6 +238,10 @@ func exit_vehicle() -> void:
     if occupant == null:
         return
     var player := occupant
+    # Never carry held touch input into the next driver or a later re-entry.
+    set_touch_direction(Vector2.ZERO)
+    set_touch_boost(false)
+    set_touch_lift(0.0)
     occupant = null
     player.global_position = _find_safe_exit_position(player)
     player.velocity = Vector3.ZERO
