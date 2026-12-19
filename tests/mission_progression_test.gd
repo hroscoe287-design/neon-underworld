@@ -46,6 +46,7 @@ func _initialize() -> void:
     _test_dynamic_day_night_cycle()
     _test_civilian_fear_response()
     _test_civilians_witness_player_combat()
+    _test_civilian_witnesses_remember_player_violence()
     _test_signalized_traffic()
     _test_resident_schedule_matches_city_day()
     _test_store_catalog_selection()
@@ -334,6 +335,14 @@ func _test_civilians_witness_player_combat() -> void:
     assert(world_source.contains("_notify_civilians_of_violence()\n    var target"), "Player attacks should alert nearby witnesses.")
     assert(world_source.contains('distance_squared_to(player.global_position) <= 324.0'), "Witness response should be limited to nearby residents.")
     assert(world_source.contains('citizen.call("react_to_danger", player.global_position)'), "Witnesses should flee and remember violence.")
+
+func _test_civilian_witnesses_remember_player_violence() -> void:
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(citizen_source.contains("func witness_player_violence(threat_position: Vector3) -> void:"), "Civilian witnesses need a dedicated crime-memory response.")
+    assert(citizen_source.contains('remember_event("I saw you start a fight nearby")'), "Witnesses should retain a specific memory of player violence.")
+    assert(citizen_source.contains('known_player_actions["threaten"]'), "Witnessed violence should affect how a resident tracks player behavior.")
+    assert(world_source.contains('citizen.call("witness_player_violence", player.global_position)'), "The combat witness system should notify residents through their memory response.")
 
 func _test_signalized_traffic() -> void:
     var traffic_source := FileAccess.get_file_as_string("res://scripts/traffic_director.gd")
