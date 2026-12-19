@@ -709,6 +709,19 @@ func get_social_status(other_name: String) -> String:
         return "RIVAL"
     return "ACQUAINTANCE"
 
+func get_social_circle_text() -> String:
+    if social_bonds.is_empty():
+        return "NEIGHBORHOOD CIRCLE: No established connections yet."
+    var names: Array[String] = []
+    for other_name in social_bonds.keys():
+        names.append(str(other_name))
+    names.sort()
+    var lines: Array[String] = ["NEIGHBORHOOD CIRCLE"]
+    for other_name in names:
+        var bond := get_social_bond(other_name)
+        lines.append(other_name + " — " + get_social_status(other_name) + " (" + str(snappedf(bond, 0.01)) + ")")
+    return "\n".join(lines)
+
 
 func _find_social_partner() -> Node3D:
     var nearest: Node3D
