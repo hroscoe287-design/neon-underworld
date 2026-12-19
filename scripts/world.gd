@@ -62,7 +62,7 @@ func _process(delta: float) -> void:
         services.call("set_player_sheltered", bool(interior_manager.call("is_inside")))
         service_hud_refresh_clock += delta
         if service_hud_refresh_clock >= 0.5:
-            service_hud_refresh_clock = 0.0
+            service_hud_refresh_clock = maxf(0.0, service_hud_refresh_clock - 0.5)
             if is_instance_valid(service_label):
                 service_label.text = str(services.call("get_status_text"))
     # One complete in-game day takes roughly thirty minutes of real play.
@@ -82,7 +82,7 @@ func _process(delta: float) -> void:
         city_key_light.rotation_degrees = Vector3(-90.0 - sin(city_clock) * 68.0, -25.0, 0.0)
     territory_sign_refresh_clock += delta
     if territory_sign_refresh_clock >= 2.0:
-        territory_sign_refresh_clock = 0.0
+        territory_sign_refresh_clock = maxf(0.0, territory_sign_refresh_clock - 2.0)
         _update_district_control_signs()
 
 func _build_audio() -> void:
@@ -150,7 +150,7 @@ func _update_deep_current_discovery(delta: float) -> void:
     deep_current_scan_clock += delta
     if deep_current_scan_clock < 0.5:
         return
-    deep_current_scan_clock = 0.0
+    deep_current_scan_clock = maxf(0.0, deep_current_scan_clock - 0.5)
     var platform_position := Vector3(226.0, -10.4, 94.0)
     for vehicle in vehicles:
         if not is_instance_valid(vehicle) or not bool(vehicle.get("is_watercraft")):
@@ -170,7 +170,7 @@ func _update_business_footfall(delta: float) -> void:
     business_footfall_scan_clock += delta
     if business_footfall_scan_clock < 4.0:
         return
-    business_footfall_scan_clock = 0.0
+    business_footfall_scan_clock = maxf(0.0, business_footfall_scan_clock - 4.0)
     var centers := {
         "Night Market Stall": Vector3(-58.0, 0.0, -58.0),
         "Skyline Noodle Bar": Vector3(0.0, 0.0, 82.0),
