@@ -19,6 +19,7 @@ func _initialize() -> void:
     _test_civilian_fear_response()
     _test_civilians_witness_player_combat()
     _test_signalized_traffic()
+    _test_resident_schedule_matches_city_day()
     _test_denser_ambient_traffic()
     _test_vehicle_crash_damage_and_repair()
     _test_vehicle_repair_credit_transaction()
@@ -231,3 +232,10 @@ func _test_signalized_traffic() -> void:
     assert(traffic_source.contains("func _is_vehicle_stopped_by_signal"), "Road traffic should obey signal phases.")
     assert(traffic_source.contains("entry.current_speed = move_toward"), "Vehicles should brake and accelerate smoothly at red lights.")
     assert(traffic_source.contains("bool(entry.aircraft)"), "Aircraft should remain independent of road signals.")
+
+func _test_resident_schedule_matches_city_day() -> void:
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(citizen_source.contains("routine_clock + schedule_offset, 1800.0"), "Resident routines should share the city's 30-minute day.")
+    assert(citizen_source.contains("/ 600.0"), "Resident routines should transition through three eight-to-ten-minute day phases.")
+    assert(world_source.contains("delta * 0.0035"), "The world day cycle should remain synchronized to the resident schedule.")
