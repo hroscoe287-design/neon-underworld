@@ -134,6 +134,7 @@ func _test_three_hit_combo_chain() -> void:
     fighter.call("attack")
     assert(int(fighter.get_meta("combo_step", 0)) == 3, "The third consecutive strike should reach the finisher.")
     assert(is_equal_approx(float(fighter.get_meta("combo_damage_multiplier", 0.0)), 1.6), "The finisher should deal 60 percent bonus damage.")
+    assert(is_equal_approx(float(fighter.get("attack_animation_duration")), 0.29), "The finisher arm animation should use its extended swing duration.")
     assert(float(fighter.get("combo_window_timer")) > 0.0, "A successful combo should leave a short continuation window.")
     fighter.queue_free()
 
