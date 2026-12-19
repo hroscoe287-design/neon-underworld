@@ -299,7 +299,20 @@ func _save_array_to_vector(value: Variant, fallback: Vector3) -> Vector3:
 
 
 func _capture_resident_record(resident_id: int, actor: CharacterBody3D) -> void:
-    resident_records[str(resident_id)] = {
+    var resident_key := str(resident_id)
+    var saved_memory: Array = actor.get("memory")
+    var saved_actions: Dictionary = actor.get("known_player_actions")
+    var saved_bonds: Dictionary = actor.get("social_bonds")
+    var has_player_history := absf(float(actor.get("relationship"))) > 0.001 or not saved_memory.is_empty() or not saved_bonds.is_empty()
+    if not has_player_history:
+        for action_count in saved_actions.values():
+            if int(action_count) > 0:
+                has_player_history = true
+                break
+    if not has_player_history:
+        resident_records.erase(resident_key)
+        return
+    resident_records[resident_key] = {
         "position": _vector_to_save_array(actor.position),
         "rotation_y": actor.rotation.y,
         "destination": _vector_to_save_array(actor.get("destination")),
