@@ -1481,7 +1481,8 @@ func get_story_archive_text() -> String:
         "skygarden_blackout": "SKYGARDEN BLACKOUT • A stolen solar relay was rerouted into a private rooftop network. The recovered control map reveals a hidden power exchange above the skyline.",
         "velvet_cipher": "THE VELVET CIPHER • Three nightlife events carried fragments of an encrypted dispatch. Together they identify the brokers coordinating the citywide signal theft.",
         "iron_veil_uprising": "IRON VEIL UPRISING • The enforcers planned to seize the district grid and sell emergency power back to the neighborhoods. Their recovered orders expose the command chain.",
-        "deep_current": "DEEP CURRENT • The charter logs reveal a submerged service corridor beneath the lagoon. Its route map points to a sealed maintenance platform and a network of unregistered harbor beacons."
+        "deep_current": "DEEP CURRENT • The charter logs reveal a submerged service corridor beneath the lagoon. Its route map points to a sealed maintenance platform and a network of unregistered harbor beacons.",
+        "deep_current_platform": "DEEP CURRENT PLATFORM • The sealed hatch is a decoy. Beacon telemetry exposes a maintenance channel leading to an abandoned harbor control room; its access code is still held by the original survey crew."
     }
     var lines: Array[String] = ["RECOVERED CITY INTELLIGENCE"]
     for story_id in completed_story_arcs:
@@ -1553,6 +1554,15 @@ func record_transit_use() -> void:
     _emit("CITY LINK JOURNEY LOGGED • " + str(transit_rides) + " TOTAL RIDE(S).")
     _advance_objective("transit", 1)
     _advance_contract("transit")
+
+func record_deep_current_discovery() -> bool:
+    const story_id := "deep_current_platform"
+    if completed_story_arcs.has(story_id):
+        return false
+    completed_story_arcs.append(story_id)
+    _emit("DEEP CURRENT • MAINTENANCE PLATFORM MAPPED • HARBOR BEACON NETWORK ADDED TO CITY INTELLIGENCE.")
+    return true
+
 
 func record_marina_charter(charter_type: String) -> void:
     if charter_type not in ["yacht_charter", "submersible_tour"]:
