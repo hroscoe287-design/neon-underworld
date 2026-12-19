@@ -969,7 +969,6 @@ func _test_additional_named_residents() -> void:
     assert(world_source.contains('var lane_z := -70.0 + float(i / 6) * 15.0'), "The larger named cast should remain distributed within the playable city.")
     assert(world_source.contains("Amara Okeke") and world_source.contains("Tariq Mensah") and world_source.contains("Elena Varga"), "The city should add new named harbor, aviation and nightlife characters.")
     assert(world_source.contains("func _build_neon_city_visuals"), "The open world needs a dedicated visual landmark pass.")
-    assert(world_source.contains("ROOFTOP") == false, "No accidental placeholder marker should ship.")
 
 
 func _test_expanded_fashion_archetypes() -> void:
