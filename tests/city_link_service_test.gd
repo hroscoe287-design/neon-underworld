@@ -19,6 +19,9 @@ func _run_transit_checks() -> void:
         {"name": "SOUTH ARCADE", "position": Vector3(10.0, 0.0, 0.0)}
     ]
     director.call("initialize", root, player, services, route)
+    # Keep the harness deterministic: advance both systems only through explicit test ticks.
+    services.set_process(false)
+    director.set_process(false)
 
     assert(bool(director.call("board_at_stop", 1)), "A remote stop should return a handled wait message.")
     assert(not bool(director.get("travelling")), "Passengers must not board a tram that has not arrived.")
