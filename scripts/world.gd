@@ -1528,6 +1528,7 @@ func _spawn_enemy(position: Vector3, enemy_name: String, color: Color) -> void:
     enemy.set_meta("is_boss", is_boss)
     enemy.set_meta("boss_phase", 1)
     enemy.set_meta("boss_special_cooldown", 4.0)
+    enemy.set_meta("boss_special_windup", 0.0)
     enemy.set_meta("display_name", enemy_name)
     enemy.set_meta("base_color", color)
     enemy.set_meta("hit_stun", 0.0)
@@ -1720,6 +1721,27 @@ func _update_enemies(delta: float) -> void:
                 enemy.set_meta("boss_phase", phase)
                 enemy.set_meta("attack_cooldown", 0.35)
                 _set_status(str(enemy.get_meta("display_name", "CAPO")) + " • PHASE TWO: AGGRESSIVE CYBER-ASSAULT!")
+            var special_cooldown := maxf(0.0, float(enemy.get_meta("boss_special_cooldown", 0.0)) - delta)
+            enemy.set_meta("boss_special_cooldown", special_cooldown)
+            var special_windup := maxf(0.0, float(enemy.get_meta("boss_special_windup", 0.0)) - delta)
+            if special_windup > 0.0:
+                enemy.set_meta("boss_special_windup", special_windup)
+                if special_windup <= 0.0:
+                    var blast_distance := player.global_position.distance_to(enemy.global_position)
+                    if blast_distance <= 6.0 and is_instance_valid(services):
+                        var blast_damage := 12.0 if phase == 1 else 17.0
+                        services.call("apply_damage", blast_damage, "CAPO CYBER SHOCKWAVE")
+                        _set_status(str(enemy.get_meta("display_name", "CAPO")) + " • CYBER SHOCKWAVE RELEASED • DODGE THE BLAST!")
+            elif special_cooldown <= 0.0 and distance >= 4.0 and distance <= 9.0:
+                enemy.set_meta("boss_special_windup", 0.9)
+                enemy.set_meta("boss_special_cooldown", 7.0 if phase == 1 else 5.5)
+                var charge_mesh := enemy.get_node_or_null("MeshInstance3D") as MeshInstance3D
+                if charge_mesh != null:
+                    var charge_material := charge_mesh.material_override as StandardMaterial3D
+                    if charge_material != null:
+                        charge_material.emission = Color(1.0, 0.18, 0.04)
+                        charge_material.emission_energy_multiplier = 3.2
+                _set_status(str(enemy.get_meta("display_name", "CAPO")) + " • CHARGING AREA SHOCKWAVE • DODGE NOW!")
         if bool(enemy.get_meta("attack_pending", false)) and attack_windup <= 0.0:
             enemy.set_meta("attack_pending", false)
             if distance < 2.5 and is_instance_valid(services):
