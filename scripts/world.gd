@@ -1,9 +1,11 @@
 extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
+const VEHICLE_SCRIPT = preload("res://scripts/vehicle.gd")
 
 var player: CharacterBody3D
 var enemies: Array[CharacterBody3D] = []
+var vehicles: Array[DriveableVehicle] = []
 var hud: CanvasLayer
 var status_label: Label
 var mission_label: Label
@@ -19,6 +21,7 @@ func _ready() -> void:
     _build_city()
     _build_landmarks()
     _spawn_player()
+    _build_vehicles()
     _spawn_enemies()
     _build_hud()
     _set_status("WELCOME TO AFTERGLOW. Explore, fight, earn credits and complete the opening job.")
@@ -139,6 +142,21 @@ func _spawn_player() -> void:
     player.connect("attack_requested", Callable(self, "_on_player_attack"))
     add_child(player)
 
+func _build_vehicles() -> void:
+    _spawn_vehicle(Vector3(8.0, 0.0, 12.0), "NIGHTRUNNER", false)
+    _spawn_vehicle(Vector3(42.0, 3.0, 12.0), "SKYVIPER VTOL", true)
+    _make_label("NIGHTRUNNER • PRESS Q TO DRIVE", Vector3(8.0, 3.0, 12.0), Color(0.1, 0.9, 1.0))
+    _make_label("SKYVIPER VTOL • PRESS Q TO PILOT", Vector3(42.0, 5.0, 12.0), Color(0.8, 0.45, 1.0))
+
+func _spawn_vehicle(position: Vector3, vehicle_name: String, aircraft: bool) -> void:
+    var vehicle := CharacterBody3D.new()
+    vehicle.set_script(VEHICLE_SCRIPT)
+    vehicle.vehicle_name = vehicle_name
+    vehicle.is_aircraft = aircraft
+    vehicle.position = position
+    add_child(vehicle)
+    vehicles.append(vehicle)
+
 func _spawn_enemies() -> void:
     _spawn_enemy(Vector3(-14.0, 1.0, -13.0), "STREET ENFORCER", Color(0.9, 0.12, 0.22))
     _spawn_enemy(Vector3(14.0, 1.0, -16.0), "CHROME SERPENT", Color(0.8, 0.2, 0.55))
@@ -217,6 +235,19 @@ func _on_player_attack() -> void:
         _set_status("HIT CONFIRMED • ENEMY HEALTH " + str(health) + "/3")
 
 func interact() -> void:
+    if player == null:
+        return
+    for vehicle in vehicles:
+        if not is_instance_valid(vehicle):
+            continue
+        if vehicle.occupant == player:
+            vehicle.interact_with(player)
+            _set_status("EXITED " + vehicle.vehicle_name + ".")
+            return
+        if player.global_position.distance_to(vehicle.global_position) < 5.0:
+            vehicle.interact_with(player)
+            _set_status("ENTERED " + vehicle.vehicle_name + ". WASD TO MOVE • SHIFT TO BOOST • Q TO EXIT" + (" • SPACE/CTRL FOR ALTITUDE" if vehicle.is_aircraft else ""))
+            return
     var player_position := player.global_position
     if player_position.distance_to(mission_position) < 7.0:
         _advance_mission()
