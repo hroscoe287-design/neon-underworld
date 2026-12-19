@@ -23,6 +23,7 @@ var blocking: bool = false
 var camera_pivot: Node3D
 var camera: Camera3D
 var attack_cooldown: float = 0.0
+var attack_animation_duration: float = 0.22
 var combo_window_timer: float = 0.0
 var combo_step: int = 0
 var jetpack_fuel: float = 100.0
@@ -136,7 +137,7 @@ func _physics_process(delta: float) -> void:
     dodge_timer = maxf(0.0, dodge_timer - delta)
     dodge_cooldown = maxf(0.0, dodge_cooldown - delta)
     if is_instance_valid(_attack_arm):
-        var swing := sin((attack_animation_timer / 0.22) * PI)
+        var swing := sin(clampf(attack_animation_timer / maxf(0.01, attack_animation_duration), 0.0, 1.0) * PI)
         _attack_arm.rotation.z = lerpf(_attack_arm.rotation.z, -1.15 * swing, clampf(delta * 18.0, 0.0, 1.0))
         _attack_arm.rotation.x = lerpf(_attack_arm.rotation.x, -0.38 * swing, clampf(delta * 18.0, 0.0, 1.0))
     jump_buffer_timer = maxf(0.0, jump_buffer_timer - delta)
@@ -394,7 +395,8 @@ func attack() -> void:
     elif combo_step >= 3:
         combo_multiplier = 1.6
     attack_cooldown = 0.68 if combo_step >= 3 else 0.55
-    attack_animation_timer = 0.22 + float(combo_step - 1) * 0.035
+    attack_animation_duration = 0.22 + float(combo_step - 1) * 0.035
+    attack_animation_timer = attack_animation_duration
     set_meta("combo_step", combo_step)
     set_meta("combo_damage_multiplier", combo_multiplier)
     attack_requested.emit()
