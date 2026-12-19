@@ -110,7 +110,46 @@ func _build_room(location: String) -> void:
     lamp.light_energy = 1.6
     lamp.omni_range = 20.0
     room.add_child(lamp)
+    _build_location_dressing(room, location, accent)
     built_rooms[location] = room
+
+func _build_location_dressing(room: Node3D, location: String, accent: Color) -> void:
+    # Layered architectural details make each reusable room read as a distinct
+    # commercial space instead of the same empty box with a different sign.
+    _box(room, "CeilingLightStrip", Vector3(0.0, 3.82, 0.0), Vector3(14.0, 0.06, 0.12), accent, false, true)
+    _box(room, "RearWallDisplay", Vector3(0.0, 2.25, -8.68), Vector3(7.0, 0.72, 0.08), accent.darkened(0.25), false, true)
+    _box(room, "WelcomeMat", Vector3(0.0, 0.025, 5.4), Vector3(5.0, 0.05, 2.2), accent.darkened(0.55), false, true)
+    match location:
+        "clothing":
+            for rack_index in range(3):
+                var rack_x := -6.5 + float(rack_index) * 6.5
+                _box(room, "ClothingRack_" + str(rack_index), Vector3(rack_x, 1.45, 2.0), Vector3(0.16, 2.8, 0.16), Color(0.42, 0.52, 0.64))
+                _box(room, "RackRail_" + str(rack_index), Vector3(rack_x, 2.65, 2.0), Vector3(2.6, 0.1, 0.1), accent, false, true)
+                for hanger_index in range(4):
+                    var garment_color := [Color(0.08, 0.72, 0.9), Color(0.88, 0.12, 0.38), Color(0.72, 0.52, 0.18), Color(0.36, 0.82, 0.52)][(hanger_index + rack_index) % 4]
+                    _box(room, "Garment_" + str(rack_index) + "_" + str(hanger_index), Vector3(rack_x - 0.9 + float(hanger_index) * 0.6, 1.85, 2.0), Vector3(0.48, 1.2, 0.12), garment_color, false, true)
+        "tech":
+            for terminal_index in range(3):
+                var terminal_x := -6.0 + float(terminal_index) * 6.0
+                _box(room, "TechTerminal_" + str(terminal_index), Vector3(terminal_x, 1.15, 2.2), Vector3(1.5, 2.3, 0.8), Color(0.025, 0.09, 0.14), false, true)
+                _box(room, "TerminalScreen_" + str(terminal_index), Vector3(terminal_x, 2.0, 1.76), Vector3(1.18, 0.72, 0.06), accent, false, true)
+        "clinic":
+            for bed_index in range(2):
+                var bed_x := -5.0 + float(bed_index) * 10.0
+                _box(room, "MedicalBed_" + str(bed_index), Vector3(bed_x, 0.55, 2.5), Vector3(3.0, 0.3, 4.0), Color(0.58, 0.72, 0.78))
+                _box(room, "MedicalPillow_" + str(bed_index), Vector3(bed_x, 0.78, 1.1), Vector3(1.3, 0.18, 0.8), Color(0.82, 0.9, 0.92))
+                _box(room, "MedicalMonitor_" + str(bed_index), Vector3(bed_x + 2.1, 1.6, 1.4), Vector3(0.12, 2.2, 0.9), accent, false, true)
+        "black_market":
+            for crate_index in range(4):
+                var crate_x := -7.0 + float(crate_index % 2) * 14.0
+                var crate_z := -1.0 + float(crate_index / 2) * 5.0
+                _box(room, "SupplyCrate_" + str(crate_index), Vector3(crate_x, 0.55, crate_z), Vector3(2.2, 1.1, 1.8), Color(0.12, 0.14, 0.19))
+                _box(room, "CrateMark_" + str(crate_index), Vector3(crate_x, 1.13, crate_z), Vector3(1.3, 0.035, 0.08), accent, false, true)
+        "dojo":
+            for mat_index in range(3):
+                var mat_x := -6.0 + float(mat_index) * 6.0
+                _box(room, "TrainingMat_" + str(mat_index), Vector3(mat_x, 0.035, 2.2), Vector3(4.4, 0.07, 5.0), Color(0.08, 0.1, 0.14))
+                _box(room, "MatTrim_" + str(mat_index), Vector3(mat_x, 0.08, -0.32), Vector3(4.4, 0.035, 0.08), accent, false, true)
 
 func enter_location(location: String) -> void:
     if not room_positions.has(location) or not is_instance_valid(player):
