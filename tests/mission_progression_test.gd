@@ -66,6 +66,7 @@ func _initialize() -> void:
     _test_repeatable_side_contracts()
     _test_advanced_combat_side_contracts()
     _test_persistent_story_side_arcs()
+    _test_expanded_story_arcs()
     _test_enemy_defeats_change_rival_faction_reputation()
     _test_side_contract_hud()
     _test_additional_named_residents()
@@ -2029,3 +2030,33 @@ func _test_mobile_jump_buffering() -> void:
     assert(player_source.contains("jump_buffer_timer = 0.16"), "Touch jump input should use the same short input buffer as keyboard jumping.")
     assert(player_source.contains("is_on_floor() or coyote_timer > 0.0"), "Buffered jumps should accept the coyote-time grace window.")
     player.free()
+
+func _test_expanded_story_arcs() -> void:
+    var service_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = service_script.new()
+
+    services.set("contract_rotation", 18)
+    assert(str(services.call("accept_side_contract")).contains("SKYGARDEN BLACKOUT"), "The expanded story rotation should introduce the Skygarden blackout arc.")
+    services.call("_advance_contract", "district_visit")
+    services.call("_advance_contract", "district_visit")
+    assert(services.get("completed_story_arcs").has("skygarden_blackout"), "Two district surveys should unlock the Skygarden intelligence record.")
+
+    assert(str(services.call("accept_side_contract")).contains("THE VELVET CIPHER"), "The next story contract should introduce the Velvet Cipher.")
+    for _i in range(3):
+        services.call("_advance_contract", "event")
+    assert(services.get("completed_story_arcs").has("velvet_cipher"), "Three nightlife gatherings should complete the Velvet Cipher arc.")
+
+    assert(str(services.call("accept_side_contract")).contains("IRON VEIL UPRISING"), "The next story contract should introduce the Iron Veil uprising.")
+    for _i in range(7):
+        services.call("_advance_contract", "combat")
+    assert(services.get("completed_story_arcs").has("iron_veil_uprising"), "Seven crew defeats should complete the Iron Veil uprising arc.")
+
+    var archive := str(services.call("get_story_archive_text"))
+    assert(archive.contains("SKYGARDEN BLACKOUT") and archive.contains("THE VELVET CIPHER") and archive.contains("IRON VEIL UPRISING"), "All three new story arcs should appear in the recovered intelligence archive.")
+    var save_data: Dictionary = services.call("get_save_data")
+    var restored: Node = service_script.new()
+    restored.call("load_save_data", save_data)
+    var restored_archive := str(restored.call("get_story_archive_text"))
+    assert(restored_archive.contains("SKYGARDEN BLACKOUT") and restored_archive.contains("THE VELVET CIPHER") and restored_archive.contains("IRON VEIL UPRISING"), "New story intelligence should persist through save/load.")
+    services.free()
+    restored.free()
