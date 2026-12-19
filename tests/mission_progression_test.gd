@@ -454,7 +454,10 @@ func _test_citizens_replan_when_stuck() -> void:
     assert(citizen_source.contains("var _stuck_check_timer: float = 0.0"), "Citizens should maintain a low-frequency stuck-check timer.")
     assert(citizen_source.contains("moved_distance < 0.35"), "Stuck detection should require very little actual movement.")
     assert(citizen_source.contains("_stuck_duration >= 2.0"), "A resident should be stuck across multiple samples before replanning.")
-    assert(citizen_source.contains("_choose_routine_destination()\n    if event_timer > 0.0"), "The recovery should reselect a routine destination after movement stalls.")
+    assert(citizen_source.contains("func _recover_from_stuck(target_offset: Vector3) -> void:"), "Stuck residents should use a dedicated escape recovery.")
+    assert(citizen_source.contains("destination = global_position + side * _stuck_recovery_side * 4.0"), "Recovery should route around the obstruction instead of retrying the same destination.")
+    assert(citizen_source.contains("_stuck_recovery_timer = 3.5"), "The escape waypoint should be temporary before the resident resumes its schedule.")
+    assert(citizen_source.contains("panic_timer <= 0.0 and event_timer <= 0.0 and pause_timer <= 0.0"), "Recovery must not interrupt a fleeing resident or an active city event.")
     assert(citizen_source.contains("_path_probe_timer = 0.0"), "Replanning should refresh obstacle and crowd steering immediately.")
 
 
