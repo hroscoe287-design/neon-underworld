@@ -670,6 +670,7 @@ func _spawn_enemy(position: Vector3, enemy_name: String, color: Color) -> void:
     enemy.add_child(collision)
     enemy.set_meta("health", 3)
     enemy.set_meta("display_name", enemy_name)
+    enemy.set_meta("gang_slot", enemies.size())
     add_child(enemy)
     enemies.append(enemy)
     _make_label(enemy_name, position + Vector3(0.0, 2.0, 0.0), color)
@@ -683,8 +684,18 @@ func _update_enemies(delta: float) -> void:
             continue
         var offset := player.global_position - enemy.global_position
         var distance := offset.length()
-        if distance > 2.0 and distance < 24.0:
-            var direction := offset.normalized()
+        var target_position := player.global_position
+        if distance < 24.0 and _count_active_enemies() > 1:
+            # Gang members fan out into a loose surround instead of clipping into
+            # one another while rushing the player.
+            var slot := int(enemy.get_meta("gang_slot", 0))
+            var active_count := maxi(1, _count_active_enemies())
+            var formation_angle := float(slot) * TAU / float(active_count) + float(gang_wave_number) * 0.35
+            target_position += Vector3(cos(formation_angle), 0.0, sin(formation_angle)) * 1.25
+        var approach := target_position - enemy.global_position
+        approach.y = 0.0
+        if distance > 1.8 and distance < 24.0:
+            var direction := approach.normalized()
             enemy.velocity.x = direction.x * 2.6
             enemy.velocity.z = direction.z * 2.6
             enemy.velocity.y -= 18.0 * delta
