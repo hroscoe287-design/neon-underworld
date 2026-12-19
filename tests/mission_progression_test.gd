@@ -51,6 +51,7 @@ func _initialize() -> void:
     _test_vehicle_keyboard_and_touch_inputs_combine()
     _test_vehicle_damage_lifecycle()
     _test_vehicle_repair_resets_drive_state()
+    _test_watercraft_repair_resets_modes_and_wrecked_controls()
     _test_vehicle_damage_visuals_preserve_vehicle_type_and_wreck_state()
     _test_vehicle_wreck_visuals_restore_after_repair()
     _test_vehicle_camera_lifecycle_is_null_safe()
@@ -442,6 +443,16 @@ func _test_vehicle_repair_resets_drive_state() -> void:
     assert(not bool(vehicle.get("touch_boost")), "Repair should clear held boost.")
     assert(is_zero_approx(float(vehicle.get("touch_lift"))), "Repair should clear held lift.")
     vehicle.free()
+
+
+func _test_watercraft_repair_resets_modes_and_wrecked_controls() -> void:
+    var vehicle_source := FileAccess.get_file_as_string("res://scripts/vehicle.gd")
+    assert(vehicle_source.contains("if not is_watercraft or wrecked:"), "Wrecked watercraft must reject hover and submerge mode changes.")
+    var repair_index := vehicle_source.find("func repair_vehicle() -> void:")
+    var repair_source := vehicle_source.substr(repair_index)
+    assert(repair_source.contains("hover_mode = false"), "Repair should return watercraft to standard mode.")
+    assert(repair_source.contains("is_submerged = false"), "Repair should clear the submerged state.")
+    assert(repair_source.contains("rotation.x = 0.0") and repair_source.contains("rotation.z = 0.0"), "Repair should level a tilted aircraft or watercraft.")
 
 
 func _test_vehicle_damage_visuals_preserve_vehicle_type_and_wreck_state() -> void:
