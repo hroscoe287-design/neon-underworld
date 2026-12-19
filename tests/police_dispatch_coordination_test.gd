@@ -37,6 +37,13 @@ func _run_dispatch_checks() -> void:
     assert(staging_positions[0].distance_to(staging_positions[1]) > 5.0, "Units should stage at separate positions instead of stacking.")
     assert(roles.has("INTERCEPTOR") and roles.has("TRACKER") and roles.has("RIGHT FLANK"), "Dispatch should assign complementary patrol and K9 roles.")
 
+    player.global_position = Vector3(500.0, 0.0, 500.0)
+    services.call("_update_police", 0.1)
+    for unit in units:
+        assert(unit.get_meta("radio_status") == "SEARCHING LAST SIGHTING", "Out-of-sight units should switch into a coordinated search state.")
+        var status_label := unit.get_node_or_null("DispatchStatus") as Label3D
+        assert(status_label.text.contains("SEARCHING LAST SIGHTING"), "Visible radio labels should update when patrols lose sight.")
+
     print("POLICE DISPATCH COORDINATION CHECKS PASSED")
     root.free()
     quit(0)
