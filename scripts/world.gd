@@ -35,6 +35,7 @@ var city_environment: Environment
 var city_sky_material: ProceduralSkyMaterial
 var city_key_light: DirectionalLight3D
 var city_clock: float = 0.0
+var transit_stops: Array[Dictionary] = []
 
 func _process(delta: float) -> void:
     witness_report_cooldown = maxf(0.0, witness_report_cooldown - delta)
@@ -59,6 +60,7 @@ func _ready() -> void:
     _build_city()
     _build_rooftop_silhouette()
     _build_streetscape()
+    _build_transit_network()
     _build_districts()
     _build_traffic()
     _build_landmarks()
@@ -275,6 +277,53 @@ func _build_streetscape() -> void:
         _make_box(self, kiosk_position + Vector3(0.0, 1.0, 0.0), Vector3(0.8, 2.0, 0.45), Color(0.035, 0.08, 0.15), false, true)
         _make_box(self, kiosk_position + Vector3(0.0, 1.45, -0.24), Vector3(0.62, 0.82, 0.025), Color(0.08, 0.82, 1.0), false, true)
         _make_label("CITY LINK", kiosk_position + Vector3(0.0, 2.35, 0.0), Color(0.2, 0.88, 1.0))
+
+
+func _build_transit_network() -> void:
+    # CITY LINK connects the starter avenues and all six district gateways.
+    transit_stops = [
+        {"name": "CENTRAL EXCHANGE", "position": Vector3(-15.0, 0.0, -34.0)},
+        {"name": "SOUTH ARCADE", "position": Vector3(15.0, 0.0, 34.0)},
+        {"name": "NEON MARKET", "position": Vector3(-58.0, 0.0, -58.0)},
+        {"name": "GLASSLINE", "position": Vector3(58.0, 0.0, -58.0)},
+        {"name": "FOUNDRY ROW", "position": Vector3(-58.0, 0.0, 58.0)},
+        {"name": "HARBOR CIRCUIT", "position": Vector3(58.0, 0.0, 58.0)},
+        {"name": "OLD QUARTER", "position": Vector3(0.0, 0.0, -82.0)},
+        {"name": "SKYGARDEN", "position": Vector3(0.0, 0.0, 82.0)}
+    ]
+    for stop in transit_stops:
+        var stop_position: Vector3 = stop["position"]
+        _make_box(self, stop_position + Vector3(0.0, 0.12, 0.0), Vector3(3.4, 0.22, 3.4), Color(0.025, 0.12, 0.19), false, true)
+        _make_box(self, stop_position + Vector3(0.0, 1.35, 0.0), Vector3(0.18, 2.7, 0.18), Color(0.12, 0.2, 0.3))
+        _make_box(self, stop_position + Vector3(0.0, 2.75, 0.0), Vector3(1.2, 0.18, 0.18), Color(0.08, 0.82, 1.0), false, true)
+        _make_label("CITY LINK\\n" + str(stop["name"]), stop_position + Vector3(0.0, 3.8, 0.0), Color(0.2, 0.9, 1.0))
+
+func _use_transit_stop() -> bool:
+    if not is_instance_valid(player) or transit_stops.is_empty():
+        return false
+    var nearest_index := -1
+    var nearest_distance := 8.0
+    for i in range(transit_stops.size()):
+        var stop_position: Vector3 = transit_stops[i]["position"]
+        var distance := player.global_position.distance_to(stop_position)
+        if distance < nearest_distance:
+            nearest_distance = distance
+            nearest_index = i
+    if nearest_index < 0:
+        return false
+    if not is_instance_valid(services):
+        _set_status("CITY LINK IS OFFLINE. TRANSIT SERVICE UNAVAILABLE.")
+        return true
+    if not bool(services.call("spend_credits", 15, "CITY LINK TRANSIT")):
+        _set_status("CITY LINK FARE: 15 CREDITS. NOT ENOUGH CREDITS.")
+        return true
+    var destination_index := (nearest_index + 1) % transit_stops.size()
+    var destination: Dictionary = transit_stops[destination_index]
+    var destination_position: Vector3 = destination["position"]
+    player.global_position = destination_position + Vector3(0.0, 1.0, 0.0)
+    player.velocity = Vector3.ZERO
+    _set_status("CITY LINK ARRIVED • " + str(destination["name"]) + " • 15 CREDITS • NEXT STOP: " + str(transit_stops[(destination_index + 1) % transit_stops.size()]["name"]))
+    return true
 
 func _build_districts() -> void:
     # Six readable district gateways give the starter city a clear sense of place.
@@ -661,6 +710,8 @@ func interact() -> void:
             _set_status("ENTERED " + vehicle.vehicle_name + ". WASD TO MOVE • SHIFT TO BOOST • Q TO EXIT" + (" • SPACE/CTRL FOR ALTITUDE" if vehicle.is_aircraft else ""))
             return
     var player_position := player.global_position
+    if _use_transit_stop():
+        return
     if player_position.distance_to(shop_positions[1]) < 9.0:
         for damaged_vehicle in vehicles:
             if is_instance_valid(damaged_vehicle) and bool(damaged_vehicle.get("wrecked")) and player_position.distance_to(damaged_vehicle.global_position) < 22.0:
