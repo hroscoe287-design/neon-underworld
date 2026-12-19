@@ -32,6 +32,7 @@ func _initialize() -> void:
     _test_witness_report_scales_with_crowd_pressure()
     _test_enemy_roles_have_distinct_attack_rhythms()
     _test_flankers_intercept_player_movement()
+    _test_commander_rally_accelerates_crew_attacks()
     _test_enemy_health_bar_and_neon_rendering()
     _test_faction_bosses_and_cybernetic_warlord()
     _test_capo_hunt_contract()
@@ -2133,3 +2134,11 @@ func _test_flankers_intercept_player_movement() -> void:
     assert(world_source.contains("forward = -player.global_basis.z"), "Stationary players should use their facing direction as the flanking reference.")
     assert(world_source.contains("player.global_position - forward * 2.6 + side * side_sign * 2.4"), "Flankers should approach behind the player from alternating sides.")
     assert(world_source.contains("target_position = _get_enemy_flank_position(enemy)"), "The enemy movement loop should route flankers toward their interception point.")
+
+
+func _test_commander_rally_accelerates_crew_attacks() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("role != \"COMMANDER\" and not bool(enemy.get_meta(\"is_boss\", false)) and _has_nearby_gang_commander(enemy)"), "A nearby commander should coordinate allied crew attacks.")
+    assert(world_source.contains("timing.y = maxf(1.2, timing.y - 0.25)"), "Commander rally should shorten allied cooldowns without removing the player's punish window.")
+    assert(world_source.contains("timing.x = maxf(0.3, timing.x - 0.04)"), "Rallied crew should commit slightly faster after their telegraph.")
+    assert(world_source.contains("var attack_timing := _get_enemy_attack_timing(enemy)"), "The live combat loop should use coordinated attack timing.")
