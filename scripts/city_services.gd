@@ -321,6 +321,8 @@ func _spawn_police_unit() -> void:
     var officer := CharacterBody3D.new()
     officer.name = ("Robotic_K9_" if is_k9 else "Android_Patrol_") + str(police_units.size() + 1)
     var dispatch_origin := last_witness_report_position if has_witness_report else player.global_position
+    if not has_witness_report:
+        dispatch_last_known_position = player.global_position
     officer.position = dispatch_origin + Vector3(_rng.randf_range(-24.0, 24.0), 1.0, _rng.randf_range(-24.0, 24.0))
     var shell := MeshInstance3D.new()
     var mesh: Mesh
@@ -395,12 +397,17 @@ func _update_police(delta: float) -> void:
         var target_position: Vector3 = officer.get_meta("last_known_player_position", player.global_position)
         if distance < 90.0:
             target_position = player.global_position
+            # Every unit that reacquires the suspect updates the shared radio
+            # position so distant patrols investigate the newest sighting too.
+            dispatch_last_known_position = target_position
             officer.set_meta("last_known_player_position", target_position)
             officer.set_meta("search_clock", 0.0)
         else:
+            target_position = dispatch_last_known_position
+            officer.set_meta("last_known_player_position", target_position)
             search_clock += delta
             officer.set_meta("search_clock", search_clock)
-            # Lost-sight behavior: move to the last sighting, then sweep a widening search ring.
+            # Lost-sight behavior: move to the shared last sighting, then sweep a widening search ring.
             var search_radius := minf(18.0, maxf(3.0, search_clock * 0.8))
             var search_angle := search_phase + search_clock * 0.72
             target_position += Vector3(cos(search_angle) * search_radius, 0.0, sin(search_angle) * search_radius)
