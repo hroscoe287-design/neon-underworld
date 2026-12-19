@@ -225,6 +225,7 @@ func _test_capo_hunt_contract() -> void:
     services.call("record_boss_defeat", "JADE EMPEROR LIU")
     assert(services.get("active_contract").is_empty(), "Two boss victories should complete the capo hunt.")
     assert(services.get("completed_story_arcs").has("capo_hunt"), "Completing the capo hunt should unlock its story intelligence.")
+    assert(str(services.call("get_story_archive_text")).contains("Two district capos have fallen"), "The completed capo hunt should reveal its recovered intelligence in the city archive.")
     assert(int(services.get("credits")) >= 2700, "The capo hunt should pay its 2,200-credit reward.")
     services.free()
 
