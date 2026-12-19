@@ -15,3 +15,10 @@
 - Added a nearby 3D resident streamer with a 36-actor cap, distance-based unloading, and regeneration as the player explores.
 - Expanded generated professions to include civic services, skilled trades, technology, nightlife, law enforcement and fictional underworld roles.
 - Kept the existing 18 authored residents and removed the old 72-actor always-loaded crowd.
+
+
+## 2026-12-18 — Resident design expansion
+
+- Expanded procedural resident fashion from 12 to 30 original style archetypes, spanning streetwear, workwear, nightlife, future-tech, subcultures and experimental fashion.
+- Added stylized facial features and style-specific accessories including caps, smart glasses, headphones, utility packs, shoulder pieces, collars and straps.
+- Kept resident appearance deterministic by generated identity so an individual keeps a consistent look when recreated.
