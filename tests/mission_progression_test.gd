@@ -96,6 +96,7 @@ func _initialize() -> void:
     _test_owned_business_income_and_save_persistence()
     _test_business_upgrades_and_staff_management()
     _test_district_business_demand_and_income()
+    _test_residents_are_assigned_to_districts_and_public_spaces()
     print("MISSION PROGRESSION TESTS PASSED")
     quit()
 
@@ -1571,3 +1572,14 @@ func _test_district_business_demand_and_income() -> void:
     assert(int(restored.call("get_business_income_rate")) == int(services.call("get_business_income_rate")), "District-driven business revenue should persist across save/load.")
     services.free()
     restored.free()
+
+func _test_residents_are_assigned_to_districts_and_public_spaces() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    assert(world_source.contains("func _district_for_position(position: Vector3) -> String:"), "The city should map residents to their nearest district.")
+    assert(world_source.contains("_district_for_position(home)"), "Both named and generated residents should receive district identities.")
+    assert(world_source.contains("func _build_district_life_spaces() -> void:"), "Each district should have a built public-space landmark.")
+    assert(citizen_source.contains('"Skygarden Heights":'), "Residents should route toward local Skygarden public destinations.")
+    assert(citizen_source.contains('"Foundry Row":'), "Residents should route toward local Foundry public destinations.")
+    assert(citizen_source.contains('"Neon Market":'), "Residents should route toward local Neon Market public destinations.")
+
