@@ -2506,7 +2506,9 @@ func _test_sprinting_uses_stamina_reserve() -> void:
     assert(player_source.contains("can_sprint = wants_sprint and stamina > 0.0 and not sprint_exhausted"), "Sprint should remain disabled until the recovery threshold is reached.")
     assert(player_source.contains("if wants_sprint and can_sprint:"), "An exhausted player holding sprint must be allowed to recover stamina.")
     assert(player_source.contains("stamina = maxf(0.0, stamina - SPRINT_STAMINA_DRAIN * delta)"), "Sprint stamina drain should scale with elapsed physics time.")
-    assert(world_source.contains('stamina_state = "SPRINTING"'), "The stamina HUD should identify active sprinting.")
+    assert(player_source.contains("var is_sprinting: bool = false"), "The player should expose the actual sprint state for HUD feedback.")
+    assert(player_source.contains("and not blocking"), "Guarding should not drain sprint stamina while the player cannot sprint.")
+    assert(world_source.contains('elif bool(player.get("is_sprinting")):\n            stamina_state = "SPRINTING"'), "The stamina HUD should identify actual movement sprinting, not merely a held button.")
 
 
 func _test_mobile_controls_release_on_focus_loss() -> void:
