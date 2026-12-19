@@ -1285,7 +1285,8 @@ func _test_district_reclamation_contract() -> void:
         "brief": "Complete five positive actions that strengthen neighborhood control.",
         "objective": "territory",
         "target": 5,
-        "reward": 1100
+        "reward": 1100,
+        "story_id": "district_reclamation"
     })
     for index in range(5):
         services.call("record_district_activity", "Neon Market", "help")
@@ -1293,6 +1294,8 @@ func _test_district_reclamation_contract() -> void:
     assert(int(services.get("credits")) == 1850, "The contract reward and community-backed milestone should both pay out.")
     assert(int(services.get("level")) == 2 and int(services.get("experience")) == 15, "The territory milestone and contract should both grant their XP.")
     assert(int(services.get("district_influence").get("Neon Market", 0)) == 40, "The contract should build real district influence through its qualifying actions.")
+    assert(services.get("completed_story_arcs").has("district_reclamation"), "Completing District Reclamation should unlock its persistent story arc.")
+    assert(str(services.call("get_story_archive_text")).contains("Local vendors reopen"), "The restored neighborhood story should appear in the intelligence archive.")
     services.free()
 
 
