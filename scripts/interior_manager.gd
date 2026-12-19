@@ -47,7 +47,8 @@ func initialize(root: Node3D, player_node: CharacterBody3D, services_node: Node)
         "megadome": Vector3(896.0, 0.0, 420.0),
         "festival_park": Vector3(930.0, 0.0, 420.0),
         "casino": Vector3(964.0, 0.0, 420.0),
-        "velvet_circuit": Vector3(998.0, 0.0, 420.0)
+        "velvet_circuit": Vector3(998.0, 0.0, 420.0),
+        "grand_hotel": Vector3(1032.0, 0.0, 420.0)
     }
 
 func is_inside() -> bool:
@@ -187,7 +188,10 @@ func _build_room(location: String) -> void:
         "velvet_circuit":
             accent = Color(1.0, 0.12, 0.48)
             title = "THE VELVET CIRCUIT • 21+ SHOW CLUB"
-    var is_large_event_room := location in ["megadome", "festival_park", "velvet_circuit"]
+        "grand_hotel":
+            accent = Color(1.0, 0.72, 0.28)
+            title = "AFTERGLOW GRAND HOTEL • SKY POOL & SUITES"
+    var is_large_event_room := location in ["megadome", "festival_park", "velvet_circuit", "grand_hotel"]
     var room_width := 82.0 if is_large_event_room else 22.0
     var room_depth := 62.0 if is_large_event_room else 18.0
     var wall_height := 12.0 if is_large_event_room else 4.0
@@ -286,6 +290,9 @@ func _build_interior_people(room: Node3D, location: String, accent: Color) -> vo
         "velvet_circuit":
             roles = ["DOOR HOST", "STAGE PERFORMER", "STAGE PERFORMER", "VIP HOST", "SECURITY", "BARTENDER", "GUEST"]
             positions = [Vector3(0.0, 0.0, 25.0), Vector3(-9.0, 0.0, -13.0), Vector3(9.0, 0.0, -13.0), Vector3(-26.0, 0.0, 4.0), Vector3(26.0, 0.0, 4.0), Vector3(0.0, 0.0, 23.0), Vector3(0.0, 0.0, 7.0)]
+        "grand_hotel":
+            roles = ["CONCIERGE", "LOUNGE GUEST", "POOL ATTENDANT", "HOTEL SECURITY", "TRAVELER", "BELL ATTENDANT"]
+            positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-22.0, 0.0, 10.0), Vector3(22.0, 0.0, 10.0), Vector3(30.0, 0.0, 20.0), Vector3(12.0, 0.0, 12.0), Vector3(-12.0, 0.0, 12.0)]
     for index in range(roles.size()):
         var person := Node3D.new()
         person.name = "InteriorPerson_" + str(index) + "_" + roles[index].replace(" ", "")
@@ -503,6 +510,19 @@ func _build_location_dressing(room: Node3D, location: String, accent: Color) -> 
                 game_label.font_size = 15
                 game_label.modulate = accent
                 room.add_child(game_label)
+        "grand_hotel":
+            _box(room, "ReceptionDesk", Vector3(0.0, 0.9, -19.0), Vector3(22.0, 1.8, 2.0), accent, false, true)
+            _box(room, "LobbyChandelier", Vector3(0.0, 9.0, -5.0), Vector3(12.0, 0.25, 12.0), accent, false, true)
+            _box(room, "LobbyWaterFeature", Vector3(0.0, 0.18, 4.0), Vector3(12.0, 0.35, 8.0), Color(0.03, 0.42, 0.62), false, true)
+            for wing in [-1.0, 1.0]:
+                for suite_index in range(3):
+                    var suite_x := wing * (24.0 + float(suite_index) * 1.5)
+                    _box(room, "SuiteLounge_" + str(wing) + "_" + str(suite_index), Vector3(suite_x, 0.55, -5.0 + float(suite_index) * 11.0), Vector3(7.0, 1.1, 4.0), Color(0.16, 0.12, 0.2), false, true)
+            _box(room, "SkyPool", Vector3(24.0, 0.12, 15.0), Vector3(22.0, 0.24, 14.0), Color(0.02, 0.45, 0.72), false, true)
+            _box(room, "PoolRim", Vector3(24.0, 0.3, 15.0), Vector3(23.0, 0.12, 15.0), accent, false, true)
+            for cabana_index in range(3):
+                var cabana_x := 13.0 + float(cabana_index) * 10.0
+                _box(room, "PoolCabana_" + str(cabana_index), Vector3(cabana_x, 1.7, 25.0), Vector3(7.0, 0.2, 4.0), accent, false, true)
         "velvet_circuit":
             _box(room, "MainStage", Vector3(0.0, 0.85, -21.0), Vector3(34.0, 1.7, 10.0), Color(0.07, 0.025, 0.07), true, true)
             _box(room, "StageApron", Vector3(0.0, 1.75, -15.7), Vector3(34.0, 0.18, 0.5), accent, false, true)
@@ -696,6 +716,13 @@ func interact_inside() -> void:
     if active_location == "safehouse" and player.global_position.distance_to(center + Vector3(5.0, 0.0, 4.0)) < 3.5:
         services.call("hire_business_employee", _get_next_managed_business("staff"))
         return
+    if active_location == "grand_hotel" and player.global_position.distance_to(center + Vector3(24.0, 0.0, 15.0)) <= 6.0:
+        var old_health := float(services.get("health"))
+        var max_health := float(services.get("max_health"))
+        services.set("health", minf(max_health, old_health + 15.0))
+        services.call("add_experience", 20)
+        services.emit_signal("state_changed", "GRAND HOTEL SKY POOL BREAK • +20 XP • HEALTH RESTORED BY " + str(roundi(float(services.get("health")) - old_health)) + ".")
+        return
     if active_location == "casino":
         var casino_games := [
             {"name": "SLOT MACHINES", "position": center + Vector3(6.0, 0.0, 2.6)},
@@ -770,3 +797,8 @@ func interact_inside() -> void:
             services.call("add_experience", 60)
             services.call("add_credits", 50, "MAJOR CITY EVENT")
             services.emit_signal("state_changed", "MAJOR EVENT ATTENDED • +60 XP • +50 CREDITS • CITYWIDE REPUTATION UP.")
+        "grand_hotel":
+            services.call("record_city_event_visit")
+            services.call("add_experience", 35)
+            services.call("add_credits", 25, "GRAND HOTEL VISIT")
+            services.emit_signal("state_changed", "AFTERGLOW GRAND HOTEL CHECK-IN • +35 XP • +25 CREDITS • SKY POOL AND LOUNGE OPEN.")
