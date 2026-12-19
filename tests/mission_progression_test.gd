@@ -2515,6 +2515,11 @@ func _test_mobile_controls_release_on_focus_loss() -> void:
     assert(world_source.contains('vehicle.call("set_touch_boost", false)'), "Focus loss should release a held vehicle boost.")
     assert(world_source.contains('vehicle.call("set_touch_lift", 0.0)'), "Focus loss should release a held vehicle lift.")
     assert(world_source.contains('vehicle.call("set_touch_direction", Vector2.ZERO)'), "Focus loss should clear held vehicle steering.")
+    assert(world_source.contains("# Clear all vehicles, not just the currently occupied one."), "Focus loss should clear stale inputs on every vehicle.")
+    var vehicle_source := FileAccess.get_file_as_string("res://scripts/vehicle.gd")
+    assert(vehicle_source.contains("# Never carry held touch input into the next driver or a later re-entry."), "Vehicle exit should clear controls before another driver can use it.")
+    assert(vehicle_source.contains("set_touch_boost(false)"), "Vehicle exit should release any held boost.")
+    assert(vehicle_source.contains("set_touch_lift(0.0)"), "Vehicle exit should release any held lift.")
 
 
 func _test_hud_scales_to_mobile_viewports() -> void:
