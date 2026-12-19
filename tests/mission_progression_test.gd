@@ -8,6 +8,7 @@ func _initialize() -> void:
     _test_player_commercial_movement_and_camera()
     _test_combat_animation_and_hud_visual_polish()
     _test_enemy_combat_feedback_and_telegraphs()
+    _test_three_hit_combo_chain()
     _test_guard_reduces_incoming_damage()
     _test_enemy_health_bar_and_neon_rendering()
     _test_dodge_evade_and_mobile_control()
@@ -116,6 +117,25 @@ func _test_enemy_combat_feedback_and_telegraphs() -> void:
     assert(world_source.contains('enemy.set_meta("attack_pending", true)'), "Telegraphed attacks should resolve from a pending strike state.")
     assert(world_source.contains("STREET CREW STRIKE"), "The combat loop should communicate when a telegraphed strike lands.")
     assert(world_source.contains("flash_tween.tween_property"), "Confirmed hits should have a brief visual flash.")
+
+
+func _test_three_hit_combo_chain() -> void:
+    var player_script: GDScript = load("res://scripts/player.gd")
+    var fighter: CharacterBody3D = player_script.new()
+    get_root().add_child(fighter)
+    fighter.call("attack")
+    assert(int(fighter.get_meta("combo_step", 0)) == 1, "A fresh attack should start combo step one.")
+    assert(is_equal_approx(float(fighter.get_meta("combo_damage_multiplier", 0.0)), 1.0), "The opening strike should use base damage.")
+    fighter.set("attack_cooldown", 0.0)
+    fighter.call("attack")
+    assert(int(fighter.get_meta("combo_step", 0)) == 2, "A follow-up inside the combo window should advance to step two.")
+    assert(is_equal_approx(float(fighter.get_meta("combo_damage_multiplier", 0.0)), 1.25), "The second strike should deal 25 percent bonus damage.")
+    fighter.set("attack_cooldown", 0.0)
+    fighter.call("attack")
+    assert(int(fighter.get_meta("combo_step", 0)) == 3, "The third consecutive strike should reach the finisher.")
+    assert(is_equal_approx(float(fighter.get_meta("combo_damage_multiplier", 0.0)), 1.6), "The finisher should deal 60 percent bonus damage.")
+    assert(float(fighter.get("combo_window_timer")) > 0.0, "A successful combo should leave a short continuation window.")
+    fighter.queue_free()
 
 
 func _test_guard_reduces_incoming_damage() -> void:
