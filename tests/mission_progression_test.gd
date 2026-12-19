@@ -21,6 +21,7 @@ func _initialize() -> void:
     _test_vehicle_mission_requires_driving()
     _test_police_drone_search_memory()
     _test_repeatable_side_contracts()
+    _test_side_contract_hud()
     _test_additional_named_residents()
     _test_expanded_fashion_archetypes()
     _test_ambient_pedestrian_activities()
@@ -427,3 +428,9 @@ func _test_repeatable_side_contracts() -> void:
     var save_data: Dictionary = services.call("get_save_data")
     assert(save_data.has("contract_rotation") and save_data.has("active_contract"), "Side contract state should persist in saves.")
     services.free()
+
+func _test_side_contract_hud() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("var contract_label: Label"), "The HUD should have a persistent side-contract display.")
+    assert(world_source.contains('services.call("get_side_contract_text")'), "The HUD should display active contract progress.")
+    assert(world_source.contains("contract_label.position"), "The side-contract display should have a dedicated screen position.")
