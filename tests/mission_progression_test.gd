@@ -11,6 +11,7 @@ func _initialize() -> void:
     _test_ambient_pedestrian_activities()
     _test_pedestrian_social_behavior()
     _test_hip_hop_futurist_npc_style()
+    _test_npc_voice_profiles_and_dialogue()
     _test_vehicle_crash_damage_and_repair()
     _test_vehicle_repair_credit_transaction()
     print("MISSION PROGRESSION TESTS PASSED")
@@ -132,3 +133,12 @@ func _test_hip_hop_futurist_npc_style() -> void:
     assert(citizen_source.contains('choices.append("dance")'), "Music and nightlife residents should sometimes dance.")
     assert(citizen_source.contains('_activity_name == "fit_check"'), "Fashion-forward residents should show off their outfits.")
     assert(citizen_source.contains("LeftCustomSneaker"), "Residents should have varied custom sneaker designs.")
+
+func _test_npc_voice_profiles_and_dialogue() -> void:
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    assert(citizen_source.contains("var speech_profile: String"), "Citizens need individual speech profiles.")
+    assert(citizen_source.contains("func _choose_speech_profile"), "Speech profiles must be assigned per resident.")
+    assert(citizen_source.contains("func _voice_opening"), "NPCs need varied conversational openings.")
+    assert(citizen_source.contains("func _voice_flavor"), "NPC dialogue needs distinct slang and cadence.")
+    assert(citizen_source.contains("speech_profile = profiles[voice_rng.randi_range"), "Voice style must be generated independently per resident.")
+    assert(citizen_source.contains("return citizen_name + \": \" + _voice_flavor"), "Player conversations must use each NPC's voice profile.")
