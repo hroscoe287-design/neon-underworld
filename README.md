@@ -148,3 +148,7 @@ Melee strikes and dodges now spend stamina from a shared reserve. Guarding conti
 ### Commander-led coordinated assaults
 - Crew members within a commander's support radius shorten their attack wind-up and cooldown slightly, creating a coordinated pressure spike.
 - The cooldown retains a 1.2-second floor, preserving readable defensive windows; commanders and bosses are not modified by this rally bonus.
+
+### Boss phase-two surge attack
+- Faction bosses gain a second phase-two special: a cyan ground telegraph warns of a mid-range lunge, with a 0.72-second evade window and a separate cooldown.
+- The surge deals 18 damage only if the player remains within its impact radius; its independent timer lets it coexist with the existing shockwave pattern.
