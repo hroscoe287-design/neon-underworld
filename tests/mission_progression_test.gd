@@ -2651,6 +2651,7 @@ func _test_harbor_control_room_archive_recovery() -> void:
     var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
     var interior_source := FileAccess.get_file_as_string("res://scripts/interior_manager.gd")
     assert(world_source.contains('interior_manager.call("enter_location", "harbor_control")'), "The marina entrance should lead into the abandoned control room.")
+    assert(world_source.contains("SURVEY CONTROL • AUTHORIZED CREW ONLY"), "The hidden entrance should be identifiable in the marina environment.")
     assert(interior_source.contains('"harbor_control": Vector3(1338.0, 0.0, 420.0)'), "The control room should be a persistent explorable interior.")
     assert(interior_source.contains('services.call("record_harbor_control_recovery")'), "The control console should recover the archived evidence.")
     services.free()
