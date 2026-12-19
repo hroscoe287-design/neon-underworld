@@ -88,6 +88,7 @@ func _ready() -> void:
     _build_streetscape()
     _build_waterfront_and_greenway()
     _build_vehicle_showrooms()
+    _build_waterfront_mansions()
     _build_food_stands()
     _build_neon_commons()
     _build_event_venues()
@@ -824,6 +825,9 @@ func _build_transit_network() -> void:
         {"name": "FLOODLINE PIER", "position": Vector3(139.0, 0.0, 0.0)},
         {"name": "MOTOR EXCHANGE", "position": Vector3(-124.0, 0.0, -31.0)},
         {"name": "AFTERGLOW MARINA", "position": Vector3(126.0, 0.0, 72.0)},
+        {"name": "AZURE CROWN ESTATE", "position": Vector3(190.0, 0.0, -28.0)},
+        {"name": "PALM REGALIA MANSION", "position": Vector3(238.0, 0.0, 38.0)},
+        {"name": "NEPTUNE PEARL PALACE", "position": Vector3(190.0, 0.0, 112.0)},
         {"name": "WEST GREENWAY", "position": Vector3(-140.0, 0.0, 0.0)},
         {"name": "MIRAGE WELLNESS SPA", "position": Vector3(-138.0, 0.0, -38.0)},
         {"name": "NEON COMMONS", "position": Vector3(104.0, 0.0, 108.0)},
@@ -1160,6 +1164,46 @@ func _build_vehicle_showrooms() -> void:
     _make_box(self, Vector3(220.0, -0.18, 54.0), Vector3(112.0, 0.25, 220.0), Color(0.015, 0.22, 0.34), false, true)
     _make_box(self, Vector3(220.0, -13.0, 54.0), Vector3(112.0, 1.0, 220.0), Color(0.012, 0.035, 0.065), true)
     _make_label("DEEP WATER • SUBMERSIBLE TEST ZONE", Vector3(218.0, 3.0, 42.0), marine_accent)
+
+
+func _build_waterfront_mansions() -> void:
+    var estates: Array[Dictionary] = [
+        {"name": "AZURE CROWN ESTATE", "center": Vector3(190.0, 0.0, -28.0), "accent": Color(0.12, 0.82, 1.0)},
+        {"name": "PALM REGALIA MANSION", "center": Vector3(238.0, 0.0, 38.0), "accent": Color(1.0, 0.68, 0.28)},
+        {"name": "NEPTUNE PEARL PALACE", "center": Vector3(190.0, 0.0, 112.0), "accent": Color(0.34, 0.92, 0.82)}
+    ]
+    for estate in estates:
+        var center: Vector3 = estate["center"]
+        var accent: Color = estate["accent"]
+        _make_box(self, center + Vector3(0.0, 0.18, 0.0), Vector3(39.0, 0.7, 32.0), Color(0.11, 0.16, 0.22), true)
+        _make_box(self, center + Vector3(0.0, 0.58, 0.0), Vector3(37.0, 0.12, 30.0), accent, false, true)
+        for support_x in [-16.0, 16.0]:
+            for support_z in [-12.0, 12.0]:
+                _make_box(self, center + Vector3(support_x, -4.0, support_z), Vector3(1.25, 8.5, 1.25), Color(0.12, 0.2, 0.27), true)
+                _make_box(self, center + Vector3(support_x, -8.2, support_z), Vector3(2.1, 0.5, 2.1), accent, false, true)
+        _make_box(self, center + Vector3(0.0, 6.0, -1.0), Vector3(27.0, 11.0, 19.0), Color(0.025, 0.045, 0.075), false)
+        _make_box(self, center + Vector3(-11.0, 4.0, 2.0), Vector3(7.0, 7.0, 17.0), Color(0.06, 0.12, 0.17), false)
+        _make_box(self, center + Vector3(11.0, 4.0, 2.0), Vector3(7.0, 7.0, 17.0), Color(0.06, 0.12, 0.17), false)
+        _make_box(self, center + Vector3(0.0, 11.65, -1.0), Vector3(29.0, 0.3, 21.0), accent, false, true)
+        _make_box(self, center + Vector3(0.0, 12.4, -1.0), Vector3(20.0, 0.12, 13.0), Color(0.12, 0.18, 0.24), false, true)
+        for window_x in [-9.0, -3.0, 3.0, 9.0]:
+            _make_box(self, center + Vector3(window_x, 6.2, 8.62), Vector3(4.4, 6.2, 0.16), accent, false, true)
+            _make_box(self, center + Vector3(window_x, 6.2, -10.62), Vector3(4.4, 6.2, 0.16), accent, false, true)
+        for pillar_x in [-8.0, 0.0, 8.0]:
+            _make_box(self, center + Vector3(pillar_x, 3.4, 10.8), Vector3(0.5, 6.8, 0.5), accent, false, true)
+        _make_box(self, center + Vector3(0.0, 0.72, -12.0), Vector3(13.0, 0.12, 5.0), Color(0.02, 0.42, 0.62), false, true)
+        _make_box(self, center + Vector3(0.0, 12.62, -1.0), Vector3(8.0, 0.12, 5.0), Color(0.02, 0.48, 0.72), false, true)
+        _make_box(self, center + Vector3(0.0, 0.22, 22.0), Vector3(7.0, 0.45, 17.0), Color(0.22, 0.25, 0.3), true)
+        for dock_x in [-2.8, 2.8]:
+            for dock_z in [16.0, 22.0, 28.0]:
+                _make_box(self, center + Vector3(dock_x, 0.9, dock_z), Vector3(0.28, 1.8, 0.28), accent, false, true)
+        _make_label(str(estate["name"]) + "\nPRIVATE WATERFRONT RESIDENCE • SKY DECK • YACHT DOCK", center + Vector3(0.0, 16.0, -1.0), accent)
+        var lamp := OmniLight3D.new()
+        lamp.position = center + Vector3(0.0, 10.0, 0.0)
+        lamp.light_color = accent
+        lamp.light_energy = 2.0
+        lamp.omni_range = 34.0
+        add_child(lamp)
 
 func _purchase_nearby_vehicle() -> bool:
     if not is_instance_valid(player) or not is_instance_valid(services):
@@ -1798,7 +1842,10 @@ func interact() -> void:
         {"name": "AFTERGLOW RESIDENCE", "location": "residence", "position": Vector3(145.0, 0.0, 72.0)},
         {"name": "REDLINE SAFE DEN", "location": "drug_house", "position": Vector3(-145.0, 0.0, 72.0)},
         {"name": "AFTERGLOW CORRECTIONAL", "location": "jail", "position": Vector3(0.0, 0.0, -154.0)},
-        {"name": "ECLIPSE HOUSE", "location": "eclipse_house", "position": Vector3(92.0, 0.0, 78.0)}
+        {"name": "ECLIPSE HOUSE", "location": "eclipse_house", "position": Vector3(92.0, 0.0, 78.0)},
+        {"name": "AZURE CROWN ESTATE", "location": "azure_estate", "position": Vector3(190.0, 0.0, -28.0)},
+        {"name": "PALM REGALIA MANSION", "location": "palm_mansion", "position": Vector3(238.0, 0.0, 38.0)},
+        {"name": "NEPTUNE PEARL PALACE", "location": "pearl_palace", "position": Vector3(190.0, 0.0, 112.0)}
     ]
     for venue in outer_venues:
         if player_position.distance_to(venue["position"]) < 10.0:
