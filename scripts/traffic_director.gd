@@ -180,7 +180,8 @@ func _process(delta: float) -> void:
         if lamp_material != null:
             lamp_material.albedo_color = Color(0.08, 0.95, 0.22) if active and is_green_lamp else Color(0.95, 0.08, 0.05) if active else Color(0.12, 0.12, 0.14)
             lamp_material.emission = lamp_material.albedo_color
-    for entry in traffic:
+    for vehicle_index in range(traffic.size()):
+        var entry: Dictionary = traffic[vehicle_index]
         var vehicle: Node3D = entry.node
         if not is_instance_valid(vehicle):
             continue
@@ -192,7 +193,7 @@ func _process(delta: float) -> void:
             elif _pedestrian_blocks_lane(vehicle, direction):
                 target_speed = 0.0
             else:
-                target_speed = minf(target_speed, _vehicle_following_speed(i, vehicle, direction, target_speed))
+                target_speed = minf(target_speed, _vehicle_following_speed(vehicle_index, vehicle, direction, target_speed))
         entry.current_speed = move_toward(float(entry.current_speed), target_speed, 16.0 * delta)
         var is_braking := float(entry.current_speed) < float(entry.speed) * 0.72
         for brake_lamp in entry.brake_lamps:
