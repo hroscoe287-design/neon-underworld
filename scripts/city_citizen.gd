@@ -14,6 +14,9 @@ var interest: String = "Music"
 var background: String = "New to the district"
 var faction: String = "Independent"
 var style_archetype: String = "Streetwear"
+var speech_profile: String = "Modern City Casual"
+var slang_level: float = 0.45
+var speech_cadence: String = "relaxed"
 var home_position: Vector3
 var work_position: Vector3
 var social_position: Vector3
@@ -113,6 +116,7 @@ func configure(profile_name: String, job: String, trait: String, mood: String, h
         style_archetype = STYLE_NAMES[_rng.randi_range(48, STYLE_NAMES.size() - 1)]
     else:
         style_archetype = STYLE_NAMES[_rng.randi_range(0, 47)]
+    _choose_speech_profile()
     faction = _choose_faction()
     background = _make_background()
 
@@ -581,6 +585,65 @@ func _choose_routine_destination() -> void:
     )
     destination = anchor + personal_offset
 
+func _choose_speech_profile() -> void:
+    # Voice is a personal style, not assigned from skin tone or heritage.
+    var profiles: Array[String] = [
+        "Modern City Casual", "Fast-Talking Hustler", "Laid-Back Creative",
+        "Polished Professional", "Playful Club Scene", "Skater Casual",
+        "Neighborhood Elder", "Streetball Competitive", "Underground Music",
+        "Tech-Savvy Minimal", "Warm Community Voice", "Blunt No-Nonsense",
+        "Global City Mix", "Night Shift Slang"
+    ]
+    var voice_rng := RandomNumberGenerator.new()
+    voice_rng.seed = abs(citizen_name.hash()) + 736291
+    speech_profile = profiles[voice_rng.randi_range(0, profiles.size() - 1)]
+    slang_level = voice_rng.randf_range(0.15, 0.9)
+    speech_cadence = ["measured", "quick", "laid-back", "punchy", "expressive"][voice_rng.randi_range(0, 4)]
+
+func _voice_opening() -> String:
+    match speech_profile:
+        "Fast-Talking Hustler":
+            return ["Yo, what's the move? ", "Aight, talk to me. ", "You got a minute? "][_rng.randi_range(0, 2)]
+        "Laid-Back Creative":
+            return ["Hey, good energy. ", "What's inspiring you today? ", "Peace, how's your day flowing? "][_rng.randi_range(0, 2)]
+        "Playful Club Scene":
+            return ["Ayy, you outside tonight? ", "What's good, superstar? ", "The whole block's buzzing. "][_rng.randi_range(0, 2)]
+        "Skater Casual":
+            return ["Yo, what's up? ", "All good? ", "You catching the vibe? "][_rng.randi_range(0, 2)]
+        "Neighborhood Elder":
+            return ["How you holding up? ", "Good to see a familiar face. ", "Take your time, what's going on? "][_rng.randi_range(0, 2)]
+        "Streetball Competitive":
+            return ["What's the score, what's the word? ", "You ready to make a play? ", "Big energy out here. "][_rng.randi_range(0, 2)]
+        "Underground Music":
+            return ["Yo, you heard the new sound? ", "The frequency's different tonight. ", "Stay tuned, something's dropping. "][_rng.randi_range(0, 2)]
+        "Tech-Savvy Minimal":
+            return ["Hey. You tapped into the city feed? ", "What's your signal? ", "Everything connected today. "][_rng.randi_range(0, 2)]
+        "Warm Community Voice":
+            return ["Hey neighbor, how are you? ", "Good to see you out here. ", "We're looking out for each other. "][_rng.randi_range(0, 2)]
+        "Blunt No-Nonsense":
+            return ["Yeah? What's up? ", "Make it quick, I'm moving. ", "Talk straight to me. "][_rng.randi_range(0, 2)]
+        "Night Shift Slang":
+            return ["You still up? Whole city's on a different clock. ", "Night's young, stay sharp. ", "You know how this shift goes. "][_rng.randi_range(0, 2)]
+        "Global City Mix":
+            return ["Hey, what's happening? ", "Good to link up. ", "City's bringing everybody together. "][_rng.randi_range(0, 2)]
+        "Polished Professional":
+            return ["Hello. How's everything progressing? ", "Good to see you. What's the update? ", "Hope your day's going smoothly. "][_rng.randi_range(0, 2)]
+        _:
+            return ["Hey, what's good? ", "How's it going? ", "What's happening? "][_rng.randi_range(0, 2)]
+
+func _voice_flavor(line: String) -> String:
+    if slang_level < 0.32:
+        return line
+    var tags: Array[String] = ["for real", "no doubt", "that's the move", "good looks", "say less"]
+    var tag := tags[_rng.randi_range(0, tags.size() - 1)]
+    if speech_profile in ["Polished Professional", "Neighborhood Elder", "Warm Community Voice"] and slang_level < 0.72:
+        return line
+    if slang_level > 0.72 and not line.is_empty():
+        return line + " " + tag + "."
+    if speech_cadence == "punchy" and not line.is_empty():
+        return line + " " + tag + "."
+    return line
+
 func _choose_faction() -> String:
     if occupation in ["Police officer", "Detective", "Firefighter", "Paramedic"]:
         return "City Services"
@@ -611,9 +674,9 @@ func _recent_memory_summary() -> String:
 func speak_to_player() -> String:
     relationship = clampf(relationship + 0.08, -1.0, 1.0)
     known_player_actions["talk"] = int(known_player_actions.get("talk", 0)) + 1
-    var greeting := "Hey. "
+    var greeting := _voice_opening()
     if relationship < -0.25:
-        greeting = "I don't know you. "
+        greeting = "I don't know you like that. "
     elif relationship > 0.45:
         greeting = "Good to see you again. "
     var line := ""
@@ -640,13 +703,13 @@ func speak_to_player() -> String:
             line = "I do things my own way. "
         _:
             line = "Just trying to get through the day. "
-    var job_line := "I'm a " + occupation.to_lower() + " around " + district_name + ". My family background is " + cultural_heritage.to_lower() + ". "
+    var job_line := "I'm a " + occupation.to_lower() + " around " + district_name + ". "
     var hobby_line := "Off the clock, I'm into " + interest.to_lower() + ". "
     if temperament == "Hot-headed" and relationship < 0.2:
         return citizen_name + ": What do you want? Don't waste my time."
     if temperament == "Nervous":
         return citizen_name + ": " + greeting + "Things feel tense lately. " + _recent_memory_summary()
-    return citizen_name + ": " + greeting + line + job_line + hobby_line + _recent_memory_summary()
+    return citizen_name + ": " + _voice_flavor(greeting + line + job_line + hobby_line) + _recent_memory_summary()
 
 func react_to_player_action(action: String) -> void:
     if action == "help":
