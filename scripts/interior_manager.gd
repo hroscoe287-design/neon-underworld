@@ -487,6 +487,14 @@ func _build_location_dressing(room: Node3D, location: String, accent: Color) -> 
                 _box(room, "CasinoTableTrim_" + str(table_x), Vector3(table_x, 1.12, -1.2), Vector3(5.1, 0.08, 3.5), accent, false, true)
             _box(room, "VIPBar", Vector3(0.0, 0.8, -6.5), Vector3(10.0, 1.6, 1.2), Color(0.08, 0.06, 0.12), false, true)
             _box(room, "CasinoChandelier", Vector3(0.0, 3.55, 0.0), Vector3(12.0, 0.12, 0.12), accent, false, true)
+            for sign_index in range(3):
+                var sign_x := -6.0 + float(sign_index) * 6.0
+                var game_label := Label3D.new()
+                game_label.text = ["ROULETTE • 25 CREDITS", "BLACKJACK • 25 CREDITS", "SLOTS • 25 CREDITS"][sign_index]
+                game_label.position = Vector3(sign_x, 2.3, -3.2)
+                game_label.font_size = 15
+                game_label.modulate = accent
+                room.add_child(game_label)
         "rooftop":
             _box(room, "RooftopViewDeck", Vector3(0.0, 0.08, 2.0), Vector3(16.0, 0.16, 8.0), Color(0.08, 0.16, 0.2), false, true)
             for rail_x in [-8.0, 8.0]:
@@ -716,6 +724,10 @@ func interact_inside() -> void:
             services.call("record_city_event_visit")
             services.call("add_credits", 20, "ROOFTOP PHOTO COMMISSION")
             services.emit_signal("state_changed", "ROOFTOP PHOTO COMMISSION • +20 CREDITS • CITY EVENT LOG UPDATED.")
+        "casino":
+            services.call("record_city_event_visit")
+            services.call("add_experience", 20)
+            services.emit_signal("state_changed", "HOUSE OF NEON CASINO • +20 XP FOR DISCOVERING THE FLOOR. CHOOSE A GAME TABLE TO PLAY WITH CITY CREDITS.")
         "volt_club", "silk_club":
             services.call("record_city_event_visit")
             services.call("add_experience", 40)
