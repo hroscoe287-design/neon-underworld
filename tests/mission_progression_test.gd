@@ -13,6 +13,7 @@ func _initialize() -> void:
     _test_business_counter_service_catalogs()
     _test_business_service_gameplay_effects()
     _test_marina_charter_gameplay_loop()
+    _test_marina_charter_campaign_progression()
     _test_business_employee_rosters_and_shifts()
     _test_business_staff_training_progression()
     _test_business_employee_attendance_and_productivity()
