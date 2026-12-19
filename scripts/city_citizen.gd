@@ -1087,7 +1087,7 @@ func witness_player_violence(threat_position: Vector3) -> void:
     remember_event("I saw you start a fight nearby")
     react_to_danger(threat_position)
 
-func react_to_friend_danger(friend: Node3D, threat_position: Vector3) -> void:
+func react_to_friend_danger(friend: Node3D, threat_position: Vector3, alert_depth: int = 1) -> void:
     if panic_timer > 0.0 or not is_instance_valid(friend) or not is_inside_tree():
         return
     var friend_name := str(friend.get("citizen_name"))
@@ -1104,11 +1104,15 @@ func react_to_friend_danger(friend: Node3D, threat_position: Vector3) -> void:
         # A frightened resident can alert their own bonded circle, allowing
         # danger awareness to travel through a connected neighborhood group.
         var residents: Array = crowd_registry if not crowd_registry.is_empty() else get_parent().get_children()
+        # Relay through a short social chain, but cap propagation so a
+        # densely connected crowd cannot trigger an unbounded recursive wave.
+        if alert_depth >= 2:
+            return
         for neighbor in residents:
             if neighbor == self or neighbor == friend or not neighbor is CharacterBody3D or neighbor.get_script() != CITIZEN_SCRIPT:
                 continue
             if get_social_bond(str(neighbor.get("citizen_name"))) >= 0.24:
-                neighbor.call("react_to_friend_danger", self, threat_position)
+                neighbor.call("react_to_friend_danger", self, threat_position, alert_depth + 1)
 
 
 func get_danger_response_radius() -> float:
@@ -1117,7 +1121,7 @@ func get_danger_response_radius() -> float:
     return 11.0 + district_watchfulness * 5.0
 
 
-func react_to_danger(threat_position: Vector3) -> void:
+func react_to_danger(threat_position: Vector3, alert_depth: int = 0) -> void:
     _flee_from_danger(threat_position)
     if not is_inside_tree():
         return
@@ -1126,7 +1130,7 @@ func react_to_danger(threat_position: Vector3) -> void:
         if neighbor == self or not neighbor is CharacterBody3D or neighbor.get_script() != CITIZEN_SCRIPT:
             continue
         if get_social_bond(str(neighbor.get("citizen_name"))) >= 0.24:
-            neighbor.call("react_to_friend_danger", self, threat_position)
+            neighbor.call("react_to_friend_danger", self, threat_position, alert_depth + 1)
 
 
 func _flee_from_danger(threat_position: Vector3) -> void:
