@@ -197,13 +197,33 @@ func _spawn_resident(resident_id: int, spawn_position: Vector3) -> void:
         HOBBIES[rng.randi_range(0, HOBBIES.size() - 1)],
         COLORS[rng.randi_range(0, COLORS.size() - 1)],
         home, work, social,
-        CULTURAL_HERITAGES[rng.randi_range(0, CULTURAL_HERITAGES.size() - 1)]
+        CULTURAL_HERITAGES[rng.randi_range(0, CULTURAL_HERITAGES.size() - 1)],
+        _district_for_position(spawn_position)
     )
     actor.position = spawn_position
     actor.name = "Resident_" + str(resident_id)
     world_root.add_child(actor)
     shared_citizens.append(actor)
     streamed[resident_id] = actor
+
+func _district_for_position(position: Vector3) -> String:
+    var districts: Array[Dictionary] = [
+        {"name": "Neon Market", "center": Vector3(-46.0, 0.0, -46.0)},
+        {"name": "Glassline Financial", "center": Vector3(46.0, 0.0, -46.0)},
+        {"name": "Foundry Row", "center": Vector3(-46.0, 0.0, 46.0)},
+        {"name": "Harbor Circuit", "center": Vector3(46.0, 0.0, 46.0)},
+        {"name": "Old Quarter", "center": Vector3(0.0, 0.0, -82.0)},
+        {"name": "Skygarden Heights", "center": Vector3(0.0, 0.0, 82.0)}
+    ]
+    var nearest_name := "Neon Market"
+    var nearest_distance := INF
+    for district in districts:
+        var center: Vector3 = district["center"]
+        var distance := position.distance_squared_to(center)
+        if distance < nearest_distance:
+            nearest_distance = distance
+            nearest_name = str(district["name"])
+    return nearest_name
 
 func get_population_count() -> int:
     return TOTAL_POPULATION
