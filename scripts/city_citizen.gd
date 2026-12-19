@@ -957,7 +957,10 @@ func react_to_friend_danger(friend: Node3D, threat_position: Vector3) -> void:
     var friend_name := str(friend.get("citizen_name"))
     if get_social_bond(friend_name) < 0.24:
         return
-    if global_position.distance_to(friend.global_position) > 12.0:
+    var friend_alert_radius := 12.0
+    if has_method("get_danger_response_radius"):
+        friend_alert_radius = maxf(friend_alert_radius, float(call("get_danger_response_radius")))
+    if global_position.distance_to(friend.global_position) > friend_alert_radius:
         return
     _flee_from_danger(threat_position)
     if panic_timer > 0.0:
