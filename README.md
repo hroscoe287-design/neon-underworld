@@ -102,3 +102,5 @@ Each resident receives a deterministic appearance profile, occupation, temperame
 - Eclipse House is a fictional 21+ adult hospitality venue with a crimson-and-gold exterior, reception, lounge, private suites, adult staff and guests, and a dedicated CITY LINK stop. All interactions are non-explicit and based on consent.
 
 - Jail booking now supports tiered bail (250 credits plus 150 per wanted star), clearing active wanted heat when paid. Eclipse House guests can purchase a VIP lounge reservation for XP and Nightlife Circuit reputation.
+
+- Six interactive street-food vendors now operate across Afterglow: noodle bowls, tacos, grilled fish, chicken skewers, fresh juice and dumplings. Players can buy meals with city credits to restore health, earn XP and build City Services reputation.
