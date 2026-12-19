@@ -1,0 +1,341 @@
+extends Node
+class_name CityServices
+
+## Connected gameplay layer: inventory, economy, progression, factions, missions,
+## wanted heat and a lightweight law-enforcement response director.
+
+signal state_changed(message: String)
+signal player_damaged(amount: float, reason: String)
+
+const STYLE_NAMES := ["Boxing", "Kung Fu", "Tibetan Flow", "Saber", "Capoeira", "Muay Thai"]
+const SHOP_ITEMS := {
+    "Neon Runner Outfit": {"price": 120, "type": "clothing", "description": "A reactive streetwear set."},
+    "Hoverboard Core": {"price": 350, "type": "mobility", "description": "Unlocks a personal hoverboard."},
+    "Jetpack Rig": {"price": 900, "type": "mobility", "description": "A compact vertical-mobility rig."},
+    "Powered Exosuit": {"price": 2400, "type": "armor", "description": "A reinforced powered suit."},
+    "Pulse Saber": {"price": 650, "type": "weapon", "description": "A training-grade energy blade."},
+    "Street Bike": {"price": 1100, "type": "vehicle", "description": "A fast personal street bike."},
+    "Drone Companion": {"price": 800, "type": "companion", "description": "A scout drone that follows your progress."},
+    "Safehouse Key": {"price": 1500, "type": "property", "description": "Access to a personal safehouse."}
+}
+const MISSION_CHAIN := [
+    {"title": "First Contact", "brief": "Meet the fixer in Afterglow.", "reward": 150, "objective": "talk"},
+    {"title": "Street Sweep", "brief": "Defeat three hostile crew members.", "reward": 350, "objective": "combat"},
+    {"title": "A Better Exit", "brief": "Buy or earn a mobility upgrade.", "reward": 250, "objective": "purchase"},
+    {"title": "Eyes in the Sky", "brief": "Survive a police scan and lose your heat.", "reward": 500, "objective": "wanted_clear"},
+    {"title": "District Reputation", "brief": "Build a reputation with a local faction.", "reward": 700, "objective": "reputation"}
+]
+
+var world_root: Node3D
+var player: CharacterBody3D
+var credits: int = 500
+var health: float = 100.0
+var max_health: float = 100.0
+var experience: int = 0
+var level: int = 1
+var wanted_heat: float = 0.0
+var wanted_level: int = 0
+var inventory: Dictionary = {"clothing": [], "mobility": [], "armor": [], "weapon": [], "vehicle": [], "companion": [], "property": []}
+var equipped: Dictionary = {"outfit": "Streetwear", "mobility": "None", "armor": "None", "weapon": "Unarmed"}
+var faction_reputation: Dictionary = {"City Services": 0, "Nightlife Circuit": 0, "Tech Collective": 0, "Afterglow Crew": 0, "Underworld Network": 0}
+var combat_styles: Dictionary = {"Boxing": 1, "Kung Fu": 0, "Tibetan Flow": 0, "Saber": 0, "Capoeira": 0, "Muay Thai": 0}
+var active_style: String = "Boxing"
+var mission_index: int = 0
+var mission_progress: int = 0
+var police_units: Array[CharacterBody3D] = []
+var police_spawn_clock: float = 0.0
+var wanted_decay_clock: float = 0.0
+var dispatch_clock: float = 0.0
+var law_message_clock: float = 0.0
+var _rng := RandomNumberGenerator.new()
+
+func initialize(root: Node3D, player_node: CharacterBody3D) -> void:
+    world_root = root
+    player = player_node
+    _rng.randomize()
+    _emit("CITY SERVICES ONLINE • 2,000,000 resident identities • districts monitored.")
+
+func _process(delta: float) -> void:
+    if not is_instance_valid(player):
+        return
+    _update_wanted(delta)
+    _update_police(delta)
+    _update_mission_auto_progress()
+
+func _emit(message: String) -> void:
+    state_changed.emit(message)
+
+func _update_wanted(delta: float) -> void:
+    police_spawn_clock += delta
+    wanted_decay_clock += delta
+    if wanted_heat > 0.0 and wanted_decay_clock >= 3.0:
+        wanted_decay_clock = 0.0
+        if _nearest_police_distance() > 42.0:
+            wanted_heat = maxf(0.0, wanted_heat - 1.4)
+            _set_wanted_level()
+            if wanted_heat <= 0.0:
+                _emit("WANTED STATUS CLEARED • CITY SERVICES LOST YOUR TRAIL.")
+                _advance_objective("wanted_clear", 1)
+    if wanted_level > 0 and police_spawn_clock >= maxf(5.0, 18.0 - float(wanted_level) * 2.5):
+        police_spawn_clock = 0.0
+        if police_units.size() < wanted_level + 1:
+            _spawn_police_unit()
+
+func record_crime(severity: float, description: String) -> void:
+    wanted_heat = clampf(wanted_heat + severity, 0.0, 100.0)
+    _set_wanted_level()
+    _emit("CITY ALERT: " + description + " • HEAT " + str(roundi(wanted_heat)) + "% • WANTED " + str(wanted_level) + " STAR(S).")
+
+func _set_wanted_level() -> void:
+    var next_level := 0
+    if wanted_heat >= 75.0:
+        next_level = 5
+    elif wanted_heat >= 55.0:
+        next_level = 4
+    elif wanted_heat >= 35.0:
+        next_level = 3
+    elif wanted_heat >= 18.0:
+        next_level = 2
+    elif wanted_heat > 0.0:
+        next_level = 1
+    wanted_level = next_level
+
+func _spawn_police_unit() -> void:
+    if not is_instance_valid(world_root) or not is_instance_valid(player):
+        return
+    var officer := CharacterBody3D.new()
+    officer.name = "Android_Patrol_" + str(police_units.size() + 1)
+    officer.position = player.global_position + Vector3(_rng.randf_range(-24.0, 24.0), 1.0, _rng.randf_range(-24.0, 24.0))
+    var shell := MeshInstance3D.new()
+    var mesh := CapsuleMesh.new()
+    mesh.radius = 0.42
+    mesh.height = 1.9
+    shell.mesh = mesh
+    shell.position.y = 0.95
+    var material := StandardMaterial3D.new()
+    material.albedo_color = Color(0.16, 0.48, 0.72)
+    material.metallic = 0.75
+    material.emission_enabled = true
+    material.emission = Color(0.04, 0.42, 0.95)
+    material.emission_energy_multiplier = 1.2
+    shell.material_override = material
+    officer.add_child(shell)
+    var collision := CollisionShape3D.new()
+    var shape := CapsuleShape3D.new()
+    shape.radius = 0.42
+    shape.height = 1.9
+    collision.shape = shape
+    collision.position.y = 0.95
+    officer.add_child(collision)
+    officer.set_meta("attack_clock", 0.0)
+    officer.set_meta("unit_type", "ANDROID OFFICER")
+    world_root.add_child(officer)
+    police_units.append(officer)
+    _emit("DISPATCH: ANDROID PATROL UNIT DEPLOYED.")
+
+func _update_police(delta: float) -> void:
+    var remove_list: Array[CharacterBody3D] = []
+    for officer in police_units:
+        if not is_instance_valid(officer):
+            remove_list.append(officer)
+            continue
+        if wanted_level <= 0:
+            officer.queue_free()
+            remove_list.append(officer)
+            continue
+        var offset := player.global_position - officer.global_position
+        offset.y = 0.0
+        var distance := offset.length()
+        if distance > 2.0 and distance < 90.0:
+            var direction := offset.normalized()
+            officer.velocity.x = direction.x * (2.8 + float(wanted_level) * 0.45)
+            officer.velocity.z = direction.z * (2.8 + float(wanted_level) * 0.45)
+            officer.rotation.y = atan2(-direction.x, -direction.z)
+        else:
+            officer.velocity.x = move_toward(officer.velocity.x, 0.0, delta * 5.0)
+            officer.velocity.z = move_toward(officer.velocity.z, 0.0, delta * 5.0)
+        if not officer.is_on_floor():
+            officer.velocity.y -= 18.0 * delta
+        else:
+            officer.velocity.y = -0.3
+        officer.move_and_slide()
+        var attack_clock := float(officer.get_meta("attack_clock", 0.0)) + delta
+        if distance < 2.2 and attack_clock >= 1.4:
+            attack_clock = 0.0
+            var damage := 4.0 + float(wanted_level) * 1.5
+            if bool(player.get("blocking")):
+                damage *= 0.35
+            apply_damage(damage, "ANDROID PATROL")
+        officer.set_meta("attack_clock", attack_clock)
+    for officer in remove_list:
+        police_units.erase(officer)
+
+func _nearest_police_distance() -> float:
+    var nearest := 99999.0
+    for officer in police_units:
+        if is_instance_valid(officer) and is_instance_valid(player):
+            nearest = minf(nearest, officer.global_position.distance_to(player.global_position))
+    return nearest
+
+func apply_damage(amount: float, reason: String) -> void:
+    health = maxf(0.0, health - amount)
+    player_damaged.emit(amount, reason)
+    if health <= 0.0:
+        health = max_health
+        credits = maxi(0, credits - 100)
+        wanted_heat = maxf(0.0, wanted_heat - 12.0)
+        _set_wanted_level()
+        if is_instance_valid(player):
+            player.global_position = Vector3(0.0, 1.0, 12.0)
+            player.velocity = Vector3.ZERO
+        _emit("YOU WERE DOWNED • RECOVERED AT THE CLINIC • -100 CREDITS.")
+
+func heal(amount: float) -> void:
+    health = minf(max_health, health + amount)
+    _emit("MEDICAL SERVICE • HEALTH " + str(roundi(health)) + "%.")
+
+func add_credits(amount: int, reason: String = "") -> void:
+    credits = maxi(0, credits + amount)
+    _emit((reason + " • " if not reason.is_empty() else "") + "CREDITS " + str(credits) + ".")
+
+func purchase(item_name: String) -> bool:
+    if not SHOP_ITEMS.has(item_name):
+        _emit("ITEM NOT FOUND IN CATALOG.")
+        return false
+    var item: Dictionary = SHOP_ITEMS[item_name]
+    var price := int(item.price)
+    if credits < price:
+        _emit("NOT ENOUGH CREDITS • " + item_name + " COSTS " + str(price) + ".")
+        return false
+    var category := str(item.type)
+    var owned: Array = inventory.get(category, [])
+    if owned.has(item_name):
+        _emit("ALREADY OWNED • " + item_name + ".")
+        return false
+    credits -= price
+    owned.append(item_name)
+    inventory[category] = owned
+    if category == "clothing":
+        equipped["outfit"] = item_name
+    elif category in ["mobility", "armor", "weapon"]:
+        equipped[category] = item_name
+    _advance_objective("purchase", 1)
+    add_experience(20)
+    _emit("PURCHASE COMPLETE • " + item_name + " ADDED TO INVENTORY • BALANCE " + str(credits) + ".")
+    return true
+
+func add_experience(amount: int) -> void:
+    experience += maxi(0, amount)
+    var required := level * 100
+    while experience >= required:
+        experience -= required
+        level += 1
+        required = level * 100
+        _emit("LEVEL UP • LEVEL " + str(level) + " • MAX HEALTH INCREASED.")
+        max_health += 5.0
+        health = max_health
+
+func train_style(style_name: String) -> bool:
+    if not combat_styles.has(style_name):
+        return false
+    combat_styles[style_name] = int(combat_styles[style_name]) + 1
+    active_style = style_name
+    add_experience(35)
+    _emit("STYLE TRAINED • " + style_name.to_upper() + " RANK " + str(combat_styles[style_name]) + ".")
+    return true
+
+func use_style_move() -> void:
+    var rank := int(combat_styles.get(active_style, 0))
+    var bonus := 1.0 + float(rank) * 0.12
+    add_experience(5)
+    _emit(active_style.to_upper() + " TECHNIQUE • DAMAGE BONUS " + str(snappedf(bonus, 0.1)) + "X.")
+
+func change_faction_reputation(faction: String, amount: int) -> void:
+    faction_reputation[faction] = clampi(int(faction_reputation.get(faction, 0)) + amount, -100, 100)
+    _emit(faction.to_upper() + " REPUTATION " + str(faction_reputation[faction]) + ".")
+    _advance_objective("reputation", 1)
+
+func _update_mission_auto_progress() -> void:
+    if mission_index >= MISSION_CHAIN.size():
+        return
+    var objective := str(MISSION_CHAIN[mission_index].objective)
+    if objective == "wanted_clear" and wanted_level == 0 and mission_progress > 0:
+        _complete_mission()
+
+func _advance_objective(objective: String, amount: int) -> void:
+    if mission_index >= MISSION_CHAIN.size():
+        return
+    if str(MISSION_CHAIN[mission_index].objective) != objective:
+        return
+    mission_progress += amount
+    var needed := 3 if objective == "combat" else 1
+    if mission_progress >= needed:
+        _complete_mission()
+    else:
+        _emit("MISSION PROGRESS • " + str(mission_progress) + "/" + str(needed) + ".")
+
+func record_combat_victory() -> void:
+    add_experience(30)
+    change_faction_reputation("Afterglow Crew", 2)
+    _advance_objective("combat", 1)
+
+func record_fixer_contact() -> void:
+    _advance_objective("talk", 1)
+
+func _complete_mission() -> void:
+    var mission: Dictionary = MISSION_CHAIN[mission_index]
+    var reward := int(mission.reward)
+    credits += reward
+    add_experience(60)
+    _emit("MISSION COMPLETE • " + str(mission.title).to_upper() + " • +" + str(reward) + " CREDITS.")
+    mission_index += 1
+    mission_progress = 0
+    if mission_index < MISSION_CHAIN.size():
+        var next: Dictionary = MISSION_CHAIN[mission_index]
+        _emit("NEW MISSION • " + str(next.title).to_upper() + " • " + str(next.brief))
+    else:
+        _emit("AFTERGLOW STORY ARC COMPLETE • FREE ROAM UNLOCKED.")
+
+func get_mission_text() -> String:
+    if mission_index >= MISSION_CHAIN.size():
+        return "STORY ARC COMPLETE • FREE ROAM"
+    var mission: Dictionary = MISSION_CHAIN[mission_index]
+    return "MISSION: " + str(mission.title) + " • " + str(mission.brief)
+
+func get_status_text() -> String:
+    return "HP " + str(roundi(health)) + "/" + str(roundi(max_health)) + " • LV " + str(level) + " • XP " + str(experience) + " • $" + str(credits) + " • HEAT " + str(roundi(wanted_heat)) + "% • " + str(wanted_level) + "★"
+
+func get_catalog_text(category: String) -> String:
+    var lines: Array[String] = []
+    for item_name in SHOP_ITEMS.keys():
+        var item: Dictionary = SHOP_ITEMS[item_name]
+        if category == "all" or str(item.type) == category:
+            lines.append(str(item_name) + " — " + str(item.price) + " credits")
+    return "\n".join(lines)
+
+func get_save_data() -> Dictionary:
+    return {
+        "credits": credits, "health": health, "max_health": max_health,
+        "experience": experience, "level": level, "wanted_heat": wanted_heat,
+        "inventory": inventory.duplicate(true), "equipped": equipped.duplicate(true),
+        "faction_reputation": faction_reputation.duplicate(true),
+        "combat_styles": combat_styles.duplicate(true), "active_style": active_style,
+        "mission_index": mission_index, "mission_progress": mission_progress
+    }
+
+func load_save_data(data: Dictionary) -> void:
+    credits = maxi(0, int(data.get("credits", credits)))
+    health = clampf(float(data.get("health", health)), 1.0, 1000.0)
+    max_health = maxf(100.0, float(data.get("max_health", max_health)))
+    experience = maxi(0, int(data.get("experience", experience)))
+    level = maxi(1, int(data.get("level", level)))
+    wanted_heat = clampf(float(data.get("wanted_heat", 0.0)), 0.0, 100.0)
+    inventory = data.get("inventory", inventory).duplicate(true)
+    equipped = data.get("equipped", equipped).duplicate(true)
+    faction_reputation = data.get("faction_reputation", faction_reputation).duplicate(true)
+    combat_styles = data.get("combat_styles", combat_styles).duplicate(true)
+    active_style = str(data.get("active_style", active_style))
+    mission_index = clampi(int(data.get("mission_index", mission_index)), 0, MISSION_CHAIN.size())
+    mission_progress = maxi(0, int(data.get("mission_progress", 0)))
+    _set_wanted_level()
+    _emit("CAREER DATA RESTORED • " + get_status_text())
