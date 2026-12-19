@@ -50,6 +50,7 @@ var territory_sign_refresh_clock: float = 0.0
 var companion_attack_clock: float = 0.0
 var audio_director: Node
 var selected_business_index: int = 0
+var business_counter_selection: Dictionary = {}
 var business_staff_actors: Dictionary = {}
 var business_footfall_scan_clock: float = 0.0
 const MANAGED_BUSINESSES := ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]
@@ -329,6 +330,8 @@ func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo:
         if event.keycode == KEY_Q or event.keycode == KEY_E:
             interact()
+        elif event.keycode == KEY_R:
+            _cycle_nearby_business_counter_service()
         elif is_instance_valid(interior_manager) and bool(interior_manager.call("is_inside")) and (event.keycode == KEY_COMMA or event.keycode == KEY_PERIOD):
             interior_manager.call("browse_shop_item", -1 if event.keycode == KEY_COMMA else 1)
         elif event.keycode == KEY_F6:
@@ -2163,19 +2166,54 @@ func _on_player_attack() -> void:
         var combo_label := " • COMBO " + str(combo_step) + "/3" if combo_step > 1 else ""
         _set_status(("BOSS HIT " if bool(target.get_meta("is_boss", false)) else "HIT CONFIRMED") + combo_label + " • " + str(damage) + " DAMAGE • " + str(target.get_meta("display_name", "ENEMY")) + " HEALTH " + str(health) + "/" + str(target_max_health))
 
-func _purchase_owned_business_counter(position: Vector3) -> bool:
-    if not is_instance_valid(services):
-        return false
+func _get_nearby_business_counter(position: Vector3) -> Dictionary:
     var counters := [
-        {"name": "Night Market Stall", "position": Vector3(-58.0, 0.0, -58.0), "service": "street_bowl"},
-        {"name": "Skyline Noodle Bar", "position": Vector3(0.0, 0.0, 82.0), "service": "signature_ramen"},
-        {"name": "Floodline Marina", "position": Vector3(58.0, 0.0, 58.0), "service": "dock_service"}
+        {"name": "Night Market Stall", "position": Vector3(-58.0, 0.0, -58.0)},
+        {"name": "Skyline Noodle Bar", "position": Vector3(0.0, 0.0, 82.0)},
+        {"name": "Floodline Marina", "position": Vector3(58.0, 0.0, 58.0)}
     ]
     for counter in counters:
         if position.distance_to(counter["position"]) <= 7.0:
-            services.call("purchase_business_counter_service", str(counter["name"]), str(counter["service"]))
-            return true
-    return false
+            return counter
+    return {}
+
+
+func _cycle_nearby_business_counter_service() -> void:
+    if player == null or not is_instance_valid(services):
+        return
+    var counter := _get_nearby_business_counter(player.global_position)
+    if counter.is_empty():
+        _set_status("MOVE CLOSER TO A BUSINESS COUNTER TO SELECT AN ORDER.")
+        return
+    var business_name := str(counter["name"])
+    var catalog: Array = services.call("get_business_counter_catalog", business_name)
+    if catalog.is_empty():
+        return
+    var current_id := str(business_counter_selection.get(business_name, catalog[0]["id"]))
+    var current_index := 0
+    for index in range(catalog.size()):
+        if str(catalog[index]["id"]) == current_id:
+            current_index = index
+            break
+    var next_index := posmod(current_index + 1, catalog.size())
+    var selected: Dictionary = catalog[next_index]
+    business_counter_selection[business_name] = str(selected["id"])
+    _set_status(business_name.to_upper() + " • SELECTED: " + str(selected["name"]) + " • " + str(selected["price"]) + " CREDITS • Q/E TO ORDER • R TO CYCLE.")
+
+
+func _purchase_owned_business_counter(position: Vector3) -> bool:
+    if not is_instance_valid(services):
+        return false
+    var counter := _get_nearby_business_counter(position)
+    if counter.is_empty():
+        return false
+    var business_name := str(counter["name"])
+    var catalog: Array = services.call("get_business_counter_catalog", business_name)
+    if catalog.is_empty():
+        return true
+    var service_id := str(business_counter_selection.get(business_name, catalog[0]["id"]))
+    services.call("purchase_business_counter_service", business_name, service_id)
+    return true
 
 
 func interact() -> void:
@@ -2403,6 +2441,7 @@ func _build_hud() -> void:
     _add_purchase_button("JETPACK", Vector2(900.0, 480.0), "Jetpack Rig")
     _add_purchase_button("EXOSUIT", Vector2(1040.0, 480.0), "Powered Exosuit")
     _add_purchase_button("SABER", Vector2(760.0, 415.0), "Pulse Saber")
+    _add_action_button("SELECT ORDER", Vector2(610.0, 415.0), Callable(self, "_cycle_nearby_business_counter_service"))
     _add_action_button("MARKET", Vector2(610.0, 550.0), Callable(self, "_show_district_market_report"))
     _add_action_button("NEXT BUSINESS", Vector2(455.0, 350.0), Callable(self, "_cycle_business"))
     _add_action_button("STAFF BONUS", Vector2(300.0, 415.0), Callable(self, "_run_business_action").bind("bonus"))
