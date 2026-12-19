@@ -669,7 +669,7 @@ func get_business_income_rate() -> int:
         var base_income := 90 if business_name == "Night Market Stall" else 190
         var upgrades := clampi(int(business_upgrades.get(business_name, 0)), 0, 3)
         var employees := clampi(int(business_employees.get(business_name, 0)), 0, 3)
-        income += int(round(float(base_income) * (1.0 + float(upgrades) * 0.35 + float(employees) * 0.20)))
+        income += int(round(float(base_income) * (1.0 + float(upgrades) * 0.35 + float(employees) * 0.40)))
         income -= employees * 20
     return maxi(0, income)
 
