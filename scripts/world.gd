@@ -6,7 +6,7 @@ const CITIZEN_SCRIPT = preload("res://scripts/city_citizen.gd")
 
 var player: CharacterBody3D
 var enemies: Array[CharacterBody3D] = []
-var vehicles: Array[DriveableVehicle] = []
+var vehicles: Array = []
 var citizens: Array[CharacterBody3D] = []
 var hud: CanvasLayer
 var status_label: Label
@@ -152,10 +152,9 @@ func _build_vehicles() -> void:
     _make_label("SKYVIPER VTOL • PRESS Q TO PILOT", Vector3(42.0, 5.0, 12.0), Color(0.8, 0.45, 1.0))
 
 func _spawn_vehicle(position: Vector3, vehicle_name: String, aircraft: bool) -> void:
-    var vehicle := CharacterBody3D.new()
-    vehicle.set_script(VEHICLE_SCRIPT)
-    vehicle.vehicle_name = vehicle_name
-    vehicle.is_aircraft = aircraft
+    var vehicle: CharacterBody3D = VEHICLE_SCRIPT.new()
+    vehicle.set("vehicle_name", vehicle_name)
+    vehicle.set("is_aircraft", aircraft)
     vehicle.position = position
     add_child(vehicle)
     vehicles.append(vehicle)
