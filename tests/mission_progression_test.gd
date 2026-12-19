@@ -51,6 +51,7 @@ func _initialize() -> void:
     _test_vehicle_keyboard_and_touch_inputs_combine()
     _test_vehicle_damage_lifecycle()
     _test_vehicle_repair_resets_drive_state()
+    _test_vehicle_camera_lifecycle_is_null_safe()
     _test_vehicle_brakes_before_reversing()
     _test_citizens_replan_when_stuck()
     _test_vehicle_weather_handling()
@@ -439,6 +440,12 @@ func _test_vehicle_repair_resets_drive_state() -> void:
     assert(not bool(vehicle.get("touch_boost")), "Repair should clear held boost.")
     assert(is_zero_approx(float(vehicle.get("touch_lift"))), "Repair should clear held lift.")
     vehicle.free()
+
+
+func _test_vehicle_camera_lifecycle_is_null_safe() -> void:
+    var vehicle_source := FileAccess.get_file_as_string("res://scripts/vehicle.gd")
+    assert(vehicle_source.contains("if vehicle_camera != null:\n        vehicle_camera.current = true"), "Entering a vehicle without an initialized vehicle camera should not crash.")
+    assert(vehicle_source.contains("if vehicle_camera != null:\n        vehicle_camera.current = false"), "Exiting or being ejected without an initialized vehicle camera should not crash.")
 
 
 func _test_vehicle_brakes_before_reversing() -> void:
