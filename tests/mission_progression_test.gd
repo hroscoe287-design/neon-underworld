@@ -382,10 +382,21 @@ func _test_store_catalog_selection() -> void:
 
 func _test_witness_police_reporting() -> void:
     var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    var services_source := FileAccess.get_file_as_string("res://scripts/city_services.gd")
     assert(world_source.contains("var witness_report_cooldown: float = 0.0"), "Witness reports need a cooldown.")
-    assert(world_source.contains('services.call("record_crime", 1.5, "CIVILIAN WITNESS REPORTED PUBLIC VIOLENCE")'), "Nearby witnesses should be able to report public violence.")
+    assert(world_source.contains('services.call("report_witnessed_crime", player.global_position, 1.5, "CIVILIAN WITNESS REPORTED PUBLIC VIOLENCE")'), "Nearby witnesses should report the incident location to dispatch.")
     assert(world_source.contains("witness_report_cooldown = 10.0"), "Witness reports should not spam wanted heat during one attack combo.")
     assert(world_source.contains("closest_witness_distance <= 12.0"), "Only nearby witnesses should make a report.")
+    assert(services_source.contains("func report_witnessed_crime(report_position: Vector3"), "Dispatch should accept a witness-reported incident location.")
+    assert(services_source.contains('officer.set_meta("last_known_player_position", last_witness_report_position if has_witness_report else player.global_position)'), "Patrol units should search the reported location if the suspect has moved.")
+    var service_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = service_script.new()
+    var reported_position := Vector3(17.0, 0.0, -23.0)
+    services.call("report_witnessed_crime", reported_position, 1.5, "WITNESS TEST")
+    assert(bool(services.get("has_witness_report")), "A witness statement should activate a dispatch location.")
+    assert(services.get("last_witness_report_position").distance_to(reported_position) < 0.001, "Dispatch should retain the reported location.")
+    assert(float(services.get("wanted_heat")) > 0.0, "A verified witness report should create wanted heat.")
+    services.free()
 
 func _test_obstacle_aware_pedestrian_routing() -> void:
     var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
