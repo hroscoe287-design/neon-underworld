@@ -231,3 +231,11 @@
 - Kept ambient customer activity separate from the player's economy: background shoppers never spend player credits or alter inventory.
 - Added runtime coverage for the complete customer journey and economy isolation.
 
+
+
+## 2026-12-19 — Physical customer service journeys
+
+- Changed interior shoppers from state-label-only cycles into visible movement between browsing areas, the service queue, the counter and the exit.
+- Added distinct queue and service positions for each visitor so two customers do not occupy the same counter spot.
+- Kept ambient visits presentation-only; they do not spend player credits or alter inventory.
+- Expanded runtime checks to verify customer destinations move toward the counter and then toward the exit.
