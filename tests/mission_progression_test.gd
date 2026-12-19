@@ -51,6 +51,7 @@ func _initialize() -> void:
     _test_vehicle_keyboard_and_touch_inputs_combine()
     _test_vehicle_damage_lifecycle()
     _test_vehicle_repair_resets_drive_state()
+    _test_vehicle_damage_visuals_preserve_vehicle_type_and_wreck_state()
     _test_vehicle_wreck_visuals_restore_after_repair()
     _test_vehicle_camera_lifecycle_is_null_safe()
     _test_vehicle_brakes_before_reversing()
@@ -441,6 +442,13 @@ func _test_vehicle_repair_resets_drive_state() -> void:
     assert(not bool(vehicle.get("touch_boost")), "Repair should clear held boost.")
     assert(is_zero_approx(float(vehicle.get("touch_lift"))), "Repair should clear held lift.")
     vehicle.free()
+
+
+func _test_vehicle_damage_visuals_preserve_vehicle_type_and_wreck_state() -> void:
+    var vehicle_source := FileAccess.get_file_as_string("res://scripts/vehicle.gd")
+    assert(vehicle_source.contains("if wrecked:\n        return\n    _visual_clock += delta"), "Normal visual animation must not overwrite the wreck appearance.")
+    assert(vehicle_source.contains("var base_color := Color(0.035, 0.16, 0.22) if is_watercraft"), "Watercraft damage tint should preserve its own teal base finish.")
+    assert(vehicle_source.contains("var base_color := Color(0.035, 0.16, 0.22) if is_watercraft else (Color(0.08, 0.12, 0.2) if is_aircraft else Color(0.035, 0.09, 0.16))"), "Cars, aircraft, and watercraft should each retain their distinct base color when damaged.")
 
 
 func _test_vehicle_wreck_visuals_restore_after_repair() -> void:
