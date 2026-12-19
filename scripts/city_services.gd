@@ -951,9 +951,25 @@ func _award_district_control_milestones(district: String) -> void:
     district_control_rewards[district] = claimed
 
 func get_district_control_text() -> String:
-    var lines: Array[String] = []
-    for district in district_influence.keys():
-        lines.append(str(district) + ": " + get_district_control_tier(str(district)) + " (" + str(district_influence[district]) + "%)")
+    var lines: Array[String] = ["DISTRICT CONTROL • INFLUENCE / LOCAL MARKET / NEXT REWARD"]
+    var milestones := [
+        {"tier": "COMMUNITY-BACKED", "threshold": 40, "credits": 250, "xp": 75},
+        {"tier": "PLAYER CONTROL", "threshold": 70, "credits": 500, "xp": 150},
+        {"tier": "SECURED", "threshold": 100, "credits": 1000, "xp": 250}
+    ]
+    for district_key in district_influence.keys():
+        var district := str(district_key)
+        var influence := int(district_influence[district_key])
+        var demand := snappedf(float(district_market_demand.get(district, 1.0)) * 100.0, 1.0)
+        var claimed: Array = district_control_rewards.get(district, [])
+        var next_reward := "ALL MILESTONES CLAIMED"
+        for milestone in milestones:
+            var tier := str(milestone.tier)
+            var threshold := int(milestone.threshold)
+            if influence < threshold and not claimed.has(tier):
+                next_reward = "NEXT " + str(threshold) + "% • +" + str(int(milestone.credits)) + " CR / +" + str(int(milestone.xp)) + " XP"
+                break
+        lines.append(district + ": " + get_district_control_tier(district) + " (" + str(influence) + "%) • MARKET " + str(demand) + "% • " + next_reward)
     return "\n".join(lines)
 
 func record_district_visit(district_name: String) -> void:
