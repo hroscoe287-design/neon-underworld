@@ -1851,7 +1851,11 @@ func _test_save_system_round_trip() -> void:
 func _test_mobile_jump_buffering() -> void:
     var player_script: GDScript = load("res://scripts/player.gd")
     var player: CharacterBody3D = player_script.new()
+    player.set_meta("mobility_item", "")
+    player.call("jump")
+    assert(is_equal_approx(float(player.get("jump_buffer_timer")), 0.16), "An early touch jump should remain buffered until landing.")
     player.set_meta("mobility_item", "Jetpack Rig")
+    player.set("jump_buffer_timer", 0.0)
     player.set("jetpack_fuel", 100.0)
     player.call("jump")
     assert(is_equal_approx(float(player.get("velocity").y), 7.5), "Jetpack users should retain their mid-air boost.")
