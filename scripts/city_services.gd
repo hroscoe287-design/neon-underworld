@@ -164,9 +164,19 @@ func report_witnessed_crime(report_position: Vector3, severity: float, descripti
     _emit("WITNESS STATEMENT LOGGED • LAST SEEN LOCATION MARKED FOR PATROL.")
     record_crime(severity, description)
 
+func get_district_crime_visibility(district: String) -> float:
+    var influence := int(district_influence.get(district, 0))
+    if influence >= 40:
+        return 1.25
+    if influence <= -1:
+        return 0.75
+    return 1.0
+
 func record_crime(severity: float, description: String) -> void:
-    record_district_activity(_get_player_district_name(), "crime")
-    wanted_heat = clampf(wanted_heat + severity, 0.0, 100.0)
+    var crime_district := _get_player_district_name()
+    record_district_activity(crime_district, "crime")
+    var reported_severity := severity * get_district_crime_visibility(crime_district)
+    wanted_heat = clampf(wanted_heat + reported_severity, 0.0, 100.0)
     _set_wanted_level()
     _emit("CITY ALERT: " + description + " • HEAT " + str(roundi(wanted_heat)) + "% • WANTED " + str(wanted_level) + " STAR(S).")
 
