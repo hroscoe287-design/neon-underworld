@@ -962,6 +962,12 @@ func _test_friends_react_to_danger_together() -> void:
     # reach, so only a bonded-neighbor chain can alert C.
     friend.set("social_bonds", {"Nearby Friend": 0.5})
     friend.set("social_bonds", {"Nearby Friend": 0.5})
+    var fourth_friend: CharacterBody3D = citizen_script.new()
+    fourth_friend.set("citizen_name", "Friend Beyond Relay Limit")
+    fourth_friend.position = Vector3(42.0, 0.0, 0.0)
+    fourth_friend.set("social_bonds", {"Friend Of Nearby Friend": 0.5})
+    third_friend.set("social_bonds", {"Nearby Friend": 0.5, "Friend Beyond Relay Limit": 0.5})
+    crowd.add_child(fourth_friend)
     var stranger: CharacterBody3D = citizen_script.new()
     stranger.set("citizen_name", "Unrelated Stranger")
     stranger.position = Vector3(5.0, 0.0, 0.0)
@@ -974,6 +980,9 @@ func _test_friends_react_to_danger_together() -> void:
     third_friend.set("panic_timer", 0.0)
     friend.call("react_to_danger", Vector3(-2.0, 0.0, 0.0))
     assert(float(third_friend.get("panic_timer")) > 0.0, "A bonded friend-of-a-friend should receive a relayed danger alert through the connected social group.")
+    assert(float(fourth_friend.get("panic_timer")) == 0.0, "Danger alerts should stop after the configured short social relay chain.")
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    assert(citizen_source.contains("if alert_depth >= 2:"), "Social danger propagation must have a hard recursion-depth limit.")
     crowd.queue_free()
 
 
