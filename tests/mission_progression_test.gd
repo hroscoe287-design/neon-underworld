@@ -42,6 +42,7 @@ func _initialize() -> void:
     _test_city_link_tram_journey()
     _test_repeatable_side_contracts()
     _test_advanced_combat_side_contracts()
+    _test_enemy_defeats_change_rival_faction_reputation()
     _test_side_contract_hud()
     _test_additional_named_residents()
     _test_expanded_fashion_archetypes()
@@ -800,6 +801,18 @@ func _test_advanced_combat_side_contracts() -> void:
         services.call("record_combat_victory")
     assert(services.get("active_contract").is_empty(), "Eight combat victories should complete District Peacekeeper.")
     assert(int(services.get("credits")) == initial_credits + 1550, "Both advanced combat contracts should pay their full rewards.")
+    services.free()
+
+
+func _test_enemy_defeats_change_rival_faction_reputation() -> void:
+    var service_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = service_script.new()
+    services.call("record_enemy_defeat", "REDLINE RUNNER")
+    assert(int(services.get("faction_reputation").get("Afterglow Crew", 0)) == 2, "Defeating a rival should improve Afterglow Crew standing.")
+    assert(int(services.get("faction_reputation").get("Redline", 0)) == -2, "Defeating a Redline member should reduce Redline standing.")
+    services.call("record_enemy_defeat", "NULL SYNDICATE SCOUT")
+    assert(int(services.get("faction_reputation").get("Null Syndicate", 0)) == -2, "Defeating a Null Syndicate member should affect that faction independently.")
+    assert(int(services.get("experience")) == 60, "Faction-aware defeats should preserve the normal combat experience reward.")
     services.free()
 
 
