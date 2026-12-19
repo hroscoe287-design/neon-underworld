@@ -376,3 +376,10 @@
 - City event rewards now require the player to remain within the event area for eight continuous seconds instead of granting an instant reward for briefly passing through.
 - Leaving the event radius resets the attendance timer; each event can still reward the player only once.
 - Added regression checks for timed attendance, leaving-area reset and campaign reward integration.
+
+
+## 2026-12-19 — Community event attendance milestones
+
+- Attending every third live city event now grants a recurring COMMUNITY REGULAR milestone: 150 credits and 35 XP.
+- The milestone uses the existing saved event-attendance total, so progress survives loading without a separate streak counter.
+- Added regression checks for the three-event threshold and exact bonus rewards.
