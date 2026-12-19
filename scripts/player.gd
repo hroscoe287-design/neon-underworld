@@ -46,6 +46,7 @@ func _build_body() -> void:
 
 func _build_camera() -> void:
     camera_pivot = Node3D.new()
+    camera_pivot.name = "CameraPivot"
     camera_pivot.position = Vector3(0.0, 1.5, 0.0)
     add_child(camera_pivot)
     camera = Camera3D.new()
