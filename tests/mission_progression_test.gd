@@ -1434,6 +1434,8 @@ func _test_district_reclamation_contract() -> void:
 
 
 func _test_district_control_changes_pedestrian_behavior() -> void:
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    assert(citizen_source.contains("var residents: Array = crowd_registry if not crowd_registry.is_empty() else get_parent().get_children()"), "Danger reactions should reuse the shared live crowd registry instead of allocating a full scene-child list for each neighbor alert.")
     var citizen_script: GDScript = load("res://scripts/city_citizen.gd")
     var citizen: CharacterBody3D = citizen_script.new()
     citizen.call("update_district_control", "GANG-DOMINATED")
