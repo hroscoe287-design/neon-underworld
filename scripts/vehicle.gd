@@ -391,6 +391,7 @@ func _apply_vehicle_damage(amount: float, cooldown: float) -> void:
     vehicle_damaged.emit(vehicle_name, vehicle_health, max_vehicle_health)
     if vehicle_health <= 0.0:
         wrecked = true
+        _set_wreck_visual_state(true)
         current_speed = 0.0
         vertical_speed = 0.0
         velocity = Vector3.ZERO
@@ -434,10 +435,30 @@ func _animate_vehicle_visuals(delta: float, steering: float = 0.0) -> void:
         _body_material.albedo_color = Color(0.035, 0.09, 0.16).lerp(Color(0.22, 0.035, 0.045), damage_ratio * 0.62) if not is_aircraft else Color(0.08, 0.12, 0.2).lerp(Color(0.22, 0.035, 0.045), damage_ratio * 0.62)
 
 
+func _set_wreck_visual_state(is_wrecked: bool) -> void:
+    if not is_instance_valid(_body_material):
+        return
+    if is_wrecked:
+        _body_material.albedo_color = Color(0.12, 0.025, 0.035)
+        _body_material.emission = Color(0.9, 0.035, 0.01)
+        _body_material.emission_energy_multiplier = 0.35
+        _body_material.roughness = 0.88
+        if is_instance_valid(_body_visual):
+            _body_visual.rotation.z = -0.12
+    else:
+        _body_material.albedo_color = Color(0.035, 0.16, 0.22) if is_watercraft else (Color(0.035, 0.09, 0.16) if not is_aircraft else Color(0.08, 0.12, 0.2))
+        _body_material.emission = Color(0.0, 0.72, 1.0)
+        _body_material.emission_energy_multiplier = 1.2
+        _body_material.roughness = 0.22
+        if is_instance_valid(_body_visual):
+            _body_visual.rotation.z = 0.0
+
+
 func repair_vehicle() -> void:
     # A garage repair restores a safe, neutral vehicle state as well as health.
     vehicle_health = max_vehicle_health
     wrecked = false
+    _set_wreck_visual_state(false)
     crash_damage_cooldown = 0.0
     current_speed = 0.0
     vertical_speed = 0.0
