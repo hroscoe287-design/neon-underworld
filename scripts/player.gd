@@ -29,6 +29,9 @@ var touch_sprinting: bool = false
 var blocking: bool = false
 var stamina: float = 100.0
 var max_stamina: float = 100.0
+var stamina_regen_delay: float = 0.0
+const STAMINA_REGEN_DELAY := 0.7
+const BLOCK_RELEASE_REGEN_DELAY := 0.35
 const ATTACK_STAMINA_COST := 8.0
 const DODGE_STAMINA_COST := 22.0
 const BLOCK_STAMINA_DRAIN := 14.0
@@ -559,13 +562,16 @@ func spend_stamina(amount: float) -> bool:
     if stamina + 0.001 < amount:
         return false
     stamina = maxf(0.0, stamina - amount)
+    stamina_regen_delay = STAMINA_REGEN_DELAY
     return true
 
 func _update_stamina(delta: float) -> void:
+    stamina_regen_delay = maxf(0.0, stamina_regen_delay - delta)
     if blocking:
         stamina = maxf(0.0, stamina - BLOCK_STAMINA_DRAIN * delta)
+        stamina_regen_delay = maxf(stamina_regen_delay, BLOCK_RELEASE_REGEN_DELAY)
         if stamina <= 0.0:
             blocking = false
             set_meta("combat_notice", "GUARD BROKEN • RECOVER STAMINA")
-    elif dodge_timer <= 0.0:
+    elif dodge_timer <= 0.0 and stamina_regen_delay <= 0.0:
         stamina = minf(max_stamina, stamina + STAMINA_REGEN_RATE * delta)
