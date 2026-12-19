@@ -822,6 +822,8 @@ func _build_transit_network() -> void:
         {"name": "FUTURE FORMS", "position": Vector3(-90.0, 0.0, 0.0)},
         {"name": "SKYLINE ROOFTOP", "position": Vector3(90.0, 0.0, 0.0)},
         {"name": "FLOODLINE PIER", "position": Vector3(139.0, 0.0, 0.0)},
+        {"name": "MOTOR EXCHANGE", "position": Vector3(-124.0, 0.0, -31.0)},
+        {"name": "AFTERGLOW MARINA", "position": Vector3(126.0, 0.0, 72.0)},
         {"name": "WEST GREENWAY", "position": Vector3(-140.0, 0.0, 0.0)},
         {"name": "MIRAGE WELLNESS SPA", "position": Vector3(-138.0, 0.0, -38.0)},
         {"name": "NEON COMMONS", "position": Vector3(104.0, 0.0, 108.0)},
@@ -1158,8 +1160,6 @@ func _build_vehicle_showrooms() -> void:
     _make_box(self, Vector3(220.0, -0.18, 54.0), Vector3(112.0, 0.25, 220.0), Color(0.015, 0.22, 0.34), false, true)
     _make_box(self, Vector3(220.0, -13.0, 54.0), Vector3(112.0, 1.0, 220.0), Color(0.012, 0.035, 0.065), true)
     _make_label("DEEP WATER • SUBMERSIBLE TEST ZONE", Vector3(218.0, 3.0, 42.0), marine_accent)
-    transit_stops.append({"name": "MOTOR EXCHANGE", "position": Vector3(-124.0, 0.0, -31.0)})
-    transit_stops.append({"name": "AFTERGLOW MARINA", "position": Vector3(126.0, 0.0, 72.0)})
 
 func _purchase_nearby_vehicle() -> bool:
     if not is_instance_valid(player) or not is_instance_valid(services):
