@@ -675,7 +675,7 @@ func _build_outer_venues() -> void:
         _make_box(building, Vector3(0.0, -0.2, 6.58), Vector3(5.0, 2.4, 0.18), accent, false, true)
         _make_box(building, Vector3(-5.6, -0.2, 6.58), Vector3(0.18, 2.4, 0.18), accent, false, true)
         _make_box(building, Vector3(5.6, -0.2, 6.58), Vector3(0.18, 2.4, 0.18), accent, false, true)
-        _make_label(str(venue["name"]) + "\\nINTERACT TO ENTER", point + Vector3(0.0, 7.2, 0.0), accent)
+        _make_label(str(venue["name"]) + "\nINTERACT TO ENTER", point + Vector3(0.0, 7.2, 0.0), accent)
         var plaza := _make_box(self, point + Vector3(0.0, 0.06, 10.0), Vector3(22.0, 0.12, 7.0), Color(0.05, 0.07, 0.1), false, true)
         for side in [-1.0, 1.0]:
             _make_box(plaza, Vector3(side * 8.0, 0.8, 0.0), Vector3(0.7, 1.6, 0.7), accent, false, true)
