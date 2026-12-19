@@ -460,3 +460,5 @@
 - Added six roadside food stands with distinct menus, neon stall builds, purchase prompts through the interact key, health restoration, XP and City Services reputation rewards.
 
 - Added a premium car dealership, marina boathouse, launch pier and deep-water basin. Players can purchase a Nighthawk Coupe or Aqua-Ghost hover-sub yacht; yacht controls include surface travel, hover mode and submarine diving, with dedicated touchscreen controls.
+
+- Added three enterable luxury waterfront mansions with private yacht docks, infinity pools, rooftop decks and custom interiors.
