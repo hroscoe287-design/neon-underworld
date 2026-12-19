@@ -91,6 +91,7 @@ func _ready() -> void:
     _build_casino_exterior()
     _build_strip_club_exterior()
     _build_afterglow_hotel_exterior()
+    _build_mirage_spa_exterior()
     _build_nightlife_valet_district()
     _build_transit_network()
     _build_districts()
@@ -670,6 +671,21 @@ func _build_afterglow_hotel_exterior() -> void:
     for x in [-23.0, 23.0]:
         _make_box(self, point + Vector3(x, 3.0, 20.0), Vector3(1.2, 6.0, 0.8), gold, false, true)
 
+func _build_mirage_spa_exterior() -> void:
+    var point := Vector3(-138.0, 0.0, -18.0)
+    var teal := Color(0.12, 0.88, 0.78)
+    var violet := Color(0.42, 0.3, 0.92)
+    var shell := _make_box(self, point + Vector3(0.0, 5.5, 0.0), Vector3(34.0, 11.0, 23.0), Color(0.025, 0.055, 0.075), true)
+    _make_box(shell, Vector3(0.0, 5.7, 11.7), Vector3(28.0, 0.22, 0.2), teal, false, true)
+    _make_box(shell, Vector3(0.0, 10.9, 0.0), Vector3(35.0, 0.25, 24.0), violet, false, true)
+    for x in [-14.0, 14.0]:
+        _make_box(shell, Vector3(x, 3.0, 11.6), Vector3(0.55, 6.0, 0.55), teal, false, true)
+    _make_box(shell, Vector3(0.0, 3.0, 11.75), Vector3(10.0, 5.5, 0.18), violet, false, true)
+    _make_label("MIRAGE WELLNESS & MASSAGE\nSPA • BODYWORK • RECOVERY", point + Vector3(0.0, 14.0, 0.0), teal)
+    _make_box(self, point + Vector3(0.0, 0.08, 18.0), Vector3(25.0, 0.16, 8.0), Color(0.035, 0.09, 0.11), false, true)
+    for x in [-10.0, 10.0]:
+        _make_box(self, point + Vector3(x, 0.8, 18.0), Vector3(0.55, 1.6, 0.55), teal, false, true)
+
 func _build_nightlife_valet_district() -> void:
     # A connected premium arrival experience outside the hotel, casino and club.
     var sites := [
@@ -711,6 +727,7 @@ func _build_transit_network() -> void:
         {"name": "SKYLINE ROOFTOP", "position": Vector3(90.0, 0.0, 0.0)},
         {"name": "FLOODLINE PIER", "position": Vector3(139.0, 0.0, 0.0)},
         {"name": "WEST GREENWAY", "position": Vector3(-140.0, 0.0, 0.0)},
+        {"name": "MIRAGE WELLNESS SPA", "position": Vector3(-138.0, 0.0, -38.0)},
         {"name": "NEON COMMONS", "position": Vector3(104.0, 0.0, 108.0)},
         {"name": "VOLT UNDERGROUND", "position": Vector3(-138.0, 0.0, -100.0)},
         {"name": "SILK DISTRICT", "position": Vector3(-138.0, 0.0, 100.0)},
@@ -1620,7 +1637,8 @@ func interact() -> void:
         {"name": "CROWNLINE FESTIVAL PARK", "location": "festival_park", "position": Vector3(-72.0, 0.0, 142.0)},
         {"name": "HOUSE OF NEON CASINO", "location": "casino", "position": Vector3(72.0, 0.0, -142.0)},
         {"name": "THE VELVET CIRCUIT", "location": "velvet_circuit", "position": Vector3(138.0, 0.0, -18.0)},
-        {"name": "AFTERGLOW GRAND HOTEL", "location": "grand_hotel", "position": Vector3(-72.0, 0.0, -142.0)}
+        {"name": "AFTERGLOW GRAND HOTEL", "location": "grand_hotel", "position": Vector3(-72.0, 0.0, -142.0)},
+        {"name": "MIRAGE WELLNESS & MASSAGE", "location": "massage_spa", "position": Vector3(-138.0, 0.0, -18.0)}
     ]
     for venue in outer_venues:
         if player_position.distance_to(venue["position"]) < 10.0:
