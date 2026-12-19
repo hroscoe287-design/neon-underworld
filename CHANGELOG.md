@@ -347,3 +347,11 @@
 - Expanded the repeatable side-contract rotation with CREW BREAKER (five hostile crew defeats, 600 credits) and DISTRICT PEACEKEEPER (eight defeats, 950 credits).
 - Both contracts use the existing combat-victory progression and reward pipeline, so they persist and pay out consistently with other contracts.
 - Added progression tests for both targets, rotation order and exact reward totals.
+
+
+## 2026-12-19 — Rival faction reputation consequences
+
+- Defeating named hostile crew members now affects their faction's reputation instead of granting only a generic combat reward.
+- Redline, Null Syndicate, Iron Veil and Chrome Serpent defeats reduce the defeated faction's standing while the player's Afterglow Crew reputation still increases.
+- Combat experience, mission progress and side-contract progress continue through the existing victory pipeline.
+- Added regression coverage for rival-faction penalties and preserved combat rewards.
