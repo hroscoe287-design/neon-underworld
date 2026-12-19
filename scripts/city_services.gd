@@ -72,7 +72,6 @@ var wanted_decay_clock: float = 0.0
 var dispatch_clock: float = 0.0
 var law_message_clock: float = 0.0
 var dispatch_drones: Array[Node3D] = []
-var dispatch_clock: float = 0.0
 var dispatch_last_known_position: Vector3 = Vector3.ZERO
 var transit_rides: int = 0
 var vehicle_entries: int = 0
