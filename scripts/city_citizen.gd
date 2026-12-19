@@ -124,18 +124,23 @@ func _build_appearance() -> void:
     outfit.name = "ProceduralOutfit"
     add_child(outfit)
 
-    var body_height := _rng.randf_range(1.48, 1.88)
-    var build_scale := _rng.randf_range(0.88, 1.14)
+    var body_height := _rng.randf_range(1.46, 1.94)
+    var build_scale := _rng.randf_range(0.84, 1.18)
+    var shoulder_width := _rng.randf_range(0.88, 1.2)
+    var torso_width := _rng.randf_range(0.88, 1.16)
+    var leg_width := _rng.randf_range(0.9, 1.12)
     outfit.scale = Vector3(build_scale, body_height / 1.68, build_scale)
 
-    # Layered torso, shoulders, limbs and shoes make a readable human silhouette.
-    _add_capsule(outfit, "Torso", Vector3(0.0, 0.98, 0.0), 0.32, 0.9, body_color)
+    # Randomized proportions create varied silhouettes, not just recolored clones.
+    _add_capsule(outfit, "Torso", Vector3(0.0, 0.98, 0.0), 0.32 * torso_width, 0.9, body_color)
+    _add_capsule(outfit, "Shoulders", Vector3(0.0, 1.31, 0.0), 0.36 * shoulder_width, 0.28, body_color)
+    
     _add_capsule(outfit, "Neck", Vector3(0.0, 1.48, 0.0), 0.105, 0.24, skin_color)
     _add_capsule(outfit, "Head", Vector3(0.0, 1.73, 0.0), 0.235, 0.48, skin_color)
-    _add_capsule(outfit, "LeftLeg", Vector3(-0.13, 0.39, 0.0), 0.115, 0.76, pants_color)
-    _add_capsule(outfit, "RightLeg", Vector3(0.13, 0.39, 0.0), 0.115, 0.76, pants_color)
-    _add_capsule(outfit, "LeftArm", Vector3(-0.39, 1.04, 0.0), 0.095, 0.72, body_color)
-    _add_capsule(outfit, "RightArm", Vector3(0.39, 1.04, 0.0), 0.095, 0.72, body_color)
+    _add_capsule(outfit, "LeftLeg", Vector3(-0.13, 0.39, 0.0), 0.115 * leg_width, 0.76, pants_color)
+    _add_capsule(outfit, "RightLeg", Vector3(0.13, 0.39, 0.0), 0.115 * leg_width, 0.76, pants_color)
+    _add_capsule(outfit, "LeftArm", Vector3(-0.39 * shoulder_width, 1.04, 0.0), 0.095 * shoulder_width, 0.72, body_color)
+    _add_capsule(outfit, "RightArm", Vector3(0.39 * shoulder_width, 1.04, 0.0), 0.095 * shoulder_width, 0.72, body_color)
     _add_capsule(outfit, "LeftHand", Vector3(-0.4, 0.63, 0.0), 0.075, 0.17, skin_color)
     _add_capsule(outfit, "RightHand", Vector3(0.4, 0.63, 0.0), 0.075, 0.17, skin_color)
     _add_box(outfit, "LeftShoe", Vector3(-0.13, 0.055, -0.075), Vector3(0.2, 0.12, 0.34), accent_color)
