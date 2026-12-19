@@ -1729,6 +1729,11 @@ func _update_enemies(delta: float) -> void:
             if special_windup > 0.0:
                 special_windup = maxf(0.0, special_windup - delta)
                 enemy.set_meta("boss_special_windup", special_windup)
+                var shockwave_warning := enemy.get_node_or_null("BossShockwaveWarning") as MeshInstance3D
+                if shockwave_warning != null:
+                    var pulse := 1.0 + 0.035 * sin(float(Time.get_ticks_msec()) * 0.025)
+                    shockwave_warning.scale = Vector3.ONE * pulse
+                    shockwave_warning.visible = special_windup > 0.0
                 if special_windup <= 0.0:
                     var blast_distance := player.global_position.distance_to(enemy.global_position)
                     if blast_distance <= 6.0 and is_instance_valid(services):
@@ -1738,6 +1743,28 @@ func _update_enemies(delta: float) -> void:
             elif special_cooldown <= 0.0 and distance >= 4.0 and distance <= 9.0:
                 enemy.set_meta("boss_special_windup", 0.9)
                 enemy.set_meta("boss_special_cooldown", 7.0 if phase == 1 else 5.5)
+                var warning_ring := enemy.get_node_or_null("BossShockwaveWarning") as MeshInstance3D
+                if warning_ring == null:
+                    warning_ring = MeshInstance3D.new()
+                    warning_ring.name = "BossShockwaveWarning"
+                    var ring_mesh := TorusMesh.new()
+                    ring_mesh.inner_radius = 5.35
+                    ring_mesh.outer_radius = 5.8
+                    ring_mesh.rings = 8
+                    ring_mesh.ring_segments = 48
+                    warning_ring.mesh = ring_mesh
+                    warning_ring.position.y = 0.09
+                    warning_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+                    var ring_material := StandardMaterial3D.new()
+                    ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+                    ring_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+                    ring_material.albedo_color = Color(1.0, 0.12, 0.025, 0.72)
+                    ring_material.emission_enabled = true
+                    ring_material.emission = Color(1.0, 0.055, 0.01)
+                    ring_material.emission_energy_multiplier = 2.8
+                    warning_ring.material_override = ring_material
+                    enemy.add_child(warning_ring)
+                warning_ring.visible = true
                 var charge_mesh := enemy.get_node_or_null("MeshInstance3D") as MeshInstance3D
                 if charge_mesh != null:
                     var charge_material := charge_mesh.material_override as StandardMaterial3D
