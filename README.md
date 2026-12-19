@@ -92,3 +92,5 @@ Each resident receives a deterministic appearance profile, occupation, temperame
 - Neon Commons recreation hub adds two illuminated streetball courts, a skate plaza with collision-enabled ramps, rails, seating, planters and a CITY LINK stop.
 
 - Hotel, casino and Velvet Circuit interiors now include larger stylish adult social crowds with distinct evening-wear colors, hairstyles, VIP guests, pool loungers and nightlife visitors.
+
+- Premium nightlife arrival plazas now add dedicated valet canopies, illuminated venue signage, bollards and landscaped planters outside Afterglow Grand Hotel, House of Neon Casino and The Velvet Circuit.
