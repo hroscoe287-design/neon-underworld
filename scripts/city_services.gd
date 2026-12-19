@@ -174,8 +174,8 @@ func get_district_crime_visibility(district: String) -> float:
 
 func record_crime(severity: float, description: String) -> void:
     var crime_district := _get_player_district_name()
-    record_district_activity(crime_district, "crime")
     var reported_severity := severity * get_district_crime_visibility(crime_district)
+    record_district_activity(crime_district, "crime")
     wanted_heat = clampf(wanted_heat + reported_severity, 0.0, 100.0)
     _set_wanted_level()
     _emit("CITY ALERT: " + description + " • HEAT " + str(roundi(wanted_heat)) + "% • WANTED " + str(wanted_level) + " STAR(S).")
