@@ -1570,8 +1570,8 @@ func _test_police_dispatch_clock_is_declared_once() -> void:
 
 func _test_adaptive_mobile_crowd_budget() -> void:
     var population_source := FileAccess.get_file_as_string("res://scripts/population_manager.gd")
-    assert(population_source.contains("const DESKTOP_RESIDENT_BUDGET: int = 96"), "Desktop should retain the larger active crowd.")
-    assert(population_source.contains("const MOBILE_RESIDENT_BUDGET: int = 42"), "Mobile should use a safer active crowd budget.")
+    assert(population_source.contains("const DESKTOP_RESIDENT_BUDGET: int = 112"), "Desktop should retain the larger active crowd.")
+    assert(population_source.contains("const MOBILE_RESIDENT_BUDGET: int = 48"), "Mobile should use a safer active crowd budget.")
     assert(population_source.contains('OS.has_feature("mobile")'), "Crowd budgets should adapt to the runtime platform.")
     assert(population_source.contains("func _get_stream_radius() -> float:"), "Mobile should stream a smaller nearby radius.")
     assert(population_source.contains("func _get_despawn_radius() -> float:"), "Mobile should release distant actors sooner.")
