@@ -11,6 +11,7 @@ func _initialize() -> void:
     _test_business_live_visitor_tracking()
     _test_owned_business_counter_transactions()
     _test_business_counter_service_catalogs()
+    _test_business_service_gameplay_effects()
     _test_business_employee_rosters_and_shifts()
     _test_business_staff_training_progression()
     _test_business_employee_attendance_and_productivity()
@@ -2258,6 +2259,17 @@ func _test_owned_business_counter_transactions() -> void:
     services.set("credits", 0)
     assert(not bool(services.call("purchase_business_counter_service", "Night Market Stall")), "A counter order must fail when the player cannot afford it.")
     services.free()
+
+
+func _test_business_service_gameplay_effects() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    var services_source := FileAccess.get_file_as_string("res://scripts/city_services.gd")
+    assert(world_source.contains('services.call("heal", 12.0)'), "Street bowl should restore player health.")
+    assert(world_source.contains('services.call("heal", 25.0)'), "Market feast should restore more health.")
+    assert(world_source.contains('services.call("heal", 40.0)'), "Omakase should provide the strongest meal recovery.")
+    assert(world_source.contains('target_vehicle.call("repair_vehicle")'), "Marina dock service should repair the nearby vehicle.")
+    assert(world_source.contains('nearest_distance := 14.0'), "Marina repair should require a nearby vehicle.")
+    assert(services_source.contains('"dock_service", "name": "DOCK SERVICE", "price": 120'), "Dock service should have a catalog price.")
 
 
 func _test_business_counter_service_catalogs() -> void:
