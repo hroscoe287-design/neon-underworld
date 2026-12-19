@@ -480,6 +480,15 @@ func heal(amount: float) -> void:
     health = minf(max_health, health + amount)
     _emit("MEDICAL SERVICE • HEALTH " + str(roundi(health)) + "%.")
 
+func purchase_medical_treatment() -> bool:
+    if health >= max_health:
+        _emit("CLINIC CHECK • NO TREATMENT NEEDED.")
+        return false
+    if not spend_credits(40, "CLINIC TREATMENT"):
+        return false
+    heal(65.0)
+    return true
+
 func spend_credits(amount: int, reason: String = "") -> bool:
     if amount <= 0 or credits < amount:
         _emit("INSUFFICIENT CREDITS • NEED " + str(amount) + ".")
