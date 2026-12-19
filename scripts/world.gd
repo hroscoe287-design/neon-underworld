@@ -295,6 +295,8 @@ func _unhandled_input(event: InputEvent) -> void:
             _set_status(str(services.call("get_story_archive_text")))
         elif event.keycode == KEY_M and is_instance_valid(services):
             _show_district_market_report()
+        elif event.keycode == KEY_P and is_instance_valid(services):
+            _set_status(str(services.call("get_business_portfolio_text")))
         elif event.keycode >= KEY_1 and event.keycode <= KEY_6 and is_instance_valid(services):
             var styles := ["Boxing", "Kung Fu", "Tibetan Flow", "Saber", "Capoeira", "Muay Thai"]
             services.call("train_style", styles[event.keycode - KEY_1])
