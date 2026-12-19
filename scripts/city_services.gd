@@ -434,6 +434,15 @@ func _spawn_police_unit() -> void:
     officer.set_meta("dispatch_role", dispatch_role)
     officer.set_meta("dispatch_origin", dispatch_origin)
     officer.set_meta("radio_status", "EN ROUTE")
+    var dispatch_label := Label3D.new()
+    dispatch_label.name = "DispatchStatus"
+    dispatch_label.text = dispatch_role + " • EN ROUTE"
+    dispatch_label.position = Vector3(0.0, 2.25, 0.0)
+    dispatch_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    dispatch_label.font_size = 30
+    dispatch_label.pixel_size = 0.004
+    dispatch_label.modulate = Color(0.25, 0.82, 1.0)
+    officer.add_child(dispatch_label)
     world_root.add_child(officer)
     police_units.append(officer)
     _emit("DISPATCH: ANDROID PATROL UNIT DEPLOYED.")
@@ -500,6 +509,12 @@ func _update_police(delta: float) -> void:
         var pursuit_offset := target_position - officer.global_position
         pursuit_offset.y = 0.0
         var pursuit_distance := pursuit_offset.length()
+        var dispatch_label := officer.get_node_or_null("DispatchStatus") as Label3D
+        var radio_status := "SEARCHING LAST SIGHTING" if distance >= 90.0 else ("CONTAINMENT" if pursuit_distance < 8.0 else "PURSUIT")
+        officer.set_meta("radio_status", radio_status)
+        if is_instance_valid(dispatch_label):
+            dispatch_label.text = str(officer.get_meta("dispatch_role", "PATROL")) + " • " + radio_status
+            dispatch_label.modulate = Color(1.0, 0.72, 0.22) if distance >= 90.0 else (Color(1.0, 0.25, 0.2) if pursuit_distance < 8.0 else Color(0.25, 0.82, 1.0))
         if pursuit_distance > 1.15:
             var direction := pursuit_offset.normalized()
             var pursuit_speed := 4.0 + float(wanted_level) * 0.55 if is_dog else 2.8 + float(wanted_level) * 0.45
