@@ -55,6 +55,7 @@ func _initialize() -> void:
     _test_civilian_relationship_status_and_dialogue()
     _test_resident_friendship_bonds()
     _test_friend_group_event_gathering()
+    _test_close_friends_share_routine_routes()
     _test_signalized_traffic()
     _test_resident_schedule_matches_city_day()
     _test_store_catalog_selection()
@@ -411,6 +412,27 @@ func _test_resident_friendship_bonds() -> void:
     first.call("record_social_interaction", second)
     first.call("record_social_interaction", second)
     assert(str(first.call("get_social_status", "Mika Test")) == "CLOSE FRIEND", "Sustained social contact should build a close friendship.")
+    first.free()
+    second.free()
+
+
+func _test_close_friends_share_routine_routes() -> void:
+    var citizen_script: GDScript = load("res://scripts/city_citizen.gd")
+    var first: CharacterBody3D = citizen_script.new()
+    var second: CharacterBody3D = citizen_script.new()
+    first.set("citizen_name", "Route Friend A")
+    second.set("citizen_name", "Route Friend B")
+    first.position = Vector3.ZERO
+    second.position = Vector3(3.0, 0.0, 0.0)
+    first.set("_last_routine_phase", 1)
+    second.set("_last_routine_phase", 1)
+    first.set("social_bonds", {"Route Friend B": 0.8})
+    second.set("destination", Vector3(20.0, 0.0, 10.0))
+    var shared_route: Vector3 = first.call("_get_friend_route_destination", Vector3(100.0, 0.0, 100.0))
+    assert(shared_route.distance_to(second.get("destination")) < 2.1, "Close friends on the same routine phase should travel toward a shared destination.")
+    second.set("_last_routine_phase", 2)
+    var separate_route: Vector3 = first.call("_get_friend_route_destination", Vector3(100.0, 0.0, 100.0))
+    assert(separate_route == Vector3(100.0, 0.0, 100.0), "Residents on different routine phases should keep independent destinations.")
     first.free()
     second.free()
 
