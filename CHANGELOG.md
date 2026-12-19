@@ -9,3 +9,9 @@
 
 ## 0.2.0 - Vehicle and flight prototype
 - Added first-pass vehicle, crowd, district and commerce experiments.
+
+## 0.4.0 - Two-million resident population foundation
+- Added deterministic identities for a virtual population of 2,000,000 residents.
+- Added a nearby 3D resident streamer with a 36-actor cap, distance-based unloading, and regeneration as the player explores.
+- Expanded generated professions to include civic services, skilled trades, technology, nightlife, law enforcement and fictional underworld roles.
+- Kept the existing 18 authored residents and removed the old 72-actor always-loaded crowd.
