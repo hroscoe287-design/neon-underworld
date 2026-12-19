@@ -160,13 +160,15 @@ func _update_companion_combat(delta: float) -> void:
             flash_tween.tween_property(hit_material, "albedo_color", target.get_meta("base_color", Color.WHITE), 0.18)
     if health <= 0:
         var defeated_name := str(target.get_meta("display_name", "HOSTILE"))
-        services.call("add_credits", 75, "COMPANION BOUNTY")
+        var is_boss_defeat := bool(target.get_meta("is_boss", false))
+        var bounty := 75 if not is_boss_defeat else (2500 if defeated_name.contains("JADE EMPEROR") else 1500)
+        services.call("add_credits", bounty, "BOSS BOUNTY" if is_boss_defeat else "COMPANION BOUNTY")
         services.call("record_enemy_defeat", defeated_name)
         services.call("record_crime", 2.0, "COMPANION ASSAULT")
-        _set_status("COMPANION TAKEDOWN • " + defeated_name + " • +75 CREDITS.")
+        _set_status(("BOSS TAKEDOWN • " if is_boss_defeat else "COMPANION TAKEDOWN • ") + defeated_name + " • +" + str(bounty) + " CREDITS.")
         target.queue_free()
     else:
-        _set_status(("DRONE COMPANION" if is_drone else "K9 COMPANION") + " HIT • " + str(health) + "/3 ENEMY HEALTH.")
+        _set_status(("BOSS HIT • " if bool(target.get_meta("is_boss", false)) else ("DRONE COMPANION" if is_drone else "K9 COMPANION") + " HIT • ") + str(health) + "/" + str(target_max_health) + " HEALTH.")
 
 func _spawn_companion_attack_effect(companion: Node3D, target: Node3D, is_drone: bool) -> void:
     var beam := MeshInstance3D.new()
@@ -931,6 +933,10 @@ func _spawn_enemies() -> void:
     _spawn_enemy(Vector3(64.0, 1.0, 58.0), "JACKAL ENFORCER", Color(0.12, 0.42, 0.38))
     _spawn_enemy(Vector3(58.0, 1.0, -58.0), "CHROME SAINT CAPO", Color(0.34, 0.28, 0.82))
     _spawn_enemy(Vector3(52.0, 1.0, -58.0), "CHROME SAINT ENFORCER", Color(0.26, 0.2, 0.62))
+    _spawn_enemy(Vector3(0.0, 1.0, -82.0), "IRON VEIL CAPO • OLD QUARTER", Color(0.62, 0.68, 0.74))
+    _spawn_enemy(Vector3(-6.0, 1.0, -82.0), "IRON VEIL ELITE GUARD", Color(0.42, 0.48, 0.56))
+    _spawn_enemy(Vector3(0.0, 1.0, 82.0), "SKYGARDEN ORACLE CAPO", Color(0.12, 0.72, 0.76))
+    _spawn_enemy(Vector3(6.0, 1.0, 82.0), "ORACLE SENTINEL", Color(0.08, 0.48, 0.58))
 
 func _count_active_enemies() -> int:
     var count := 0
@@ -1256,11 +1262,12 @@ func _on_player_attack() -> void:
     var damage := maxi(1, roundi(damage_multiplier))
     var health := int(target.get_meta("health", 1)) - damage
     target.set_meta("health", health)
+    var target_max_health := maxi(1, int(target.get_meta("max_health", 3)))
     var health_fill := target.get_node_or_null("HealthBarRoot/HealthFill") as MeshInstance3D
     if health_fill != null:
-        var health_ratio := clampf(float(health) / 3.0, 0.0, 1.0)
+        var health_ratio := clampf(float(health) / float(target_max_health), 0.0, 1.0)
         health_fill.scale.x = health_ratio
-        health_fill.position.x = -0.55 + 0.5 * health_ratio
+        health_fill.position.x = (-0.55 + 0.5 * health_ratio) if target_max_health <= 3 else (-1.15 + 1.05 * health_ratio)
     var knockback := target.global_position - player.global_position
     knockback.y = 0.0
     if knockback.length_squared() > 0.01:
