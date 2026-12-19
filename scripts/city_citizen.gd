@@ -1081,9 +1081,8 @@ func speak_to_player() -> String:
         greeting = "I don't know you like that. "
     elif relationship > 0.45:
         greeting = "Good to see you again. "
-    var line := _relationship_reaction_line()
-    if line.is_empty():
-        match personality:
+    var line := ""
+    match personality:
         "Optimistic":
             line = "This city can still become something great. "
         "Cynical":
@@ -1106,6 +1105,9 @@ func speak_to_player() -> String:
             line = "I do things my own way. "
         _:
             line = "Just trying to get through the day. "
+    var relationship_line := _relationship_reaction_line()
+    if not relationship_line.is_empty():
+        line = relationship_line
     var job_line := "I'm a " + occupation.to_lower() + " around " + district_name + ". "
     var hobby_line := "Off the clock, I'm into " + interest.to_lower() + ". "
     var district_line := _district_control_dialogue()
