@@ -276,3 +276,10 @@
 - Close friends nearby and on the same daily routine phase now choose destinations around the same route target, with a small personal offset to avoid walking in a single line.
 - Residents on different schedule phases, distant residents, and acquaintances retain independent destinations.
 - Added runtime regression coverage for shared and independent routes.
+
+
+## 2026-12-19 — District-specific nightlife routines
+
+- Night markets, clubs, entertainment zones and nightlife districts now bias idle residents toward dancing, listening to music, filming clips, eating and socializing.
+- Social interactions are more likely in those districts, while ordinary districts retain their existing activity mix.
+- Added regression checks for nightlife district recognition.
