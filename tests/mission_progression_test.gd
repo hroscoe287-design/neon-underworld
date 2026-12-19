@@ -52,6 +52,7 @@ func _initialize() -> void:
     _test_vehicle_damage_lifecycle()
     _test_vehicle_repair_resets_drive_state()
     _test_vehicle_brakes_before_reversing()
+    _test_citizens_replan_when_stuck()
     _test_vehicle_weather_handling()
     _test_procedural_city_audio()
     _test_player_commercial_movement_and_camera()
@@ -446,6 +447,15 @@ func _test_vehicle_brakes_before_reversing() -> void:
     assert(reverse_acceleration_index > brake_index, "Reverse acceleration should only be considered after the braking branch.")
     assert(rolling_drag_index > reverse_acceleration_index, "Coasting drag should remain the final speed-control fallback.")
     assert(not vehicle_source.substr(brake_index, reverse_acceleration_index - brake_index).contains("desired_speed"), "The braking branch must not also apply reverse acceleration.")
+
+
+func _test_citizens_replan_when_stuck() -> void:
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    assert(citizen_source.contains("var _stuck_check_timer: float = 0.0"), "Citizens should maintain a low-frequency stuck-check timer.")
+    assert(citizen_source.contains("moved_distance < 0.35"), "Stuck detection should require very little actual movement.")
+    assert(citizen_source.contains("_stuck_duration >= 2.0"), "A resident should be stuck across multiple samples before replanning.")
+    assert(citizen_source.contains("_choose_routine_destination()\n    if event_timer > 0.0"), "The recovery should reselect a routine destination after movement stalls.")
+    assert(citizen_source.contains("_path_probe_timer = 0.0"), "Replanning should refresh obstacle and crowd steering immediately.")
 
 
 func _test_vehicle_weather_handling() -> void:
