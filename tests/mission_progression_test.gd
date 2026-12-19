@@ -196,6 +196,10 @@ func _test_denser_ambient_traffic() -> void:
 func _test_citizens_visit_civic_destinations() -> void:
     var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
     assert(citizen_source.contains("func _get_civic_destination"), "Citizens need a public destination routine.")
+    assert(world_source.contains("Aiko Tanaka") and world_source.contains("Zeke Washington"), "The city needs a wider named resident cast.")
+    assert(world_source.contains("Jamal Okoye") and world_source.contains("Kira Van Dijk"), "The expanded cast needs distinct new occupations and identities.")
+    assert(citizen_source.contains("record_clip") and citizen_source.contains("inspect_gear"), "Citizens need contextual ambient activities.")
+    assert(citizen_source.contains("wave_greet") and citizen_source.contains("practice_move"), "Citizens need greeting and practice animations.")
     assert(citizen_source.contains('Vector3(-38.0, 1.0, 44.0)'), "Healthcare workers should visit the city clinic.")
     assert(citizen_source.contains('Vector3(0.0, 1.0, 44.0)'), "Fitness residents should visit the dojo.")
     assert(citizen_source.contains('Vector3(25.0, 1.0, -28.0)'), "Technology workers should visit the tech store.")
