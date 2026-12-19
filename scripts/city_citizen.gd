@@ -994,10 +994,16 @@ func _update_event_socializing() -> void:
         if global_position.distance_to(other.global_position) > 4.5:
             continue
         var other_name := str(other.get("citizen_name"))
-        var pair_key := event_name + "|" + other_name
-        if event_socialized_pairs.has(pair_key):
+        var pair_names := [citizen_name, other_name]
+        pair_names.sort()
+        var pair_key := event_name + "|" + str(pair_names[0]) + "|" + str(pair_names[1])
+        var other_pairs: Dictionary = other.get("event_socialized_pairs")
+        if event_socialized_pairs.has(pair_key) or other_pairs.has(pair_key):
+            event_socialized_pairs[pair_key] = true
+            other_pairs[pair_key] = true
             continue
         event_socialized_pairs[pair_key] = true
+        other_pairs[pair_key] = true
         record_social_interaction(other)
         other.call("record_social_interaction", self)
         remember_event("I met " + other_name + " at " + event_name)
