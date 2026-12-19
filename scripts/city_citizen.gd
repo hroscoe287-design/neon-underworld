@@ -914,13 +914,35 @@ func react_to_danger(threat_position: Vector3) -> void:
     if memory.size() < 8 and not memory.has("Witnessed violence nearby"):
         memory.append("Witnessed violence nearby")
 
+func _get_friend_gathering_position(event_position: Vector3, event_name: String) -> Vector3:
+    var best_friend: Node3D
+    var best_bond := 0.23
+    if not is_inside_tree():
+        return event_position
+    for other in get_parent().get_children():
+        if other == self or not other is CharacterBody3D or other.get_script() != CITIZEN_SCRIPT:
+            continue
+        if str(other.get_meta("attending_city_event", "")) != event_name:
+            continue
+        var bond := get_social_bond(str(other.get("citizen_name")))
+        if bond > best_bond and global_position.distance_to(other.global_position) < 32.0:
+            best_bond = bond
+            best_friend = other
+    if is_instance_valid(best_friend):
+        var pair_seed := abs(citizen_name.hash())
+        var angle := float(pair_seed % 628) / 100.0
+        return best_friend.global_position + Vector3(cos(angle) * 1.8, 0.0, sin(angle) * 1.8)
+    return event_position
+
+
 func attend_city_event(event_name: String, event_position: Vector3, activity: String, duration: float = 55.0) -> void:
     if panic_timer > 0.0:
         return
     var seed_value := abs(citizen_name.hash())
     var angle := float(seed_value % 628) / 100.0
     var ring := 3.0 + float((seed_value / 7) % 9) * 0.62
-    destination = event_position + Vector3(cos(angle) * ring, 0.0, sin(angle) * ring)
+    var gathering_center := _get_friend_gathering_position(event_position, event_name)
+    destination = gathering_center + Vector3(cos(angle) * ring, 0.0, sin(angle) * ring)
     event_timer = maxf(event_timer, duration)
     _activity_name = activity
     _activity_timer = duration
