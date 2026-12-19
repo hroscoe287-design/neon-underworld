@@ -164,6 +164,11 @@ func interact_with(player: CharacterBody3D) -> void:
         return
     if occupant != null:
         return
+    # Start each driving session with neutral controls, even if a prior
+    # touch release was missed while the vehicle was unoccupied.
+    set_touch_direction(Vector2.ZERO)
+    set_touch_boost(false)
+    set_touch_lift(0.0)
     occupant = player
     player.visible = false
     player.set_physics_process(false)
