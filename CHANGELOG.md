@@ -1,5 +1,7 @@
 # Changelog
 
+- Added The Velvet Circuit, a large enterable 21+ nightlife club with stage, show lighting, VIP seating, bar, staff and stylized fully clothed performers, plus exterior landmark and CITY LINK stop.
+
 ## Unreleased
 
 - Added the House of Neon casino, a new exterior destination and enterable interior with casino staff, slot machines, roulette and blackjack. All games use fictional city credits only, with a 25-credit wager, balance check and randomized in-game payouts.
