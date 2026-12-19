@@ -455,12 +455,9 @@ func _spawn_citizens() -> void:
     ]
     for i in range(profiles.size()):
         var profile: Array = profiles[i]
-        var lane_x: float = -6.0
-        if i % 3 == 1:
-            lane_x = 0.0
-        elif i % 3 == 2:
-            lane_x = 6.0
-        var lane_z := -68.0 + float(i / 3) * 21.0
+        # Spread the full named cast across six walkable city lanes.
+        var lane_x := -15.0 + float(i % 6) * 6.0
+        var lane_z := -70.0 + float(i / 6) * 19.0
         var home := Vector3(lane_x, 1.0, lane_z)
         var work := Vector3(lane_x, 1.0, clampf(lane_z + 18.0, -85.0, 85.0))
         var social := Vector3(-lane_x, 1.0, clampf(lane_z - 14.0, -85.0, 85.0))
