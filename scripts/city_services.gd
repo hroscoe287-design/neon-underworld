@@ -444,12 +444,17 @@ func _update_police(delta: float) -> void:
             officer.velocity.y = -0.3
         officer.move_and_slide()
         var attack_clock := float(officer.get_meta("attack_clock", 0.0)) + delta
-        if distance < 2.2 and attack_clock >= 1.4:
+        var strike_range := 2.2 if not is_dog else 2.7
+        if distance < strike_range and attack_clock >= (1.4 if not is_dog else 1.1):
             attack_clock = 0.0
             var damage := 4.0 + float(wanted_level) * 1.5
+            var attack_source := "ANDROID PATROL"
+            if is_dog:
+                damage = 6.0 + float(wanted_level) * 2.0
+                attack_source = "ROBOTIC K9"
             if bool(player.get("blocking")):
                 damage *= 0.35
-            apply_damage(damage, "ANDROID PATROL")
+            apply_damage(damage, attack_source)
         officer.set_meta("attack_clock", attack_clock)
     for officer in remove_list:
         police_units.erase(officer)
