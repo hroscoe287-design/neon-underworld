@@ -5,6 +5,7 @@ func _initialize() -> void:
     _test_early_exploration_is_credited()
     _test_district_plazas_match_population_regions()
     _test_vehicle_and_police_system_hooks_exist()
+    _test_citizen_procedural_animation_exists()
     print("MISSION PROGRESSION TESTS PASSED")
     quit()
 
@@ -56,3 +57,9 @@ func _test_vehicle_and_police_system_hooks_exist() -> void:
     assert(vehicle_source.contains("bank_target"), "Aircraft should bank while steering.")
     assert(services_source.contains("last_known_player_position"), "Police must retain the last known player position.")
     assert(services_source.contains("search_radius"), "Police must search after losing sight of the player.")
+
+func _test_citizen_procedural_animation_exists() -> void:
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    assert(citizen_source.contains("func _animate_citizen"), "Citizens need a procedural animation update.")
+    assert(citizen_source.contains("_left_leg.rotation.x"), "Citizen walk cycles must animate leg movement.")
+    assert(citizen_source.contains("_right_arm.rotation.x"), "Citizen walk cycles must animate opposing arm movement.")
