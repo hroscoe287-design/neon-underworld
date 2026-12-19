@@ -36,6 +36,7 @@ var city_sky_material: ProceduralSkyMaterial
 var city_key_light: DirectionalLight3D
 var city_clock: float = 0.0
 var transit_stops: Array[Dictionary] = []
+var city_event_director: Node
 
 func _process(delta: float) -> void:
     witness_report_cooldown = maxf(0.0, witness_report_cooldown - delta)
@@ -69,6 +70,7 @@ func _ready() -> void:
     _build_interiors()
     _build_vehicles()
     _spawn_citizens()
+    _build_city_events()
     _spawn_enemies()
     _build_hud()
     _set_status("WELCOME TO AFTERGLOW. Explore, fight, earn credits and complete the opening job.")
@@ -343,6 +345,17 @@ func _build_districts() -> void:
         _make_box(self, district_position + Vector3(2.0, 2.4, 0.0), Vector3(0.32, 4.8, 0.32), district_color, false, true)
         _make_box(self, district_position + Vector3(0.0, 4.7, 0.0), Vector3(4.3, 0.28, 0.32), district_color, false, true)
         _make_label(str(district["name"]), district_position + Vector3(0.0, 5.8, 0.0), district_color)
+
+func _build_city_events() -> void:
+    city_event_director = Node.new()
+    city_event_director.name = "CityEventDirector"
+    city_event_director.set_script(load("res://scripts/city_event_director.gd"))
+    add_child(city_event_director)
+    city_event_director.connect("event_changed", Callable(self, "_on_city_event_changed"))
+    city_event_director.call("initialize", self)
+
+func _on_city_event_changed(message: String) -> void:
+    _set_status(message)
 
 func _build_traffic() -> void:
     traffic_director = Node.new()
