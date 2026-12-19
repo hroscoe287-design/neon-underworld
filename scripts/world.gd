@@ -1084,6 +1084,11 @@ func _build_weather() -> void:
 func _on_weather_changed(message: String) -> void:
     _set_status(message)
     _update_weather_label()
+    if is_instance_valid(weather_director):
+        var condition := str(weather_director.call("get_weather_id"))
+        for vehicle in vehicles:
+            if is_instance_valid(vehicle):
+                vehicle.call("set_surface_condition", condition)
 
 func _update_weather_label() -> void:
     if weather_label == null or not is_instance_valid(weather_director):
@@ -1298,6 +1303,8 @@ func _spawn_vehicle(position: Vector3, vehicle_name: String, aircraft: bool, wat
     vehicle.set("is_aircraft", aircraft)
     vehicle.set("is_watercraft", watercraft)
     vehicle.position = position
+    if is_instance_valid(weather_director):
+        vehicle.call("set_surface_condition", str(weather_director.call("get_weather_id")))
     add_child(vehicle)
     vehicle.connect("vehicle_damaged", Callable(self, "_on_vehicle_damaged"))
     vehicles.append(vehicle)
