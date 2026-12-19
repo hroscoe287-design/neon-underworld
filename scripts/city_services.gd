@@ -1634,7 +1634,7 @@ func get_mission_text() -> String:
         return "STORY ARC COMPLETE • FREE ROAM"
     var mission: Dictionary = MISSION_CHAIN[mission_index]
     var objective := str(mission.objective)
-    var needed := 3 if objective in ["combat", "district_visit", "help"] else (2 if objective == "event" else 1)
+    var needed := 3 if objective in ["combat", "district_visit", "help"] else (2 if objective in ["event", "marina"] else 1)
     var progress_text := " • " + str(mini(mission_progress, needed)) + "/" + str(needed)
     return "MISSION " + str(mission_index + 1) + "/" + str(MISSION_CHAIN.size()) + ": " + str(mission.title) + " • " + str(mission.brief) + progress_text
 
