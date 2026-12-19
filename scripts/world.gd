@@ -86,6 +86,7 @@ func _ready() -> void:
     _build_streetscape()
     _build_waterfront_and_greenway()
     _build_neon_commons()
+    _build_event_venues()
     _build_transit_network()
     _build_districts()
     _build_district_life_spaces()
@@ -533,6 +534,42 @@ func _build_neon_commons() -> void:
         _make_box(self, Vector3(lamp_x, 6.1, 108.0), Vector3(1.0, 0.14, 1.0), Color(0.14, 0.72, 1.0), false, true)
     _make_label("NEON COMMONS • STREETBALL + SKATE PLAZA", Vector3(104.0, 8.0, 88.0), Color(0.16, 0.88, 1.0))
 
+func _build_event_venues() -> void:
+    var clubs: Array[Dictionary] = [
+        {"name": "VOLT UNDERGROUND", "position": Vector3(-138.0, 0.0, -112.0), "accent": Color(0.12, 0.82, 1.0)},
+        {"name": "SILK DISTRICT SOCIAL", "position": Vector3(-138.0, 0.0, 112.0), "accent": Color(1.0, 0.28, 0.58)}
+    ]
+    for club in clubs:
+        var point: Vector3 = club["position"]
+        var accent: Color = club["accent"]
+        _make_box(self, point + Vector3(0.0, 4.0, 0.0), Vector3(25.0, 8.0, 19.0), Color(0.025, 0.035, 0.075), true)
+        _make_box(self, point + Vector3(0.0, 8.12, 0.0), Vector3(25.5, 0.18, 19.5), accent, false, true)
+        _make_box(self, point + Vector3(0.0, 1.8, 9.58), Vector3(8.0, 3.6, 0.18), accent, false, true)
+        _make_label(str(club["name"]) + "\nNIGHTLIFE • INTERACT TO ENTER", point + Vector3(0.0, 10.0, 0.0), accent)
+        for sign_x in [-8.0, 0.0, 8.0]:
+            _make_box(self, point + Vector3(sign_x, 5.8, 9.72), Vector3(3.0, 0.22, 0.12), accent, false, true)
+    var stadiums: Array[Dictionary] = [
+        {"name": "AFTERGLOW MEGADOME", "position": Vector3(22.0, 0.0, 142.0), "accent": Color(0.12, 0.82, 1.0)},
+        {"name": "CROWNLINE FESTIVAL PARK", "position": Vector3(-72.0, 0.0, 142.0), "accent": Color(1.0, 0.48, 0.16)}
+    ]
+    for venue in stadiums:
+        var point: Vector3 = venue["position"]
+        var accent: Color = venue["accent"]
+        _make_box(self, point + Vector3(0.0, 0.7, 0.0), Vector3(72.0, 1.4, 58.0), Color(0.035, 0.05, 0.075), true)
+        _make_box(self, point + Vector3(0.0, 0.78, 0.0), Vector3(38.0, 0.12, 27.0), Color(0.08, 0.19, 0.16), false, true)
+        for side in [-1.0, 1.0]:
+            for tier in range(4):
+                var tier_y := 2.0 + float(tier) * 1.15
+                var tier_x := side * (24.0 + float(tier) * 2.0)
+                _make_box(self, point + Vector3(tier_x, tier_y, 0.0), Vector3(8.0, 0.7, 48.0), accent.darkened(0.25 + float(tier) * 0.08), false, true)
+        for end_z in [-24.0, 24.0]:
+            _make_box(self, point + Vector3(0.0, 4.0, end_z), Vector3(46.0, 0.55, 4.0), accent, false, true)
+        _make_box(self, point + Vector3(0.0, 9.0, -27.0), Vector3(22.0, 5.0, 0.8), Color(0.015, 0.025, 0.045), false, true)
+        _make_label(str(venue["name"]) + "\nLIVE SPORTS • CONCERTS • CITY EVENTS", point + Vector3(0.0, 13.0, -29.0), accent)
+        for corner_x in [-32.0, 32.0]:
+            for corner_z in [-25.0, 25.0]:
+                _make_box(self, point + Vector3(corner_x, 8.0, corner_z), Vector3(0.55, 16.0, 0.55), accent, false, true)
+
 func _build_transit_network() -> void:
     # CITY LINK connects the starter avenues and all six district gateways.
     transit_stops = [
@@ -552,7 +589,11 @@ func _build_transit_network() -> void:
         {"name": "SKYLINE ROOFTOP", "position": Vector3(90.0, 0.0, 0.0)},
         {"name": "FLOODLINE PIER", "position": Vector3(139.0, 0.0, 0.0)},
         {"name": "WEST GREENWAY", "position": Vector3(-140.0, 0.0, 0.0)},
-        {"name": "NEON COMMONS", "position": Vector3(104.0, 0.0, 108.0)}
+        {"name": "NEON COMMONS", "position": Vector3(104.0, 0.0, 108.0)},
+        {"name": "VOLT UNDERGROUND", "position": Vector3(-138.0, 0.0, -100.0)},
+        {"name": "SILK DISTRICT", "position": Vector3(-138.0, 0.0, 100.0)},
+        {"name": "AFTERGLOW MEGADOME", "position": Vector3(22.0, 0.0, 112.0)},
+        {"name": "CROWNLINE FESTIVAL PARK", "position": Vector3(-72.0, 0.0, 112.0)}
     ]
     for stop in transit_stops:
         var stop_position: Vector3 = stop["position"]
@@ -1447,7 +1488,11 @@ func interact() -> void:
         {"name": "TURBO WORKS GARAGE", "location": "garage", "position": Vector3(-120.0, 0.0, 112.0)},
         {"name": "NIGHT MARKET FOOD HALL", "location": "food_hall", "position": Vector3(120.0, 0.0, 112.0)},
         {"name": "FUTURE FORMS GALLERY", "location": "gallery", "position": Vector3(-112.0, 0.0, 0.0)},
-        {"name": "SKYLINE ROOFTOP LOUNGE", "location": "rooftop", "position": Vector3(112.0, 0.0, 0.0)}
+        {"name": "SKYLINE ROOFTOP LOUNGE", "location": "rooftop", "position": Vector3(112.0, 0.0, 0.0)},
+        {"name": "VOLT UNDERGROUND", "location": "volt_club", "position": Vector3(-138.0, 0.0, -112.0)},
+        {"name": "SILK DISTRICT SOCIAL", "location": "silk_club", "position": Vector3(-138.0, 0.0, 112.0)},
+        {"name": "AFTERGLOW MEGADOME", "location": "megadome", "position": Vector3(22.0, 0.0, 142.0)},
+        {"name": "CROWNLINE FESTIVAL PARK", "location": "festival_park", "position": Vector3(-72.0, 0.0, 142.0)}
     ]
     for venue in outer_venues:
         if player_position.distance_to(venue["position"]) < 10.0:
