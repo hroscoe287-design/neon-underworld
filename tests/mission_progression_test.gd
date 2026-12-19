@@ -198,6 +198,7 @@ func _test_citizens_visit_civic_destinations() -> void:
     assert(citizen_source.contains("func _get_civic_destination"), "Citizens need a public destination routine.")
     assert(world_source.contains("Aiko Tanaka") and world_source.contains("Zeke Washington"), "The city needs a wider named resident cast.")
     assert(world_source.contains("Jamal Okoye") and world_source.contains("Kira Van Dijk"), "The expanded cast needs distinct new occupations and identities.")
+    assert(world_source.contains("var lane_x := -15.0") and world_source.contains("var lane_z := -70.0"), "The expanded named cast must remain inside the playable city footprint.")
     assert(citizen_source.contains("record_clip") and citizen_source.contains("inspect_gear"), "Citizens need contextual ambient activities.")
     assert(citizen_source.contains("wave_greet") and citizen_source.contains("practice_move"), "Citizens need greeting and practice animations.")
     assert(citizen_source.contains('Vector3(-38.0, 1.0, 44.0)'), "Healthcare workers should visit the city clinic.")
