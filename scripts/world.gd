@@ -33,6 +33,7 @@ var contact_positions: Array[Vector3] = [Vector3(-35.0, 0.0, 25.0), Vector3(34.0
 var mission_position: Vector3 = Vector3(0.0, 0.0, -8.0)
 var black_market_position: Vector3 = Vector3(38.0, 0.0, 44.0)
 var clinic_position: Vector3 = Vector3(-38.0, 0.0, 44.0)
+var safehouse_position: Vector3 = Vector3(-62.0, 0.0, 28.0)
 var city_environment: Environment
 var city_sky_material: ProceduralSkyMaterial
 var city_key_light: DirectionalLight3D
@@ -596,6 +597,9 @@ func _build_landmarks() -> void:
     _make_label("UNDERGROUND EXCHANGE • BLACK MARKET", black_market_position + Vector3(0.0, 3.0, 0.0), Color(1.0, 0.18, 0.42))
     _make_box(self, clinic_position + Vector3(0.0, 1.0, 0.0), Vector3(5.0, 2.0, 4.0), Color(0.035, 0.13, 0.16), false, true)
     _make_label("AFTERGLOW CLINIC • RECOVERY", clinic_position + Vector3(0.0, 3.0, 0.0), Color(0.2, 1.0, 0.75))
+    _make_box(self, safehouse_position + Vector3(0.0, 1.5, 0.0), Vector3(7.0, 3.0, 6.0), Color(0.025, 0.12, 0.13), false)
+    _make_box(self, safehouse_position + Vector3(0.0, 3.05, 0.0), Vector3(7.3, 0.12, 6.3), Color(0.12, 0.92, 0.72), false, true)
+    _make_label("PLAYER SAFEHOUSE • KEY REQUIRED", safehouse_position + Vector3(0.0, 4.0, 0.0), Color(0.12, 0.98, 0.76))
     _make_box(self, Vector3(0.0, 1.0, 44.0), Vector3(5.0, 2.0, 4.0), Color(0.14, 0.09, 0.035), false, true)
     _make_label("SIX DISCIPLINES DOJO • TRAINING", Vector3(0.0, 3.0, 44.0), Color(1.0, 0.7, 0.2))
     _create_wanted_billboard(Vector3(-69.0, 6.0, -62.5))
@@ -1126,6 +1130,9 @@ func interact() -> void:
         if player_position.distance_to(shop_positions[shop_index]) < 9.0:
             _shop(shop_index)
             return
+    if player_position.distance_to(safehouse_position) < 8.0:
+        interior_manager.call("enter_location", "safehouse")
+        return
     if player_position.distance_to(black_market_position) < 7.0:
         interior_manager.call("enter_location", "black_market")
         return
