@@ -2743,6 +2743,9 @@ func _test_stamina_regeneration_delay() -> void:
 func _test_stamina_hud_tracks_player_reserve() -> void:
     var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
     assert(world_source.contains('stamina_bar.name = "StaminaBar"'), "The gameplay HUD should expose the player's stamina reserve.")
+    assert(world_source.contains('stamina_value_label.name = "StaminaValue"'), "The HUD should show a readable numeric stamina value beside the bar.")
+    assert(world_source.contains('stamina_value_label.text = str(roundi(stamina_ratio * 100.0)) + "%"' ), "The stamina readout should reflect the live reserve as a percentage.")
+    assert(world_source.contains("stamina_ratio <= 0.2"), "Critically low stamina should receive a distinct warning color.")
     assert(world_source.contains("func _refresh_stamina_hud() -> void:"), "The stamina HUD should have a dedicated refresh function.")
     assert(world_source.contains('stamina_bar.value = current_stamina'), "The stamina bar should display the live player reserve.")
     assert(world_source.contains("stamina_hud_clock >= 0.1"), "The stamina display should refresh on a small bounded interval rather than every rendered frame.")
