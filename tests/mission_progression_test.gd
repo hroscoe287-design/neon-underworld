@@ -233,6 +233,8 @@ func _test_vehicle_and_police_system_hooks_exist() -> void:
 
 func _test_vehicle_visual_feedback() -> void:
     var vehicle_script: GDScript = load("res://scripts/vehicle.gd")
+    var vehicle_source := FileAccess.get_file_as_string("res://scripts/vehicle.gd")
+    assert(vehicle_source.contains("var lift_authority := clampf(speed_ratio / 0.35, 0.0, 1.0)"), "Aircraft lift should require forward airspeed for takeoff.")
     var car: CharacterBody3D = vehicle_script.new()
     car.set("is_aircraft", false)
     car.call("_build_vehicle")
