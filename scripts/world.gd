@@ -1664,6 +1664,22 @@ func _has_nearby_gang_commander(enemy: CharacterBody3D) -> bool:
     return false
 
 
+func _get_enemy_attack_timing(enemy: CharacterBody3D) -> Vector2:
+    # Each combat role has a distinct, readable strike rhythm.
+    var role := str(enemy.get_meta("gang_role", "ENFORCER"))
+    if bool(enemy.get_meta("is_boss", false)) and int(enemy.get_meta("boss_phase", 1)) >= 2:
+        return Vector2(0.32, 1.35)
+    match role:
+        "FLANKER":
+            return Vector2(0.46, 1.9)
+        "SKIRMISHER":
+            return Vector2(0.58, 2.15)
+        "COMMANDER":
+            return Vector2(0.5, 2.0)
+        _:
+            return Vector2(0.38, 1.65)
+
+
 func _update_enemies(delta: float) -> void:
     if not is_instance_valid(player):
         return
@@ -1802,10 +1818,11 @@ func _update_enemies(delta: float) -> void:
         elif distance < 2.0 and attack_cooldown <= 0.0 and attack_windup <= 0.0 and enemy_attack_timer <= 0.0:
             # A shared crew cadence prevents every nearby attacker from striking
             # on the same frame. Players get readable dodge/block windows.
-            enemy.set_meta("attack_windup", 0.38)
+            var attack_timing := _get_enemy_attack_timing(enemy)
+            enemy.set_meta("attack_windup", attack_timing.x)
             enemy.set_meta("attack_pending", true)
-            enemy.set_meta("attack_cooldown", 1.65)
-            enemy_attack_timer = 0.82
+            enemy.set_meta("attack_cooldown", attack_timing.y)
+            enemy_attack_timer = maxf(0.58, attack_timing.y * 0.5)
             var warning := enemy.get_node_or_null("MeshInstance3D") as MeshInstance3D
             if warning != null:
                 var warning_material := warning.material_override as StandardMaterial3D
