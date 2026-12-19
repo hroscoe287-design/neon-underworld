@@ -909,6 +909,7 @@ func _test_recurring_city_events() -> void:
     assert(event_source.contains("func _activate_next_event() -> void:"), "Public events should rotate through a schedule.")
     assert(event_source.contains("get_nodes_in_group(\"city_citizens\")"), "Both named and streamed citizens should receive event invitations.")
     assert(event_source.contains("CITY EVENT LIVE"), "The city should announce active public events.")
+    assert(event_source.contains("MEGADOME CHAMPIONSHIP NIGHT"), "The arena should host a rotating championship event.")
 
 func _test_city_event_rewards() -> void:
     var event_source := FileAccess.get_file_as_string("res://scripts/city_event_director.gd")
