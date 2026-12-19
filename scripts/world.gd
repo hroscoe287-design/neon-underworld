@@ -27,6 +27,7 @@ var gang_respawn_clock: float = 0.0
 var gang_wave_number: int = 0
 var district_scan_clock: float = 0.0
 var civilian_threat_scan_clock: float = 0.0
+var civilian_threat_scan_cursor: int = 0
 var service_hud_refresh_clock: float = 0.0
 var witness_report_cooldown: float = 0.0
 var shop_positions: Array[Vector3] = [Vector3(-24.0, 0.0, -28.0), Vector3(25.0, 0.0, -28.0)]
@@ -319,22 +320,37 @@ func _update_civilian_threats(delta: float) -> void:
     civilian_threat_scan_clock += delta
     if civilian_threat_scan_clock < 0.8:
         return
-    civilian_threat_scan_clock = 0.0
+    civilian_threat_scan_clock = maxf(0.0, civilian_threat_scan_clock - 0.8)
     var bystanders := get_tree().get_nodes_in_group("city_citizens")
-    if bystanders.is_empty():
-        return
-    for enemy in enemies:
-        if not is_instance_valid(enemy):
-            continue
-        for node in bystanders:
-            var citizen := node as CharacterBody3D
+    if not bystanders.is_empty():
+        # Spread threat checks across frames instead of doing a full crowd-by-enemy
+        # sweep at once. Every resident is revisited as the cursor wraps around.
+        const MAX_CIVILIANS_PER_SCAN := 48
+        var scan_count: int = mini(MAX_CIVILIANS_PER_SCAN, bystanders.size())
+        for offset in range(scan_count):
+            var citizen_index: int = (civilian_threat_scan_cursor + offset) % bystanders.size()
+            var citizen := bystanders[citizen_index] as CharacterBody3D
             if citizen == null or not is_instance_valid(citizen):
                 continue
             var response_radius := 11.0
             if citizen.has_method("get_danger_response_radius"):
                 response_radius = float(citizen.call("get_danger_response_radius"))
-            if citizen.global_position.distance_squared_to(enemy.global_position) <= response_radius * response_radius:
-                citizen.call("react_to_danger", enemy.global_position)
+            var nearest_threat_distance := response_radius * response_radius
+            var nearest_threat_position := Vector3.ZERO
+            var found_threat := false
+            for enemy in enemies:
+                if not is_instance_valid(enemy):
+                    continue
+                var threat_distance := citizen.global_position.distance_squared_to(enemy.global_position)
+                if threat_distance <= nearest_threat_distance:
+                    nearest_threat_distance = threat_distance
+                    nearest_threat_position = enemy.global_position
+                    found_threat = true
+            if found_threat:
+                citizen.call("react_to_danger", nearest_threat_position)
+        civilian_threat_scan_cursor = (civilian_threat_scan_cursor + scan_count) % bystanders.size()
+    else:
+        civilian_threat_scan_cursor = 0
     if mission_step >= 2 and _count_active_enemies() == 0:
         gang_respawn_clock += delta
         if gang_respawn_clock >= 35.0:
