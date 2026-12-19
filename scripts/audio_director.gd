@@ -9,6 +9,8 @@ const AMBIENCE_SECONDS := 8.0
 
 var ambience_player: AudioStreamPlayer
 var ambience_enabled: bool = true
+var engine_player: AudioStreamPlayer
+var engine_is_aircraft: bool = false
 
 func _ready() -> void:
     _start_ambience()
@@ -31,6 +33,51 @@ func _start_ambience() -> void:
     ambience_player.volume_db = -25.0
     add_child(ambience_player)
     ambience_player.play()
+
+func set_engine_state(active: bool, speed_ratio: float, aircraft: bool = false) -> void:
+    if not active:
+        stop_engine()
+        return
+    if not is_instance_valid(engine_player) or engine_is_aircraft != aircraft:
+        stop_engine()
+        engine_is_aircraft = aircraft
+        engine_player = AudioStreamPlayer.new()
+        engine_player.name = "VehicleEngineLoop"
+        engine_player.stream = _make_engine_loop(aircraft)
+        add_child(engine_player)
+        engine_player.play()
+    var ratio := clampf(speed_ratio, 0.0, 1.0)
+    engine_player.pitch_scale = lerpf(0.78, 1.55 if aircraft else 1.8, ratio)
+    engine_player.volume_db = lerpf(-29.0, -12.0, ratio)
+
+func stop_engine() -> void:
+    if is_instance_valid(engine_player):
+        engine_player.stop()
+        engine_player.queue_free()
+    engine_player = null
+
+func _make_engine_loop(aircraft: bool) -> AudioStreamWAV:
+    var stream := AudioStreamWAV.new()
+    stream.format = AudioStreamWAV.FORMAT_16_BITS
+    stream.mix_rate = SAMPLE_RATE
+    stream.stereo = false
+    var frames := SAMPLE_RATE * 2
+    var samples := PackedByteArray()
+    samples.resize(frames * 2)
+    var fundamental := 78.0 if aircraft else 42.0
+    for frame in range(frames):
+        var time := float(frame) / float(SAMPLE_RATE)
+        var pulse := 0.88 + sin(TAU * 2.0 * time) * 0.12
+        var wave := sin(TAU * fundamental * time) * 0.42
+        wave += sin(TAU * fundamental * 2.0 * time) * 0.22
+        wave += sin(TAU * fundamental * 3.0 * time) * 0.10
+        var sample := int(clampf(wave * pulse * 10000.0, -32767.0, 32767.0))
+        samples.encode_s16(frame * 2, sample)
+    stream.data = samples
+    stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+    stream.loop_begin = 0
+    stream.loop_end = frames
+    return stream
 
 func _make_ambience() -> AudioStreamWAV:
     var stream := AudioStreamWAV.new()
