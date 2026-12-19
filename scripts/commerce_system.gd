@@ -98,7 +98,7 @@ func interact() -> bool:
     var names: Array[String] = []
     for item in catalog:
         names.append(item.name + " (" + str(item.price) + " CR)")
-    shop_message.emit(nearby_shop.name + " • CREDITS " + str(credits) + " • " + " | ".join(names))
+    shop_message.emit(nearby_shop.name + " • CREDITS " + str(credits) + " • " + PackedStringArray(names).join(" | "))
     shop_opened.emit(nearby_shop.name, catalog, credits)
     return true
 
