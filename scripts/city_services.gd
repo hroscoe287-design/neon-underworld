@@ -1024,7 +1024,7 @@ func get_story_archive_text() -> String:
         "foundry_debt": "FOUNDRY DEBT • The stolen transit core was meant to power emergency shelters; the Redline crew was paid to hide it.",
         "crownline_estate": "CROWNLINE ESTATE • The waterfront estates were being marked for coordinated robberies. Their staff have quietly formed a mutual security pact.",
         "ghost_yacht": "GHOST YACHT • An unmapped beacon beneath the lagoon belongs to a retired survey craft carrying evidence of a hidden smuggling tunnel.",
-        "last_capo": "THE LAST CAPO • The recovered security ledger exposes a paid alliance between three street crews. Their district lieutenants are now operating independently."
+        "last_capo": "THE LAST CAPO • The recovered security ledger exposes a paid alliance between three street crews. Their district lieutenants are now operating independently.",
         "capo_hunt": "CAPO HUNT • Two district capos have fallen. Their ledgers expose the Jade Emperor's supply chain and identify the next lieutenants competing to control the city."
     }
     var lines: Array[String] = ["RECOVERED CITY INTELLIGENCE"]
