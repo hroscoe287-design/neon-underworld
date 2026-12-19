@@ -2103,7 +2103,11 @@ func _test_business_customer_settlement_ledger() -> void:
     var gross: Dictionary = services.get("business_gross_sales")
     var costs: Dictionary = services.get("business_operating_costs")
     assert(int(gross.get("Night Market Stall", 0)) > int(costs.get("Night Market Stall", 0)), "Business gross sales should exceed payroll costs.")
-    assert(int(services.get("business_lifetime_earnings")) == expected_net, "Settlement net profit should preserve the existing projected payout.")
+    var robbery_losses: Dictionary = services.get("business_robbery_losses")
+    var total_robbery_losses := 0
+    for loss in robbery_losses.values():
+        total_robbery_losses += int(loss)
+    assert(int(services.get("business_lifetime_earnings")) == expected_net - total_robbery_losses, "Settlement should pay projected profit minus recorded robbery losses.")
     var portfolio := str(services.call("get_business_portfolio_text"))
     assert(portfolio.contains("CUSTOMERS SERVED:") and portfolio.contains("GROSS SALES:") and portfolio.contains("PAYROLL:"), "Portfolio should summarize real settlement ledger totals.")
     var saved: Dictionary = services.call("get_save_data")
