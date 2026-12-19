@@ -1047,6 +1047,32 @@ func _district_control_dialogue() -> String:
         _:
             return " Nobody really knows who runs this block yet. "
 
+func get_relationship_status() -> String:
+    if relationship <= -0.6:
+        return "HOSTILE"
+    if relationship <= -0.2:
+        return "DISTRUSTFUL"
+    if relationship < 0.25:
+        return "NEUTRAL"
+    if relationship < 0.65:
+        return "FRIENDLY"
+    return "TRUSTED"
+
+
+func _relationship_reaction_line() -> String:
+    match get_relationship_status():
+        "HOSTILE":
+            return "I remember what you did. Keep your distance. "
+        "DISTRUSTFUL":
+            return "I'm still not sure I can trust you. "
+        "FRIENDLY":
+            return "It's good seeing someone who treats people right. "
+        "TRUSTED":
+            return "You're one of the few people around here I can count on. "
+        _:
+            return ""
+
+
 func speak_to_player() -> String:
     relationship = clampf(relationship + 0.08, -1.0, 1.0)
     known_player_actions["talk"] = int(known_player_actions.get("talk", 0)) + 1
@@ -1055,8 +1081,9 @@ func speak_to_player() -> String:
         greeting = "I don't know you like that. "
     elif relationship > 0.45:
         greeting = "Good to see you again. "
-    var line := ""
-    match personality:
+    var line := _relationship_reaction_line()
+    if line.is_empty():
+        match personality:
         "Optimistic":
             line = "This city can still become something great. "
         "Cynical":
