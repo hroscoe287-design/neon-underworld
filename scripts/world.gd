@@ -13,6 +13,7 @@ var hud: CanvasLayer
 var status_label: Label
 var services: Node
 var interior_manager: Node
+var traffic_director: Node
 var service_label: Label
 var mission_label: Label
 var credits: int = 500
@@ -27,6 +28,7 @@ var clinic_position: Vector3 = Vector3(-38.0, 0.0, 44.0)
 func _ready() -> void:
     _setup_environment()
     _build_city()
+    _build_traffic()
     _build_landmarks()
     _spawn_player()
     _build_city_services()
@@ -126,6 +128,13 @@ func _build_city() -> void:
     for street_index in range(-4, 5):
         _make_box(self, Vector3(float(street_index) * 23.0, 3.0, -9.5), Vector3(0.22, 6.0, 0.22), Color(0.08, 0.85, 1.0), false, true)
         _make_box(self, Vector3(-9.5, 3.0, float(street_index) * 23.0), Vector3(0.22, 6.0, 0.22), Color(1.0, 0.12, 0.52), false, true)
+
+func _build_traffic() -> void:
+    traffic_director = Node.new()
+    traffic_director.name = "TrafficDirector"
+    traffic_director.set_script(load("res://scripts/traffic_director.gd"))
+    add_child(traffic_director)
+    traffic_director.call("initialize", self)
 
 func _build_landmarks() -> void:
     _make_box(self, Vector3(-24.0, 2.0, -28.0), Vector3(12.0, 4.0, 9.0), Color(0.09, 0.035, 0.12), false)
