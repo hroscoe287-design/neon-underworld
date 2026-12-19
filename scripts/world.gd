@@ -178,20 +178,22 @@ func _build_city() -> void:
 
 
 func _build_rooftop_silhouette() -> void:
-    # Sparse rooftop hardware adds skyline detail while keeping object count bounded.
+    # Match the procedural building height formula so every antenna sits on a roof.
     var rooftops: Array[Dictionary] = [
-        {"position": Vector3(-92.0, 24.0, -69.0), "color": Color(0.08, 0.82, 1.0)},
-        {"position": Vector3(-46.0, 31.0, -23.0), "color": Color(1.0, 0.12, 0.52)},
-        {"position": Vector3(0.0, 27.0, -92.0), "color": Color(0.72, 0.48, 1.0)},
-        {"position": Vector3(46.0, 34.0, -46.0), "color": Color(0.08, 0.82, 1.0)},
-        {"position": Vector3(92.0, 24.0, 0.0), "color": Color(1.0, 0.58, 0.18)},
-        {"position": Vector3(-92.0, 27.0, 46.0), "color": Color(0.18, 0.92, 0.58)},
-        {"position": Vector3(-46.0, 34.0, 92.0), "color": Color(1.0, 0.12, 0.52)},
-        {"position": Vector3(46.0, 27.0, 69.0), "color": Color(0.72, 0.48, 1.0)},
-        {"position": Vector3(92.0, 31.0, 92.0), "color": Color(0.08, 0.82, 1.0)}
+        {"grid": Vector2i(-4, -3), "color": Color(0.08, 0.82, 1.0)},
+        {"grid": Vector2i(-2, -1), "color": Color(1.0, 0.12, 0.52)},
+        {"grid": Vector2i(0, -4), "color": Color(0.72, 0.48, 1.0)},
+        {"grid": Vector2i(2, -2), "color": Color(0.08, 0.82, 1.0)},
+        {"grid": Vector2i(4, 0), "color": Color(1.0, 0.58, 0.18)},
+        {"grid": Vector2i(-4, 2), "color": Color(0.18, 0.92, 0.58)},
+        {"grid": Vector2i(-2, 4), "color": Color(1.0, 0.12, 0.52)},
+        {"grid": Vector2i(2, 3), "color": Color(0.72, 0.48, 1.0)},
+        {"grid": Vector2i(4, 4), "color": Color(0.08, 0.82, 1.0)}
     ]
     for rooftop in rooftops:
-        var roof_position: Vector3 = rooftop["position"]
+        var grid: Vector2i = rooftop["grid"]
+        var height := 9.0 + float(abs(grid.x * 13 + grid.y * 7) % 6) * 3.2
+        var roof_position := Vector3(float(grid.x) * 23.0, height, float(grid.y) * 23.0)
         var roof_color: Color = rooftop["color"]
         _make_box(self, roof_position + Vector3(0.0, 2.0, 0.0), Vector3(0.28, 4.0, 0.28), Color(0.16, 0.2, 0.3))
         _make_box(self, roof_position + Vector3(0.0, 4.1, 0.0), Vector3(1.2, 0.12, 0.12), roof_color, false, true)
