@@ -126,6 +126,7 @@ var world_root: Node3D
 var player: Node3D
 var shared_citizens: Array
 var streamed: Dictionary = {}
+var resident_records: Dictionary = {}
 var next_resident_id: int = 18
 var stream_clock: float = 0.0
 var total_population: int = TOTAL_POPULATION
@@ -156,6 +157,7 @@ func _refresh_stream() -> void:
     for resident_id in remove_ids:
         var old_actor: CharacterBody3D = streamed[resident_id]
         if is_instance_valid(old_actor):
+            _capture_resident_record(resident_id, old_actor)
             shared_citizens.erase(old_actor)
             old_actor.queue_free()
         streamed.erase(resident_id)
@@ -200,6 +202,7 @@ func _spawn_resident(resident_id: int, spawn_position: Vector3) -> void:
         CULTURAL_HERITAGES[rng.randi_range(0, CULTURAL_HERITAGES.size() - 1)],
         _district_for_position(spawn_position)
     )
+    _restore_resident_record(resident_id, actor)
     actor.position = spawn_position
     actor.name = "Resident_" + str(resident_id)
     world_root.add_child(actor)
@@ -224,6 +227,41 @@ func _district_for_position(position: Vector3) -> String:
             nearest_distance = distance
             nearest_name = str(district["name"])
     return nearest_name
+
+
+func _capture_resident_record(resident_id: int, actor: CharacterBody3D) -> void:
+    resident_records[str(resident_id)] = {
+        "relationship": float(actor.get("relationship")),
+        "memory": actor.get("memory").duplicate(true),
+        "known_actions": actor.get("known_player_actions").duplicate(true),
+        "routine_clock": float(actor.get("routine_clock"))
+    }
+
+func _restore_resident_record(resident_id: int, actor: CharacterBody3D) -> void:
+    var record: Dictionary = resident_records.get(str(resident_id), {})
+    if record.is_empty():
+        return
+    actor.set("relationship", float(record.get("relationship", 0.0)))
+    actor.set("memory", record.get("memory", []).duplicate(true))
+    actor.set("known_player_actions", record.get("known_actions", {}).duplicate(true))
+    actor.set("routine_clock", float(record.get("routine_clock", 0.0)))
+
+func get_save_data() -> Dictionary:
+    for resident_id in streamed.keys():
+        var actor: CharacterBody3D = streamed[resident_id]
+        if is_instance_valid(actor):
+            _capture_resident_record(int(resident_id), actor)
+    return {"next_resident_id": next_resident_id, "resident_records": resident_records.duplicate(true)}
+
+func load_save_data(data: Dictionary) -> void:
+    next_resident_id = clampi(int(data.get("next_resident_id", next_resident_id)), 18, TOTAL_POPULATION - 1)
+    var saved_records: Variant = data.get("resident_records", {})
+    if saved_records is Dictionary:
+        resident_records = saved_records.duplicate(true)
+    for resident_id in streamed.keys():
+        var actor: CharacterBody3D = streamed[resident_id]
+        if is_instance_valid(actor):
+            _restore_resident_record(int(resident_id), actor)
 
 func get_population_count() -> int:
     return TOTAL_POPULATION
