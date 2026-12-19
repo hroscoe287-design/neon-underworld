@@ -11,6 +11,7 @@ func _initialize() -> void:
     _test_business_employee_rosters_and_shifts()
     _test_business_staff_training_progression()
     _test_business_employee_attendance_and_productivity()
+    _test_business_staff_morale_and_bonus_program()
     _test_business_customer_settlement_ledger()
     _test_business_vip_customer_revenue()
     _test_business_security_and_robbery_risk()
@@ -2052,6 +2053,27 @@ func _test_waterfront_story_contracts() -> void:
     assert(services.get("active_contract").is_empty(), "A completed watercraft journey should resolve the yacht investigation.")
     assert(str(services.call("get_story_archive_text")).contains("hidden smuggling tunnel"), "The yacht investigation should unlock its story evidence.")
     services.free()
+
+
+func _test_business_staff_morale_and_bonus_program() -> void:
+    var services_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = services_script.new()
+    services.set("credits", 5000)
+    services.set("inventory", {"property": ["Night Market Stall"]})
+    services.set("business_employees", {"Night Market Stall": 2})
+    assert(int(services.call("get_business_employee_morale", "Night Market Stall")) == 70, "New employee teams should start at baseline morale.")
+    var base_productivity := float(services.call("get_business_productivity_multiplier", "Night Market Stall"))
+    assert(bool(services.call("award_business_staff_bonus", "Night Market Stall")), "Owned businesses should be able to pay a staff bonus.")
+    assert(int(services.call("get_business_employee_morale", "Night Market Stall")) == 80, "A staff bonus should raise morale by ten points.")
+    assert(float(services.call("get_business_productivity_multiplier", "Night Market Stall")) > base_productivity, "Staff morale and bonus programs should improve productivity.")
+    assert(not bool(services.call("award_business_staff_bonus", "Unknown Venue")), "Unowned businesses must not issue staff bonuses.")
+    var saved: Dictionary = services.call("get_save_data")
+    var restored: Node = services_script.new()
+    restored.call("load_save_data", saved)
+    assert(int(restored.call("get_business_employee_morale", "Night Market Stall")) == 80, "Employee morale should persist across save/load.")
+    assert(int(restored.get("business_staff_bonus_levels").get("Night Market Stall", 0)) == 1, "Bonus program level should persist across save/load.")
+    services.free()
+    restored.free()
 
 
 func _test_business_employee_attendance_and_productivity() -> void:
