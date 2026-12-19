@@ -844,7 +844,13 @@ func interact_inside() -> void:
         services.emit_signal("state_changed", "REDLINE SAFE DEN • SEALED CONTRABAND CRATES LOGGED AS EVIDENCE • GANG ACTIVITY REPORTED. NO PLAYER TRAFFICKING OR CRAFTING.")
         return
     if active_location == "jail" and player.global_position.distance_to(center + Vector3(-13.0, 0.0, 9.0)) <= 5.0:
-        services.emit_signal("state_changed", "CORRECTIONAL BOOKING • VISITOR AND INTAKE DESK • DETENTION CELLS ARE SECURE.")
+        services.call("settle_bail")
+        return
+    if active_location == "eclipse_house" and player.global_position.distance_to(center + Vector3(-5.0, 0.0, -1.0)) <= 4.0:
+        if services.call("spend_credits", 120, "ECLIPSE HOUSE VIP LOUNGE RESERVATION"):
+            services.call("add_experience", 25)
+            services.call("change_faction_reputation", "Nightlife Circuit", 3)
+            services.emit_signal("state_changed", "ECLIPSE HOUSE VIP RESERVATION CONFIRMED • +25 XP • NIGHTLIFE CIRCUIT REP +3.")
         return
     if active_location == "massage_spa":
         var treatment_points := [center + Vector3(-7.0, 0.0, 1.8), center + Vector3(0.0, 0.0, 1.8), center + Vector3(7.0, 0.0, 1.8)]
