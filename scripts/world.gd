@@ -2,10 +2,12 @@ extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const VEHICLE_SCRIPT = preload("res://scripts/vehicle.gd")
+const CITIZEN_SCRIPT = preload("res://scripts/city_citizen.gd")
 
 var player: CharacterBody3D
 var enemies: Array[CharacterBody3D] = []
 var vehicles: Array[DriveableVehicle] = []
+var citizens: Array[CityCitizen] = []
 var hud: CanvasLayer
 var status_label: Label
 var mission_label: Label
@@ -22,6 +24,7 @@ func _ready() -> void:
     _build_landmarks()
     _spawn_player()
     _build_vehicles()
+    _spawn_citizens()
     _spawn_enemies()
     _build_hud()
     _set_status("WELCOME TO AFTERGLOW. Explore, fight, earn credits and complete the opening job.")
@@ -157,6 +160,43 @@ func _spawn_vehicle(position: Vector3, vehicle_name: String, aircraft: bool) -> 
     add_child(vehicle)
     vehicles.append(vehicle)
 
+func _spawn_citizens() -> void:
+    var profiles := [
+        ["Maya Chen", "Street-food chef", "Optimistic", "Calm", "street art", Color(0.92, 0.42, 0.28)],
+        ["Darius Cole", "Nightclub security", "Protective", "Bold", "boxing", Color(0.18, 0.34, 0.72)],
+        ["Inez Alvarez", "Paramedic", "Curious", "Nervous", "old movies", Color(0.2, 0.72, 0.56)],
+        ["Malik Brooks", "Mechanic", "Funny", "Calm", "custom cars", Color(0.78, 0.56, 0.2)],
+        ["Sofia Petrov", "Software engineer", "Cynical", "Calm", "chess", Color(0.48, 0.36, 0.78)],
+        ["Jamal Price", "Courier", "Bold", "Hot-headed", "basketball", Color(0.82, 0.28, 0.42)],
+        ["Nia Okafor", "Fashion designer", "Ambitious", "Calm", "music", Color(0.86, 0.36, 0.68)],
+        ["Elliot Park", "Street musician", "Shy", "Nervous", "synth music", Color(0.22, 0.66, 0.82)],
+        ["Rosa Delgado", "Shop owner", "Protective", "Bold", "gardening", Color(0.78, 0.32, 0.22)],
+        ["Andre King", "Taxi driver", "Cynical", "Hot-headed", "boxing", Color(0.28, 0.48, 0.82)],
+        ["Priya Nair", "Doctor", "Optimistic", "Calm", "science", Color(0.28, 0.72, 0.72)],
+        ["Theo Wallace", "Graffiti artist", "Curious", "Bold", "street art", Color(0.72, 0.34, 0.82)],
+        ["Keisha Grant", "Investigative reporter", "Ambitious", "Calm", "photography", Color(0.84, 0.62, 0.24)],
+        ["Noah Kim", "Drone technician", "Shy", "Nervous", "robotics", Color(0.34, 0.64, 0.9)],
+        ["Valentina Cruz", "Club promoter", "Funny", "Bold", "dancing", Color(0.9, 0.32, 0.58)],
+        ["Marcus Reed", "Dock worker", "Protective", "Hot-headed", "motorcycles", Color(0.46, 0.52, 0.58)],
+        ["Aisha Rahman", "Law student", "Curious", "Calm", "debate", Color(0.28, 0.68, 0.44)],
+        ["Felix Morgan", "Street vendor", "Funny", "Calm", "collecting sneakers", Color(0.78, 0.5, 0.28)]
+    ]
+    for i in range(profiles.size()):
+        var profile: Array = profiles[i]
+        var lane_x := [-6.0, 0.0, 6.0][i % 3]
+        var lane_z := -68.0 + float(i / 3) * 21.0
+        var home := Vector3(lane_x, 1.0, lane_z)
+        var work := Vector3(lane_x, 1.0, clampf(lane_z + 18.0, -85.0, 85.0))
+        var social := Vector3(-lane_x, 1.0, clampf(lane_z - 14.0, -85.0, 85.0))
+        var citizen := CharacterBody3D.new()
+        citizen.set_script(CITIZEN_SCRIPT)
+        citizen.configure(str(profile[0]), str(profile[1]), str(profile[2]), str(profile[3]), str(profile[4]), profile[5], home, work, social)
+        citizen.position = home
+        citizen.name = str(profile[0]).replace(" ", "_")
+        add_child(citizen)
+        citizens.append(citizen)
+    _set_status("AFTERGLOW IS ALIVE • 18 named residents have distinct traits, jobs, interests and daily routines.")
+
 func _spawn_enemies() -> void:
     _spawn_enemy(Vector3(-14.0, 1.0, -13.0), "STREET ENFORCER", Color(0.9, 0.12, 0.22))
     _spawn_enemy(Vector3(14.0, 1.0, -16.0), "CHROME SERPENT", Color(0.8, 0.2, 0.55))
@@ -249,6 +289,18 @@ func interact() -> void:
             _set_status("ENTERED " + vehicle.vehicle_name + ". WASD TO MOVE • SHIFT TO BOOST • Q TO EXIT" + (" • SPACE/CTRL FOR ALTITUDE" if vehicle.is_aircraft else ""))
             return
     var player_position := player.global_position
+    var nearest_citizen: CityCitizen = null
+    var citizen_distance := 3.8
+    for citizen in citizens:
+        if not is_instance_valid(citizen):
+            continue
+        var distance_to_citizen := player_position.distance_to(citizen.global_position)
+        if distance_to_citizen < citizen_distance:
+            citizen_distance = distance_to_citizen
+            nearest_citizen = citizen
+    if nearest_citizen != null:
+        _set_status(nearest_citizen.speak_to_player())
+        return
     if player_position.distance_to(mission_position) < 7.0:
         _advance_mission()
         return
