@@ -2361,6 +2361,9 @@ func interact() -> void:
         return
     if _offer_side_contract():
         return
+    if player_position.distance_to(Vector3(126.0, 0.0, 65.0)) < 9.0:
+        interior_manager.call("enter_location", "harbor_control")
+        return
     if player_position.distance_to(shop_positions[1]) < 9.0:
         for damaged_vehicle in vehicles:
             if is_instance_valid(damaged_vehicle) and bool(damaged_vehicle.get("wrecked")) and player_position.distance_to(damaged_vehicle.global_position) < 22.0:
