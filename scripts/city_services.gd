@@ -35,7 +35,11 @@ const MISSION_CHAIN := [
     {"title": "Know the Neighborhood", "brief": "Meet another city contact.", "reward": 400, "objective": "talk"},
     {"title": "Crew Pressure", "brief": "Defeat another hostile crew wave.", "reward": 850, "objective": "combat"},
     {"title": "A Name in Afterglow", "brief": "Earn standing with a city faction.", "reward": 1200, "objective": "reputation"},
-    {"title": "Six Corners of the City", "brief": "Discover three different city districts.", "reward": 900, "objective": "district_visit"}
+    {"title": "Six Corners of the City", "brief": "Discover three different city districts.", "reward": 900, "objective": "district_visit"},
+    {"title": "Ride the Grid", "brief": "Use CITY LINK to cross the city.", "reward": 450, "objective": "transit"},
+    {"title": "Take the Wheel", "brief": "Enter and drive a personal vehicle.", "reward": 650, "objective": "vehicle"},
+    {"title": "Eyes Above", "brief": "Reach a five-star alert and escape the search.", "reward": 1100, "objective": "wanted_clear"},
+    {"title": "A City of Your Own", "brief": "Build standing with a city faction.", "reward": 1500, "objective": "reputation"}
 ]
 
 var world_root: Node3D
@@ -61,6 +65,10 @@ var police_spawn_clock: float = 0.0
 var wanted_decay_clock: float = 0.0
 var dispatch_clock: float = 0.0
 var law_message_clock: float = 0.0
+var dispatch_drones: Array[Node3D] = []
+var dispatch_clock: float = 0.0
+var transit_rides: int = 0
+var vehicle_entries: int = 0
 var _rng := RandomNumberGenerator.new()
 
 func initialize(root: Node3D, player_node: CharacterBody3D) -> void:
@@ -74,6 +82,7 @@ func _process(delta: float) -> void:
         return
     _update_wanted(delta)
     _update_police(delta)
+    _update_dispatch_drones(delta)
     _update_mission_auto_progress()
     _update_companion(delta)
 
@@ -156,6 +165,83 @@ func _set_wanted_level() -> void:
     wanted_level = next_level
     if previous_level != wanted_level:
         wanted_changed.emit(wanted_level, wanted_heat)
+        if wanted_level > previous_level:
+            var dispatch_lines := {
+                1: "DISPATCH: PATROL UNITS NOTIFIED • LOW-PRIORITY RESPONSE.",
+                2: "DISPATCH: MULTIPLE UNITS ASSIGNED • STREET CAMERAS TRACKING.",
+                3: "DISPATCH: K9 SUPPORT AUTHORIZED • PERIMETER EXPANDING.",
+                4: "DISPATCH: AIR SURVEILLANCE AUTHORIZED • DRONE SCAN ACTIVE.",
+                5: "DISPATCH: CITYWIDE ALERT • MAXIMUM RESPONSE AUTHORIZED."
+            }
+            _emit(str(dispatch_lines.get(wanted_level, "DISPATCH: RESPONSE UPDATED.")))
+
+func _update_dispatch_drones(delta: float) -> void:
+    dispatch_clock += delta
+    var desired_count := mini(maxi(0, wanted_level - 3), 2)
+    while dispatch_drones.size() < desired_count:
+        _spawn_dispatch_drone()
+    while dispatch_drones.size() > desired_count:
+        var removed: Node3D = dispatch_drones.pop_back()
+        if is_instance_valid(removed):
+            removed.queue_free()
+    if not is_instance_valid(player):
+        return
+    for i in range(dispatch_drones.size()):
+        var drone := dispatch_drones[i]
+        if not is_instance_valid(drone):
+            continue
+        var phase := dispatch_clock * (0.42 + float(i) * 0.08) + float(i) * PI
+        var radius := 13.0 + float(i) * 5.0
+        var orbit := Vector3(cos(phase) * radius, 15.0 + sin(phase * 0.7) * 1.5, sin(phase) * radius)
+        drone.global_position = drone.global_position.lerp(player.global_position + orbit, clampf(delta * 1.8, 0.0, 1.0))
+        drone.rotation.y = phase + PI
+        drone.rotation.z = sin(phase * 1.4) * 0.06
+
+func _spawn_dispatch_drone() -> void:
+    if not is_instance_valid(world_root) or not is_instance_valid(player):
+        return
+    var drone := Node3D.new()
+    drone.name = "POLICE_SURVEILLANCE_DRONE_" + str(dispatch_drones.size() + 1)
+    drone.position = player.global_position + Vector3(0.0, 15.0, -18.0)
+    var body := MeshInstance3D.new()
+    var body_mesh := BoxMesh.new()
+    body_mesh.size = Vector3(1.2, 0.28, 1.6)
+    body.mesh = body_mesh
+    var body_material := StandardMaterial3D.new()
+    body_material.albedo_color = Color(0.035, 0.07, 0.12)
+    body_material.metallic = 0.86
+    body_material.emission_enabled = true
+    body_material.emission = Color(0.04, 0.48, 1.0)
+    body_material.emission_energy_multiplier = 1.6
+    body.material_override = body_material
+    drone.add_child(body)
+    for side_x in [-1.0, 1.0]:
+        for side_z in [-1.0, 1.0]:
+            var rotor := MeshInstance3D.new()
+            var rotor_mesh := CylinderMesh.new()
+            rotor_mesh.top_radius = 0.38
+            rotor_mesh.bottom_radius = 0.38
+            rotor_mesh.height = 0.045
+            rotor.mesh = rotor_mesh
+            rotor.position = Vector3(side_x * 0.78, 0.12, side_z * 0.72)
+            rotor.material_override = body_material
+            drone.add_child(rotor)
+    var scanner := MeshInstance3D.new()
+    var scanner_mesh := SphereMesh.new()
+    scanner_mesh.radius = 0.18
+    scanner_mesh.height = 0.36
+    scanner.mesh = scanner_mesh
+    scanner.position = Vector3(0.0, -0.2, 0.0)
+    var scanner_material := StandardMaterial3D.new()
+    scanner_material.albedo_color = Color(1.0, 0.12, 0.16)
+    scanner_material.emission_enabled = true
+    scanner_material.emission = Color(1.0, 0.02, 0.04)
+    scanner_material.emission_energy_multiplier = 2.4
+    scanner.material_override = scanner_material
+    drone.add_child(scanner)
+    world_root.add_child(drone)
+    dispatch_drones.append(drone)
+    _emit("AIR SUPPORT: SURVEILLANCE DRONE DEPLOYED • ACTIVE SCAN.")
 
 func _spawn_police_unit() -> void:
     if not is_instance_valid(world_root) or not is_instance_valid(player):
@@ -434,6 +520,16 @@ func record_combat_victory() -> void:
 func record_fixer_contact() -> void:
     _advance_objective("talk", 1)
 
+func record_transit_use() -> void:
+    transit_rides += 1
+    _emit("CITY LINK JOURNEY LOGGED • " + str(transit_rides) + " TOTAL RIDE(S).")
+    _advance_objective("transit", 1)
+
+func record_vehicle_use() -> void:
+    vehicle_entries += 1
+    _emit("VEHICLE SESSION LOGGED • " + str(vehicle_entries) + " TOTAL SESSION(S).")
+    _advance_objective("vehicle", 1)
+
 func _complete_mission() -> void:
     var mission: Dictionary = MISSION_CHAIN[mission_index]
     var reward := int(mission.reward)
@@ -453,6 +549,14 @@ func _complete_mission() -> void:
                 _emit("CITY MAP COMPLETE • PREVIOUSLY DISCOVERED DISTRICTS COUNT.")
                 _complete_mission()
                 return
+        elif str(next.objective) == "transit" and transit_rides > 0:
+            _emit("CITY LINK MILESTONE ALREADY RECORDED.")
+            _complete_mission()
+            return
+        elif str(next.objective) == "vehicle" and vehicle_entries > 0:
+            _emit("VEHICLE MILESTONE ALREADY RECORDED.")
+            _complete_mission()
+            return
     else:
         _emit("AFTERGLOW STORY ARC COMPLETE • FREE ROAM UNLOCKED.")
 
@@ -481,7 +585,8 @@ func get_save_data() -> Dictionary:
         "faction_reputation": faction_reputation.duplicate(true),
         "combat_styles": combat_styles.duplicate(true), "active_style": active_style,
         "mission_index": mission_index, "mission_progress": mission_progress,
-        "discovered_districts": discovered_districts.duplicate()
+        "discovered_districts": discovered_districts.duplicate(),
+        "transit_rides": transit_rides, "vehicle_entries": vehicle_entries
     }
 
 func load_save_data(data: Dictionary) -> void:
@@ -498,6 +603,8 @@ func load_save_data(data: Dictionary) -> void:
     active_style = str(data.get("active_style", active_style))
     mission_index = clampi(int(data.get("mission_index", mission_index)), 0, MISSION_CHAIN.size())
     mission_progress = maxi(0, int(data.get("mission_progress", 0)))
+    transit_rides = maxi(0, int(data.get("transit_rides", 0)))
+    vehicle_entries = maxi(0, int(data.get("vehicle_entries", 0)))
     discovered_districts.clear()
     for district in data.get("discovered_districts", []):
         discovered_districts.append(str(district))
