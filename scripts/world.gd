@@ -113,7 +113,9 @@ func _apply_hud_viewport_layout() -> void:
     if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
         return
     var fit_scale := minf(viewport_size.x / 1280.0, viewport_size.y / 720.0)
-    var ui_scale := clampf(fit_scale, 0.6, 1.0)
+    # Respect narrow and short windows instead of forcing a 0.6 scale that
+    # can push the HUD outside the visible viewport on compact devices.
+    var ui_scale := clampf(fit_scale, 0.35, 1.0)
     hud.scale = Vector2.ONE * ui_scale
     hud.offset = Vector2(
         maxf(0.0, (viewport_size.x - 1280.0 * ui_scale) * 0.5),
