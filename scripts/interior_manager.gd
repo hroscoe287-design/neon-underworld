@@ -154,19 +154,19 @@ func _build_interior_people(room: Node3D, location: String, accent: Color) -> vo
     match location:
         "clothing":
             roles = ["STYLE CONSULTANT", "SHOPPER", "SHOPPER"]
-            positions = [Vector3(0.0, 0.0, -5.8), Vector3(-7.2, 0.0, 1.0), Vector3(7.2, 0.0, 1.0)]
+            positions = [Vector3(-7.2, 0.0, -5.8), Vector3(0.0, 0.0, 1.0), Vector3(7.2, 0.0, 1.0)]
         "tech":
             roles = ["SYSTEMS TECH", "CUSTOMER", "COURIER"]
-            positions = [Vector3(0.0, 0.0, -5.8), Vector3(-6.8, 0.0, 1.0), Vector3(6.8, 0.0, 1.0)]
+            positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-6.8, 0.0, 1.0), Vector3(6.8, 0.0, 1.0)]
         "clinic":
             roles = ["MEDIC", "PATIENT", "NURSE"]
-            positions = [Vector3(0.0, 0.0, -5.8), Vector3(-5.0, 0.0, 2.5), Vector3(5.0, 0.0, 2.5)]
+            positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-5.0, 0.0, 2.5), Vector3(5.0, 0.0, 2.5)]
         "black_market":
             roles = ["MARKET BROKER", "BUYER", "LOOKOUT"]
-            positions = [Vector3(0.0, 0.0, -5.8), Vector3(-7.0, 0.0, 2.5), Vector3(7.0, 0.0, 2.5)]
+            positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-7.0, 0.0, 2.5), Vector3(7.0, 0.0, 2.5)]
         "dojo":
             roles = ["DOJO INSTRUCTOR", "STUDENT", "STUDENT"]
-            positions = [Vector3(0.0, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4)]
+            positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4)]
     for index in range(roles.size()):
         var person := Node3D.new()
         person.name = "InteriorPerson_" + str(index) + "_" + roles[index].replace(" ", "")
@@ -175,6 +175,8 @@ func _build_interior_people(room: Node3D, location: String, accent: Color) -> vo
         person.set_meta("wander_origin", positions[index])
         person.set_meta("wander_radius", 0.0 if index == 0 else 0.42)
         person.set_meta("idle_phase", float(index) * 2.1 + float(location.hash() % 17))
+        person.set_meta("business_location", location)
+        person.set_meta("is_business_contact", index == 0)
         var uniform_color := accent if index == 0 else Color(0.12 + float(index) * 0.08, 0.16, 0.24 + float(index) * 0.06)
         var torso := MeshInstance3D.new()
         torso.name = "Torso"
@@ -336,9 +338,17 @@ func interact_inside() -> void:
         if is_instance_valid(services):
             services.emit_signal("state_changed", "EXITED " + previous.to_upper().replace("_", " ") + ".")
         return
+    for person in interior_people:
+        if not is_instance_valid(person) or not bool(person.get_meta("is_business_contact", false)):
+            continue
+        if str(person.get_meta("business_location", "")) != active_location:
+            continue
+        if player.global_position.distance_to(person.global_position) <= 3.0:
+            services.call("meet_business_contact", active_location)
+            return
     if player.global_position.distance_to(center + Vector3(0.0, 0.0, -4.5)) > 6.0:
         if is_instance_valid(services):
-            services.emit_signal("state_changed", "MOVE TO THE COUNTER OR THE EXIT PAD.")
+            services.emit_signal("state_changed", "MOVE TO THE STAFF CONTACT, COUNTER OR EXIT PAD.")
         return
     match active_location:
         "clothing", "tech", "black_market":
