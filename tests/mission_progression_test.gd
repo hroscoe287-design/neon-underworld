@@ -2036,6 +2036,8 @@ func _test_floodline_marina_business() -> void:
     assert(int(services.get("credits")) == credits_before_payout + expected_payout, "A completed three-minute cycle should deposit exactly one calculated payout.")
     assert(int(services.get("business_income_cycle")) == 1, "A completed payout should increment the saved cycle counter.")
     assert(is_zero_approx(float(services.get("business_income_clock"))), "A completed payout should reset the income timer without drift.")
+    assert(int(services.get("business_lifetime_earnings")) == expected_payout, "Lifetime business earnings should accumulate the exact payout amount.")
+    assert(str(services.call("get_business_portfolio_text")).contains("LIFETIME BUSINESS EARNINGS: " + str(expected_payout) + " CREDITS"), "The portfolio should show accumulated business earnings.")
     services.set("business_income_clock", 42.25)
     services.set("business_income_cycle", 4)
     var saved: Dictionary = services.call("get_save_data")
@@ -2044,6 +2046,7 @@ func _test_floodline_marina_business() -> void:
     assert(int(restored.call("get_business_income_rate")) == int(services.call("get_business_income_rate")), "Marina ownership, upgrades and staff should persist across saves.")
     assert(is_equal_approx(float(restored.get("business_income_clock")), 42.25), "Elapsed business payout time should persist across saves.")
     assert(int(restored.get("business_income_cycle")) == 4, "Completed business payout cycles should persist across saves.")
+    assert(int(restored.get("business_lifetime_earnings")) == expected_payout, "Lifetime business earnings should persist across saves.")
     services.free()
     restored.free()
 
