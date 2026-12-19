@@ -128,11 +128,11 @@ func _on_npc_exited(body: Node3D, data: Dictionary) -> void:
         nearby_npc = {}
         crowd_message.emit("You step away from the contact.")
 
-func interact() -> void:
+func interact() -> bool:
     if nearby_npc.is_empty():
-        crowd_message.emit("No one close enough to talk. Explore the nightlife and street hubs.")
-        return
+        return false
     crowd_message.emit(nearby_npc.name + ": \"" + nearby_npc.line + "\"")
+    return true
 
 func _spawn_hover_cars() -> void:
     for data in HOVER_CAR_DATA:
