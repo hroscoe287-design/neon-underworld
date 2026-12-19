@@ -46,10 +46,28 @@ func _process(delta: float) -> void:
             continue
         var phase := float(person.get_meta("idle_phase", 0.0))
         var base_y := float(person.get_meta("base_y", person.position.y))
-        person.position.y = base_y + sin(interior_idle_clock * 1.7 + phase) * 0.025
+        var wander_origin: Vector3 = person.get_meta("wander_origin", person.position)
+        var wander_radius := float(person.get_meta("wander_radius", 0.0))
+        var stride := interior_idle_clock * 0.42 + phase
+        person.position.x = wander_origin.x + sin(stride) * wander_radius
+        person.position.z = wander_origin.z + cos(stride * 0.7) * wander_radius * 0.45
+        person.position.y = base_y + absf(sin(interior_idle_clock * 2.4 + phase)) * 0.018
         var head := person.get_node_or_null("Head")
         if head is Node3D:
             head.rotation.y = sin(interior_idle_clock * 0.55 + phase) * 0.12
+        var arm_left := person.get_node_or_null("ArmLeft")
+        var arm_right := person.get_node_or_null("ArmRight")
+        var leg_left := person.get_node_or_null("LegLeft")
+        var leg_right := person.get_node_or_null("LegRight")
+        var gait := sin(stride * 2.0) * (0.16 if wander_radius > 0.0 else 0.035)
+        if arm_left is Node3D:
+            arm_left.rotation.z = gait
+        if arm_right is Node3D:
+            arm_right.rotation.z = -gait
+        if leg_left is Node3D:
+            leg_left.rotation.x = gait
+        if leg_right is Node3D:
+            leg_right.rotation.x = -gait
 
 func _mat(color: Color, glow: bool = false) -> StandardMaterial3D:
     var material := StandardMaterial3D.new()
@@ -154,6 +172,8 @@ func _build_interior_people(room: Node3D, location: String, accent: Color) -> vo
         person.name = "InteriorPerson_" + str(index) + "_" + roles[index].replace(" ", "")
         person.position = positions[index]
         person.set_meta("base_y", positions[index].y)
+        person.set_meta("wander_origin", positions[index])
+        person.set_meta("wander_radius", 0.0 if index == 0 else 0.42)
         person.set_meta("idle_phase", float(index) * 2.1 + float(location.hash() % 17))
         var uniform_color := accent if index == 0 else Color(0.12 + float(index) * 0.08, 0.16, 0.24 + float(index) * 0.06)
         var torso := MeshInstance3D.new()
@@ -165,6 +185,25 @@ func _build_interior_people(room: Node3D, location: String, accent: Color) -> vo
         torso.position.y = 0.82
         torso.material_override = _mat(uniform_color, index == 0)
         person.add_child(torso)
+        for limb_name in ["ArmLeft", "ArmRight", "LegLeft", "LegRight"]:
+            var limb := MeshInstance3D.new()
+            limb.name = limb_name
+            var limb_mesh := CapsuleMesh.new()
+            limb_mesh.radius = 0.09 if limb_name.begins_with("Leg") else 0.075
+            limb_mesh.height = 0.72 if limb_name.begins_with("Leg") else 0.58
+            limb.mesh = limb_mesh
+            if limb_name == "ArmLeft":
+                limb.position = Vector3(-0.31, 0.98, 0.0)
+                limb.rotation.z = -0.22
+            elif limb_name == "ArmRight":
+                limb.position = Vector3(0.31, 0.98, 0.0)
+                limb.rotation.z = 0.22
+            elif limb_name == "LegLeft":
+                limb.position = Vector3(-0.13, 0.34, 0.0)
+            else:
+                limb.position = Vector3(0.13, 0.34, 0.0)
+            limb.material_override = _mat(uniform_color.darkened(0.18))
+            person.add_child(limb)
         var head := MeshInstance3D.new()
         head.name = "Head"
         var head_mesh := SphereMesh.new()
