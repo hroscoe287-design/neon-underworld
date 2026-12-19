@@ -49,6 +49,8 @@ func _process(delta: float) -> void:
         var wander_origin: Vector3 = person.get_meta("wander_origin", person.position)
         var wander_radius := float(person.get_meta("wander_radius", 0.0))
         var stride := interior_idle_clock * 0.42 + phase
+        if wander_radius > 0.0:
+            _update_customer_activity(person, delta)
         person.position.x = wander_origin.x + sin(stride) * wander_radius
         person.position.z = wander_origin.z + cos(stride * 0.7) * wander_radius * 0.45
         person.position.y = base_y + absf(sin(interior_idle_clock * 2.4 + phase)) * 0.018
@@ -177,6 +179,10 @@ func _build_interior_people(room: Node3D, location: String, accent: Color) -> vo
         person.set_meta("idle_phase", float(index) * 2.1 + float(location.hash() % 17))
         person.set_meta("business_location", location)
         person.set_meta("is_business_contact", index == 0)
+        if index > 0:
+            person.set_meta("customer_state", "BROWSING")
+            person.set_meta("customer_state_remaining", 3.5 + float(index) * 0.8)
+            person.set_meta("customer_state_transitions", 0)
         var uniform_color := accent if index == 0 else Color(0.12 + float(index) * 0.08, 0.16, 0.24 + float(index) * 0.06)
         var torso := MeshInstance3D.new()
         torso.name = "Torso"
@@ -233,6 +239,30 @@ func _build_interior_people(room: Node3D, location: String, accent: Color) -> vo
         person.add_child(label)
         room.add_child(person)
         interior_people.append(person)
+
+func _update_customer_activity(person: Node3D, delta: float) -> void:
+    # Ambient customers visibly cycle through a small shopping journey. These
+    # are presentation-only transactions: they never spend the player's money
+    # or mutate inventory behind the player's back.
+    var remaining := float(person.get_meta("customer_state_remaining", 3.5)) - delta
+    var state := str(person.get_meta("customer_state", "BROWSING"))
+    var transitions := int(person.get_meta("customer_state_transitions", 0))
+    var state_order := ["BROWSING", "QUEUING", "BEING SERVED", "LEAVING"]
+    var durations := {"BROWSING": 3.5, "QUEUING": 2.4, "BEING SERVED": 3.0, "LEAVING": 2.0}
+    var safety := 0
+    while remaining <= 0.0 and safety < 8:
+        safety += 1
+        var current_index := state_order.find(state)
+        state = state_order[(current_index + 1) % state_order.size()]
+        remaining += float(durations[state])
+        transitions += 1
+    person.set_meta("customer_state", state)
+    person.set_meta("customer_state_remaining", remaining)
+    person.set_meta("customer_state_transitions", transitions)
+    var role_label := person.get_node_or_null("RoleLabel")
+    if role_label is Label3D:
+        role_label.text = state
+
 
 func _build_location_dressing(room: Node3D, location: String, accent: Color) -> void:
     # Layered architectural details make each reusable room read as a distinct
