@@ -1666,6 +1666,22 @@ func _has_nearby_gang_commander(enemy: CharacterBody3D) -> bool:
     return false
 
 
+func _get_boss_signature(enemy: CharacterBody3D) -> Dictionary:
+    # Each district capo has a distinct signature attack profile.
+    var boss_name := str(enemy.get_meta("display_name", ""))
+    if boss_name.contains("JADE EMPEROR"):
+        return {"title": "JADE DRAGON PULSE", "radius": 7.5, "damage": 20.0, "windup": 1.0, "cooldown": 8.5, "color": Color(0.05, 0.95, 0.72)}
+    if boss_name.contains("NEON JACKAL"):
+        return {"title": "REDLINE RUSH", "radius": 4.8, "damage": 15.0, "windup": 0.62, "cooldown": 5.8, "color": Color(1.0, 0.24, 0.04)}
+    if boss_name.contains("CHROME SAINT"):
+        return {"title": "CHROME EMP DISCHARGE", "radius": 6.0, "damage": 14.0, "windup": 1.15, "cooldown": 8.0, "color": Color(0.25, 0.55, 1.0)}
+    if boss_name.contains("SKYGARDEN ORACLE"):
+        return {"title": "ORACLE PRISM BURST", "radius": 6.5, "damage": 16.0, "windup": 0.85, "cooldown": 7.2, "color": Color(0.78, 0.25, 1.0)}
+    if boss_name.contains("IRON VEIL"):
+        return {"title": "IRON VEIL BREAKER", "radius": 5.5, "damage": 18.0, "windup": 0.78, "cooldown": 6.8, "color": Color(1.0, 0.68, 0.12)}
+    return {"title": "FOUNDRY OVERDRIVE", "radius": 5.8, "damage": 16.0, "windup": 0.9, "cooldown": 7.0, "color": Color(1.0, 0.12, 0.025)}
+
+
 func _get_enemy_attack_timing(enemy: CharacterBody3D) -> Vector2:
     # Each combat role has a distinct, readable strike rhythm.
     var role := str(enemy.get_meta("gang_role", "ENFORCER"))
@@ -1829,13 +1845,15 @@ func _update_enemies(delta: float) -> void:
                     shockwave_warning.visible = special_windup > 0.0
                 if special_windup <= 0.0:
                     var blast_distance := player.global_position.distance_to(enemy.global_position)
-                    if blast_distance <= 6.0 and is_instance_valid(services):
-                        var blast_damage := 12.0 if phase == 1 else 17.0
-                        services.call("apply_damage", blast_damage, "CAPO CYBER SHOCKWAVE")
-                        _set_status(str(enemy.get_meta("display_name", "CAPO")) + " • CYBER SHOCKWAVE RELEASED • DODGE THE BLAST!")
+                    var signature := _get_boss_signature(enemy)
+                    if blast_distance <= float(signature["radius"]) and is_instance_valid(services):
+                        var blast_damage := float(signature["damage"]) if phase == 1 else float(signature["damage"]) + 5.0
+                        services.call("apply_damage", blast_damage, str(signature["title"]))
+                        _set_status(str(enemy.get_meta("display_name", "CAPO")) + " • " + str(signature["title"]) + " RELEASED • DODGE THE BLAST!")
             elif special_cooldown <= 0.0 and distance >= 4.0 and distance <= 9.0:
-                enemy.set_meta("boss_special_windup", 0.9)
-                enemy.set_meta("boss_special_cooldown", 7.0 if phase == 1 else 5.5)
+                var signature := _get_boss_signature(enemy)
+                enemy.set_meta("boss_special_windup", float(signature["windup"]))
+                enemy.set_meta("boss_special_cooldown", float(signature["cooldown"]) if phase == 1 else float(signature["cooldown"]) * 0.78)
                 var warning_ring := enemy.get_node_or_null("BossShockwaveWarning") as MeshInstance3D
                 if warning_ring == null:
                     warning_ring = MeshInstance3D.new()
@@ -1851,9 +1869,10 @@ func _update_enemies(delta: float) -> void:
                     var ring_material := StandardMaterial3D.new()
                     ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
                     ring_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-                    ring_material.albedo_color = Color(1.0, 0.12, 0.025, 0.72)
+                    var signature_color := _get_boss_signature(enemy)["color"] as Color
+                    ring_material.albedo_color = Color(signature_color.r, signature_color.g, signature_color.b, 0.72)
                     ring_material.emission_enabled = true
-                    ring_material.emission = Color(1.0, 0.055, 0.01)
+                    ring_material.emission = signature_color
                     ring_material.emission_energy_multiplier = 2.8
                     warning_ring.material_override = ring_material
                     enemy.add_child(warning_ring)
@@ -1864,7 +1883,13 @@ func _update_enemies(delta: float) -> void:
                     if charge_material != null:
                         charge_material.emission = Color(1.0, 0.18, 0.04)
                         charge_material.emission_energy_multiplier = 3.2
-                _set_status(str(enemy.get_meta("display_name", "CAPO")) + " • CHARGING AREA SHOCKWAVE • DODGE NOW!")
+                var signature := _get_boss_signature(enemy)
+                var ring_mesh := warning_ring.mesh as TorusMesh
+                if ring_mesh != null:
+                    var attack_radius := float(signature["radius"])
+                    ring_mesh.inner_radius = maxf(0.5, attack_radius - 0.45)
+                    ring_mesh.outer_radius = attack_radius
+                _set_status(str(enemy.get_meta("display_name", "CAPO")) + " • " + str(signature["title"]) + " CHARGING • DODGE NOW!")
         if bool(enemy.get_meta("attack_pending", false)) and attack_windup <= 0.0:
             enemy.set_meta("attack_pending", false)
             if distance < 2.5 and is_instance_valid(services):
@@ -1880,7 +1905,7 @@ func _update_enemies(delta: float) -> void:
                         strike_damage += 5.0 if int(enemy.get_meta("boss_phase", 1)) == 1 else 8.0
                         strike_source = "CAPO GUARD BREAK"
                 services.call("apply_damage", strike_damage, strike_source)
-                var strike_message := " STRIKE • BLOCK OR DODGE!"
+                var strike_message := " STREET CREW STRIKE • BLOCK OR DODGE!"
                 if bool(enemy.get_meta("is_boss", false)) and bool(player.get("blocking")):
                     strike_message = " BREAKS YOUR GUARD • DODGE THE NEXT ATTACK!"
                 _set_status(str(enemy.get_meta("display_name", "STREET CREW")) + strike_message)
