@@ -38,6 +38,7 @@ func _initialize() -> void:
     _test_capo_hunt_contract()
     _test_boss_defeat_rewards()
     _test_boss_special_attack_telegraph()
+    _test_boss_phase_two_surge_attack()
     _test_dodge_evade_and_mobile_control()
     _test_citizen_procedural_animation_exists()
     _test_streamed_resident_memory_persistence()
@@ -2142,3 +2143,12 @@ func _test_commander_rally_accelerates_crew_attacks() -> void:
     assert(world_source.contains("timing.y = maxf(1.2, timing.y - 0.25)"), "Commander rally should shorten allied cooldowns without removing the player's punish window.")
     assert(world_source.contains("timing.x = maxf(0.3, timing.x - 0.04)"), "Rallied crew should commit slightly faster after their telegraph.")
     assert(world_source.contains("var attack_timing := _get_enemy_attack_timing(enemy)"), "The live combat loop should use coordinated attack timing.")
+
+
+func _test_boss_phase_two_surge_attack() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("enemy.set_meta(\"boss_surge_cooldown\", 5.0)"), "Bosses should initialize a separate phase-two surge cooldown.")
+    assert(world_source.contains("phase >= 2 and surge_cooldown <= 0.0 and distance >= 5.0 and distance <= 12.0"), "Phase-two bosses should telegraph a mid-range lunge.")
+    assert(world_source.contains("enemy.set_meta(\"boss_surge_windup\", 0.72)"), "The surge should give players a readable evade window.")
+    assert(world_source.contains("CAPO PHASE-TWO SURGE"), "A successful surge should report its distinct damage source.")
+    assert(world_source.contains("BossSurgeWarning"), "The surge should have its own cyan visual telegraph.")
