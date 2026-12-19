@@ -97,6 +97,7 @@ var business_contact_visits: Dictionary = {}
 var active_contract: Dictionary = {}
 var contract_progress: int = 0
 var contract_rotation: int = 0
+var completed_story_arcs: Array[String] = []
 var _rng := RandomNumberGenerator.new()
 
 func initialize(root: Node3D, player_node: CharacterBody3D) -> void:
@@ -833,10 +834,20 @@ func accept_side_contract() -> String:
             {"title": "LOCAL BUSINESS RUN", "brief": "Complete two purchases, treatments or training sessions at city businesses.", "objective": "business", "target": 2, "reward": 360},
             {"title": "FIVE-STAR REGULAR", "brief": "Complete three services across the city's businesses.", "objective": "business", "target": 3, "reward": 520},
             {"title": "CREW BREAKER", "brief": "Defeat five hostile crew members in the city.", "objective": "combat", "target": 5, "reward": 600},
-            {"title": "DISTRICT PEACEKEEPER", "brief": "Defeat eight hostile crew members and help reclaim the streets.", "objective": "combat", "target": 8, "reward": 950}
+            {"title": "DISTRICT PEACEKEEPER", "brief": "Defeat eight hostile crew members and help reclaim the streets.", "objective": "combat", "target": 8, "reward": 950},
+            {"title": "THE HARBOR SIGNAL", "brief": "Attend two Harbor Circuit gatherings and trace a repeating distress broadcast.", "objective": "event", "target": 2, "reward": 750, "story_id": "harbor_signal"},
+            {"title": "GHOSTS IN GLASSLINE", "brief": "Survey two districts and uncover who is deleting resident records.", "objective": "district_visit", "target": 2, "reward": 850, "story_id": "glassline_ghosts"},
+            {"title": "THE FOUNDRY DEBT", "brief": "Defeat five Redline hostiles guarding a stolen transit power core.", "objective": "combat", "target": 5, "reward": 1000, "story_id": "foundry_debt"}
         ]
-        active_contract = contracts[contract_rotation % contracts.size()].duplicate(true)
-        contract_rotation += 1
+        var attempts := 0
+        while attempts < contracts.size():
+            var candidate: Dictionary = contracts[contract_rotation % contracts.size()].duplicate(true)
+            contract_rotation += 1
+            attempts += 1
+            var story_id := str(candidate.get("story_id", ""))
+            if story_id.is_empty() or not completed_story_arcs.has(story_id):
+                active_contract = candidate
+                break
         contract_progress = 0
         _emit("SIDE CONTRACT ACCEPTED • " + str(active_contract.title) + " • " + str(active_contract.brief))
     return get_side_contract_text()
@@ -845,6 +856,20 @@ func get_side_contract_text() -> String:
     if active_contract.is_empty():
         return "NO ACTIVE CONTRACT • VISIT A CITY CONTACT."
     return "CONTRACT: " + str(active_contract.title) + " • " + str(active_contract.brief) + " • " + str(contract_progress) + "/" + str(active_contract.target)
+
+func get_story_archive_text() -> String:
+    if completed_story_arcs.is_empty():
+        return "NO STORY INTEL RECOVERED • ACCEPT A STORY CONTRACT FROM A CITY CONTACT."
+    var entries := {
+        "harbor_signal": "HARBOR SIGNAL • The repeating beacon is a distress call from a maintenance crew trapped beneath the old ferry exchange.",
+        "glassline_ghosts": "GLASSLINE GHOSTS • The missing resident records were being diverted into a private predictive-policing database.",
+        "foundry_debt": "FOUNDRY DEBT • The stolen transit core was meant to power emergency shelters; the Redline crew was paid to hide it."
+    }
+    var lines: Array[String] = ["RECOVERED CITY INTELLIGENCE"]
+    for story_id in completed_story_arcs:
+        if entries.has(story_id):
+            lines.append(str(entries[story_id]))
+    return "\\n".join(lines)
 
 func _advance_contract(objective: String) -> void:
     if active_contract.is_empty() or str(active_contract.objective) != objective:
@@ -856,11 +881,16 @@ func _advance_contract(objective: String) -> void:
         return
     var title := str(active_contract.title)
     var reward := int(active_contract.reward)
+    var story_id := str(active_contract.get("story_id", ""))
+    if not story_id.is_empty() and not completed_story_arcs.has(story_id):
+        completed_story_arcs.append(story_id)
     active_contract.clear()
     contract_progress = 0
     credits += reward
     add_experience(40)
     _emit("CONTRACT COMPLETE • " + title + " • +" + str(reward) + " CREDITS.")
+    if not story_id.is_empty():
+        _emit("STORY INTEL UNLOCKED • " + story_id.to_upper().replace("_", " ") + " • CHECK YOUR CITY INTELLIGENCE ARCHIVE.")
 
 func record_enemy_defeat(enemy_name: String) -> void:
     record_combat_victory()
@@ -995,6 +1025,7 @@ func get_save_data() -> Dictionary:
         "citizens_helped": citizens_helped, "events_attended": events_attended,
         "active_contract": active_contract.duplicate(true),
         "contract_progress": contract_progress, "contract_rotation": contract_rotation,
+        "completed_story_arcs": completed_story_arcs.duplicate(),
         "business_contacts_met": business_contacts_met.duplicate(),
         "business_contact_visits": business_contact_visits.duplicate(true)
     }
@@ -1026,6 +1057,10 @@ func load_save_data(data: Dictionary) -> void:
     for location in business_contacts_met:
         business_contact_visits[location] = maxi(1, int(business_contact_visits.get(location, 1)))
     contract_rotation = maxi(0, int(data.get("contract_rotation", 0)))
+    completed_story_arcs.clear()
+    for story_id in data.get("completed_story_arcs", []):
+        if str(story_id) not in completed_story_arcs:
+            completed_story_arcs.append(str(story_id))
     district_influence = data.get("district_influence", district_influence).duplicate(true)
     discovered_districts.clear()
     for district in data.get("discovered_districts", []):
