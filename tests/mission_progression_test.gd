@@ -1,6 +1,7 @@
 extends SceneTree
 
 func _initialize() -> void:
+    _test_vehicle_dealership_and_hover_sub_yacht()
     _test_interactive_street_food_stands()
     _test_jail_bail_and_eclipse_vip_loop()
     _test_eclipse_house_adult_hospitality()
@@ -1750,3 +1751,16 @@ func _test_interactive_street_food_stands() -> void:
     assert(world_source.contains("services.call(\"spend_credits\", cost, meal_name)"), "Food purchases must use the city credit economy.")
     assert(world_source.contains("services.set(\"health\", old_health + restored)"), "Purchased meals must restore player health.")
     assert(world_source.contains("services.call(\"add_experience\", 5)"), "Street food purchases must award progression XP.")
+
+func _test_vehicle_dealership_and_hover_sub_yacht() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    var vehicle_source := FileAccess.get_file_as_string("res://scripts/vehicle.gd")
+    assert(world_source.contains("func _build_vehicle_showrooms()"), "The world needs a motor showroom and marina builder.")
+    assert(world_source.contains("AFTERGLOW MOTOR EXCHANGE") and world_source.contains("AFTERGLOW MARINA"), "Both vehicle dealerships must be present.")
+    assert(world_source.contains("func _purchase_nearby_vehicle()"), "Players must be able to purchase dealership vehicles.")
+    assert(world_source.contains("AQUA-GHOST HOVER-SUB YACHT") and world_source.contains("_spawn_vehicle(Vector3(174.0, 0.9, 54.0)"), "The marina must sell and spawn the amphibious yacht.")
+    assert(world_source.contains('"MOTOR EXCHANGE"') and world_source.contains('"AFTERGLOW MARINA"'), "Both dealerships must be connected to CITY LINK.")
+    assert(vehicle_source.contains("@export var is_watercraft: bool = false"), "The vehicle controller must support watercraft.")
+    assert(vehicle_source.contains("Input.is_key_just_pressed(KEY_H)") and vehicle_source.contains("hover_mode"), "The yacht must support hover mode.")
+    assert(vehicle_source.contains("Input.is_key_just_pressed(KEY_C)") and vehicle_source.contains("is_submerged"), "The yacht must support submarine dive mode.")
+    assert(vehicle_source.contains("target_depth = -8.0"), "Submarine mode must descend beneath the water surface.")
