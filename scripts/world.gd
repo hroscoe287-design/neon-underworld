@@ -1723,8 +1723,9 @@ func _update_enemies(delta: float) -> void:
                 _set_status(str(enemy.get_meta("display_name", "CAPO")) + " • PHASE TWO: AGGRESSIVE CYBER-ASSAULT!")
             var special_cooldown := maxf(0.0, float(enemy.get_meta("boss_special_cooldown", 0.0)) - delta)
             enemy.set_meta("boss_special_cooldown", special_cooldown)
-            var special_windup := maxf(0.0, float(enemy.get_meta("boss_special_windup", 0.0)) - delta)
+            var special_windup := float(enemy.get_meta("boss_special_windup", 0.0))
             if special_windup > 0.0:
+                special_windup = maxf(0.0, special_windup - delta)
                 enemy.set_meta("boss_special_windup", special_windup)
                 if special_windup <= 0.0:
                     var blast_distance := player.global_position.distance_to(enemy.global_position)
