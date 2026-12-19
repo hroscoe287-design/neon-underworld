@@ -213,3 +213,12 @@
 - Added first-meeting dialogue and one-time contact rewards: 30 credits and 20 experience per business.
 - Contact introductions advance the campaign's talk objective; repeat visits provide a short return greeting without repeat rewards.
 - Added runtime tests for first-meeting rewards, repeat-visit protection and independent contact tracking.
+
+
+## 2026-12-19 — Business service side contracts
+
+- Added repeatable side-contract objectives for completing purchases, clinic treatments and dojo training sessions.
+- Successful business services advance the active business contract; failed or duplicate purchases do not.
+- Added two business-focused contract variants with distinct targets and rewards.
+- Persisted the list of met business contacts in career save data so introductions and one-time rewards survive save/load.
+- Added runtime tests for contract progression, failed-purchase protection, reward payout and contact persistence.
