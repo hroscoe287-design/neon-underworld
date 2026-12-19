@@ -2910,7 +2910,10 @@ func _refresh_stamina_hud() -> void:
     if is_instance_valid(stamina_value_label):
         var stamina_state := "READY"
         var stamina_state_color := Color(0.55, 0.9, 1.0)
-        if stamina_ratio <= 0.2:
+        if bool(player.get("sprint_exhausted")):
+            stamina_state = "SPRINT RECOVERY"
+            stamina_state_color = Color(1.0, 0.48, 0.22)
+        elif stamina_ratio <= 0.2:
             stamina_state = "LOW"
             stamina_state_color = Color(1.0, 0.48, 0.22)
         elif bool(player.get("blocking")):
