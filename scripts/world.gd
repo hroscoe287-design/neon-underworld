@@ -44,6 +44,7 @@ var weather_director: Node
 var district_control_labels: Array[Label3D] = []
 var district_control_names: Array[String] = []
 var territory_sign_refresh_clock: float = 0.0
+var companion_attack_clock: float = 0.0
 
 func _process(delta: float) -> void:
     witness_report_cooldown = maxf(0.0, witness_report_cooldown - delta)
@@ -93,6 +94,63 @@ func _physics_process(delta: float) -> void:
     _update_vehicle_trips()
     _update_civilian_threats(delta)
     _update_district_discovery(delta)
+    _update_companion_combat(delta)
+
+
+func _update_companion_combat(delta: float) -> void:
+    if not is_instance_valid(services) or not is_instance_valid(player):
+        return
+    var companion: Node3D = services.get("companion") as Node3D
+    if not is_instance_valid(companion):
+        companion_attack_clock = 0.0
+        return
+    companion_attack_clock = maxf(0.0, companion_attack_clock - delta)
+    if companion_attack_clock > 0.0:
+        return
+    var is_drone := companion.name == "Player_Drone_Companion"
+    var attack_range := 18.0 if is_drone else 5.0
+    var attack_interval := 1.65 if is_drone else 1.15
+    var target: CharacterBody3D = null
+    var best_distance := attack_range
+    for enemy in enemies:
+        if not is_instance_valid(enemy) or int(enemy.get_meta("health", 0)) <= 0:
+            continue
+        var distance := companion.global_position.distance_to(enemy.global_position)
+        if distance < best_distance:
+            best_distance = distance
+            target = enemy
+    if target == null:
+        return
+    companion_attack_clock = attack_interval
+    var damage := 1
+    var health := int(target.get_meta("health", 1)) - damage
+    target.set_meta("health", health)
+    var health_fill := target.get_node_or_null("HealthBarRoot/HealthFill") as MeshInstance3D
+    if health_fill != null:
+        var health_ratio := clampf(float(health) / 3.0, 0.0, 1.0)
+        health_fill.scale.x = health_ratio
+        health_fill.position.x = -0.55 + 0.5 * health_ratio
+    var push := target.global_position - companion.global_position
+    push.y = 0.0
+    if push.length_squared() > 0.01:
+        target.velocity = push.normalized() * (3.2 if is_drone else 5.0) + Vector3.UP * 0.8
+    target.set_meta("hit_stun", maxf(float(target.get_meta("hit_stun", 0.0)), 0.18))
+    var target_mesh := target.get_node_or_null("MeshInstance3D") as MeshInstance3D
+    if target_mesh != null:
+        var hit_material := target_mesh.material_override as StandardMaterial3D
+        if hit_material != null:
+            hit_material.albedo_color = Color(0.35, 0.9, 1.0)
+            var flash_tween := create_tween()
+            flash_tween.tween_property(hit_material, "albedo_color", target.get_meta("base_color", Color.WHITE), 0.18)
+    if health <= 0:
+        var defeated_name := str(target.get_meta("display_name", "HOSTILE"))
+        services.call("add_credits", 75, "COMPANION BOUNTY")
+        services.call("record_enemy_defeat", defeated_name)
+        services.call("record_crime", 2.0, "COMPANION ASSAULT")
+        _set_status("COMPANION TAKEDOWN • " + defeated_name + " • +75 CREDITS.")
+        target.queue_free()
+    else:
+        _set_status(("DRONE COMPANION" if is_drone else "K9 COMPANION") + " HIT • " + str(health) + "/3 ENEMY HEALTH.")
 
 func _update_vehicle_trips() -> void:
     if not is_instance_valid(player) or not is_instance_valid(services):
