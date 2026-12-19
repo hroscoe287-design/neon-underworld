@@ -124,7 +124,7 @@ func perform_attack() -> void:
         move_name = ["PALM STRIKE", "RISING FIST", "SPIRAL ELBOW"][combo_step - 1]
     elif fighting_style == "Neon Saber Form":
         move_name = ["HORIZONTAL CUT", "RISING ARC", "SPINNING GUARD"][combo_step - 1]
-    combat_message.emit(f"{fighting_style}  •  {move_name}")
+    combat_message.emit(fighting_style + "  •  " + move_name)
 
 func begin_attack() -> void:
     perform_attack()
