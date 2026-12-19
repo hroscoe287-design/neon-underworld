@@ -458,6 +458,8 @@ func _test_streamed_resident_memory_persistence() -> void:
     assert(world_source.contains('population_manager.call("load_save_data"'), "World loads must restore streamed resident records.")
 
 func _test_crowd_lifelike_movement_hooks() -> void:
+    var population_source := FileAccess.get_file_as_string("res://scripts/population_manager.gd")
+    assert(population_source.contains("stream_clock = maxf(0.0, stream_clock - STREAM_INTERVAL)"), "Crowd streaming should preserve elapsed-time remainder instead of drifting after slow frames.")
     var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
     var population_source := FileAccess.get_file_as_string("res://scripts/population_manager.gd")
     assert(citizen_source.contains("func _get_crowd_avoidance"), "Pedestrians need local crowd avoidance.")
