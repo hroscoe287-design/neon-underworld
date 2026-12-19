@@ -13,6 +13,7 @@ func _initialize() -> void:
     _test_extended_campaign_and_dispatch_systems()
     _test_civilian_assistance_loop()
     _test_recurring_city_events()
+    _test_city_event_rewards()
     _test_ambient_pedestrian_activities()
     _test_pedestrian_social_behavior()
     _test_hip_hop_futurist_npc_style()
@@ -321,3 +322,12 @@ func _test_recurring_city_events() -> void:
     assert(event_source.contains("func _activate_next_event() -> void:"), "Public events should rotate through a schedule.")
     assert(event_source.contains("get_nodes_in_group(\"city_citizens\")"), "Both named and streamed citizens should receive event invitations.")
     assert(event_source.contains("CITY EVENT LIVE"), "The city should announce active public events.")
+
+func _test_city_event_rewards() -> void:
+    var event_source := FileAccess.get_file_as_string("res://scripts/city_event_director.gd")
+    var services_source := FileAccess.get_file_as_string("res://scripts/city_services.gd")
+    assert(event_source.contains("func _check_player_event_participation() -> void:"), "Players should be rewarded for attending a live event.")
+    assert(event_source.contains('services.call("record_city_event_visit")'), "Event attendance should count toward campaign progression.")
+    assert(event_source.contains('services.call("add_credits", 75, "CITY EVENT PARTICIPATION")'), "Live events should award credits.")
+    assert(services_source.contains('"objective": "event"'), "The campaign should include a recurring event objective.")
+    assert(services_source.contains('"events_attended": events_attended'), "Event attendance progress should persist in saves.")
