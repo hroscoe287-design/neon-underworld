@@ -22,3 +22,11 @@
 - Expanded procedural resident fashion from 12 to 30 original style archetypes, spanning streetwear, workwear, nightlife, future-tech, subcultures and experimental fashion.
 - Added stylized facial features and style-specific accessories including caps, smart glasses, headphones, utility packs, shoulder pieces, collars and straps.
 - Kept resident appearance deterministic by generated identity so an individual keeps a consistent look when recreated.
+
+
+## 2026-12-18 — Expanded city character population
+
+- Expanded resident job selection across public services, education, healthcare, skilled trades, transport, hospitality, creative work, science, business and fictional underworld careers.
+- Added broader name pools, personality traits and hobbies to increase identity combinations.
+- Added randomized height, overall build, shoulder width, torso width and leg proportions so crowds have more varied silhouettes.
+- Residents remain procedurally generated and fictional; the 2,000,000 figure is a virtual identity population, with nearby characters streamed as 3D actors.
