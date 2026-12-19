@@ -566,7 +566,7 @@ func _test_expanded_npc_visuals_and_crowd_capacity() -> void:
     assert(citizen_source.contains("CurlyHairMass"), "NPCs need additional curly hair silhouettes.")
     assert(citizen_source.contains("SideBraid"), "NPCs need braid silhouettes.")
     assert(citizen_source.contains("AfroSilhouette"), "NPCs need additional hair shape diversity.")
-    assert(population_source.contains("MAX_STREAMED_RESIDENTS: int = 96"), "Nearby city crowd capacity should increase.")
+    assert(population_source.contains("const DESKTOP_RESIDENT_BUDGET: int = 112") and population_source.contains("const MOBILE_RESIDENT_BUDGET: int = 48"), "Nearby city crowd capacity should scale for desktop and mobile.")
     assert(world_source.contains("environment.fog_enabled = true"), "City environment needs atmospheric depth.")
     assert(world_source.contains("var neon_fill := OmniLight3D.new()"), "City needs additional ambient neon illumination.")
     assert(world_source.contains("func _build_streetscape"), "City needs street furniture and public-space details.")
