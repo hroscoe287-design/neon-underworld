@@ -17,6 +17,7 @@ var jetpack_fuel: float = 100.0
 var _last_mobility_item: String = ""
 var _last_armor_item: String = ""
 var _last_weapon_item: String = ""
+var _last_outfit_item: String = ""
 
 func _ready() -> void:
     add_to_group("player")
@@ -132,6 +133,26 @@ func _sync_equipment_visuals() -> void:
     var mobility_item := str(get_meta("mobility_item", ""))
     var armor_item := str(get_meta("armor_item", ""))
     var weapon_item := str(get_meta("weapon_item", ""))
+    var outfit_item := str(get_meta("outfit_item", ""))
+    if outfit_item != _last_outfit_item:
+        var old_outfit := get_node_or_null("OutfitVisual")
+        if old_outfit != null:
+            old_outfit.queue_free()
+        _last_outfit_item = outfit_item
+        if outfit_item == "Neon Runner Outfit":
+            var jacket := MeshInstance3D.new()
+            jacket.name = "OutfitVisual"
+            var jacket_mesh := BoxMesh.new()
+            jacket_mesh.size = Vector3(0.88, 0.62, 0.42)
+            jacket.mesh = jacket_mesh
+            jacket.position = Vector3(0.0, 1.02, 0.0)
+            var jacket_material := StandardMaterial3D.new()
+            jacket_material.albedo_color = Color(0.08, 0.1, 0.18)
+            jacket_material.emission_enabled = true
+            jacket_material.emission = Color(0.95, 0.08, 0.42)
+            jacket_material.emission_energy_multiplier = 0.9
+            jacket.material_override = jacket_material
+            add_child(jacket)
     if mobility_item != _last_mobility_item:
         var old_mobility := get_node_or_null("MobilityVisual")
         if old_mobility != null:
@@ -151,6 +172,21 @@ func _sync_equipment_visuals() -> void:
             board_material.emission_energy_multiplier = 2.0
             board.material_override = board_material
             add_child(board)
+        elif mobility_item == "Flying Boots":
+            for side in [-1.0, 1.0]:
+                var boot := MeshInstance3D.new()
+                boot.name = "FlyingBoot_" + str(side)
+                var boot_mesh := BoxMesh.new()
+                boot_mesh.size = Vector3(0.25, 0.2, 0.38)
+                boot.mesh = boot_mesh
+                boot.position = Vector3(side * 0.16, 0.12, 0.0)
+                var boot_material := StandardMaterial3D.new()
+                boot_material.albedo_color = Color(0.12, 0.18, 0.28)
+                boot_material.emission_enabled = true
+                boot_material.emission = Color(0.0, 0.7, 1.0)
+                boot_material.emission_energy_multiplier = 1.8
+                boot.material_override = boot_material
+                add_child(boot)
         elif mobility_item == "Jetpack Rig":
             var pack := MeshInstance3D.new()
             pack.name = "MobilityVisual"
