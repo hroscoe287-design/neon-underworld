@@ -43,6 +43,7 @@ var pants_color: Color = Color(0.08, 0.1, 0.16)
 var memory: Array[String] = []
 var known_player_actions: Dictionary = {"help": 0, "threaten": 0, "talk": 0}
 var social_bonds: Dictionary = {}
+var event_socialized_pairs: Dictionary = {}
 var _gravity: float = 18.0
 var _gait_clock: float = 0.0
 var _idle_clock: float = 0.0
@@ -540,8 +541,10 @@ func _physics_process(delta: float) -> void:
     var schedule_phase := int(fposmod(routine_clock + schedule_offset, 1800.0) / 600.0)
     var was_at_event := event_timer > 0.0
     event_timer = maxf(0.0, event_timer - delta)
-    if was_at_event and event_timer <= 0.0 and panic_timer <= 0.0:
-        _choose_routine_destination()
+    if was_at_event and event_timer <= 0.0:
+        event_socialized_pairs.clear()
+        if panic_timer <= 0.0:
+            _choose_routine_destination()
     if schedule_phase != _last_routine_phase and panic_timer <= 0.0 and event_timer <= 0.0:
         _choose_routine_destination()
 
@@ -579,6 +582,7 @@ func _physics_process(delta: float) -> void:
     else:
         velocity.y = -0.3
     move_and_slide()
+    _update_event_socializing()
     if _movement_blend < 0.12:
         _activity_timer -= delta
         if _activity_timer <= 0.0 and event_timer <= 0.0:
@@ -975,6 +979,29 @@ func _flee_from_danger(threat_position: Vector3) -> void:
     _activity_name = "panic"
     if memory.size() < 8 and not memory.has("Witnessed violence nearby"):
         memory.append("Witnessed violence nearby")
+
+func _update_event_socializing() -> void:
+    if event_timer <= 0.0 or not is_inside_tree():
+        return
+    var event_name := str(get_meta("attending_city_event", ""))
+    if event_name.is_empty():
+        return
+    for other in get_parent().get_children():
+        if other == self or not other is CharacterBody3D or other.get_script() != CITIZEN_SCRIPT:
+            continue
+        if float(other.get("event_timer")) <= 0.0 or str(other.get_meta("attending_city_event", "")) != event_name:
+            continue
+        if global_position.distance_to(other.global_position) > 4.5:
+            continue
+        var other_name := str(other.get("citizen_name"))
+        var pair_key := event_name + "|" + other_name
+        if event_socialized_pairs.has(pair_key):
+            continue
+        event_socialized_pairs[pair_key] = true
+        record_social_interaction(other)
+        other.call("record_social_interaction", self)
+        remember_event("I met " + other_name + " at " + event_name)
+
 
 func _get_friend_gathering_position(event_position: Vector3, event_name: String) -> Vector3:
     var best_friend: Node3D
