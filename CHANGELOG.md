@@ -446,3 +446,5 @@
 - Added Afterglow Grand Hotel: a skyline-side luxury hotel with an enterable lobby, staffed guest spaces, suite lounges, rooftop sky pool, cabanas, CITY LINK access and playable check-in/pool rewards.
 
 - Expanded hospitality and nightlife crowds with additional adult social guests and stylized evening outfits at Afterglow Grand Hotel, House of Neon Casino and The Velvet Circuit.
+
+- Added three premium nightlife valet arrival plazas with illuminated canopies, bollards, signage and landscaped edges for the Grand Hotel, casino and Velvet Circuit.
