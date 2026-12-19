@@ -12,6 +12,7 @@ var citizens: Array[CharacterBody3D] = []
 var hud: CanvasLayer
 var status_label: Label
 var services: Node
+var interior_manager: Node
 var service_label: Label
 var mission_label: Label
 var credits: int = 500
@@ -29,6 +30,7 @@ func _ready() -> void:
     _build_landmarks()
     _spawn_player()
     _build_city_services()
+    _build_interiors()
     _build_vehicles()
     _spawn_citizens()
     _spawn_enemies()
@@ -142,6 +144,8 @@ func _build_landmarks() -> void:
     _make_label("UNDERGROUND EXCHANGE • BLACK MARKET", black_market_position + Vector3(0.0, 3.0, 0.0), Color(1.0, 0.18, 0.42))
     _make_box(self, clinic_position + Vector3(0.0, 1.0, 0.0), Vector3(5.0, 2.0, 4.0), Color(0.035, 0.13, 0.16), false, true)
     _make_label("AFTERGLOW CLINIC • RECOVERY", clinic_position + Vector3(0.0, 3.0, 0.0), Color(0.2, 1.0, 0.75))
+    _make_box(self, Vector3(0.0, 1.0, 44.0), Vector3(5.0, 2.0, 4.0), Color(0.14, 0.09, 0.035), false, true)
+    _make_label("SIX DISCIPLINES DOJO • TRAINING", Vector3(0.0, 3.0, 44.0), Color(1.0, 0.7, 0.2))
 
 func _make_label(text_value: String, position: Vector3, color: Color) -> void:
     var label := Label3D.new()
@@ -167,6 +171,13 @@ func _build_city_services() -> void:
     add_child(services)
     services.call("initialize", self, player)
     services.connect("state_changed", Callable(self, "_set_status"))
+
+func _build_interiors() -> void:
+    interior_manager = Node.new()
+    interior_manager.name = "InteriorManager"
+    interior_manager.set_script(load("res://scripts/interior_manager.gd"))
+    add_child(interior_manager)
+    interior_manager.call("initialize", self, player, services)
 
 func _build_vehicles() -> void:
     _spawn_vehicle(Vector3(8.0, 0.0, 12.0), "NIGHTRUNNER", false)
@@ -362,6 +373,9 @@ func _on_player_attack() -> void:
 func interact() -> void:
     if player == null:
         return
+    if is_instance_valid(interior_manager) and bool(interior_manager.call("is_inside")):
+        interior_manager.call("interact_inside")
+        return
     for vehicle in vehicles:
         if not is_instance_valid(vehicle):
             continue
@@ -394,17 +408,13 @@ func interact() -> void:
             _shop(shop_index)
             return
     if player_position.distance_to(black_market_position) < 7.0:
-        var property_inventory: Dictionary = services.get("inventory") if is_instance_valid(services) else {}
-        var owned_access: Array = property_inventory.get("property", [])
-        if owned_access.has("Black Market Access"):
-            services.call("purchase", "Cyberdeck")
-            services.call("purchase", "Robotic K9 Companion")
-        else:
-            services.call("purchase", "Black Market Access")
+        interior_manager.call("enter_location", "black_market")
         return
     if player_position.distance_to(clinic_position) < 7.0:
-        if is_instance_valid(services):
-            services.call("heal", 45.0)
+        interior_manager.call("enter_location", "clinic")
+        return
+    if player_position.distance_to(Vector3(0.0, 0.0, 44.0)) < 7.0:
+        interior_manager.call("enter_location", "dojo")
         return
     for contact_position in contact_positions:
         if player_position.distance_to(contact_position) < 5.0:
@@ -435,12 +445,12 @@ func _advance_mission() -> void:
     _update_mission_label()
 
 func _shop(shop_index: int) -> void:
-    if not is_instance_valid(services):
+    if not is_instance_valid(services) or not is_instance_valid(interior_manager):
         return
     if shop_index == 0:
-        services.call("purchase", "Neon Runner Outfit")
+        interior_manager.call("enter_location", "clothing")
     else:
-        services.call("purchase", "Hoverboard Core")
+        interior_manager.call("enter_location", "tech")
 
 func _build_hud() -> void:
     hud = CanvasLayer.new()
