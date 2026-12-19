@@ -101,7 +101,7 @@ Each resident receives a deterministic appearance profile, occupation, temperame
 
 - Premium nightlife arrival plazas now add dedicated valet canopies, illuminated venue signage, bollards and landscaped planters outside Afterglow Grand Hotel, House of Neon Casino and The Velvet Circuit.
 
-- Mirage Wellness & Massage is an enterable spa venue with a dedicated CITY LINK stop, reception, three massage treatment stations, therapists and paid recovery services.
+- Mirage Wellness & Massage is an enterable spa venue with a dedicated CITY LINK stop, reception, three massage treatment stations, therapists and paid recovery services. Each paid treatment restores up to 35 health and 10 XP, with a 45-second recovery cooldown to prevent rapid repeat farming.
 
 - Added three new enterable locations: a fully furnished private residence, the Redline gang hideout with fictional sealed contraband evidence props, and Afterglow Correctional with booking, guards and secure cell blocks.
 
