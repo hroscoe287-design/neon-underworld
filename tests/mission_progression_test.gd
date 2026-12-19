@@ -1246,6 +1246,16 @@ func _test_persistent_district_territory_control() -> void:
     assert(restored.get("district_control_rewards").get("Foundry Row", []).has("COMMUNITY-BACKED"), "Claimed district milestone rewards must persist across saves.")
     services.free()
     restored.free()
+    var full_control_service: Node = service_script.new()
+    full_control_service.set("district_influence", {"Neon Market": 95})
+    full_control_service.call("record_district_activity", "Neon Market", "help")
+    var claimed_milestones: Array = full_control_service.get("district_control_rewards").get("Neon Market", [])
+    assert(claimed_milestones.size() == 3, "Reaching full district control should award all previously unclaimed control milestones.")
+    assert(int(full_control_service.get("credits")) == 2250, "Full district control should award 1,750 total one-time milestone credits.")
+    assert(int(full_control_service.get("level")) == 3 and int(full_control_service.get("experience")) == 175, "All three territory milestones should grant their combined 475 XP and process level-ups.")
+    full_control_service.call("record_district_activity", "Neon Market", "help")
+    assert(int(full_control_service.get("credits")) == 2250, "Reaching 100 percent again must not duplicate any milestone payout.")
+    full_control_service.free()
 
 
 func _test_district_control_changes_pedestrian_behavior() -> void:
