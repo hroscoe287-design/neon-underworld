@@ -371,7 +371,10 @@ func _interact_with_store_counter(location: String) -> void:
     var price := int(item.get("price", 0))
     if not bool(pending_shop_purchase.get(location, false)):
         pending_shop_purchase[location] = true
-        services.emit_signal("state_changed", "STORE SELECTION • " + item_name.to_upper() + " • " + str(price) + " CREDITS • INTERACT AGAIN TO BUY.")
+        var quote_status := str(item.get("purchase_status", "AVAILABLE"))
+        var discount := int(item.get("discount_percent", 0))
+        var quote_text := " • " + str(discount) + "% FACTION DISCOUNT" if discount > 0 else ""
+        services.emit_signal("state_changed", "STORE SELECTION • " + item_name.to_upper() + " • " + str(price) + " CREDITS" + quote_text + " • " + quote_status + " • INTERACT AGAIN TO BUY.")
         return
     pending_shop_purchase[location] = false
     var purchased := bool(services.call("purchase", item_name))
