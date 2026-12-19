@@ -7,6 +7,8 @@ extends CharacterBody3D
 var citizen_name: String = "Unknown"
 var cultural_heritage: String = "Mixed and multi-heritage"
 var district_name: String = "Neon Market"
+var weather_condition: String = "CLEAR"
+var _weather_umbrella: Node3D
 var occupation: String = "Resident"
 var personality: String = "Friendly"
 var temperament: String = "Calm"
@@ -227,6 +229,7 @@ func _build_appearance() -> void:
     _add_capsule(outfit, "LeftHand", Vector3(-0.4, 0.63, 0.0), 0.075, 0.17, skin_color)
     _add_capsule(outfit, "RightHand", Vector3(0.4, 0.63, 0.0), 0.075, 0.17, skin_color)
     _phone_prop = _add_box(outfit, "PersonalDevice", Vector3(0.43, 0.84, -0.13), Vector3(0.105, 0.17, 0.025), Color(0.025, 0.04, 0.065), 0.45, true)
+    _build_weather_umbrella()
     _phone_prop.visible = false
     _add_box(outfit, "LeftShoe", Vector3(-0.13, 0.055, -0.075), Vector3(0.2, 0.12, 0.34), accent_color)
     _add_box(outfit, "RightShoe", Vector3(0.13, 0.055, -0.075), Vector3(0.2, 0.12, 0.34), accent_color)
@@ -461,6 +464,67 @@ func _build_hiphop_futurist_details(parent: Node3D, style_index: int) -> void:
         _add_box(parent, "SmartLens", Vector3(0.0, 1.82, -0.245), Vector3(0.42, 0.075, 0.035), bright_trim, 0.5, true)
     if _rng.randf() > 0.52:
         _add_box(parent, "ModularCargoPocket", Vector3(0.28, 0.55, -0.12), Vector3(0.16, 0.22, 0.08), dark_fabric, 0.2)
+
+func _build_weather_umbrella() -> void:
+    if abs(citizen_name.hash()) % 100 >= 34:
+        return
+    _weather_umbrella = Node3D.new()
+    _weather_umbrella.name = "PersonalRainUmbrella"
+    _weather_umbrella.position = Vector3(0.0, 2.15, 0.0)
+    _weather_umbrella.visible = false
+    var canopy := MeshInstance3D.new()
+    var canopy_mesh := SphereMesh.new()
+    canopy_mesh.radius = 0.68
+    canopy_mesh.height = 0.22
+    canopy_mesh.radial_segments = 12
+    canopy_mesh.rings = 4
+    canopy.mesh = canopy_mesh
+    canopy.scale = Vector3(1.0, 0.45, 1.0)
+    var canopy_material := _material(accent_color, 0.18, true)
+    canopy.material_override = canopy_material
+    _weather_umbrella.add_child(canopy)
+    var shaft := MeshInstance3D.new()
+    var shaft_mesh := CylinderMesh.new()
+    shaft_mesh.top_radius = 0.025
+    shaft_mesh.bottom_radius = 0.035
+    shaft_mesh.height = 1.05
+    shaft.mesh = shaft_mesh
+    shaft.position = Vector3(0.0, -0.48, 0.0)
+    shaft.material_override = _material(Color(0.12, 0.16, 0.22), 0.6)
+    _weather_umbrella.add_child(shaft)
+    _outfit_root.add_child(_weather_umbrella)
+
+
+func react_to_weather(weather_id: String) -> void:
+    if weather_condition == weather_id:
+        return
+    weather_condition = weather_id
+    var needs_cover := weather_id == "RAIN" or weather_id == "STORM"
+    if is_instance_valid(_weather_umbrella):
+        _weather_umbrella.visible = needs_cover
+    if panic_timer > 0.0 or event_timer > 0.0:
+        return
+    if needs_cover:
+        destination = _get_weather_shelter_destination()
+        pause_timer = 0.0
+        walk_speed = base_walk_speed * (1.35 if weather_id == "STORM" else 1.12)
+        _activity_name = "seek_cover"
+    else:
+        walk_speed = base_walk_speed
+        _choose_routine_destination()
+
+
+func _get_weather_shelter_destination() -> Vector3:
+    var shelters: Array[Vector3] = [home_position, work_position, social_position]
+    var nearest := home_position
+    var nearest_distance := global_position.distance_squared_to(home_position)
+    for shelter in shelters:
+        var distance := global_position.distance_squared_to(shelter)
+        if distance < nearest_distance:
+            nearest = shelter
+            nearest_distance = distance
+    return nearest
+
 
 func _physics_process(delta: float) -> void:
     routine_clock = fposmod(routine_clock + delta, 1800.0)
