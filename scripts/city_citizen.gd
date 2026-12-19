@@ -871,6 +871,28 @@ func _animate_citizen(delta: float) -> void:
         _outfit_root.position.y = idle_bob + walk_bob
         _outfit_root.rotation.z = sin(_gait_clock * 0.5) * 0.035 * _movement_blend
 
+func _get_friend_route_destination(anchor: Vector3) -> Vector3:
+    if not is_inside_tree():
+        return anchor
+    var best_friend: Node3D
+    var best_bond := 0.64
+    for other in get_parent().get_children():
+        if other == self or not other is CharacterBody3D or other.get_script() != CITIZEN_SCRIPT:
+            continue
+        if int(other.get("_last_routine_phase")) != _last_routine_phase:
+            continue
+        if global_position.distance_to(other.global_position) > 20.0:
+            continue
+        var bond := get_social_bond(str(other.get("citizen_name")))
+        if bond > best_bond:
+            best_bond = bond
+            best_friend = other
+    if is_instance_valid(best_friend):
+        var side := Vector3(-sin(float(abs(citizen_name.hash()) % 628) / 100.0), 0.0, cos(float(abs(citizen_name.hash()) % 628) / 100.0))
+        return best_friend.get("destination") + side * 2.0
+    return anchor
+
+
 func _choose_routine_destination() -> void:
     if weather_condition == "RAIN" or weather_condition == "STORM":
         destination = _get_weather_shelter_destination()
@@ -891,7 +913,7 @@ func _choose_routine_destination() -> void:
         0.0,
         cos(schedule_offset * 0.053) * 2.1
     )
-    destination = anchor + personal_offset
+    destination = _get_friend_route_destination(anchor) + personal_offset
 
 func witness_player_violence(threat_position: Vector3) -> void:
     relationship = clampf(relationship - 0.12, -1.0, 1.0)
