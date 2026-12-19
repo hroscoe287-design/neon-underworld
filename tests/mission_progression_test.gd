@@ -129,4 +129,6 @@ func _test_hip_hop_futurist_npc_style() -> void:
     assert(citizen_source.contains("func _build_hiphop_futurist_details"), "Futuristic streetwear needs distinct procedural clothing details.")
     assert(citizen_source.contains("OversizedHoodie"), "Some residents should wear oversized streetwear silhouettes.")
     assert(citizen_source.contains("CustomEmblem"), "Luxury street looks should use original fictional insignia.")
+    assert(citizen_source.contains('choices.append("dance")'), "Music and nightlife residents should sometimes dance.")
+    assert(citizen_source.contains('_activity_name == "fit_check"'), "Fashion-forward residents should show off their outfits.")
     assert(citizen_source.contains("LeftCustomSneaker"), "Residents should have varied custom sneaker designs.")
