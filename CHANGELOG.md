@@ -448,3 +448,5 @@
 - Expanded hospitality and nightlife crowds with additional adult social guests and stylized evening outfits at Afterglow Grand Hotel, House of Neon Casino and The Velvet Circuit.
 
 - Added three premium nightlife valet arrival plazas with illuminated canopies, bollards, signage and landscaped edges for the Grand Hotel, casino and Velvet Circuit.
+
+- Added Mirage Wellness & Massage, a new neon spa with a dedicated interior, reception, three massage tables, ambient guests and a 60-credit treatment that restores up to 35 health and grants 10 XP.
