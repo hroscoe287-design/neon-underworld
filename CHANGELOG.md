@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added Neon Commons, a public recreation hub with dual streetball courts, skate obstacles, seating, plaza lighting and a new CITY LINK stop.
+
+## Unreleased
+
 - Added the Eastern Floodline waterfront promenade, three collision-enabled public piers, neon edge lighting, and a landscaped West Greenway with tree groves and rest areas.
 9 — Citywide faction boss network
 
