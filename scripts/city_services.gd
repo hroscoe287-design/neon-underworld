@@ -91,6 +91,7 @@ var vehicle_entries: int = 0
 var citizens_helped: int = 0
 var events_attended: int = 0
 var business_contacts_met: Array[String] = []
+var business_contact_visits: Dictionary = {}
 var active_contract: Dictionary = {}
 var contract_progress: int = 0
 var contract_rotation: int = 0
@@ -606,8 +607,16 @@ func meet_business_contact(location: String) -> bool:
     }
     if not contacts.has(location):
         return false
+    var visit_count := int(business_contact_visits.get(location, 0)) + 1
+    business_contact_visits[location] = visit_count
     if business_contacts_met.has(location):
-        _emit(str(contacts[location].name) + " • GOOD TO SEE YOU AGAIN. KEEP YOUR HEAD UP OUT THERE.")
+        var return_lines := [
+            "GOOD TO SEE YOU AGAIN. KEEP YOUR HEAD UP OUT THERE.",
+            "You're becoming a regular. I've got my eye out for opportunities.",
+            "We've crossed paths enough to know we can talk straight. Stay sharp."
+        ]
+        var return_line := str(return_lines[mini(visit_count - 2, return_lines.size() - 1)])
+        _emit(str(contacts[location].name) + " • " + return_line + " • VISIT " + str(visit_count) + ".")
         return false
     business_contacts_met.append(location)
     _advance_objective("talk", 1)
@@ -906,7 +915,8 @@ func get_save_data() -> Dictionary:
         "citizens_helped": citizens_helped, "events_attended": events_attended,
         "active_contract": active_contract.duplicate(true),
         "contract_progress": contract_progress, "contract_rotation": contract_rotation,
-        "business_contacts_met": business_contacts_met.duplicate()
+        "business_contacts_met": business_contacts_met.duplicate(),
+        "business_contact_visits": business_contact_visits.duplicate(true)
     }
 
 func load_save_data(data: Dictionary) -> void:
@@ -932,6 +942,9 @@ func load_save_data(data: Dictionary) -> void:
     business_contacts_met.clear()
     for location in data.get("business_contacts_met", []):
         business_contacts_met.append(str(location))
+    business_contact_visits = data.get("business_contact_visits", {}).duplicate(true)
+    for location in business_contacts_met:
+        business_contact_visits[location] = maxi(1, int(business_contact_visits.get(location, 1)))
     contract_rotation = maxi(0, int(data.get("contract_rotation", 0)))
     district_influence = data.get("district_influence", district_influence).duplicate(true)
     discovered_districts.clear()
