@@ -103,6 +103,7 @@ func _ready() -> void:
     _build_waterfront_and_greenway()
     _build_vehicle_showrooms()
     _build_waterfront_mansions()
+    _build_deep_current_site()
     _build_food_stands()
     _build_neon_commons()
     _build_event_venues()
@@ -1374,6 +1375,35 @@ func _build_vehicle_showrooms() -> void:
     _make_box(self, Vector3(220.0, -0.18, 54.0), Vector3(112.0, 0.25, 220.0), Color(0.015, 0.22, 0.34), false, true)
     _make_box(self, Vector3(220.0, -13.0, 54.0), Vector3(112.0, 1.0, 220.0), Color(0.012, 0.035, 0.065), true)
     _make_label("DEEP WATER • SUBMERSIBLE TEST ZONE", Vector3(218.0, 3.0, 42.0), marine_accent)
+
+
+func _build_deep_current_site() -> void:
+    # Submerged navigation landmark inside the existing Floodline test basin.
+    # The deck sits below the submersible cruise depth and leaves the charter
+    # route open for a full approach and turn-around.
+    var station := Vector3(226.0, -10.4, 94.0)
+    var accent := Color(0.04, 0.88, 1.0)
+    _make_box(self, station, Vector3(26.0, 0.8, 22.0), Color(0.025, 0.075, 0.12), true)
+    _make_box(self, station + Vector3(0.0, 0.48, 0.0), Vector3(23.0, 0.12, 19.0), accent, false, true)
+    for x_offset in [-10.0, 10.0]:
+        for z_offset in [-8.0, 8.0]:
+            _make_box(self, station + Vector3(x_offset, -1.2, z_offset), Vector3(1.1, 3.2, 1.1), Color(0.12, 0.2, 0.28), true)
+            _make_box(self, station + Vector3(x_offset, 0.6, z_offset), Vector3(1.35, 0.16, 1.35), accent, false, true)
+    _make_box(self, station + Vector3(0.0, 0.55, 0.0), Vector3(6.0, 0.18, 6.0), Color(0.12, 0.18, 0.25), false, true)
+    _make_box(self, station + Vector3(0.0, 1.6, 0.0), Vector3(4.0, 1.8, 4.0), Color(0.018, 0.045, 0.075), true)
+    _make_box(self, station + Vector3(0.0, 2.55, 0.0), Vector3(4.5, 0.12, 4.5), Color(1.0, 0.28, 0.12), false, true)
+    for beacon_z in [-20.0, -30.0]:
+        var beacon_position := station + Vector3(0.0, 1.0, beacon_z)
+        _make_box(self, beacon_position, Vector3(0.55, 2.0, 0.55), Color(0.035, 0.14, 0.2), false)
+        _make_box(self, beacon_position + Vector3(0.0, 1.1, 0.0), Vector3(1.4, 0.22, 1.4), accent, false, true)
+    _make_label("DEEP CURRENT • MAINTENANCE PLATFORM", station + Vector3(0.0, 3.2, 0.0), accent)
+    _make_label("SEALED HATCH • UNMAPPED HARBOR BEACONS", station + Vector3(0.0, 2.8, 11.0), Color(1.0, 0.42, 0.2))
+    var beacon_light := OmniLight3D.new()
+    beacon_light.position = station + Vector3(0.0, 2.0, -20.0)
+    beacon_light.light_color = accent
+    beacon_light.light_energy = 1.8
+    beacon_light.omni_range = 24.0
+    add_child(beacon_light)
 
 
 func _build_waterfront_mansions() -> void:
