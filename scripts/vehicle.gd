@@ -33,6 +33,7 @@ var wrecked: bool = false
 var _wheels: Array[MeshInstance3D] = []
 var _front_wheels: Array[MeshInstance3D] = []
 var _body_material: StandardMaterial3D
+var _body_visual: MeshInstance3D
 var _thruster_materials: Array[StandardMaterial3D] = []
 var _visual_clock: float = 0.0
 
@@ -46,6 +47,7 @@ func _build_vehicle() -> void:
     mesh.size = Vector3(4.2, 0.7, 10.5) if is_watercraft else (Vector3(2.2, 0.65, 4.2) if not is_aircraft else Vector3(3.2, 0.75, 5.0))
     body.mesh = mesh
     body.position.y = 0.75
+    _body_visual = body
     var material := StandardMaterial3D.new()
     material.albedo_color = Color(0.035, 0.16, 0.22) if is_watercraft else (Color(0.035, 0.09, 0.16) if not is_aircraft else Color(0.08, 0.12, 0.2))
     material.metallic = 0.82
@@ -389,6 +391,12 @@ func _animate_vehicle_visuals(delta: float, steering: float = 0.0) -> void:
             if is_instance_valid(thruster_material):
                 thruster_material.emission_energy_multiplier = pulse
     else:
+        # A subtle body roll makes high-speed cornering readable without
+        # changing the vehicle collision body or its physical handling.
+        var speed_ratio := clampf(absf(current_speed) / maxf(boost_speed, 1.0), 0.0, 1.0)
+        if is_instance_valid(_body_visual):
+            var lean_target := -steering * 0.075 * speed_ratio
+            _body_visual.rotation.z = lerpf(_body_visual.rotation.z, lean_target, clampf(delta * 7.0, 0.0, 1.0))
         # Wheels roll in proportion to actual forward/reverse speed; front
         # wheels visibly steer so cornering reads clearly from the chase camera.
         var wheel_rotation := current_speed * delta / 0.38
