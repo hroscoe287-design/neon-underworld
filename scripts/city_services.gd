@@ -428,6 +428,9 @@ func apply_damage(amount: float, reason: String) -> void:
         amount *= 0.65
     elif armor_item == "Gundam-Class Frame":
         amount *= 0.38
+    if is_instance_valid(player) and bool(player.get("blocking")):
+        amount *= 0.35
+        _emit("GUARD UP • INCOMING DAMAGE REDUCED.")
     health = maxf(0.0, health - amount)
     player_damaged.emit(amount, reason)
     if health <= 0.0:
