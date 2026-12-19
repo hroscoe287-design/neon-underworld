@@ -190,3 +190,10 @@
 - Added role-specific labels and uniform accents for consultants, shoppers, technicians, couriers, medical staff, patients, brokers, buyers, lookouts, instructors and students.
 - Added low-amplitude idle bobbing and subtle head scanning to keep interior actors from appearing frozen.
 - Added runtime coverage for all 15 actors, their visible body/head/role nodes and their idle motion.
+
+
+## 2026-12-19 — Interior staff dialogue
+
+- Added distinct welcome lines for the clothing consultant, technology specialist, clinic medic, black-market broker and dojo instructor.
+- Displayed the role-specific greeting when the player enters each business.
+- Added runtime checks that all five locations provide distinct dialogue from the correct staff role.
