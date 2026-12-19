@@ -29,7 +29,12 @@ const MISSION_CHAIN := [
     {"title": "Street Sweep", "brief": "Defeat three hostile crew members.", "reward": 350, "objective": "combat"},
     {"title": "A Better Exit", "brief": "Buy or earn a mobility upgrade.", "reward": 250, "objective": "purchase"},
     {"title": "Eyes in the Sky", "brief": "Survive a police scan and lose your heat.", "reward": 500, "objective": "wanted_clear"},
-    {"title": "District Reputation", "brief": "Build a reputation with a local faction.", "reward": 700, "objective": "reputation"}
+    {"title": "District Reputation", "brief": "Build a reputation with a local faction.", "reward": 700, "objective": "reputation"},
+    {"title": "Choose Your Discipline", "brief": "Train one of the six combat disciplines.", "reward": 450, "objective": "train"},
+    {"title": "Street-Level Upgrade", "brief": "Purchase another item from a city business.", "reward": 550, "objective": "purchase"},
+    {"title": "Know the Neighborhood", "brief": "Meet another city contact.", "reward": 400, "objective": "talk"},
+    {"title": "Crew Pressure", "brief": "Defeat another hostile crew wave.", "reward": 850, "objective": "combat"},
+    {"title": "A Name in Afterglow", "brief": "Earn standing with a city faction.", "reward": 1200, "objective": "reputation"}
 ]
 
 var world_root: Node3D
@@ -277,6 +282,8 @@ func heal(amount: float) -> void:
 
 func add_credits(amount: int, reason: String = "") -> void:
     credits = maxi(0, credits + amount)
+    if amount > 0:
+        _advance_objective("earn", 1)
     _emit((reason + " • " if not reason.is_empty() else "") + "CREDITS " + str(credits) + ".")
 
 func purchase(item_name: String) -> bool:
@@ -334,6 +341,7 @@ func train_style(style_name: String) -> bool:
         return false
     combat_styles[style_name] = int(combat_styles[style_name]) + 1
     active_style = style_name
+    _advance_objective("train", 1)
     add_experience(35)
     _emit("STYLE TRAINED • " + style_name.to_upper() + " RANK " + str(combat_styles[style_name]) + ".")
     return true
