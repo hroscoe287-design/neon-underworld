@@ -1,6 +1,7 @@
 extends SceneTree
 
 func _initialize() -> void:
+    _test_mobile_controls_release_on_focus_loss()
     _test_hud_scales_to_mobile_viewports()
     _test_save_system_round_trip()
     _test_mobile_jump_buffering()
@@ -2491,6 +2492,17 @@ func _test_floodline_marina_business() -> void:
     assert(int(restored.get("business_lifetime_earnings")) == expected_payout, "Lifetime business earnings should persist across saves.")
     services.free()
     restored.free()
+
+
+func _test_mobile_controls_release_on_focus_loss() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("get_window().focus_exited.connect(_clear_held_touch_controls)"), "The world should listen for window focus loss to release held mobile controls.")
+    assert(world_source.contains("func _clear_held_touch_controls() -> void:"), "The world should provide a single touch-control cleanup path.")
+    assert(world_source.contains('player.call("set_touch_sprint", false)'), "Focus loss should stop a held sprint input.")
+    assert(world_source.contains('player.call("set_block", false)'), "Focus loss should release a held guard input.")
+    assert(world_source.contains('vehicle.call("set_touch_boost", false)'), "Focus loss should release a held vehicle boost.")
+    assert(world_source.contains('vehicle.call("set_touch_lift", 0.0)'), "Focus loss should release a held vehicle lift.")
+    assert(world_source.contains('vehicle.call("set_touch_direction", Vector2.ZERO)'), "Focus loss should clear held vehicle steering.")
 
 
 func _test_hud_scales_to_mobile_viewports() -> void:
