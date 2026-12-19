@@ -732,7 +732,13 @@ func interact() -> void:
             citizen_distance = distance_to_citizen
             nearest_citizen = citizen
     if nearest_citizen != null:
-        _set_status(str(nearest_citizen.call("speak_to_player")))
+        if float(nearest_citizen.get("panic_timer")) > 0.0 and bool(nearest_citizen.call("accept_help")):
+            if is_instance_valid(services):
+                services.call("record_citizen_help")
+                services.call("add_credits", 20, "CIVILIAN ASSISTANCE")
+            _set_status(str(nearest_citizen.get("citizen_name")) + " • THANKS FOR HELPING ME GET TO SAFETY.")
+        else:
+            _set_status(str(nearest_citizen.call("speak_to_player")))
         return
     if player_position.distance_to(mission_position) < 7.0:
         _advance_mission()
