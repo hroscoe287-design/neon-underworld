@@ -17,14 +17,25 @@ const FIRST_NAMES: Array[String] = [
     "Ethan", "Simone", "Diego", "Harper", "Nikhil", "Tessa", "Gabriel", "Yara",
     "Miles", "Anika", "Javier", "Brooke", "Samir", "Kiara", "Victor", "June",
     "Avery", "Imani", "Leo", "Sana", "Malik", "Priya", "Andre", "Sofia",
-    "Noah", "Keisha", "Marcus", "Valentina", "Felix", "Maya", "Darius", "Inez"
+    "Noah", "Keisha", "Marcus", "Valentina", "Felix", "Maya", "Darius", "Inez",
+    "Aaliyah", "Mateo", "Jun", "Mei", "Ari", "Renee", "Kofi", "Nadia",
+    "Emilio", "Sasha", "Tomas", "Layla", "Ezra", "Mariam", "Rory", "Dante",
+    "Celeste", "Hugo", "Tiana", "Bastien", "Amir", "Luz", "Niko", "Serena",
+    "Cass", "Jules", "Milan", "Asha", "Zane", "Noemi", "Ravi", "Brielle",
+    "Dmitri", "Esme", "Kendall", "Omar", "Suki", "Micah", "Anwar", "Freya",
+    "Quinn", "Talia", "Ramon", "Indira", "Sol", "Elias", "Marlowe", "Yuki"
 ]
 const LAST_NAMES: Array[String] = [
     "Bennett", "Rivera", "Patel", "Washington", "Foster", "Nguyen", "Turner",
     "Ahmed", "Price", "Santos", "Murphy", "Thompson", "Wong", "Campbell",
     "Hassan", "Brooks", "Diaz", "Morgan", "Reyes", "Parker", "James", "Wilson",
     "Khan", "Baker", "Robinson", "Lopez", "Edwards", "Clark", "Young", "Mitchell",
-    "Carter", "Bell", "Adams", "Flores", "Ward", "Collins"
+    "Carter", "Bell", "Adams", "Flores", "Ward", "Collins", "Okafor", "Kim",
+    "Petrov", "Nakamura", "Singh", "Mensah", "Dubois", "Hernandez", "Kowalski",
+    "Ibrahim", "Bouchard", "Sato", "Ali", "Fischer", "Costa", "Moretti",
+    "Chavez", "Osei", "Park", "Ivanov", "Kaur", "Sullivan", "Mbeki", "Yamamoto",
+    "Novak", "Rahman", "Bennett", "Silva", "Gonzalez", "Haddad", "Bauer",
+    "Larsen", "Morrison", "Das", "Rossi", "Fujimoto", "Mensah", "Clarke"
 ]
 const JOBS: Array[String] = [
     "Nurse", "Bus driver", "Teacher", "Barista", "Construction worker",
@@ -38,12 +49,41 @@ const JOBS: Array[String] = [
     "Mechanic", "Cybersecurity analyst", "Pilot", "Scientist", "Chef",
     "Street vendor", "Club owner", "Courier", "Gang lookout", "Fence",
     "Underground medic", "Fixer", "Private investigator", "Bodyguard",
-    "Street racer", "Dock worker", "Drone technician", "Black-market broker"
+    "Street racer", "Dock worker", "Drone technician", "Black-market broker",
+    "School principal", "Daycare worker", "Professor", "Research assistant",
+    "Judge", "Public defender", "Court clerk", "City planner", "Civil engineer",
+    "Architectural welder", "Transit dispatcher", "Train operator", "Taxi pilot",
+    "Courier coordinator", "Food-truck owner", "Pastry chef", "Restaurant manager",
+    "Hotel concierge", "Housekeeper", "Building superintendent", "Electrician",
+    "Solar installer", "Water technician", "Waste collector", "Urban farmer",
+    "Botanist", "Animal rescuer", "Veterinary surgeon", "Pharmacist",
+    "ER doctor", "Radiology technician", "Therapist", "Caregiver",
+    "Fitness coach", "Boxing trainer", "Professional gamer", "Esports coach",
+    "Stream producer", "Sound engineer", "Film editor", "Actor", "Stunt performer",
+    "Fashion model", "Tailor", "Jewelry maker", "Tattoo artist", "Muralist",
+    "Museum curator", "Archivist", "Translator", "Sign-language interpreter",
+    "Financial analyst", "Bank teller", "Insurance investigator", "Startup founder",
+    "Venture capitalist", "Union organizer", "Political aide", "Lobbyist",
+    "Investigative auditor", "Private security chief", "Cybercrime investigator",
+    "Network engineer", "AI trainer", "Robotics engineer", "Bio-tech researcher",
+    "Quantum technician", "3D-printing operator", "Repair-shop owner",
+    "Scrap dealer", "Salvage diver", "Ship captain", "Port inspector",
+    "Air-traffic controller", "Flight attendant", "Pilot instructor",
+    "Emergency dispatcher", "Search-and-rescue worker", "Fire inspector",
+    "Patrol officer", "Forensics analyst", "Corrections officer",
+    "Community advocate", "Shelter coordinator", "Street outreach worker",
+    "Night-market vendor", "Club DJ", "Promoter", "Bouncer", "Talent manager",
+    "Smuggler", "Data thief", "Counterfeit artist", "Illegal racer crew chief",
+    "Protection broker", "Information dealer", "Underground mechanic",
+    "Black-market courier", "Safehouse operator", "Hacker-for-hire",
+    "Corporate spy", "Debt collector", "Fence network manager"
 ]
 const TRAITS: Array[String] = [
     "Optimistic", "Cynical", "Bold", "Shy", "Curious", "Ambitious", "Funny",
     "Protective", "Patient", "Independent", "Creative", "Practical", "Reserved",
-    "Outgoing"
+    "Outgoing", "Empathetic", "Competitive", "Disciplined", "Rebellious",
+    "Diplomatic", "Suspicious", "Generous", "Impulsive", "Methodical",
+    "Charismatic", "Stubborn", "Observant", "Loyal", "Restless"
 ]
 const MOODS: Array[String] = [
     "Calm", "Nervous", "Hot-headed", "Easygoing", "Focused", "Restless"
@@ -52,7 +92,12 @@ const HOBBIES: Array[String] = [
     "cooking", "basketball", "live music", "gardening", "gaming", "reading",
     "photography", "motorcycles", "fashion", "hiking", "dance", "science",
     "old movies", "street art", "cars", "chess", "fitness", "collecting records",
-    "volunteering", "fishing", "robotics", "comedy", "nightlife", "technology"
+    "volunteering", "fishing", "robotics", "comedy", "nightlife", "technology",
+    "skateboarding", "poetry", "fashion design", "drone racing", "street racing",
+    "woodworking", "ceramics", "martial arts", "birdwatching", "astronomy",
+    "home brewing", "urban farming", "beat making", "cosplay", "tabletop games",
+    "motor repair", "sailing", "language exchange", "volunteer patrol",
+    "collecting antiques", "virtual reality", "parkour", "mountain biking"
 ]
 const COLORS: Array[Color] = [
     Color(0.82, 0.48, 0.34), Color(0.25, 0.55, 0.78),
