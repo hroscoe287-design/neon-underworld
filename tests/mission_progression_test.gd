@@ -9,6 +9,7 @@ func _initialize() -> void:
     _test_business_service_quality_rating()
     _test_business_customer_foot_traffic()
     _test_business_live_visitor_tracking()
+    _test_owned_business_counter_transactions()
     _test_business_employee_rosters_and_shifts()
     _test_business_staff_training_progression()
     _test_business_employee_attendance_and_productivity()
@@ -2233,6 +2234,21 @@ func _test_business_live_visitor_tracking() -> void:
     assert(int(services.get("business_live_visitors").get("Skyline Noodle Bar", 0)) == 0, "Unowned businesses should not retain live visitor counts.")
     services.call("update_business_live_visitors", {"Night Market Stall": 999})
     assert(int(services.get("business_live_visitors").get("Night Market Stall", 0)) == 200, "Live visitor counts should be bounded.")
+    services.free()
+
+
+func _test_owned_business_counter_transactions() -> void:
+    var services_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = services_script.new()
+    services.set("inventory", {"property": ["Night Market Stall"]})
+    var starting_credits := int(services.get("credits"))
+    assert(bool(services.call("purchase_business_counter_service", "Night Market Stall")), "An owned market counter should accept a paid customer order.")
+    assert(int(services.get("credits")) == starting_credits - 30, "A market order should charge its published 30-credit price.")
+    assert(int(services.get("business_counter_revenue").get("Night Market Stall", 0)) == 30, "Counter revenue should enter the next business settlement.")
+    assert(int(services.get("business_customers_served").get("Night Market Stall", 0)) == 1, "A completed counter order should increment served customers.")
+    assert(not bool(services.call("purchase_business_counter_service", "Skyline Noodle Bar")), "An unowned business counter must reject orders.")
+    services.set("credits", 0)
+    assert(not bool(services.call("purchase_business_counter_service", "Night Market Stall")), "A counter order must fail when the player cannot afford it.")
     services.free()
 
 
