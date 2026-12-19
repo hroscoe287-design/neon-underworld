@@ -787,6 +787,27 @@ func get_business_projected_income(business_name: String) -> int:
     var net_income := (improved_income - float(employees * 20)) * get_business_demand_multiplier(business_name)
     return maxi(0, int(round(net_income)))
 
+func get_business_service_rating(business_name: String) -> int:
+    var owned: Array = inventory.get("property", [])
+    if not owned.has(business_name) or business_name not in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
+        return 0
+    var upgrades := clampi(int(business_upgrades.get(business_name, 0)), 0, 3)
+    var employees := clampi(int(business_employees.get(business_name, 0)), 0, 3)
+    var demand := get_business_demand_multiplier(business_name)
+    var rating := 55 + upgrades * 7 + employees * 6 + roundi((demand - 1.0) * 30.0)
+    return clampi(rating, 25, 100)
+
+
+func get_business_service_tier(rating: int) -> String:
+    if rating >= 90:
+        return "PREMIUM"
+    if rating >= 75:
+        return "POPULAR"
+    if rating >= 55:
+        return "STEADY"
+    return "NEEDS ATTENTION"
+
+
 func get_business_income_rate() -> int:
     var income := 0
     for business_name in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
@@ -810,7 +831,9 @@ func get_business_portfolio_text() -> String:
         var level_now := clampi(int(business_upgrades.get(business_name, 0)), 0, 3)
         var staff_now := clampi(int(business_employees.get(business_name, 0)), 0, 3)
         var demand := snappedf(get_business_demand_multiplier(business_name) * 100.0, 1.0)
-        lines.append(business_name.to_upper() + " • " + district.to_upper() + " • UPGRADE " + str(level_now) + "/3 • STAFF " + str(staff_now) + "/3 • DEMAND " + str(demand) + "% • " + str(get_business_projected_income(business_name)) + " CREDITS / CYCLE")
+        var service_rating := get_business_service_rating(business_name)
+        var service_tier := get_business_service_tier(service_rating)
+        lines.append(business_name.to_upper() + " • " + district.to_upper() + " • UPGRADE " + str(level_now) + "/3 • STAFF " + str(staff_now) + "/3 • SERVICE " + service_tier + " " + str(service_rating) + "/100 • DEMAND " + str(demand) + "% • " + str(get_business_projected_income(business_name)) + " CREDITS / CYCLE")
     if not found:
         lines.append("NO BUSINESSES OWNED • VISIT THE TECH STORE AND BROWSE PROPERTY STOCK.")
     lines.append("TOTAL PROJECTED PAYOUT: " + str(get_business_income_rate()) + " CREDITS / CYCLE")
