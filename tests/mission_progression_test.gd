@@ -17,6 +17,7 @@ func _initialize() -> void:
     _test_pedestrian_aware_traffic()
     _test_extended_campaign_progression()
     _test_additional_named_residents()
+    _test_expanded_fashion_archetypes()
     _test_ambient_pedestrian_activities()
     _test_pedestrian_social_behavior()
     _test_hip_hop_futurist_npc_style()
@@ -364,3 +365,9 @@ func _test_additional_named_residents() -> void:
     assert(world_source.contains("Luca Bianchi") and world_source.contains("Samira El-Amin"), "The expanded named cast should include new distinct residents.")
     assert(world_source.contains('"Italian and Swiss"') and world_source.contains('"Egyptian"'), "Named residents should preserve distinct fictional cultural backgrounds.")
     assert(world_source.contains('var lane_z := -70.0 + float(i / 6) * 15.0'), "The larger named cast should remain distributed within the playable city.")
+
+func _test_expanded_fashion_archetypes() -> void:
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    assert(citizen_source.contains('"Modular Techwear"'), "The city needs more original futuristic streetwear silhouettes.")
+    assert(citizen_source.contains('"Bioluminescent Streetwear"'), "NPC style variety should include luminous fashion.")
+    assert(citizen_source.contains('"Adaptive Performance"'), "NPC fashion should include adaptive and functional designs.")
