@@ -301,9 +301,10 @@ func _physics_process(delta: float) -> void:
     move_direction = move_direction.normalized()
     var wants_sprint := (Input.is_key_pressed(KEY_SHIFT) or touch_sprinting) and input_vector.length_squared() > 0.01
     var can_sprint := wants_sprint and stamina > 0.0
-    if can_sprint:
-        stamina = maxf(0.0, stamina - SPRINT_STAMINA_DRAIN * delta)
+    if wants_sprint:
         stamina_regen_delay = maxf(stamina_regen_delay, SPRINT_REGEN_DELAY)
+        if can_sprint:
+            stamina = maxf(0.0, stamina - SPRINT_STAMINA_DRAIN * delta)
     var speed := sprint_speed if can_sprint else walk_speed
     var mobility_item := str(get_meta("mobility_item", ""))
     if mobility_item == "Hoverboard Core":
