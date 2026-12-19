@@ -85,6 +85,7 @@ func _ready() -> void:
     _build_rooftop_silhouette()
     _build_streetscape()
     _build_waterfront_and_greenway()
+    _build_neon_commons()
     _build_transit_network()
     _build_districts()
     _build_district_life_spaces()
@@ -500,6 +501,38 @@ func _build_waterfront_and_greenway() -> void:
     _make_label("EASTERN FLOODLINE • BOARDWALK", Vector3(139.0, 5.0, -140.0), Color(0.12, 0.86, 1.0))
     _make_label("WEST GREENWAY • PUBLIC PARK", Vector3(-140.0, 5.0, -140.0), Color(0.24, 1.0, 0.58))
 
+
+func _build_neon_commons() -> void:
+    # A public recreation hub between the central districts and waterfront.
+    _make_box(self, Vector3(104.0, 0.06, 108.0), Vector3(48.0, 0.18, 38.0), Color(0.11, 0.13, 0.19), true)
+    # Two marked streetball courts.
+    for court_x in [92.0, 116.0]:
+        _make_box(self, Vector3(court_x, 0.17, 108.0), Vector3(19.0, 0.08, 27.0), Color(0.12, 0.19, 0.25), false)
+        for edge_x in [-9.2, 9.2]:
+            _make_box(self, Vector3(court_x + edge_x, 0.23, 108.0), Vector3(0.12, 0.035, 26.0), Color(0.12, 0.86, 1.0), false, true)
+        for edge_z in [-13.0, 13.0]:
+            _make_box(self, Vector3(court_x, 0.23, 108.0 + edge_z), Vector3(18.4, 0.035, 0.12), Color(0.12, 0.86, 1.0), false, true)
+        _make_box(self, Vector3(court_x, 0.23, 108.0), Vector3(0.12, 0.035, 26.0), Color(0.8, 0.86, 0.94), false)
+        for hoop_z in [-11.0, 11.0]:
+            _make_box(self, Vector3(court_x, 2.0, 108.0 + hoop_z), Vector3(0.16, 4.0, 0.16), Color(0.2, 0.24, 0.3))
+            _make_box(self, Vector3(court_x, 3.8, 108.0 + hoop_z * 0.82), Vector3(1.6, 1.0, 0.12), Color(0.16, 0.82, 1.0), false, true)
+            _make_box(self, Vector3(court_x, 3.15, 108.0 + hoop_z * 0.72), Vector3(0.9, 0.08, 0.9), Color(1.0, 0.42, 0.12), false, true)
+    # Skate plaza: low, collision-enabled ramps and grindable-looking rails.
+    _make_box(self, Vector3(104.0, 0.42, 91.0), Vector3(15.0, 0.72, 5.0), Color(0.22, 0.25, 0.31), true)
+    _make_box(self, Vector3(104.0, 0.92, 91.0), Vector3(0.16, 0.12, 5.2), Color(0.12, 0.86, 1.0), false, true)
+    _make_box(self, Vector3(104.0, 0.75, 125.0), Vector3(10.0, 1.2, 4.0), Color(0.19, 0.22, 0.28), true)
+    _make_box(self, Vector3(104.0, 1.42, 125.0), Vector3(0.16, 0.12, 4.2), Color(1.0, 0.32, 0.16), false, true)
+    for rail_z in [96.0, 120.0]:
+        _make_box(self, Vector3(126.0, 0.72, rail_z), Vector3(0.12, 1.4, 8.0), Color(0.58, 0.68, 0.78), false, true)
+    # Seating, planters and lighting make the plaza feel occupied after dark.
+    for seat_z in [94.0, 122.0]:
+        _make_box(self, Vector3(82.0, 0.52, seat_z), Vector3(5.0, 0.18, 1.0), Color(0.2, 0.24, 0.3))
+        _make_box(self, Vector3(82.0, 0.88, seat_z - 0.38), Vector3(5.0, 0.62, 0.14), Color(0.13, 0.18, 0.24))
+    for lamp_x in [84.0, 104.0, 124.0]:
+        _make_box(self, Vector3(lamp_x, 3.0, 108.0), Vector3(0.16, 6.0, 0.16), Color(0.18, 0.22, 0.3))
+        _make_box(self, Vector3(lamp_x, 6.1, 108.0), Vector3(1.0, 0.14, 1.0), Color(0.14, 0.72, 1.0), false, true)
+    _make_label("NEON COMMONS • STREETBALL + SKATE PLAZA", Vector3(104.0, 8.0, 88.0), Color(0.16, 0.88, 1.0))
+
 func _build_transit_network() -> void:
     # CITY LINK connects the starter avenues and all six district gateways.
     transit_stops = [
@@ -518,7 +551,8 @@ func _build_transit_network() -> void:
         {"name": "FUTURE FORMS", "position": Vector3(-90.0, 0.0, 0.0)},
         {"name": "SKYLINE ROOFTOP", "position": Vector3(90.0, 0.0, 0.0)},
         {"name": "FLOODLINE PIER", "position": Vector3(139.0, 0.0, 0.0)},
-        {"name": "WEST GREENWAY", "position": Vector3(-140.0, 0.0, 0.0)}
+        {"name": "WEST GREENWAY", "position": Vector3(-140.0, 0.0, 0.0)},
+        {"name": "NEON COMMONS", "position": Vector3(104.0, 0.0, 108.0)}
     ]
     for stop in transit_stops:
         var stop_position: Vector3 = stop["position"]
