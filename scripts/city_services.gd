@@ -211,6 +211,9 @@ func _spawn_police_unit() -> void:
     officer.add_child(collision)
     officer.set_meta("attack_clock", 0.0)
     officer.set_meta("unit_type", "ROBOTIC K9" if is_k9 else "ANDROID OFFICER")
+    officer.set_meta("last_known_player_position", player.global_position)
+    officer.set_meta("search_clock", 0.0)
+    officer.set_meta("search_phase", float(police_units.size()) * 1.7)
     world_root.add_child(officer)
     police_units.append(officer)
     _emit("DISPATCH: ANDROID PATROL UNIT DEPLOYED.")
@@ -225,12 +228,32 @@ func _update_police(delta: float) -> void:
             officer.queue_free()
             remove_list.append(officer)
             continue
-        var offset := player.global_position - officer.global_position
-        offset.y = 0.0
-        var distance := offset.length()
-        if distance > 2.0 and distance < 90.0:
-            var direction := offset.normalized()
-            var pursuit_speed := 4.0 + float(wanted_level) * 0.55 if str(officer.get_meta("unit_type", "")) == "ROBOTIC K9" else 2.8 + float(wanted_level) * 0.45
+        var player_offset := player.global_position - officer.global_position
+        player_offset.y = 0.0
+        var distance := player_offset.length()
+        var search_clock := float(officer.get_meta("search_clock", 0.0))
+        var search_phase := float(officer.get_meta("search_phase", 0.0))
+        var target_position: Vector3 = officer.get_meta("last_known_player_position", player.global_position)
+        if distance < 90.0:
+            target_position = player.global_position
+            officer.set_meta("last_known_player_position", target_position)
+            officer.set_meta("search_clock", 0.0)
+        else:
+            search_clock += delta
+            officer.set_meta("search_clock", search_clock)
+            # Lost-sight behavior: move to the last sighting, then sweep a widening search ring.
+            var search_radius := minf(18.0, maxf(3.0, search_clock * 0.8))
+            var search_angle := search_phase + search_clock * 0.72
+            target_position += Vector3(cos(search_angle) * search_radius, 0.0, sin(search_angle) * search_radius)
+        var pursuit_offset := target_position - officer.global_position
+        pursuit_offset.y = 0.0
+        var pursuit_distance := pursuit_offset.length()
+        if pursuit_distance > 1.6:
+            var direction := pursuit_offset.normalized()
+            var is_dog := str(officer.get_meta("unit_type", "")) == "ROBOTIC K9"
+            var pursuit_speed := 4.0 + float(wanted_level) * 0.55 if is_dog else 2.8 + float(wanted_level) * 0.45
+            if distance >= 90.0:
+                pursuit_speed *= 0.72
             officer.velocity.x = direction.x * pursuit_speed
             officer.velocity.z = direction.z * pursuit_speed
             officer.rotation.y = atan2(-direction.x, -direction.z)
