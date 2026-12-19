@@ -58,6 +58,7 @@ func _initialize() -> void:
     _test_gang_members_use_distinct_combat_roles()
     _test_gang_commanders_rally_nearby_allies()
     _test_persistent_district_territory_control()
+    _test_district_control_dashboard_details()
     _test_live_district_control_signage()
     _test_district_control_changes_pedestrian_behavior()
     _test_city_link_tram_journey()
@@ -1256,6 +1257,22 @@ func _test_persistent_district_territory_control() -> void:
     full_control_service.call("record_district_activity", "Neon Market", "help")
     assert(int(full_control_service.get("credits")) == 2250, "Reaching 100 percent again must not duplicate any milestone payout.")
     full_control_service.free()
+
+
+func _test_district_control_dashboard_details() -> void:
+    var service_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = service_script.new()
+    services.set("district_influence", {"Neon Market": 34, "Harbor Circuit": 100})
+    services.set("district_market_demand", {"Neon Market": 1.12, "Harbor Circuit": 0.94})
+    services.set("district_control_rewards", {"Harbor Circuit": ["COMMUNITY-BACKED", "PLAYER CONTROL", "SECURED"]})
+    var dashboard := str(services.call("get_district_control_text"))
+    assert(dashboard.contains("DISTRICT CONTROL"), "The territory dashboard should have a clear heading.")
+    assert(dashboard.contains("Neon Market: LOCAL INFLUENCE (34%)"), "The dashboard should retain each district's current tier and influence.")
+    assert(dashboard.contains("MARKET 112%"), "The dashboard should expose the live local market multiplier.")
+    assert(dashboard.contains("NEXT 40% • +250 CR / +75 XP"), "The dashboard should show the next unclaimed control reward.")
+    assert(dashboard.contains("Harbor Circuit: SECURED (100%)"), "Fully secured districts should remain visible.")
+    assert(dashboard.contains("ALL MILESTONES CLAIMED"), "The dashboard should distinguish completed reward tracks.")
+    services.free()
 
 
 func _test_district_control_changes_pedestrian_behavior() -> void:
