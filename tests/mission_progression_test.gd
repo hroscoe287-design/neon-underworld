@@ -16,6 +16,7 @@ func _initialize() -> void:
     _test_marina_charter_campaign_progression()
     _test_deep_current_marina_story_contract()
     _test_deep_current_underwater_site_geometry()
+    _test_deep_current_platform_discovery_and_persistence()
     _test_business_employee_rosters_and_shifts()
     _test_business_staff_training_progression()
     _test_business_employee_attendance_and_productivity()
@@ -2271,6 +2272,22 @@ func _test_deep_current_underwater_site_geometry() -> void:
     assert(world_source.contains('var station := Vector3(226.0, -10.4, 94.0)'), "The underwater maintenance platform should sit inside the Floodline deep-water basin.")
     assert(world_source.contains('Vector3(26.0, 0.8, 22.0)'), "The underwater site should have a collision-enabled exploration deck.")
     assert(world_source.contains("SEALED HATCH • UNMAPPED HARBOR BEACONS"), "The underwater site should expose its story landmark signage.")
+
+
+func _test_deep_current_platform_discovery_and_persistence() -> void:
+    var services_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = services_script.new()
+    assert(bool(services.call("record_deep_current_discovery")), "First approach to the submerged platform should reveal its intelligence.")
+    assert(not bool(services.call("record_deep_current_discovery")), "Repeated scans must not duplicate the platform discovery.")
+    assert(str(services.call("get_story_archive_text")).contains("abandoned harbor control room"), "Platform discovery should reveal the next investigation lead.")
+    var saved: Dictionary = services.call("get_save_data")
+    assert(saved.get("completed_story_arcs", []).has("deep_current_platform"), "Platform discovery should be included in save data.")
+    var restored: Node = services_script.new()
+    restored.call("load_save_data", saved)
+    assert(str(restored.call("get_story_archive_text")).contains("abandoned harbor control room"), "The discovered platform intel should survive save restoration.")
+    assert(not bool(restored.call("record_deep_current_discovery")), "A restored discovery must remain non-repeatable.")
+    services.free()
+    restored.free()
 
 
 func _test_deep_current_marina_story_contract() -> void:
