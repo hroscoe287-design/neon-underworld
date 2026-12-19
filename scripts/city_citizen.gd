@@ -31,6 +31,10 @@ var routine_clock: float = 0.0
 var schedule_offset: float = 0.0
 var _last_routine_phase: int = -1
 var destination: Vector3
+var is_business_employee: bool = false
+var employee_shift_phase: int = 0
+var employee_workstation: Vector3 = Vector3.ZERO
+var employee_break_position: Vector3 = Vector3.ZERO
 var pause_timer: float = 0.0
 var walk_speed: float = 1.5
 var base_walk_speed: float = 1.5
@@ -151,6 +155,17 @@ func configure(profile_name: String, job: String, trait: String, mood: String, h
     _choose_speech_profile()
     faction = _choose_faction()
     background = _make_background()
+
+func configure_business_employee(employer: String, role: String, shift_phase: int, workplace: Vector3) -> void:
+    is_business_employee = true
+    employee_shift_phase = posmod(shift_phase, 3)
+    employee_workstation = workplace
+    employee_break_position = workplace + Vector3(0.0, 0.0, 5.0 + float(employee_shift_phase) * 1.5)
+    set_meta("business_employer", employer)
+    set_meta("business_role", role)
+    set_meta("employee_shift", ["DAY", "EVENING", "NIGHT"][employee_shift_phase])
+    _choose_routine_destination()
+
 
 func _ready() -> void:
     add_to_group("city_citizens")
@@ -1002,6 +1017,9 @@ func _choose_routine_destination() -> void:
         return
     var phase := int(fposmod(routine_clock + schedule_offset, 1800.0) / 600.0)
     _last_routine_phase = phase
+    if is_business_employee:
+        destination = employee_workstation if phase == employee_shift_phase else employee_break_position
+        return
     var anchor := home_position
     if phase == 0:
         anchor = work_position
