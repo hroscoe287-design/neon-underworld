@@ -28,6 +28,7 @@ func _initialize() -> void:
     _test_guard_reduces_incoming_damage()
     _test_enemy_health_bar_and_neon_rendering()
     _test_faction_bosses_and_cybernetic_warlord()
+    _test_boss_special_attack_telegraph()
     _test_dodge_evade_and_mobile_control()
     _test_citizen_procedural_animation_exists()
     _test_streamed_resident_memory_persistence()
@@ -209,6 +210,15 @@ func _test_enemy_health_bar_and_neon_rendering() -> void:
     assert(world_source.contains("health_fill.scale.x = health_ratio"), "Enemy health bars should shrink proportionally to remaining health.")
     assert(world_source.contains("city_environment.glow_enabled = true"), "Neon signage should use restrained scene glow.")
     assert(world_source.contains('city_key_light.shadow_enabled = not OS.has_feature("mobile")'), "Desktop shadows should be enabled while mobile rendering protects frame time.")
+
+
+func _test_boss_special_attack_telegraph() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains('enemy.set_meta("boss_special_windup", 0.0)'), "Bosses should initialize a dedicated special-attack wind-up.")
+    assert(world_source.contains('enemy.set_meta("boss_special_windup", 0.9)'), "Boss shockwaves should provide a readable 0.9-second dodge window.")
+    assert(world_source.contains("CAPO CYBER SHOCKWAVE"), "A successful boss shockwave should use a distinct damage reason.")
+    assert(world_source.contains("blast_distance <= 6.0"), "The boss shockwave should only hit players inside its area.")
+    assert(world_source.contains("DODGE NOW!"), "The boss should clearly announce its area attack before it lands.")
 
 
 func _test_faction_bosses_and_cybernetic_warlord() -> void:
