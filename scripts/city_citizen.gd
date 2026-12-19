@@ -636,6 +636,16 @@ func _choose_ambient_activity() -> void:
         choices.append("wave_greet")
     if occupation in ["Streetball coach", "Boxing trainer", "Dance instructor", "Athlete"] or interest in ["Basketball", "Dance", "Martial arts"]:
         choices.append("practice_move")
+    if occupation in ["Mechanic", "Transit mechanic", "Motorcycle mechanic", "Repair-shop owner", "Underground mechanic", "Electrician", "Drone technician"]:
+        choices.append("repair_gear")
+    if occupation in ["Nurse", "Paramedic", "ER doctor", "Community nurse", "Caregiver", "Underground medic"]:
+        choices.append("medical_check")
+    if occupation in ["Security guard", "Private security chief", "Bouncer", "Patrol officer", "Corrections officer"]:
+        choices.append("security_scan")
+    if occupation in ["Hotel concierge", "Restaurant manager", "Bartender", "Retail worker", "Hotel housekeeper", "Night-market vendor"]:
+        choices.append("serve_customer")
+    if occupation in ["Teacher", "Professor", "Music teacher", "Robotics tutor", "Youth mentor", "Boxing trainer"]:
+        choices.append("teach_skill")
     # Neighborhood conditions alter visible pedestrian routines without
     # changing the resident's identity or permanently overriding their schedule.
     if district_control_tier == "GANG-DOMINATED":
@@ -885,6 +895,41 @@ func _animate_citizen(delta: float) -> void:
                 _right_arm.rotation.z = 0.28 * idle_weight
             if is_instance_valid(_left_leg):
                 _left_leg.rotation.x = sin(_idle_clock * 3.4) * 0.16 * idle_weight
+        elif _activity_name == "repair_gear":
+            if is_instance_valid(_left_arm):
+                _left_arm.rotation.x = -0.78 * idle_weight
+                _left_arm.rotation.z = 0.24 * idle_weight
+            if is_instance_valid(_right_arm):
+                _right_arm.rotation.x = -0.55 * idle_weight + sin(_idle_clock * 4.2) * 0.2
+                _right_arm.rotation.z = -0.18 * idle_weight
+            if is_instance_valid(_head_pivot):
+                _head_pivot.rotation.x = -0.12 * idle_weight
+        elif _activity_name == "medical_check":
+            if is_instance_valid(_left_arm):
+                _left_arm.rotation.x = -0.58 * idle_weight
+                _left_arm.rotation.z = 0.18 * idle_weight
+            if is_instance_valid(_right_arm):
+                _right_arm.rotation.x = -0.92 * idle_weight + sin(_idle_clock * 1.8) * 0.08
+            if is_instance_valid(_head_pivot):
+                _head_pivot.rotation.x = 0.1 * idle_weight
+        elif _activity_name == "security_scan":
+            if is_instance_valid(_right_arm):
+                _right_arm.rotation.x = -0.32 * idle_weight
+                _right_arm.rotation.z = -0.35 * idle_weight
+            if is_instance_valid(_head_pivot):
+                _head_pivot.rotation.y += sin(_idle_clock * 1.9) * 0.012 * idle_weight
+        elif _activity_name == "serve_customer":
+            if is_instance_valid(_right_arm):
+                _right_arm.rotation.x = -0.7 * idle_weight + sin(_idle_clock * 2.1) * 0.12
+                _right_arm.rotation.z = -0.28 * idle_weight
+            if is_instance_valid(_left_arm):
+                _left_arm.rotation.x = -0.42 * idle_weight
+        elif _activity_name == "teach_skill":
+            if is_instance_valid(_right_arm):
+                _right_arm.rotation.x = -0.95 * idle_weight + sin(_idle_clock * 2.6) * 0.18
+                _right_arm.rotation.z = -0.24 * idle_weight
+            if is_instance_valid(_left_arm):
+                _left_arm.rotation.x = -0.38 * idle_weight
         elif _activity_name == "chat":
             if is_instance_valid(_social_partner):
                 var to_partner := _social_partner.global_position - global_position
