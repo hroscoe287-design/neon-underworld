@@ -63,6 +63,7 @@ func _initialize() -> void:
     _test_weather_changes_citizen_behavior()
     _test_weather_hud_indicator()
     _test_police_dispatch_clock_is_declared_once()
+    _test_clinic_treatment_credit_transaction()
     print("MISSION PROGRESSION TESTS PASSED")
     quit()
 
@@ -847,3 +848,20 @@ func _test_animated_city_event_beacons() -> void:
     assert(event_source.contains("beacon.position.y = 0.16 + sin(phase) * 0.12"), "Event beacons should have subtle vertical motion.")
     assert(event_source.contains("platform.scale = Vector3(pulse, 1.0, pulse)"), "Event beacons should have a pulsing neon platform.")
     assert(event_source.contains("beacon.rotation.y += 0.22 * get_process_delta_time()"), "Event beacons should rotate smoothly over time.")
+
+func _test_clinic_treatment_credit_transaction() -> void:
+    var service_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = service_script.new()
+    services.set("credits", 100)
+    services.set("health", 30.0)
+    assert(bool(services.call("purchase_medical_treatment")), "An injured player with enough credits should receive clinic treatment.")
+    assert(int(services.get("credits")) == 60, "Clinic treatment should charge exactly 40 credits.")
+    assert(is_equal_approx(float(services.get("health")), 95.0), "Clinic treatment should restore up to 65 health.")
+    assert(not bool(services.call("purchase_medical_treatment")), "A player at full health should not buy unnecessary treatment.")
+    assert(int(services.get("credits")) == 60, "A no-treatment visit must not charge credits.")
+    services.set("health", 10.0)
+    services.set("credits", 20)
+    assert(not bool(services.call("purchase_medical_treatment")), "An injured player without enough credits should not receive paid treatment.")
+    assert(int(services.get("credits")) == 20, "Failed treatment must not change the credit balance.")
+    assert(is_equal_approx(float(services.get("health")), 10.0), "Failed treatment must not change health.")
+    services.free()
