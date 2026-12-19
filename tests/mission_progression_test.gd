@@ -80,6 +80,7 @@ func _test_enemy_combat_feedback_and_telegraphs() -> void:
     assert(world_source.contains('enemy.set_meta("hit_stun", 0.24)'), "Enemies should briefly react to confirmed hits.")
     assert(world_source.contains("knockback.normalized() * 4.2"), "Player attacks should push enemies back.")
     assert(world_source.contains('enemy.set_meta("attack_windup", 0.38)'), "Hostile attacks should have a readable wind-up.")
+    assert(world_source.contains('enemy.set_meta("attack_pending", true)'), "Telegraphed attacks should resolve from a pending strike state.")
     assert(world_source.contains("STREET CREW STRIKE"), "The combat loop should communicate when a telegraphed strike lands.")
     assert(world_source.contains("flash_tween.tween_property"), "Confirmed hits should have a brief visual flash.")
 
