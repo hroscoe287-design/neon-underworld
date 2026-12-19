@@ -55,7 +55,8 @@ const MISSION_CHAIN := [
     {"title": "Neighborhood Watch", "brief": "Help three residents recover after street trouble.", "reward": 1100, "objective": "help"},
     {"title": "Signal in the Noise", "brief": "Attend two live city gatherings and meet the people shaping them.", "reward": 1400, "objective": "event"},
     {"title": "Six Districts, One City", "brief": "Map three more districts and learn how their communities differ.", "reward": 1600, "objective": "district_visit"},
-    {"title": "Afterglow's Last Word", "brief": "Defeat three hostile crew members to settle the district dispute.", "reward": 2200, "objective": "combat"}
+    {"title": "Afterglow's Last Word", "brief": "Defeat three hostile crew members to settle the district dispute.", "reward": 2200, "objective": "combat"},
+    {"title": "Harbor Master", "brief": "Complete a yacht charter or submerged tour for Floodline Marina.", "reward": 1800, "objective": "marina"}
 ]
 
 var world_root: Node3D
@@ -97,6 +98,7 @@ var transit_rides: int = 0
 var vehicle_entries: int = 0
 var citizens_helped: int = 0
 var events_attended: int = 0
+var marina_charters_completed: int = 0
 var business_contacts_met: Array[String] = []
 var business_contact_visits: Dictionary = {}
 var business_income_clock: float = 0.0
@@ -1414,7 +1416,7 @@ func _advance_objective(objective: String, amount: int) -> void:
     if str(MISSION_CHAIN[mission_index].objective) != objective:
         return
     mission_progress += amount
-    var needed := 3 if objective in ["combat", "district_visit", "help"] else (2 if objective == "event" else 1)
+    var needed := 2 if objective == "marina" else (3 if objective in ["combat", "district_visit", "help"] else (2 if objective == "event" else 1))
     if mission_progress >= needed:
         _complete_mission()
     else:
@@ -1550,6 +1552,15 @@ func record_transit_use() -> void:
     _advance_objective("transit", 1)
     _advance_contract("transit")
 
+func record_marina_charter(charter_type: String) -> void:
+    if charter_type not in ["yacht_charter", "submersible_tour"]:
+        return
+    marina_charters_completed += 1
+    _emit("FLOODLINE MARINA • " + ("YACHT CHARTER" if charter_type == "yacht_charter" else "SUBMERSIBLE TOUR") + " LOGGED • " + str(marina_charters_completed) + " COMPLETED.")
+    _advance_objective("marina", 1)
+    _advance_contract("marina")
+
+
 func record_vehicle_use() -> void:
     vehicle_entries += 1
     _emit("VEHICLE SESSION LOGGED • " + str(vehicle_entries) + " TOTAL SESSION(S).")
@@ -1607,6 +1618,10 @@ func _complete_mission() -> void:
             _emit("COMMUNITY ASSISTANCE MILESTONE ALREADY RECORDED.")
             _complete_mission()
             return
+        elif str(next.objective) == "marina" and marina_charters_completed >= 2:
+            _emit("MARINA CHARTER MILESTONE ALREADY RECORDED.")
+            _complete_mission()
+            return
         elif str(next.objective) == "event" and events_attended >= 2:
             _emit("NEIGHBORHOOD EVENT MILESTONE ALREADY RECORDED.")
             _complete_mission()
@@ -1650,6 +1665,7 @@ func get_save_data() -> Dictionary:
         "district_control_rewards": district_control_rewards.duplicate(true),
         "transit_rides": transit_rides, "vehicle_entries": vehicle_entries,
         "citizens_helped": citizens_helped, "events_attended": events_attended,
+        "marina_charters_completed": marina_charters_completed,
         "active_contract": active_contract.duplicate(true),
         "contract_progress": contract_progress, "contract_rotation": contract_rotation,
         "completed_story_arcs": completed_story_arcs.duplicate(),
@@ -1698,6 +1714,7 @@ func load_save_data(data: Dictionary) -> void:
     vehicle_entries = maxi(0, int(data.get("vehicle_entries", 0)))
     citizens_helped = maxi(0, int(data.get("citizens_helped", 0)))
     events_attended = maxi(0, int(data.get("events_attended", 0)))
+    marina_charters_completed = maxi(0, int(data.get("marina_charters_completed", 0)))
     active_contract = data.get("active_contract", {}).duplicate(true)
     contract_progress = maxi(0, int(data.get("contract_progress", 0)))
     business_contacts_met.clear()
