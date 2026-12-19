@@ -2945,6 +2945,13 @@ func _test_stamina_regeneration_delay() -> void:
     player.free()
 
 
+func _test_hud_scale_respects_compact_viewports() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("var fit_scale := minf(viewport_size.x / 1280.0, viewport_size.y / 720.0)"), "HUD scale should account for both viewport dimensions.")
+    assert(world_source.contains("var ui_scale := clampf(fit_scale, 0.35, 1.0)"), "Compact windows should not be forced to a scale that clips the HUD.")
+    assert(world_source.contains("last_hud_viewport_size = Vector2i(roundi(viewport_size.x), roundi(viewport_size.y))"), "Viewport changes should continue to trigger a layout refresh.")
+
+
 func _test_stamina_hud_tracks_player_reserve() -> void:
     var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
     assert(world_source.contains('stamina_bar.name = "StaminaBar"'), "The gameplay HUD should expose the player's stamina reserve.")
