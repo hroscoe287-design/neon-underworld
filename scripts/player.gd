@@ -23,6 +23,8 @@ var blocking: bool = false
 var camera_pivot: Node3D
 var camera: Camera3D
 var attack_cooldown: float = 0.0
+var combo_window_timer: float = 0.0
+var combo_step: int = 0
 var jetpack_fuel: float = 100.0
 var _last_mobility_item: String = ""
 var _last_armor_item: String = ""
@@ -127,6 +129,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
+    combo_window_timer = maxf(0.0, combo_window_timer - delta)
+    if combo_window_timer <= 0.0:
+        combo_step = 0
     attack_animation_timer = maxf(0.0, attack_animation_timer - delta)
     dodge_timer = maxf(0.0, dodge_timer - delta)
     dodge_cooldown = maxf(0.0, dodge_cooldown - delta)
@@ -378,8 +383,20 @@ func _sync_equipment_visuals() -> void:
 func attack() -> void:
     if attack_cooldown > 0.0:
         return
-    attack_cooldown = 0.55
-    attack_animation_timer = 0.22
+    if combo_window_timer > 0.0:
+        combo_step = mini(3, combo_step + 1)
+    else:
+        combo_step = 1
+    combo_window_timer = 1.05
+    var combo_multiplier := 1.0
+    if combo_step == 2:
+        combo_multiplier = 1.25
+    elif combo_step >= 3:
+        combo_multiplier = 1.6
+    attack_cooldown = 0.68 if combo_step >= 3 else 0.55
+    attack_animation_timer = 0.22 + float(combo_step - 1) * 0.035
+    set_meta("combo_step", combo_step)
+    set_meta("combo_damage_multiplier", combo_multiplier)
     attack_requested.emit()
 
 func set_block(value: bool) -> void:
