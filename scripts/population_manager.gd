@@ -342,21 +342,43 @@ func _restore_resident_record(resident_id: int, actor: CharacterBody3D) -> void:
 
 
 func get_save_data() -> Dictionary:
+    var active_resident_ids: Array[int] = []
     for resident_id in streamed.keys():
         var actor: CharacterBody3D = streamed[resident_id]
         if is_instance_valid(actor):
             _capture_resident_record(int(resident_id), actor)
-    return {"next_resident_id": next_resident_id, "resident_records": resident_records.duplicate(true)}
+            active_resident_ids.append(int(resident_id))
+    return {
+        "next_resident_id": next_resident_id,
+        "active_resident_ids": active_resident_ids,
+        "resident_records": resident_records.duplicate(true)
+    }
 
 func load_save_data(data: Dictionary) -> void:
+    # Rebuild the streamed set from the save instead of keeping actors from the
+    # previous timeline alive after a load.
+    for resident_id in streamed.keys():
+        var actor: CharacterBody3D = streamed[resident_id]
+        if is_instance_valid(actor):
+            shared_citizens.erase(actor)
+            actor.queue_free()
+    streamed.clear()
+    pending_resident_ids.clear()
+
     next_resident_id = clampi(int(data.get("next_resident_id", next_resident_id)), 18, TOTAL_POPULATION - 1)
     var saved_records: Variant = data.get("resident_records", {})
     if saved_records is Dictionary:
         resident_records = saved_records.duplicate(true)
-    for resident_id in streamed.keys():
-        var actor: CharacterBody3D = streamed[resident_id]
-        if is_instance_valid(actor):
-            _restore_resident_record(int(resident_id), actor)
+    else:
+        resident_records.clear()
+
+    var saved_active_ids: Variant = data.get("active_resident_ids", [])
+    if saved_active_ids is Array:
+        for saved_id in saved_active_ids:
+            var resident_id := int(saved_id)
+            if resident_id >= 18 and resident_id < TOTAL_POPULATION and not pending_resident_ids.has(resident_id):
+                pending_resident_ids.append(resident_id)
+    _refresh_stream()
 
 func get_population_count() -> int:
     return TOTAL_POPULATION
