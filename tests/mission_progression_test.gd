@@ -87,6 +87,7 @@ func _initialize() -> void:
     _test_business_service_side_contract_progress()
     _test_business_contact_save_persistence()
     _test_interior_customer_activity_cycle()
+    _test_interior_customer_facing_animation()
     print("MISSION PROGRESSION TESTS PASSED")
     quit()
 
@@ -1314,6 +1315,12 @@ func _test_interior_customer_activity_cycle() -> void:
     manager.free()
     root.free()
 
+
+func _test_interior_customer_facing_animation() -> void:
+    var interior_source := FileAccess.get_file_as_string("res://scripts/interior_manager.gd")
+    assert(interior_source.contains("person.rotation.y = lerp_angle"), "Interior customers should turn toward the counter or their next destination.")
+    assert(interior_source.contains("movement_blend = clampf"), "Customer gait should respond to actual movement speed.")
+    assert(interior_source.contains("lerpf(0.025, 0.16, movement_blend)"), "Interior walking animation should blend into a subtle idle pose.")
 
 func _test_business_contact_save_persistence() -> void:
     var service_script: GDScript = load("res://scripts/city_services.gd")
