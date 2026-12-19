@@ -3,6 +3,13 @@ extends SceneTree
 func _initialize() -> void:
     call_deferred("_run_transit_checks")
 
+func _expect(condition: bool, message: String) -> bool:
+    if condition:
+        return true
+    push_error("CITY LINK CHECK FAILED: " + message)
+    quit(1)
+    return false
+
 func _run_transit_checks() -> void:
     var root := Node3D.new()
     get_root().add_child(root)
@@ -19,26 +26,25 @@ func _run_transit_checks() -> void:
         {"name": "SOUTH ARCADE", "position": Vector3(10.0, 0.0, 0.0)}
     ]
     director.call("initialize", root, player, services, route)
-    # Keep the harness deterministic: advance both systems only through explicit test ticks.
     services.set_process(false)
     director.set_process(false)
 
-    assert(bool(director.call("board_at_stop", 1)), "A remote stop should return a handled wait message.")
-    assert(not bool(director.get("travelling")), "Passengers must not board a tram that has not arrived.")
-    assert(int(services.get("credits")) == 500, "Waiting for the tram must not charge a fare.")
+    if not _expect(bool(director.call("board_at_stop", 1)), "Remote stop should return a handled wait message."): return
+    if not _expect(not bool(director.get("travelling")), "Passenger must not board a tram that has not arrived."): return
+    if not _expect(int(services.get("credits")) == 500, "Waiting must not charge a fare."): return
 
-    assert(bool(director.call("board_at_stop", 0)), "Passengers should board when the tram is at their station.")
-    assert(bool(director.get("travelling")), "Boarding should begin the passenger journey.")
-    assert(int(services.get("credits")) == 485, "A valid boarding should charge one 15-credit fare.")
+    if not _expect(bool(director.call("board_at_stop", 0)), "Passenger should board at the current station."): return
+    if not _expect(bool(director.get("travelling")), "Boarding should begin the journey."): return
+    if not _expect(int(services.get("credits")) == 485, "Valid boarding should charge one 15-credit fare."): return
     director.call("_process", 1.0)
-    assert(not bool(director.get("travelling")), "The passenger ride should complete at the next station.")
-    assert(player.visible, "The player should be restored after arrival.")
-    assert(int(services.get("transit_rides")) == 1, "A completed passenger ride should count once.")
+    if not _expect(not bool(director.get("travelling")), "Passenger ride should complete at the next station."): return
+    if not _expect(player.visible, "Player should be restored after arrival."): return
+    if not _expect(int(services.get("transit_rides")) == 1, "Completed ride should count exactly once."): return
 
     var arrival_position: Vector3 = director.get("tram").global_position
     director.call("_process", 3.1)
     var moving_position: Vector3 = director.get("tram").global_position
-    assert(moving_position.distance_to(arrival_position) > 0.1, "The empty tram should resume its autonomous route after the station dwell.")
+    if not _expect(moving_position.distance_to(arrival_position) > 0.1, "Empty tram should resume its autonomous route after station dwell."): return
 
     print("CITY LINK SERVICE CHECKS PASSED")
     root.free()
