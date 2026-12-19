@@ -6,6 +6,7 @@ class_name CityCitizen
 ## No character is a recreation of a copyrighted game, comic, or real person.
 
 var citizen_name: String = "Unknown"
+var cultural_heritage: String = "Mixed and multi-heritage"
 var occupation: String = "Resident"
 var personality: String = "Friendly"
 var temperament: String = "Calm"
@@ -60,8 +61,9 @@ const ACCENTS: Array[Color] = [
     Color(0.82, 0.9, 0.96), Color(0.22, 0.52, 1.0)
 ]
 
-func configure(profile_name: String, job: String, trait: String, mood: String, hobby: String, color: Color, home: Vector3, work: Vector3, social: Vector3) -> void:
+func configure(profile_name: String, job: String, trait: String, mood: String, hobby: String, color: Color, home: Vector3, work: Vector3, social: Vector3, heritage: String = "Mixed and multi-heritage") -> void:
     citizen_name = profile_name
+    cultural_heritage = heritage
     occupation = job
     personality = trait
     temperament = mood
@@ -361,7 +363,7 @@ func _choose_faction() -> String:
 
 func _make_background() -> String:
     var origins := ["grew up in the old transit quarter", "moved here for work", "is rebuilding after a family setback", "runs a side hustle after hours", "is studying for a career change", "knows the neighborhood better than most"]
-    return citizen_name + " " + origins[_rng.randi_range(0, origins.size() - 1)] + "."
+    return citizen_name + " has " + cultural_heritage + " heritage and " + origins[_rng.randi_range(0, origins.size() - 1)] + "."
 
 func remember_event(event_text: String) -> void:
     if event_text.strip_edges().is_empty():
@@ -407,7 +409,7 @@ func speak_to_player() -> String:
             line = "I do things my own way. "
         _:
             line = "Just trying to get through the day. "
-    var job_line := "I'm a " + occupation.to_lower() + " with the " + faction.to_lower() + ". "
+    var job_line := "I'm a " + occupation.to_lower() + ". My family background is " + cultural_heritage.to_lower() + ". "
     var hobby_line := "Off the clock, I'm into " + interest.to_lower() + ". "
     if temperament == "Hot-headed" and relationship < 0.2:
         return citizen_name + ": What do you want? Don't waste my time."
