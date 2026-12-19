@@ -776,6 +776,7 @@ func upgrade_business(business_name: String) -> bool:
         return false
     business_upgrades[business_name] = current_level + 1
     _emit("BUSINESS UPGRADED • " + business_name.to_upper() + " • LEVEL " + str(current_level + 1) + " • PAYOUT RATE " + str(get_business_income_rate()) + ".")
+    _advance_contract("business")
     return true
 
 func hire_business_employee(business_name: String) -> bool:
@@ -792,6 +793,7 @@ func hire_business_employee(business_name: String) -> bool:
         return false
     business_employees[business_name] = current_staff + 1
     _emit("EMPLOYEE HIRED • " + business_name.to_upper() + " • STAFF " + str(current_staff + 1) + "/3 • PAYROLL 20 CREDITS PER CYCLE.")
+    _advance_contract("business")
     return true
 
 func add_experience(amount: int) -> void:
