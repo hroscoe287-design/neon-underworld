@@ -208,7 +208,10 @@ func _physics_process(delta: float) -> void:
         if Input.is_key_pressed(KEY_CTRL):
             lift -= 1.0
         lift = clampf(lift + touch_lift, -1.0, 1.0)
-        var lift_target := lift * 10.0
+        # Wing lift builds with forward airspeed; a stationary aircraft
+        # cannot climb vertically just because the player holds lift.
+        var lift_authority := clampf(speed_ratio / 0.35, 0.0, 1.0)
+        var lift_target := lift * 10.0 * lift_authority
         vertical_speed = move_toward(vertical_speed, lift_target, delta * aircraft_lift_response)
         velocity.y = vertical_speed
         var bank_target := -steering * 0.28 * speed_ratio
