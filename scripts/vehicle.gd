@@ -370,27 +370,27 @@ func _physics_process(delta: float) -> void:
         # A hard touchdown damages the airframe; a gentle landing is safe.
         if impact_vertical_speed <= -7.5 and crash_damage_cooldown <= 0.0:
             var landing_damage := clampf((absf(impact_vertical_speed) - 6.0) * 2.4, 4.0, 35.0)
-            vehicle_health = maxf(0.0, vehicle_health - landing_damage)
-            crash_damage_cooldown = 1.0
-            vehicle_damaged.emit(vehicle_name, vehicle_health, max_vehicle_health)
-            if vehicle_health <= 0.0:
-                wrecked = true
-                current_speed = 0.0
-                velocity = Vector3.ZERO
+            _apply_vehicle_damage(landing_damage, 1.0)
         # Keep the aircraft settled on the runway until it accelerates again.
         vertical_speed = 0.0
         velocity.y = 0.0
     if not is_aircraft and is_on_wall():
         if crash_damage_cooldown <= 0.0 and absf(current_speed) >= 8.0:
             var impact_damage := clampf((absf(current_speed) - 6.0) * 0.85, 4.0, 22.0)
-            vehicle_health = maxf(0.0, vehicle_health - impact_damage)
-            crash_damage_cooldown = 0.8
-            vehicle_damaged.emit(vehicle_name, vehicle_health, max_vehicle_health)
-            if vehicle_health <= 0.0:
-                wrecked = true
-                current_speed = 0.0
-                velocity = Vector3.ZERO
+            _apply_vehicle_damage(impact_damage, 0.8)
         current_speed *= 0.72
+
+func _apply_vehicle_damage(amount: float, cooldown: float) -> void:
+    if wrecked or amount <= 0.0:
+        return
+    vehicle_health = maxf(0.0, vehicle_health - amount)
+    crash_damage_cooldown = maxf(crash_damage_cooldown, cooldown)
+    vehicle_damaged.emit(vehicle_name, vehicle_health, max_vehicle_health)
+    if vehicle_health <= 0.0:
+        wrecked = true
+        current_speed = 0.0
+        velocity = Vector3.ZERO
+
 
 func _animate_vehicle_visuals(delta: float, steering: float = 0.0) -> void:
     _visual_clock += delta
