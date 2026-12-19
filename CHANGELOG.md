@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added the House of Neon casino, a new exterior destination and enterable interior with casino staff, slot machines, roulette and blackjack. All games use fictional city credits only, with a 25-credit wager, balance check and randomized in-game payouts.
+
+## Unreleased
+
 - Added Volt Underground and Silk District Social as enterable clubs with distinct interiors, DJ booths, dance floors, nightlife staff and visit rewards.
 - Added Afterglow Megadome and Crownline Festival Park as large event venues, with exterior stadium architecture, large enterable arena interiors, tiered seating, stages, screens, staff and attendance rewards. Added four CITY LINK stops.
 
