@@ -22,6 +22,7 @@ var weather_index: int = 0
 var cycle_clock: float = 0.0
 var lightning_clock: float = 0.0
 var flash_timer: float = 0.0
+var citizen_sync_clock: float = 0.0
 var rng := RandomNumberGenerator.new()
 
 func initialize(root: Node3D, city_environment: Environment, sun: DirectionalLight3D, player_node: Node3D) -> void:
@@ -72,6 +73,10 @@ func _build_weather_effects() -> void:
     world_root.add_child(lightning_light)
 
 func _process(delta: float) -> void:
+    citizen_sync_clock += delta
+    if citizen_sync_clock >= 3.0:
+        citizen_sync_clock = 0.0
+        _sync_citizen_weather()
     cycle_clock += delta
     if cycle_clock >= WEATHER_INTERVAL:
         cycle_clock = 0.0
@@ -112,3 +117,9 @@ func _apply_weather(index: int) -> void:
 
 func get_weather_label() -> String:
     return str(WEATHER_STATES[weather_index].label)
+
+func _sync_citizen_weather() -> void:
+    var state_id := str(WEATHER_STATES[weather_index].id)
+    for citizen in get_tree().get_nodes_in_group("city_citizens"):
+        if is_instance_valid(citizen):
+            citizen.call("react_to_weather", state_id)
