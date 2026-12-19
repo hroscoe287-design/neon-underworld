@@ -197,3 +197,11 @@
 - Added distinct welcome lines for the clothing consultant, technology specialist, clinic medic, black-market broker and dojo instructor.
 - Displayed the role-specific greeting when the player enters each business.
 - Added runtime checks that all five locations provide distinct dialogue from the correct staff role.
+
+
+## 2026-12-19 — Interior customer movement
+
+- Added procedural arms and legs to interior workers and visitors.
+- Staff remain near their service stations while customers and visitors make small ambient movements around their assigned area.
+- Added subtle alternating limb motion, head scanning and breathing-like body movement.
+- Extended the runtime test to verify limb geometry and customer movement configuration.
