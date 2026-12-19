@@ -24,6 +24,7 @@ var enemy_attack_timer: float = 0.0
 var gang_respawn_clock: float = 0.0
 var gang_wave_number: int = 0
 var district_scan_clock: float = 0.0
+var civilian_threat_scan_clock: float = 0.0
 var shop_positions: Array[Vector3] = [Vector3(-24.0, 0.0, -28.0), Vector3(25.0, 0.0, -28.0)]
 var contact_positions: Array[Vector3] = [Vector3(-35.0, 0.0, 25.0), Vector3(34.0, 0.0, 24.0)]
 var mission_position: Vector3 = Vector3(0.0, 0.0, -8.0)
@@ -70,7 +71,26 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
     _update_enemies(delta)
+    _update_civilian_threats(delta)
     _update_district_discovery(delta)
+
+func _update_civilian_threats(delta: float) -> void:
+    civilian_threat_scan_clock += delta
+    if civilian_threat_scan_clock < 0.8:
+        return
+    civilian_threat_scan_clock = 0.0
+    var bystanders := get_tree().get_nodes_in_group("city_citizens")
+    if bystanders.is_empty():
+        return
+    for enemy in enemies:
+        if not is_instance_valid(enemy):
+            continue
+        for node in bystanders:
+            var citizen := node as CharacterBody3D
+            if citizen == null or not is_instance_valid(citizen):
+                continue
+            if citizen.global_position.distance_squared_to(enemy.global_position) <= 121.0:
+                citizen.call("react_to_danger", enemy.global_position)
     if mission_step >= 2 and _count_active_enemies() == 0:
         gang_respawn_clock += delta
         if gang_respawn_clock >= 35.0:
