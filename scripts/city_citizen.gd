@@ -1167,16 +1167,25 @@ func _make_background() -> String:
     return citizen_name + " has " + cultural_heritage + " heritage and " + origins[_rng.randi_range(0, origins.size() - 1)] + "."
 
 func remember_event(event_text: String) -> void:
-    if event_text.strip_edges().is_empty():
+    var clean_event := event_text.strip_edges()
+    if clean_event.is_empty():
         return
-    memory.append(event_text)
-    if memory.size() > 8:
+    # Keep the memory journal useful: repeated incidents refresh recency
+    # instead of filling every slot with the same event.
+    if memory.has(clean_event):
+        memory.erase(clean_event)
+    memory.append(clean_event)
+    while memory.size() > 8:
         memory.pop_front()
 
 func _recent_memory_summary() -> String:
     if memory.is_empty():
         return "We haven't crossed paths before."
-    return "I remember: " + memory[memory.size() - 1] + "."
+    if memory.size() == 1:
+        return "I remember: " + str(memory[memory.size() - 1]) + "."
+    var latest := str(memory[memory.size() - 1])
+    var previous := str(memory[memory.size() - 2])
+    return "I remember " + previous + ", and more recently " + latest + "."
 
 func update_district_control(tier: String) -> void:
     if tier == district_control_tier:
