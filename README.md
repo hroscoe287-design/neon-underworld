@@ -104,3 +104,5 @@ Each resident receives a deterministic appearance profile, occupation, temperame
 - Jail booking now supports tiered bail (250 credits plus 150 per wanted star), clearing active wanted heat when paid. Eclipse House guests can purchase a VIP lounge reservation for XP and Nightlife Circuit reputation.
 
 - Six interactive street-food vendors now operate across Afterglow: noodle bowls, tacos, grilled fish, chicken skewers, fresh juice and dumplings. Players can buy meals with city credits to restore health, earn XP and build City Services reputation.
+
+- Added AFTERGLOW MOTOR EXCHANGE and AFTERGLOW MARINA, with a purchasable Nighthawk Coupe and the Aqua-Ghost hover-sub yacht. The yacht supports surface cruising, H-key hover mode, C-key submarine dive mode, and Space/Ctrl depth control in the deep-water test zone.
