@@ -303,3 +303,11 @@
 - Added a shared attack cadence so nearby gang members stagger their attack wind-ups instead of all striking on the same frame.
 - Preserved each enemy's individual cooldown and visible wind-up telegraph while creating clearer dodge and block windows.
 - Added regression coverage for the shared cadence gate and its bounded stagger interval.
+
+
+## 2026-12-19 — Coordinated police radio search
+
+- Patrol units that reacquire the suspect now broadcast the latest position through a shared dispatch location.
+- Officers that lose sight use the shared last-known position as the center of their search sweep, instead of investigating only their own stale sighting.
+- Dispatch initializes the shared position for pursuits that begin without a civilian witness report.
+- Added regression coverage for radio-position updates, lost-sight handoff and initial dispatch state.
