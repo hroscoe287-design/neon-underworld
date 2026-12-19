@@ -48,6 +48,7 @@ func _initialize() -> void:
     _test_vehicle_exit_checks_clearance()
     _test_indoor_wanted_heat_cooldown()
     _test_vehicle_visual_feedback()
+    _test_vehicle_keyboard_and_touch_inputs_combine()
     _test_vehicle_weather_handling()
     _test_procedural_city_audio()
     _test_player_commercial_movement_and_camera()
@@ -379,6 +380,13 @@ func _test_vehicle_and_police_system_hooks_exist() -> void:
     assert(vehicle_source.contains("bank_target"), "Aircraft should bank while steering.")
     assert(services_source.contains("last_known_player_position"), "Police must retain the last known player position.")
     assert(services_source.contains("search_radius"), "Police must search after losing sight of the player.")
+
+func _test_vehicle_keyboard_and_touch_inputs_combine() -> void:
+    var vehicle_source := FileAccess.get_file_as_string("res://scripts/vehicle.gd")
+    assert(vehicle_source.contains("throttle = clampf(throttle - touch_direction.y, -1.0, 1.0)"), "Touch throttle should combine with keyboard throttle and clamp to a safe axis range.")
+    assert(vehicle_source.contains("steering = clampf(steering + touch_direction.x, -1.0, 1.0)"), "Touch steering should combine with keyboard steering and clamp to a safe axis range.")
+    assert(vehicle_source.contains("# Combine keyboard and touch axes so either input can assist the other."), "The vehicle input path should preserve simultaneous keyboard and touch input.")
+
 
 func _test_vehicle_weather_handling() -> void:
     var vehicle_script: GDScript = load("res://scripts/vehicle.gd")
