@@ -45,6 +45,7 @@ var district_control_labels: Array[Label3D] = []
 var district_control_names: Array[String] = []
 var territory_sign_refresh_clock: float = 0.0
 var companion_attack_clock: float = 0.0
+var audio_director: Node
 
 func _process(delta: float) -> void:
     witness_report_cooldown = maxf(0.0, witness_report_cooldown - delta)
@@ -68,7 +69,16 @@ func _process(delta: float) -> void:
         territory_sign_refresh_clock = 0.0
         _update_district_control_signs()
 
+func _build_audio() -> void:
+    var audio_script: GDScript = load("res://scripts/audio_director.gd")
+    audio_director = audio_script.new()
+    audio_director.name = "CityAudioDirector"
+    add_child(audio_director)
+    audio_director.call("start_ambience")
+
+
 func _ready() -> void:
+    _build_audio()
     _setup_environment()
     _build_city()
     _build_rooftop_silhouette()
@@ -1336,6 +1346,17 @@ func _update_mission_label() -> void:
         mission_label.text = "MISSION COMPLETE • CREDITS " + str(credits)
 
 func _set_status(message: String) -> void:
+    if is_instance_valid(audio_director):
+        if message.contains("PURCHASE COMPLETE"):
+            audio_director.call("play_purchase")
+        elif message.contains("MISSION COMPLETE") or message.contains("CONTRACT COMPLETE"):
+            audio_director.call("play_mission_reward")
+        elif message.contains("WRECKED") or message.contains("NOT ENOUGH CREDITS") or message.contains("PURCHASE NOT COMPLETED"):
+            audio_director.call("play_warning")
+        elif message.contains("ENTERED NIGHTRUNNER") or message.contains("ENTERED SKYHAWK"):
+            audio_director.call("play_vehicle")
+        elif message.contains("ENTERED ") or message.contains("EXITED "):
+            audio_director.call("play_ui_confirm")
     if status_label != null:
         status_label.text = message
     if service_label != null and is_instance_valid(services):
