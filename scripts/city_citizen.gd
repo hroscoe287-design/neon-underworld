@@ -68,6 +68,8 @@ var _event_social_scan_timer: float = 0.0
 var _path_probe_timer: float = 0.0
 var _stuck_check_timer: float = 0.0
 var _stuck_duration: float = 0.0
+var _stuck_recovery_timer: float = 0.0
+var _stuck_recovery_side: float = 1.0
 var _last_stuck_position: Vector3 = Vector3.ZERO
 var _path_steering: Vector3 = Vector3.ZERO
 var _crowd_steering: Vector3 = Vector3.ZERO
@@ -564,6 +566,10 @@ func _get_weather_shelter_destination() -> Vector3:
 
 func _physics_process(delta: float) -> void:
     routine_clock = fposmod(routine_clock + delta, 1800.0)
+    if _stuck_recovery_timer > 0.0:
+        _stuck_recovery_timer = maxf(0.0, _stuck_recovery_timer - delta)
+        if _stuck_recovery_timer <= 0.0 and panic_timer <= 0.0 and event_timer <= 0.0:
+            _choose_routine_destination()
     var schedule_phase := int(fposmod(routine_clock + schedule_offset, 1800.0) / 600.0)
     var was_at_event := event_timer > 0.0
     event_timer = maxf(0.0, event_timer - delta)
@@ -616,18 +622,13 @@ func _physics_process(delta: float) -> void:
         var stuck_sample_delta := _stuck_check_timer
         _stuck_check_timer = 0.0
         var moved_distance := global_position.distance_to(_last_stuck_position)
-        if pause_timer <= 0.0 and offset.length() > 2.0 and desired_velocity.length_squared() > 0.25 and moved_distance < 0.35:
+        if panic_timer <= 0.0 and event_timer <= 0.0 and pause_timer <= 0.0 and offset.length() > 2.0 and desired_velocity.length_squared() > 0.25 and moved_distance < 0.35:
             _stuck_duration += stuck_sample_delta
         else:
             _stuck_duration = 0.0
         _last_stuck_position = global_position
         if _stuck_duration >= 2.0:
-            _stuck_duration = 0.0
-            _path_steering = Vector3.ZERO
-            _crowd_steering = Vector3.ZERO
-            _path_probe_timer = 0.0
-            pause_timer = 0.0
-            _choose_routine_destination()
+            _recover_from_stuck(offset)
     if event_timer > 0.0:
         _event_social_scan_timer -= delta
         if _event_social_scan_timer <= 0.0:
@@ -1034,6 +1035,25 @@ func _get_friend_route_destination(anchor: Vector3) -> Vector3:
         var side := Vector3(-sin(float(abs(citizen_name.hash()) % 628) / 100.0), 0.0, cos(float(abs(citizen_name.hash()) % 628) / 100.0))
         return best_friend.get("destination") + side * 2.0
     return anchor
+
+
+func _recover_from_stuck(target_offset: Vector3) -> void:
+    _stuck_duration = 0.0
+    _path_steering = Vector3.ZERO
+    _crowd_steering = Vector3.ZERO
+    _path_probe_timer = 0.0
+    pause_timer = 0.0
+    # Use a short lateral escape waypoint so a resident does not repeatedly
+    # select the same blocked work, home, or social destination.
+    var forward := target_offset.normalized()
+    var side := Vector3(-forward.z, 0.0, forward.x)
+    _stuck_recovery_side *= -1.0
+    if is_zero_approx(_stuck_recovery_side):
+        _stuck_recovery_side = 1.0
+    destination = global_position + side * _stuck_recovery_side * 4.0
+    _stuck_recovery_timer = 3.5
+    velocity.x = 0.0
+    velocity.z = 0.0
 
 
 func _choose_routine_destination() -> void:
