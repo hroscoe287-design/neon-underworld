@@ -101,6 +101,7 @@ var business_contacts_met: Array[String] = []
 var business_contact_visits: Dictionary = {}
 var business_income_clock: float = 0.0
 var business_income_cycle: int = 0
+var business_lifetime_earnings: int = 0
 var business_upgrades: Dictionary = {}
 var business_employees: Dictionary = {}
 var district_market_clock: float = 0.0
@@ -683,6 +684,7 @@ func _update_business_income(delta: float) -> void:
     while business_income_clock >= 180.0:
         business_income_clock -= 180.0
         business_income_cycle += 1
+        business_lifetime_earnings += income_per_cycle
         add_credits(income_per_cycle, "OWNED BUSINESS REVENUE")
         _emit("BUSINESS PAYOUT • +" + str(income_per_cycle) + " CREDITS • CYCLE " + str(business_income_cycle) + ".")
 
@@ -770,6 +772,7 @@ func get_business_portfolio_text() -> String:
     if not found:
         lines.append("NO BUSINESSES OWNED • VISIT THE TECH STORE AND BROWSE PROPERTY STOCK.")
     lines.append("TOTAL PROJECTED PAYOUT: " + str(get_business_income_rate()) + " CREDITS / CYCLE")
+    lines.append("LIFETIME BUSINESS EARNINGS: " + str(business_lifetime_earnings) + " CREDITS")
     var seconds_remaining := get_business_payout_seconds_remaining()
     if seconds_remaining >= 0:
         lines.append("NEXT PAYOUT IN: " + str(seconds_remaining / 60) + "M " + str(seconds_remaining % 60) + "S")
@@ -1266,6 +1269,7 @@ func get_save_data() -> Dictionary:
         "business_contact_visits": business_contact_visits.duplicate(true),
         "business_income_clock": business_income_clock,
         "business_income_cycle": business_income_cycle,
+        "business_lifetime_earnings": business_lifetime_earnings,
         "district_market_clock": district_market_clock,
         "district_market_cycle": district_market_cycle,
         "district_market_demand": district_market_demand.duplicate(true),
@@ -1299,6 +1303,7 @@ func load_save_data(data: Dictionary) -> void:
     business_contact_visits = data.get("business_contact_visits", {}).duplicate(true)
     business_income_clock = clampf(float(data.get("business_income_clock", 0.0)), 0.0, 179.999)
     business_income_cycle = maxi(0, int(data.get("business_income_cycle", 0)))
+    business_lifetime_earnings = maxi(0, int(data.get("business_lifetime_earnings", 0)))
     district_market_clock = clampf(float(data.get("district_market_clock", 0.0)), 0.0, 59.999)
     district_market_cycle = maxi(0, int(data.get("district_market_cycle", 0)))
     var saved_market_demand: Dictionary = data.get("district_market_demand", {})
