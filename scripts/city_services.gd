@@ -825,6 +825,23 @@ func _advance_contract(objective: String) -> void:
     add_experience(40)
     _emit("CONTRACT COMPLETE • " + title + " • +" + str(reward) + " CREDITS.")
 
+func record_enemy_defeat(enemy_name: String) -> void:
+    record_combat_victory()
+    var defeated_faction := ""
+    var normalized_name := enemy_name.to_upper()
+    if normalized_name.contains("IRON VEIL"):
+        defeated_faction = "Iron Veil"
+    elif normalized_name.contains("REDLINE"):
+        defeated_faction = "Redline"
+    elif normalized_name.contains("NULL SYNDICATE"):
+        defeated_faction = "Null Syndicate"
+    elif normalized_name.contains("CHROME SERPENT"):
+        defeated_faction = "Chrome Serpents"
+    if not defeated_faction.is_empty():
+        change_faction_reputation(defeated_faction, -2)
+        _emit("FACTION CONSEQUENCE • " + defeated_faction.to_upper() + " REP -2.")
+
+
 func record_combat_victory() -> void:
     record_district_activity(_get_player_district_name(), "combat")
     add_experience(30)
