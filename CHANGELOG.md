@@ -174,3 +174,11 @@
 - Converted the clinic counter from unlimited free healing to a 40-credit treatment transaction that restores up to 65 health.
 - Full-health visits do not charge the player, and insufficient funds do not change credits or health.
 - Added runtime coverage for successful treatment, unnecessary treatment prevention and insufficient-credit handling.
+
+
+## 2026-12-19 — Black market catalog progression
+
+- Replaced the fixed black-market purchase chain with a four-item browsable catalog: access, robotic K9 companion, cyberdeck and safehouse key.
+- Reused the same two-step selection/confirmation and shared purchase transaction as the clothing and technology stores.
+- Owned or unaffordable black-market items now advance to the next selection rather than trapping the player.
+- Added runtime regression coverage for advancing past an already-owned cyberdeck.
