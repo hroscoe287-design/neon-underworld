@@ -158,3 +158,5 @@ func _test_expanded_npc_visuals_and_crowd_capacity() -> void:
     assert(world_source.contains("func _build_streetscape"), "City needs street furniture and public-space details.")
     assert(world_source.contains("AFTERGLOW TRANSIT"), "City needs transit shelters.")
     assert(world_source.contains("CITY LINK"), "City needs interactive-looking wayfinding landmarks.")
+    assert(world_source.contains("func _build_rooftop_silhouette"), "City skyline needs rooftop detail.")
+    assert(world_source.contains("var roof_position := Vector3(float(grid.x) * 23.0, height, float(grid.y) * 23.0)"), "Rooftop details must align to procedural building heights.")
