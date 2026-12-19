@@ -787,6 +787,28 @@ func get_business_projected_income(business_name: String) -> int:
     var net_income := (improved_income - float(employees * 20)) * get_business_demand_multiplier(business_name)
     return maxi(0, int(round(net_income)))
 
+func get_business_employee_roster(business_name: String) -> Array[String]:
+    var roster: Array[String] = []
+    var owned: Array = inventory.get("property", [])
+    if not owned.has(business_name) or business_name not in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
+        return roster
+    var roles: Array[String] = ["MANAGER", "CUSTOMER SERVICE", "OPERATIONS"]
+    var shifts: Array[String] = ["DAY", "EVENING", "NIGHT"]
+    var staff_count := clampi(int(business_employees.get(business_name, 0)), 0, 3)
+    for index in range(staff_count):
+        roster.append("EMPLOYEE " + str(index + 1) + " • " + roles[index] + " • " + shifts[index] + " SHIFT")
+    return roster
+
+
+func get_business_active_shift() -> String:
+    var shift_position := fposmod(business_income_clock, 180.0) / 60.0
+    if shift_position < 1.0:
+        return "DAY"
+    if shift_position < 2.0:
+        return "EVENING"
+    return "NIGHT"
+
+
 func get_business_foot_traffic(business_name: String) -> int:
     var owned: Array = inventory.get("property", [])
     if not owned.has(business_name) or business_name not in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
@@ -844,7 +866,10 @@ func get_business_portfolio_text() -> String:
         var service_rating := get_business_service_rating(business_name)
         var service_tier := get_business_service_tier(service_rating)
         var foot_traffic := get_business_foot_traffic(business_name)
+        var roster := get_business_employee_roster(business_name)
+        var roster_text := "NO STAFF" if roster.is_empty() else " | ".join(roster)
         lines.append(business_name.to_upper() + " • " + district.to_upper() + " • UPGRADE " + str(level_now) + "/3 • STAFF " + str(staff_now) + "/3 • SERVICE " + service_tier + " " + str(service_rating) + "/100 • DEMAND " + str(demand) + "% • EST. " + str(foot_traffic) + " CUSTOMERS / CYCLE • " + str(get_business_projected_income(business_name)) + " CREDITS / CYCLE")
+        lines.append("ACTIVE SHIFT: " + get_business_active_shift() + " • TEAM: " + roster_text)
     if not found:
         lines.append("NO BUSINESSES OWNED • VISIT THE TECH STORE AND BROWSE PROPERTY STOCK.")
     lines.append("TOTAL PROJECTED PAYOUT: " + str(get_business_income_rate()) + " CREDITS / CYCLE")
