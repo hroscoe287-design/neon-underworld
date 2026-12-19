@@ -75,7 +75,7 @@ func _process(delta: float) -> void:
     if not active_event.is_empty() and invitation_clock >= 7.0:
         invitation_clock = 0.0
         _invite_nearby_residents()
-    _check_player_event_participation()
+    _check_player_event_participation(delta)
 
 func _activate_next_event() -> void:
     event_index = (event_index + 1) % EVENTS.size()
@@ -103,7 +103,7 @@ func _invite_nearby_residents() -> void:
     if attendees > 0:
         event_changed.emit("CITY EVENT • " + str(active_event.name) + " • " + str(attendees) + " RESIDENTS INVITED.")
 
-func _check_player_event_participation() -> void:
+func _check_player_event_participation(delta: float) -> void:
     if active_event.is_empty() or player_rewarded_this_event or not is_instance_valid(world_root):
         return
     var player_node := world_root.get("player") as CharacterBody3D
@@ -113,7 +113,7 @@ func _check_player_event_participation() -> void:
     if player_node.global_position.distance_to(event_position) > 13.0:
         player_presence_timer = 0.0
         return
-    player_presence_timer += get_process_delta_time()
+    player_presence_timer += delta
     if player_presence_timer < 8.0:
         return
     player_rewarded_this_event = true
