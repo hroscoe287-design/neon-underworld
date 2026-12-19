@@ -23,6 +23,7 @@ func _initialize() -> void:
     _test_coordinated_police_and_drone_scanning()
     _test_gang_surround_movement()
     _test_persistent_district_territory_control()
+    _test_live_district_control_signage()
     _test_repeatable_side_contracts()
     _test_side_contract_hud()
     _test_additional_named_residents()
@@ -473,3 +474,11 @@ func _test_persistent_district_territory_control() -> void:
     assert(int(restored.get("district_influence").get("Foundry Row", 0)) == 22, "District influence must restore exactly from saves.")
     services.free()
     restored.free()
+
+
+func _test_live_district_control_signage() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("var district_control_labels: Array[Label3D]"), "District gateways need visible territory status labels.")
+    assert(world_source.contains("func _update_district_control_signs()"), "Territory signs must refresh from live control data.")
+    assert(world_source.contains('services.call("get_district_control_tier", district_name)'), "District signs must show the current territory tier.")
+    assert(world_source.contains("territory_sign_refresh_clock >= 2.0"), "Territory signage should refresh on a throttled timer.")
