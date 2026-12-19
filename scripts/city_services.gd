@@ -409,15 +409,52 @@ func add_credits(amount: int, reason: String = "") -> void:
         _advance_objective("earn", 1)
     _emit((reason + " • " if not reason.is_empty() else "") + "CREDITS " + str(credits) + ".")
 
+func get_faction_discount(category: String) -> float:
+    if category == "clothing" and int(faction_reputation.get("Nightlife Circuit", 0)) >= 25:
+        return 0.10
+    if category in ["technology", "mobility"] and int(faction_reputation.get("Tech Collective", 0)) >= 25:
+        return 0.12
+    if category in ["weapon", "vehicle"] and int(faction_reputation.get("Afterglow Crew", 0)) >= 25:
+        return 0.10
+    if category == "armor" and int(faction_reputation.get("City Services", 0)) >= 25:
+        return 0.08
+    if category == "property" and int(faction_reputation.get("Underworld Network", 0)) >= 25:
+        return 0.15
+    return 0.0
+
+func get_item_price(item_name: String) -> int:
+    if not SHOP_ITEMS.has(item_name):
+        return 0
+    var item: Dictionary = SHOP_ITEMS[item_name]
+    var base_price := int(item.price)
+    var discount := get_faction_discount(str(item.type))
+    return maxi(1, floori(float(base_price) * (1.0 - discount)))
+
+func get_faction_tier(faction: String) -> String:
+    var score := int(faction_reputation.get(faction, 0))
+    if score <= -25:
+        return "HOSTILE"
+    if score < 10:
+        return "UNKNOWN"
+    if score < 25:
+        return "KNOWN"
+    if score < 60:
+        return "RESPECTED"
+    return "ALLIED"
+
 func get_shop_item(item_name: String) -> Dictionary:
-    return SHOP_ITEMS.get(item_name, {}).duplicate(true)
+    var item: Dictionary = SHOP_ITEMS.get(item_name, {}).duplicate(true)
+    if not item.is_empty():
+        item["price"] = get_item_price(item_name)
+        item["base_price"] = int(SHOP_ITEMS[item_name].price)
+    return item
 
 func purchase(item_name: String) -> bool:
     if not SHOP_ITEMS.has(item_name):
         _emit("ITEM NOT FOUND IN CATALOG.")
         return false
     var item: Dictionary = SHOP_ITEMS[item_name]
-    var price := int(item.price)
+    var price := get_item_price(item_name)
     if credits < price:
         _emit("NOT ENOUGH CREDITS • " + item_name + " COSTS " + str(price) + ".")
         return false
@@ -493,8 +530,14 @@ func record_district_visit(district_name: String) -> void:
     _advance_objective("district_visit", 1)
 
 func change_faction_reputation(faction: String, amount: int) -> void:
+    var old_tier := get_faction_tier(faction)
     faction_reputation[faction] = clampi(int(faction_reputation.get(faction, 0)) + amount, -100, 100)
-    _emit(faction.to_upper() + " REPUTATION " + str(faction_reputation[faction]) + ".")
+    var new_tier := get_faction_tier(faction)
+    _emit(faction.to_upper() + " REPUTATION " + str(faction_reputation[faction]) + " • " + new_tier + ".")
+    if old_tier != new_tier and new_tier == "RESPECTED":
+        _emit("FACTION PERK UNLOCKED • " + faction.to_upper() + " DISCOUNTS NOW AVAILABLE.")
+    elif old_tier != new_tier and new_tier == "ALLIED":
+        _emit("FACTION ALLIANCE FORMED • " + faction.to_upper() + " SUPPORT NETWORK OPEN.")
     _advance_objective("reputation", 1)
 
 func _update_mission_auto_progress() -> void:
@@ -598,7 +641,7 @@ func get_catalog_text(category: String) -> String:
     for item_name in SHOP_ITEMS.keys():
         var item: Dictionary = SHOP_ITEMS[item_name]
         if category == "all" or str(item.type) == category:
-            lines.append(str(item_name) + " — " + str(item.price) + " credits")
+            lines.append(str(item_name) + " — " + str(get_item_price(str(item_name))) + " credits")
     return "\n".join(lines)
 
 func get_save_data() -> Dictionary:
