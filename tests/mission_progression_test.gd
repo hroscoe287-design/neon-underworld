@@ -466,6 +466,8 @@ func _test_city_event_attendees_form_social_bonds() -> void:
     first.call("_update_event_socializing")
     assert(is_equal_approx(float(first.call("get_social_bond", "Event Resident B")), 0.08), "Nearby attendees should form a reciprocal social bond.")
     assert(is_equal_approx(float(second.call("get_social_bond", "Event Resident A")), 0.08), "Both attendees should remember the new connection.")
+    assert(str(first.get("_activity_name")) == "chat" and str(second.get("_activity_name")) == "chat", "Stationary event attendees should visibly enter a mutual conversation.")
+    assert(first.get("_social_partner") == second and second.get("_social_partner") == first, "Both attendees should face the same conversation partner.")
     first.call("_update_event_socializing")
     second.call("_update_event_socializing")
     assert(is_equal_approx(float(first.call("get_social_bond", "Event Resident B")), 0.08), "Repeated physics frames from either attendee must not farm the same event introduction.")
