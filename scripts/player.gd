@@ -221,7 +221,12 @@ func _build_camera() -> void:
     spring_arm.add_child(camera)
 
 func _unhandled_input(event: InputEvent) -> void:
-    if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+    if event is InputEventScreenDrag and OS.has_feature("mobile"):
+        # Touch controls consume their own gestures; unhandled drags rotate the
+        # camera so mobile players can look around without a physical mouse.
+        camera_pivot.rotate_y(-event.relative.x * 0.004)
+        camera_pivot.rotation.x = clampf(camera_pivot.rotation.x - event.relative.y * 0.0032, -0.65, 0.25)
+    elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
         camera_pivot.rotate_y(-event.relative.x * 0.0025)
         camera_pivot.rotation.x = clampf(camera_pivot.rotation.x - event.relative.y * 0.002, -0.65, 0.25)
     if event is InputEventKey and event.pressed and not event.echo:
