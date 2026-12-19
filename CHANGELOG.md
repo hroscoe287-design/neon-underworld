@@ -1,3 +1,10 @@
+## 2026-12-19 — Faction capos and the Jade Emperor boss
+
+- Added three named faction bosses across rival city territories: the Jade Emperor (Liu), the Neon Jackal capo, and the Chrome Saint capo. Jade guards protect the warlord's stronghold.
+- Built the Jade Emperor's procedural ancient-warrior-meets-future-tech costume with layered chest armor, gold shoulder guards, a tall helmet crest, illuminated cyber visor, and a back banner.
+- Added distinct cyber-armor silhouettes for the other capos, boss-scale health bars, larger health pools, phase-two aggression, stronger telegraphed attacks, and faction boss bounties.
+- Added regression checks for boss rosters, visual armor components, phase escalation, damage scaling, and rewards.
+
 # Changelog
 
 ## 2026-12-19 — Expanded city exploration and destinations
