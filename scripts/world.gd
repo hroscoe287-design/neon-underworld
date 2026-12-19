@@ -274,9 +274,16 @@ func _unhandled_input(event: InputEvent) -> void:
             _load_game()
         elif event.keycode == KEY_F8 and is_instance_valid(services):
             _set_status(str(services.call("get_story_archive_text")))
+        elif event.keycode == KEY_M and is_instance_valid(services):
+            _show_district_market_report()
         elif event.keycode >= KEY_1 and event.keycode <= KEY_6 and is_instance_valid(services):
             var styles := ["Boxing", "Kung Fu", "Tibetan Flow", "Saber", "Capoeira", "Muay Thai"]
             services.call("train_style", styles[event.keycode - KEY_1])
+
+func _show_district_market_report() -> void:
+    if not is_instance_valid(services):
+        return
+    _set_status("LIVE DISTRICT ECONOMY • BUSINESS PAYOUT RATE " + str(services.call("get_business_income_rate")) + " CREDITS / CYCLE\n" + str(services.call("get_district_economy_text")))
 
 func _setup_environment() -> void:
     var world_environment := WorldEnvironment.new()
@@ -1302,11 +1309,12 @@ func _build_hud() -> void:
     _add_purchase_button("JETPACK", Vector2(900.0, 480.0), "Jetpack Rig")
     _add_purchase_button("EXOSUIT", Vector2(1040.0, 480.0), "Powered Exosuit")
     _add_purchase_button("SABER", Vector2(760.0, 415.0), "Pulse Saber")
+    _add_action_button("MARKET", Vector2(610.0, 550.0), Callable(self, "_show_district_market_report"))
     _add_vehicle_control_button("BOOST", Vector2(760.0, 545.0), "boost")
     _add_vehicle_control_button("LIFT", Vector2(760.0, 610.0), "lift")
     var help_label := Label.new()
     help_label.name = "GameplayHelp"
-    help_label.text = "Q / E INTERACT  •  , / . BROWSE SHOP STOCK  •  F6 SAVE  •  F7 LOAD  •  F8 STORY INTEL"
+    help_label.text = "Q / E INTERACT  •  M MARKET  •  , / . BROWSE STOCK  •  F6 SAVE  •  F7 LOAD  •  F8 STORY INTEL"
     help_label.position = Vector2(245.0, 680.0)
     help_label.size = Vector2(500.0, 20.0)
     help_label.add_theme_font_size_override("font_size", 11)
