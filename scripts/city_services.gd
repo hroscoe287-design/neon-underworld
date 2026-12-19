@@ -40,7 +40,8 @@ const MISSION_CHAIN := [
     {"title": "Take the Wheel", "brief": "Enter and drive a personal vehicle.", "reward": 650, "objective": "vehicle"},
     {"title": "Eyes Above", "brief": "Reach a five-star alert and escape the search.", "reward": 1100, "objective": "wanted_clear"},
     {"title": "A City of Your Own", "brief": "Build standing with a city faction.", "reward": 1500, "objective": "reputation"},
-    {"title": "Neighborhood Anchor", "brief": "Help three civilians recover after a street incident.", "reward": 850, "objective": "help"}
+    {"title": "Neighborhood Anchor", "brief": "Help three civilians recover after a street incident.", "reward": 850, "objective": "help"},
+    {"title": "Local Legend", "brief": "Attend two live neighborhood events.", "reward": 1000, "objective": "event"}
 ]
 
 var world_root: Node3D
@@ -71,6 +72,7 @@ var dispatch_clock: float = 0.0
 var transit_rides: int = 0
 var vehicle_entries: int = 0
 var citizens_helped: int = 0
+var events_attended: int = 0
 var _rng := RandomNumberGenerator.new()
 
 func initialize(root: Node3D, player_node: CharacterBody3D) -> void:
@@ -508,7 +510,7 @@ func _advance_objective(objective: String, amount: int) -> void:
     if str(MISSION_CHAIN[mission_index].objective) != objective:
         return
     mission_progress += amount
-    var needed := 3 if objective in ["combat", "district_visit", "help"] else 1
+    var needed := 3 if objective in ["combat", "district_visit", "help"] else (2 if objective == "event" else 1)
     if mission_progress >= needed:
         _complete_mission()
     else:
@@ -537,6 +539,12 @@ func record_citizen_help() -> void:
     change_faction_reputation("City Services", 2)
     _emit("CIVILIAN ASSISTED • " + str(citizens_helped) + " TOTAL RESCUE(S).")
     _advance_objective("help", 1)
+
+func record_city_event_visit() -> void:
+    events_attended += 1
+    change_faction_reputation("Nightlife Circuit", 2)
+    _emit("NEIGHBORHOOD EVENT ATTENDED • " + str(events_attended) + " TOTAL.")
+    _advance_objective("event", 1)
 
 func _complete_mission() -> void:
     var mission: Dictionary = MISSION_CHAIN[mission_index]
@@ -595,7 +603,7 @@ func get_save_data() -> Dictionary:
         "mission_index": mission_index, "mission_progress": mission_progress,
         "discovered_districts": discovered_districts.duplicate(),
         "transit_rides": transit_rides, "vehicle_entries": vehicle_entries,
-        "citizens_helped": citizens_helped
+        "citizens_helped": citizens_helped, "events_attended": events_attended
     }
 
 func load_save_data(data: Dictionary) -> void:
@@ -615,6 +623,7 @@ func load_save_data(data: Dictionary) -> void:
     transit_rides = maxi(0, int(data.get("transit_rides", 0)))
     vehicle_entries = maxi(0, int(data.get("vehicle_entries", 0)))
     citizens_helped = maxi(0, int(data.get("citizens_helped", 0)))
+    events_attended = maxi(0, int(data.get("events_attended", 0)))
     discovered_districts.clear()
     for district in data.get("discovered_districts", []):
         discovered_districts.append(str(district))
