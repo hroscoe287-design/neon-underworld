@@ -1273,6 +1273,9 @@ func _test_district_control_dashboard_details() -> void:
     assert(dashboard.contains("NEXT 40% • +250 CR / +75 XP"), "The dashboard should show the next unclaimed control reward.")
     assert(dashboard.contains("Harbor Circuit: SECURED (100%)"), "Fully secured districts should remain visible.")
     assert(dashboard.contains("ALL MILESTONES CLAIMED"), "The dashboard should distinguish completed reward tracks.")
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("func _show_district_market_report()"), "The world should expose a live district report.")
+    assert(world_source.contains("get_district_control_text") and world_source.contains("get_district_economy_text"), "The live report should combine territory progress and market conditions.")
     services.free()
 
 
