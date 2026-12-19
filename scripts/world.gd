@@ -51,6 +51,7 @@ var companion_attack_clock: float = 0.0
 var audio_director: Node
 var selected_business_index: int = 0
 var business_staff_actors: Dictionary = {}
+var business_footfall_scan_clock: float = 0.0
 const MANAGED_BUSINESSES := ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]
 
 func _process(delta: float) -> void:
@@ -136,6 +137,32 @@ func _physics_process(delta: float) -> void:
     _update_civilian_threats(delta)
     _update_district_discovery(delta)
     _update_companion_combat(delta)
+    _update_business_footfall(delta)
+
+
+func _update_business_footfall(delta: float) -> void:
+    if not is_instance_valid(services):
+        return
+    business_footfall_scan_clock += delta
+    if business_footfall_scan_clock < 4.0:
+        return
+    business_footfall_scan_clock = 0.0
+    var centers := {
+        "Night Market Stall": Vector3(-58.0, 0.0, -58.0),
+        "Skyline Noodle Bar": Vector3(0.0, 0.0, 82.0),
+        "Floodline Marina": Vector3(58.0, 0.0, 58.0)
+    }
+    var visitors: Dictionary = {}
+    for business_name in centers:
+        var count := 0
+        var center: Vector3 = centers[business_name]
+        for citizen in citizens:
+            if not is_instance_valid(citizen) or citizen.has_meta("business_employer"):
+                continue
+            if citizen.global_position.distance_to(center) <= 12.0:
+                count += 1
+        visitors[business_name] = count
+    services.call("update_business_live_visitors", visitors)
 
 
 func _update_companion_combat(delta: float) -> void:
