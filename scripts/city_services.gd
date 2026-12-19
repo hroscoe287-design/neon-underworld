@@ -970,7 +970,10 @@ func accept_side_contract() -> String:
             {"title": "DISTRICT PEACEKEEPER", "brief": "Defeat eight hostile crew members and help reclaim the streets.", "objective": "combat", "target": 8, "reward": 950},
             {"title": "THE HARBOR SIGNAL", "brief": "Attend two Harbor Circuit gatherings and trace a repeating distress broadcast.", "objective": "event", "target": 2, "reward": 750, "story_id": "harbor_signal"},
             {"title": "GHOSTS IN GLASSLINE", "brief": "Survey two districts and uncover who is deleting resident records.", "objective": "district_visit", "target": 2, "reward": 850, "story_id": "glassline_ghosts"},
-            {"title": "THE FOUNDRY DEBT", "brief": "Defeat five hostile crew members and follow the stolen transit core trail through Foundry Row.", "objective": "combat", "target": 5, "reward": 1000, "story_id": "foundry_debt"}
+            {"title": "THE FOUNDRY DEBT", "brief": "Defeat five hostile crew members and follow the stolen transit core trail through Foundry Row.", "objective": "combat", "target": 5, "reward": 1000, "story_id": "foundry_debt"},
+            {"title": "CROWNLINE ESTATE", "brief": "Attend two private waterfront gatherings and learn why the three estates are being targeted.", "objective": "event", "target": 2, "reward": 900, "story_id": "crownline_estate"},
+            {"title": "GHOST YACHT", "brief": "Take a watercraft trip and trace an unregistered signal beneath the lagoon.", "objective": "vehicle", "target": 1, "reward": 1100, "story_id": "ghost_yacht"},
+            {"title": "THE LAST CAPO", "brief": "Defeat six hostile crew members guarding the stolen estate security ledger.", "objective": "combat", "target": 6, "reward": 1400, "story_id": "last_capo"}
         ]
         var attempts := 0
         while attempts < contracts.size():
@@ -996,7 +999,10 @@ func get_story_archive_text() -> String:
     var entries := {
         "harbor_signal": "HARBOR SIGNAL • The repeating beacon is a distress call from a maintenance crew trapped beneath the old ferry exchange.",
         "glassline_ghosts": "GLASSLINE GHOSTS • The missing resident records were being diverted into a private predictive-policing database.",
-        "foundry_debt": "FOUNDRY DEBT • The stolen transit core was meant to power emergency shelters; the Redline crew was paid to hide it."
+        "foundry_debt": "FOUNDRY DEBT • The stolen transit core was meant to power emergency shelters; the Redline crew was paid to hide it.",
+        "crownline_estate": "CROWNLINE ESTATE • The waterfront estates were being marked for coordinated robberies. Their staff have quietly formed a mutual security pact.",
+        "ghost_yacht": "GHOST YACHT • An unmapped beacon beneath the lagoon belongs to a retired survey craft carrying evidence of a hidden smuggling tunnel.",
+        "last_capo": "THE LAST CAPO • The recovered security ledger exposes a paid alliance between three street crews. Their district lieutenants are now operating independently."
     }
     var lines: Array[String] = ["RECOVERED CITY INTELLIGENCE"]
     for story_id in completed_story_arcs:
