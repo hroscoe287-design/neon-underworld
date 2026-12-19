@@ -68,3 +68,10 @@
 
 - Removed a duplicate dispatch timer declaration from the city services controller so police surveillance and dispatch timing share one authoritative clock.
 - Added an automated regression check to prevent the duplicate declaration from returning.
+
+
+## 2026-12-19 — Persistent civilian witness behavior
+
+- Civilians who witness player violence now retain a specific memory of the incident, become less trusting of the player, and update their known player-action history.
+- Connected the witness response to the existing civilian fear and police-reporting systems, so residents can remember the player after leaving and re-entering the streamed world.
+- Added a regression test for the witness-memory integration.
