@@ -421,6 +421,7 @@ func _on_player_attack() -> void:
     if health <= 0:
         credits += 75
         if is_instance_valid(services):
+            services.call("add_credits", 75, "BOUNTY")
             services.call("record_combat_victory")
             services.call("record_crime", 4.0, "PUBLIC ASSAULT")
         _set_status("ENEMY DEFEATED • +75 CREDITS • BALANCE " + str(credits))
@@ -501,6 +502,8 @@ func _advance_mission() -> void:
         else:
             mission_step = 2
             credits += 300
+            if is_instance_valid(services):
+                services.call("add_credits", 300, "OPENING JOB REWARD")
             _set_status("JOB COMPLETE • +300 CREDITS. Return to the fixer for your next lead.")
     else:
         _set_status("FIXER: You earned a name in Afterglow. More story missions are coming.")
