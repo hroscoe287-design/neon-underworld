@@ -900,8 +900,11 @@ func _test_interior_staff_and_customer_population() -> void:
         assert(person.get_node_or_null("Torso") != null, "Interior people need visible body geometry.")
         assert(person.get_node_or_null("Head") != null, "Interior people need visible head geometry.")
         assert(person.get_node_or_null("RoleLabel") != null, "Interior people should show their distinct job or visitor role.")
+        assert(person.get_node_or_null("ArmLeft") != null and person.get_node_or_null("LegRight") != null, "Interior actors need visible limbs for gait animation.")
     var first_person: Node3D = people[0]
     var base_y := float(first_person.get_meta("base_y"))
+    var shopper: Node3D = people[1]
+    assert(float(shopper.get_meta("wander_radius")) > 0.0, "Customers should have a small ambient movement radius.")
     manager.call("_process", 0.5)
     assert(absf(first_person.position.y - base_y) <= 0.03, "Interior people should use subtle idle motion rather than remaining perfectly static.")
     manager.free()
