@@ -502,6 +502,10 @@ func _choose_ambient_activity() -> void:
         choices.append("exercise")
     if occupation in ["Street performer", "Musician", "Busker"]:
         choices.append("street_perform")
+    if occupation in ["College student", "Librarian", "Teacher", "Professor", "Research assistant"] or interest in ["Reading", "Science", "Learning"]:
+        choices.append("read")
+    if occupation in ["Barista", "Chef", "Food-truck owner", "Restaurant manager"] or interest in ["Food", "Cooking"]:
+        choices.append("eat")
     _social_partner = _find_social_partner()
     if is_instance_valid(_social_partner) and _activity_rng.randf() < 0.58:
         _activity_name = "chat"
@@ -622,6 +626,21 @@ func _animate_citizen(delta: float) -> void:
                 _right_arm.rotation.z = 0.35 * idle_weight
             if is_instance_valid(_outfit_root):
                 _outfit_root.rotation.y = sin(_idle_clock * 1.8) * 0.18 * idle_weight
+        elif _activity_name == "read":
+            if is_instance_valid(_left_arm):
+                _left_arm.rotation.x = -0.92 * idle_weight
+                _left_arm.rotation.z = 0.16 * idle_weight
+            if is_instance_valid(_right_arm):
+                _right_arm.rotation.x = -0.92 * idle_weight
+                _right_arm.rotation.z = -0.16 * idle_weight
+            if is_instance_valid(_outfit_root):
+                _outfit_root.rotation.x = 0.035 * idle_weight
+        elif _activity_name == "eat":
+            if is_instance_valid(_right_arm):
+                _right_arm.rotation.x = -0.82 * idle_weight + sin(_idle_clock * 1.5) * 0.12
+                _right_arm.rotation.z = -0.12 * idle_weight
+            if is_instance_valid(_left_arm):
+                _left_arm.rotation.x = -0.48 * idle_weight
         elif _activity_name == "chat":
             if is_instance_valid(_social_partner):
                 var to_partner := _social_partner.global_position - global_position
