@@ -257,6 +257,7 @@ func _spawn_resident(resident_id: int, spawn_position: Vector3) -> void:
         _district_for_position(spawn_position)
     )
     actor.position = spawn_position
+    actor.set("crowd_registry", shared_citizens)
     _restore_resident_record(resident_id, actor)
     actor.name = "Resident_" + str(resident_id)
     world_root.add_child(actor)
