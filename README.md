@@ -11,7 +11,7 @@ A Godot 4, GDScript-only 3D open-world action-game foundation. This repository h
 - A credit reward loop and two working proximity-based store interactions.
 - On-screen Android-friendly attack, jump, block and interact controls.
 - A drivable neon sports car and a pilotable VTOL aircraft, with separate follow cameras, boost, steering and vertical flight controls.
-- 18 named city residents with distinct personality traits, jobs, interests, temperaments, individual dialogue, relationship changes and a simple work/social/home routine cycle. Walk close and press Q or E to talk.
+- 90 city residents: 18 hand-authored named characters plus 72 procedurally generated fictional residents. The population draws from a wide range of everyday real-world occupations, interests, temperaments and personality styles, with individual names, dialogue, relationship changes and work/social/home routines. Walk close and press Q or E to talk.
 
 ## Controls
 
@@ -35,6 +35,6 @@ A Godot 4, GDScript-only 3D open-world action-game foundation. This repository h
 
 ## Project status and honest scope
 
-This is a playable first slice, not a finished commercial-scale open-world game. The city, player controller, opening combat encounter, mission step, credit rewards and store interactions are implemented with original procedural geometry and GDScript. Character art, animation, voice, save/load, full traffic, drivable/flying vehicles, deep NPC schedules, complete interiors, branching story content and final Android packaging are not yet part of this build. Those should be added in tested increments on top of this stable foundation.
+This is a playable first slice, not a finished commercial-scale open-world game. The city, player controller, opening combat encounter, mission step, credit rewards and store interactions are implemented with original procedural geometry and GDScript. Character art, animation, voice, save/load, full traffic, drivable/flying vehicles, deep NPC memory/social networks, complete interiors, branching story content and final Android packaging are not yet part of this build. Those should be added in tested increments on top of this stable foundation.
 
 The project targets Godot 4.x and uses the Compatibility renderer for broader mobile-device support. A GitHub Actions workflow runs a headless Godot editor import check on pushes and pull requests.
