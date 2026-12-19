@@ -92,6 +92,7 @@ func _ready() -> void:
     _build_strip_club_exterior()
     _build_afterglow_hotel_exterior()
     _build_mirage_spa_exterior()
+    _build_residential_and_civic_exteriors()
     _build_nightlife_valet_district()
     _build_transit_network()
     _build_districts()
@@ -686,6 +687,36 @@ func _build_mirage_spa_exterior() -> void:
     for x in [-10.0, 10.0]:
         _make_box(self, point + Vector3(x, 0.8, 18.0), Vector3(0.55, 1.6, 0.55), teal, false, true)
 
+func _build_residential_and_civic_exteriors() -> void:
+    # Three distinct, enterable locations extend the residential and civic map.
+    var home := Vector3(145.0, 0.0, 72.0)
+    var den := Vector3(-145.0, 0.0, 72.0)
+    var jail := Vector3(0.0, 0.0, -154.0)
+    var warm := Color(1.0, 0.68, 0.34)
+    var red := Color(1.0, 0.16, 0.22)
+    var blue := Color(0.12, 0.68, 1.0)
+    _make_box(self, home + Vector3(0.0, 4.0, 0.0), Vector3(23.0, 8.0, 19.0), Color(0.12, 0.13, 0.16), true)
+    _make_box(self, home + Vector3(0.0, 8.1, 0.0), Vector3(24.0, 0.35, 20.0), warm, false, true)
+    _make_box(self, home + Vector3(0.0, 1.45, 9.58), Vector3(4.0, 2.9, 0.18), Color(0.32, 0.2, 0.12), false, true)
+    _make_box(self, home + Vector3(-7.0, 3.0, 9.65), Vector3(3.0, 2.2, 0.12), Color(0.08, 0.18, 0.24), false, true)
+    _make_box(self, home + Vector3(7.0, 3.0, 9.65), Vector3(3.0, 2.2, 0.12), Color(0.08, 0.18, 0.24), false, true)
+    _make_label("AFTERGLOW RESIDENCE\nPRIVATE HOME", home + Vector3(0.0, 10.0, 0.0), warm)
+    for x in [-11.0, 11.0]:
+        _make_box(self, home + Vector3(x, 1.0, 13.0), Vector3(0.8, 2.0, 0.8), Color(0.12, 0.38, 0.2), false, true)
+    _make_box(self, den + Vector3(0.0, 3.5, 0.0), Vector3(25.0, 7.0, 20.0), Color(0.055, 0.045, 0.055), true)
+    _make_box(self, den + Vector3(0.0, 7.1, 0.0), Vector3(26.0, 0.25, 21.0), red, false, true)
+    _make_box(self, den + Vector3(0.0, 1.4, 10.1), Vector3(4.0, 2.8, 0.18), Color(0.16, 0.07, 0.08), false, true)
+    _make_box(self, den + Vector3(-8.0, 2.6, 10.1), Vector3(3.2, 2.0, 0.12), Color(0.09, 0.11, 0.13), false, true)
+    _make_label("THE REDLINE SAFE DEN\nGANG HIDEOUT • RESTRICTED", den + Vector3(0.0, 9.0, 0.0), red)
+    for x in [-12.0, 12.0]:
+        _make_box(self, den + Vector3(x, 1.0, 12.0), Vector3(0.55, 2.0, 0.55), red, false, true)
+    _make_box(self, jail + Vector3(0.0, 6.0, 0.0), Vector3(43.0, 12.0, 27.0), Color(0.09, 0.12, 0.16), true)
+    _make_box(self, jail + Vector3(0.0, 12.1, 0.0), Vector3(44.0, 0.3, 28.0), blue, false, true)
+    _make_box(self, jail + Vector3(0.0, 2.0, 13.6), Vector3(9.0, 4.0, 0.2), blue, false, true)
+    for x in [-19.0, 19.0]:
+        _make_box(self, jail + Vector3(x, 3.0, 0.0), Vector3(0.5, 6.0, 27.0), blue, false, true)
+    _make_label("AFTERGLOW CORRECTIONAL\nDETENTION & BOOKING", jail + Vector3(0.0, 14.0, 0.0), blue)
+
 func _build_nightlife_valet_district() -> void:
     # A connected premium arrival experience outside the hotel, casino and club.
     var sites := [
@@ -735,7 +766,10 @@ func _build_transit_network() -> void:
         {"name": "CROWNLINE FESTIVAL PARK", "position": Vector3(-72.0, 0.0, 112.0)},
         {"name": "HOUSE OF NEON CASINO", "position": Vector3(72.0, 0.0, -112.0)},
         {"name": "VELVET CIRCUIT", "position": Vector3(138.0, 0.0, -18.0)},
-        {"name": "AFTERGLOW GRAND HOTEL", "position": Vector3(-72.0, 0.0, -142.0)}
+        {"name": "AFTERGLOW GRAND HOTEL", "position": Vector3(-72.0, 0.0, -142.0)},
+        {"name": "RESIDENTIAL BLOCK", "position": Vector3(145.0, 0.0, 48.0)},
+        {"name": "REDLINE SAFE DEN", "position": Vector3(-145.0, 0.0, 48.0)},
+        {"name": "CORRECTIONAL FACILITY", "position": Vector3(0.0, 0.0, -128.0)}
     ]
     for stop in transit_stops:
         var stop_position: Vector3 = stop["position"]
@@ -1638,7 +1672,10 @@ func interact() -> void:
         {"name": "HOUSE OF NEON CASINO", "location": "casino", "position": Vector3(72.0, 0.0, -142.0)},
         {"name": "THE VELVET CIRCUIT", "location": "velvet_circuit", "position": Vector3(138.0, 0.0, -18.0)},
         {"name": "AFTERGLOW GRAND HOTEL", "location": "grand_hotel", "position": Vector3(-72.0, 0.0, -142.0)},
-        {"name": "MIRAGE WELLNESS & MASSAGE", "location": "massage_spa", "position": Vector3(-138.0, 0.0, -18.0)}
+        {"name": "MIRAGE WELLNESS & MASSAGE", "location": "massage_spa", "position": Vector3(-138.0, 0.0, -18.0)},
+        {"name": "AFTERGLOW RESIDENCE", "location": "residence", "position": Vector3(145.0, 0.0, 72.0)},
+        {"name": "REDLINE SAFE DEN", "location": "drug_house", "position": Vector3(-145.0, 0.0, 72.0)},
+        {"name": "AFTERGLOW CORRECTIONAL", "location": "jail", "position": Vector3(0.0, 0.0, -154.0)}
     ]
     for venue in outer_venues:
         if player_position.distance_to(venue["position"]) < 10.0:
