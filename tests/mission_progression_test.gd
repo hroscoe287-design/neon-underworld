@@ -59,6 +59,7 @@ func _initialize() -> void:
     _test_gang_commanders_rally_nearby_allies()
     _test_persistent_district_territory_control()
     _test_district_control_dashboard_details()
+    _test_district_reclamation_contract()
     _test_live_district_control_signage()
     _test_district_control_changes_pedestrian_behavior()
     _test_city_link_tram_journey()
@@ -1272,6 +1273,26 @@ func _test_district_control_dashboard_details() -> void:
     assert(dashboard.contains("NEXT 40% • +250 CR / +75 XP"), "The dashboard should show the next unclaimed control reward.")
     assert(dashboard.contains("Harbor Circuit: SECURED (100%)"), "Fully secured districts should remain visible.")
     assert(dashboard.contains("ALL MILESTONES CLAIMED"), "The dashboard should distinguish completed reward tracks.")
+    services.free()
+
+
+func _test_district_reclamation_contract() -> void:
+    var service_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = service_script.new()
+    services.set("district_influence", {"Neon Market": 10})
+    services.set("active_contract", {
+        "title": "DISTRICT RECLAMATION",
+        "brief": "Complete five positive actions that strengthen neighborhood control.",
+        "objective": "territory",
+        "target": 5,
+        "reward": 1100
+    })
+    for index in range(5):
+        services.call("record_district_activity", "Neon Market", "help")
+    assert(services.get("active_contract").is_empty(), "Five positive territory actions should complete District Reclamation.")
+    assert(int(services.get("credits")) == 1850, "The contract reward and community-backed milestone should both pay out.")
+    assert(int(services.get("level")) == 2 and int(services.get("experience")) == 15, "The territory milestone and contract should both grant their XP.")
+    assert(int(services.get("district_influence").get("Neon Market", 0)) == 40, "The contract should build real district influence through its qualifying actions.")
     services.free()
 
 
