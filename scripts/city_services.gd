@@ -994,7 +994,8 @@ func accept_side_contract() -> String:
             {"title": "THE FOUNDRY DEBT", "brief": "Defeat five hostile crew members and follow the stolen transit core trail through Foundry Row.", "objective": "combat", "target": 5, "reward": 1000, "story_id": "foundry_debt"},
             {"title": "CROWNLINE ESTATE", "brief": "Attend two private waterfront gatherings and learn why the three estates are being targeted.", "objective": "event", "target": 2, "reward": 900, "story_id": "crownline_estate"},
             {"title": "GHOST YACHT", "brief": "Take a watercraft trip and trace an unregistered signal beneath the lagoon.", "objective": "vehicle", "target": 1, "reward": 1100, "story_id": "ghost_yacht"},
-            {"title": "THE LAST CAPO", "brief": "Defeat six hostile crew members guarding the stolen estate security ledger.", "objective": "combat", "target": 6, "reward": 1400, "story_id": "last_capo"}
+            {"title": "THE LAST CAPO", "brief": "Defeat six hostile crew members guarding the stolen estate security ledger.", "objective": "combat", "target": 6, "reward": 1400, "story_id": "last_capo"},
+            {"title": "CAPO HUNT", "brief": "Defeat two named faction bosses and bring their districts under control.", "objective": "boss", "target": 2, "reward": 2200, "story_id": "capo_hunt"}
         ]
         var attempts := 0
         while attempts < contracts.size():
@@ -1051,6 +1052,13 @@ func _advance_contract(objective: String) -> void:
     _emit("CONTRACT COMPLETE • " + title + " • +" + str(reward) + " CREDITS.")
     if not story_id.is_empty():
         _emit("STORY INTEL UNLOCKED • " + story_id.to_upper().replace("_", " ") + " • CHECK YOUR CITY INTELLIGENCE ARCHIVE.")
+
+func record_boss_defeat(boss_name: String) -> void:
+    if boss_name.is_empty():
+        return
+    _emit("CAPO ELIMINATED • " + boss_name + ".")
+    _advance_contract("boss")
+
 
 func record_enemy_defeat(enemy_name: String) -> void:
     record_combat_victory()
