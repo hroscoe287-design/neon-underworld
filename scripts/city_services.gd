@@ -423,6 +423,9 @@ func _nearest_police_distance() -> float:
     return nearest
 
 func apply_damage(amount: float, reason: String) -> void:
+    if is_instance_valid(player) and bool(player.call("is_dodging")):
+        _emit("CLEAN DODGE • " + reason.to_upper() + " MISSED.")
+        return
     var armor_item := str(equipped.get("armor", "None"))
     if armor_item == "Powered Exosuit":
         amount *= 0.65
