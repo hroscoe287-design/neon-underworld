@@ -5,9 +5,9 @@ class_name CityPopulationManager
 ## instantiated as full 3D actors. This avoids creating millions of scene nodes.
 
 const TOTAL_POPULATION: int = 2000000
-const MAX_STREAMED_RESIDENTS: int = 64
-const STREAM_RADIUS: float = 58.0
-const DESPAWN_RADIUS: float = 78.0
+const MAX_STREAMED_RESIDENTS: int = 96
+const STREAM_RADIUS: float = 72.0
+const DESPAWN_RADIUS: float = 92.0
 const STREAM_INTERVAL: float = 2.0
 const CITIZEN_SCRIPT = preload("res://scripts/city_citizen.gd")
 
@@ -23,7 +23,14 @@ const FIRST_NAMES: Array[String] = [
     "Celeste", "Hugo", "Tiana", "Bastien", "Amir", "Luz", "Niko", "Serena",
     "Cass", "Jules", "Milan", "Asha", "Zane", "Noemi", "Ravi", "Brielle",
     "Dmitri", "Esme", "Kendall", "Omar", "Suki", "Micah", "Anwar", "Freya",
-    "Quinn", "Talia", "Ramon", "Indira", "Sol", "Elias", "Marlowe", "Yuki"
+    "Quinn", "Talia", "Ramon", "Indira", "Sol", "Elias", "Marlowe", "Yuki",
+    "Aiko", "Bodhi", "Cleo", "Darius", "Eden", "Farah", "Gianni", "Hana",
+    "Ilya", "Juno", "Kai", "Leila", "Maddox", "Nia", "Orion", "Paloma",
+    "Rhea", "Soren", "Tenzin", "Uma", "Vera", "Wes", "Xiomara", "Yael",
+    "Zoya", "Abel", "Bianca", "Cyrus", "Dahlia", "Enzo", "Faye", "Gideon",
+    "Hiro", "Isla", "Jamal", "Kira", "Lucia", "Marcel", "Nolan", "Opal",
+    "Pilar", "Rafi", "Sloane", "Thiago", "Una", "Vikram", "Willow", "Xavier",
+    "Yasmin", "Zeke", "Amina", "Blaise", "Corinne", "Dion", "Elio", "Fern"
 ]
 const LAST_NAMES: Array[String] = [
     "Bennett", "Rivera", "Patel", "Washington", "Foster", "Nguyen", "Turner",
@@ -35,7 +42,11 @@ const LAST_NAMES: Array[String] = [
     "Ibrahim", "Bouchard", "Sato", "Ali", "Fischer", "Costa", "Moretti",
     "Chavez", "Osei", "Park", "Ivanov", "Kaur", "Sullivan", "Mbeki", "Yamamoto",
     "Novak", "Rahman", "Bennett", "Silva", "Gonzalez", "Haddad", "Bauer",
-    "Larsen", "Morrison", "Das", "Rossi", "Fujimoto", "Mensah", "Clarke"
+    "Larsen", "Morrison", "Das", "Rossi", "Fujimoto", "Mensah", "Clarke",
+    "Okoye", "Serrano", "Van Dijk", "MacLeod", "Schneider", "Ferreira",
+    "Papadopoulos", "Gold", "Bouchard", "Kowalczyk", "Petrescu", "Alvarez",
+    "Devereaux", "Svensson", "O'Connell", "Yilmaz", "Suleiman", "Costa",
+    "Bianchi", "Tanaka", "Chowdhury", "Mendoza", "Dubois", "Kaur"
 ]
 const CULTURAL_HERITAGES: Array[String] = [
     "Chinese", "Dutch", "Scottish", "German", "Portuguese", "Spanish",
@@ -92,7 +103,16 @@ const JOBS: Array[String] = [
     "Smuggler", "Data thief", "Counterfeit artist", "Illegal racer crew chief",
     "Protection broker", "Information dealer", "Underground mechanic",
     "Black-market courier", "Safehouse operator", "Hacker-for-hire",
-    "Corporate spy", "Debt collector", "Fence network manager"
+    "Corporate spy", "Debt collector", "Fence network manager", "Urban beekeeper", "Solar-grid inspector",
+    "Augmented-reality guide", "Community nurse", "Bike-share mechanic",
+    "Street-food courier", "Podcast host", "Indie game developer",
+    "Accessibility designer", "Recycling artist", "Rooftop gardener",
+    "Night-shift baker", "Transit cleaner", "Drone photographer",
+    "Music teacher", "Youth mentor", "Piercing artist", "Sound curator",
+    "Climate researcher", "Robotics tutor", "Personal shopper",
+    "Courier dispatcher", "Festival technician", "Park ranger",
+    "Museum guide", "Home energy auditor", "Emergency medic",
+    "Neighborhood mediator", "Urban beekeeper"
 ]
 const TRAITS: Array[String] = [
     "Optimistic", "Cynical", "Bold", "Shy", "Curious", "Ambitious", "Funny",
@@ -113,7 +133,13 @@ const HOBBIES: Array[String] = [
     "woodworking", "ceramics", "martial arts", "birdwatching", "astronomy",
     "home brewing", "urban farming", "beat making", "cosplay", "tabletop games",
     "motor repair", "sailing", "language exchange", "volunteer patrol",
-    "collecting antiques", "virtual reality", "parkour", "mountain biking"
+    "collecting antiques", "virtual reality", "parkour", "mountain biking",
+    "beatboxing", "DJ mixing", "sneaker customization", "fashion upcycling",
+    "roller skating", "breakdance", "street photography", "spoken-word poetry",
+    "drone videography", "community gardening", "bouldering", "e-sports",
+    "robotics clubs", "bike restoration", "food blogging", "makeup artistry",
+    "vinyl collecting", "urban exploration", "graffiti lettering",
+    "salsa dancing", "sound-system building", "holographic art"
 ]
 const COLORS: Array[Color] = [
     Color(0.82, 0.48, 0.34), Color(0.25, 0.55, 0.78),
