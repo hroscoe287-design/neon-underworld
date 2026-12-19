@@ -2580,7 +2580,7 @@ func _build_hud() -> void:
     stamina_value_label = Label.new()
     stamina_value_label.name = "StaminaValue"
     stamina_value_label.position = Vector2(220.0, 229.0)
-    stamina_value_label.size = Vector2(86.0, 18.0)
+    stamina_value_label.size = Vector2(170.0, 18.0)
     stamina_value_label.add_theme_font_size_override("font_size", 11)
     stamina_value_label.add_theme_color_override("font_color", Color(0.55, 0.9, 1.0))
     stamina_value_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2858,5 +2858,16 @@ func _refresh_stamina_hud() -> void:
     var stamina_ratio := current_stamina / stamina_capacity
     stamina_fill_style.bg_color = Color(0.12, 0.92, 0.72) if stamina_ratio > 0.35 else Color(1.0, 0.42, 0.16)
     if is_instance_valid(stamina_value_label):
-        stamina_value_label.text = str(roundi(stamina_ratio * 100.0)) + "%"
-        stamina_value_label.add_theme_color_override("font_color", Color(1.0, 0.48, 0.22) if stamina_ratio <= 0.2 else Color(0.55, 0.9, 1.0))
+        var stamina_state := "READY"
+        var stamina_state_color := Color(0.55, 0.9, 1.0)
+        if stamina_ratio <= 0.2:
+            stamina_state = "LOW"
+            stamina_state_color = Color(1.0, 0.48, 0.22)
+        elif bool(player.get("blocking")):
+            stamina_state = "GUARDING"
+            stamina_state_color = Color(1.0, 0.68, 0.24)
+        elif float(player.get("stamina_regen_delay")) > 0.0:
+            stamina_state = "RECOVERING"
+            stamina_state_color = Color(0.48, 0.78, 1.0)
+        stamina_value_label.text = str(roundi(stamina_ratio * 100.0)) + "% • " + stamina_state
+        stamina_value_label.modulate = stamina_state_color
