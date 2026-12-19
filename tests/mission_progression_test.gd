@@ -1,6 +1,7 @@
 extends SceneTree
 
 func _initialize() -> void:
+    _test_jail_bail_and_eclipse_vip_loop()
     _test_eclipse_house_adult_hospitality()
     _test_residence_drug_house_and_jail()
     _test_mirage_wellness_spa()
@@ -1730,3 +1731,12 @@ func _test_eclipse_house_adult_hospitality() -> void:
     assert(interior_source.contains('"eclipse_house": Vector3(1202.0, 0.0, 420.0)'), "Eclipse House needs a dedicated interior.")
     assert(interior_source.contains("PrivateSuiteDoor_") and interior_source.contains("ReceptionCounter"), "Eclipse House needs a reception and private suites.")
     assert(interior_source.contains("ADULT GUEST") and interior_source.contains("21+"), "The venue must be restricted to adult guests.")
+
+func _test_jail_bail_and_eclipse_vip_loop() -> void:
+    var services_source := FileAccess.get_file_as_string("res://scripts/city_services.gd")
+    var interior_source := FileAccess.get_file_as_string("res://scripts/interior_manager.gd")
+    assert(services_source.contains("func settle_bail() -> bool:"), "The jail needs a functional bail service.")
+    assert(services_source.contains("var bail_cost := 250 + wanted_level * 150"), "Bail must scale with wanted level.")
+    assert(services_source.contains("wanted_heat = 0.0") and services_source.contains("_set_wanted_level()"), "Paid bail must clear active wanted status.")
+    assert(interior_source.contains('services.call("settle_bail")'), "The booking desk must trigger bail settlement.")
+    assert(interior_source.contains("ECLIPSE HOUSE VIP LOUNGE RESERVATION") and interior_source.contains('"Nightlife Circuit", 3'), "Eclipse House must provide a paid VIP progression activity.")
