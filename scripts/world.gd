@@ -88,6 +88,7 @@ func _ready() -> void:
     _build_neon_commons()
     _build_event_venues()
     _build_casino_exterior()
+    _build_strip_club_exterior()
     _build_transit_network()
     _build_districts()
     _build_district_life_spaces()
@@ -585,6 +586,20 @@ func _build_casino_exterior() -> void:
     for light_x in [-11.0, -5.5, 0.0, 5.5, 11.0]:
         _make_box(self, point + Vector3(light_x, 1.0, 13.0), Vector3(0.35, 2.0, 0.25), violet, false, true)
 
+func _build_strip_club_exterior() -> void:
+    var point := Vector3(138.0, 0.0, -18.0)
+    var magenta := Color(1.0, 0.12, 0.48)
+    var cyan := Color(0.08, 0.86, 1.0)
+    _make_box(self, point + Vector3(0.0, 7.0, 0.0), Vector3(48.0, 14.0, 34.0), Color(0.025, 0.018, 0.045), false)
+    _make_box(self, point + Vector3(0.0, 14.15, 0.0), Vector3(49.0, 0.3, 35.0), magenta, false, true)
+    _make_box(self, point + Vector3(0.0, 5.0, 17.1), Vector3(22.0, 10.0, 0.25), cyan, false, true)
+    for x in [-20.0, 20.0]:
+        _make_box(self, point + Vector3(x, 6.0, 16.8), Vector3(1.5, 12.0, 1.5), magenta, false, true)
+    _make_box(self, point + Vector3(0.0, 11.0, 17.4), Vector3(30.0, 2.4, 0.4), magenta, false, true)
+    _make_label("THE VELVET CIRCUIT\n21+ NIGHTLIFE • LIVE SHOWS • VIP LOUNGE", point + Vector3(0.0, 17.0, 0.0), magenta)
+    for x in [-16.0, -8.0, 0.0, 8.0, 16.0]:
+        _make_box(self, point + Vector3(x, 1.4, 17.5), Vector3(0.45, 2.8, 0.3), cyan, false, true)
+
 func _build_transit_network() -> void:
     # CITY LINK connects the starter avenues and all six district gateways.
     transit_stops = [
@@ -609,7 +624,8 @@ func _build_transit_network() -> void:
         {"name": "SILK DISTRICT", "position": Vector3(-138.0, 0.0, 100.0)},
         {"name": "AFTERGLOW MEGADOME", "position": Vector3(22.0, 0.0, 112.0)},
         {"name": "CROWNLINE FESTIVAL PARK", "position": Vector3(-72.0, 0.0, 112.0)},
-        {"name": "HOUSE OF NEON CASINO", "position": Vector3(72.0, 0.0, -112.0)}
+        {"name": "HOUSE OF NEON CASINO", "position": Vector3(72.0, 0.0, -112.0)},
+        {"name": "VELVET CIRCUIT", "position": Vector3(138.0, 0.0, -18.0)}
     ]
     for stop in transit_stops:
         var stop_position: Vector3 = stop["position"]
@@ -1509,7 +1525,8 @@ func interact() -> void:
         {"name": "SILK DISTRICT SOCIAL", "location": "silk_club", "position": Vector3(-138.0, 0.0, 112.0)},
         {"name": "AFTERGLOW MEGADOME", "location": "megadome", "position": Vector3(22.0, 0.0, 142.0)},
         {"name": "CROWNLINE FESTIVAL PARK", "location": "festival_park", "position": Vector3(-72.0, 0.0, 142.0)},
-        {"name": "HOUSE OF NEON CASINO", "location": "casino", "position": Vector3(72.0, 0.0, -142.0)}
+        {"name": "HOUSE OF NEON CASINO", "location": "casino", "position": Vector3(72.0, 0.0, -142.0)},
+        {"name": "THE VELVET CIRCUIT", "location": "velvet_circuit", "position": Vector3(138.0, 0.0, -18.0)}
     ]
     for venue in outer_venues:
         if player_position.distance_to(venue["position"]) < 10.0:
