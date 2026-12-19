@@ -963,6 +963,8 @@ func _test_obstacle_aware_pedestrian_routing() -> void:
     assert(citizen_source.contains("PhysicsRayQueryParameters3D.create"), "Pedestrians should probe walkable space before moving.")
     assert(citizen_source.contains("_path_probe_timer = 0.32"), "Obstacle probes should be throttled for crowd performance.")
     assert(citizen_source.contains("direction += _path_steering"), "Pedestrian movement should use its obstacle avoidance result.")
+    assert(citizen_source.contains("var scan_budget := mini(32, resident_count - 1)"), "Crowd avoidance should cap per-resident neighbor scans for mobile performance.")
+    assert(citizen_source.contains("_crowd_scan_cursor = posmod(_crowd_scan_cursor + 11, resident_count)"), "Crowd scans should rotate so dense crowds are sampled fairly over time.")
 
 func _test_city_link_transit_network() -> void:
     var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
