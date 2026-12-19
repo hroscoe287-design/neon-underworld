@@ -298,6 +298,8 @@ func purchase(item_name: String) -> bool:
     inventory[category] = owned
     if category == "clothing":
         equipped["outfit"] = item_name
+        if is_instance_valid(player):
+            player.set_meta("outfit_item", item_name)
     elif category in ["mobility", "armor", "weapon"]:
         equipped[category] = item_name
     if is_instance_valid(player):
