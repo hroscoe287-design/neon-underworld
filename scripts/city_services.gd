@@ -1034,7 +1034,7 @@ func accept_side_contract() -> String:
             {"title": "GHOST YACHT", "brief": "Take a watercraft trip and trace an unregistered signal beneath the lagoon.", "objective": "vehicle", "target": 1, "reward": 1100, "story_id": "ghost_yacht"},
             {"title": "THE LAST CAPO", "brief": "Defeat six hostile crew members guarding the stolen estate security ledger.", "objective": "combat", "target": 6, "reward": 1400, "story_id": "last_capo"},
             {"title": "CAPO HUNT", "brief": "Defeat two named faction bosses and bring their districts under control.", "objective": "boss", "target": 2, "reward": 2200, "story_id": "capo_hunt"},
-            {"title": "DISTRICT RECLAMATION", "brief": "Complete five positive actions that strengthen neighborhood control.", "objective": "territory", "target": 5, "reward": 1100}
+            {"title": "DISTRICT RECLAMATION", "brief": "Complete five positive actions that strengthen neighborhood control.", "objective": "territory", "target": 5, "reward": 1100, "story_id": "district_reclamation"}
         ]
         var attempts := 0
         while attempts < contracts.size():
@@ -1064,7 +1064,8 @@ func get_story_archive_text() -> String:
         "crownline_estate": "CROWNLINE ESTATE • The waterfront estates were being marked for coordinated robberies. Their staff have quietly formed a mutual security pact.",
         "ghost_yacht": "GHOST YACHT • An unmapped beacon beneath the lagoon belongs to a retired survey craft carrying evidence of a hidden smuggling tunnel.",
         "last_capo": "THE LAST CAPO • The recovered security ledger exposes a paid alliance between three street crews. Their district lieutenants are now operating independently.",
-        "capo_hunt": "CAPO HUNT • Two district capos have fallen. Their ledgers expose the Jade Emperor's supply chain and identify the next lieutenants competing to control the city."
+        "capo_hunt": "CAPO HUNT • Two district capos have fallen. Their ledgers expose the Jade Emperor's supply chain and identify the next lieutenants competing to control the city.",
+        "district_reclamation": "DISTRICT RECLAMATION • The neighborhood coalition has restored public confidence. Local vendors reopen, residents share safe routes, and civic patrols agree to protect community spaces rather than intimidate them."
     }
     var lines: Array[String] = ["RECOVERED CITY INTELLIGENCE"]
     for story_id in completed_story_arcs:
