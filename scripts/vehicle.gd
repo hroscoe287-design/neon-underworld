@@ -259,7 +259,7 @@ func _physics_process(delta: float) -> void:
         var target_depth := 0.85
         if hover_mode:
             target_depth = 2.8
-        elif is_submerged and global_position.x >= 164.0:
+        elif is_submerged and global_position.x >= 168.0:
             target_depth = -8.0
         elif is_submerged:
             is_submerged = false
