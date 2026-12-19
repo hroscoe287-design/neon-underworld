@@ -84,6 +84,7 @@ func _ready() -> void:
     _build_city()
     _build_rooftop_silhouette()
     _build_streetscape()
+    _build_waterfront_and_greenway()
     _build_transit_network()
     _build_districts()
     _build_district_life_spaces()
@@ -454,6 +455,50 @@ func _build_streetscape() -> void:
         _make_box(self, kiosk_position + Vector3(0.0, 1.45, -0.24), Vector3(0.62, 0.82, 0.025), Color(0.08, 0.82, 1.0), false, true)
         _make_label("CITY LINK", kiosk_position + Vector3(0.0, 2.35, 0.0), Color(0.2, 0.88, 1.0))
 
+
+
+func _build_waterfront_and_greenway() -> void:
+    # Eastern Floodline: a walkable waterfront edge with piers, public lighting,
+    # seating and a continuous promenade. All walk surfaces have collision.
+    _make_box(self, Vector3(151.0, -0.16, 0.0), Vector3(18.0, 0.12, 310.0), Color(0.015, 0.12, 0.2), false, true)
+    _make_box(self, Vector3(139.0, 0.12, 0.0), Vector3(5.0, 0.24, 292.0), Color(0.18, 0.22, 0.27), true)
+    _make_box(self, Vector3(135.9, 0.52, 0.0), Vector3(0.22, 0.8, 292.0), Color(0.08, 0.78, 0.92), false, true)
+    for pier_index in range(3):
+        var pier_z := -96.0 + float(pier_index) * 96.0
+        _make_box(self, Vector3(148.0, 0.08, pier_z), Vector3(20.0, 0.2, 9.0), Color(0.16, 0.2, 0.27), true)
+        _make_box(self, Vector3(157.0, 0.42, pier_z), Vector3(0.22, 0.7, 8.6), Color(1.0, 0.36, 0.16), false, true)
+        _make_label("FLOODLINE PIER " + str(pier_index + 1), Vector3(148.0, 3.0, pier_z), Color(0.2, 0.88, 1.0))
+        for lamp_side in [-1.0, 1.0]:
+            _make_box(self, Vector3(144.0, 2.4, pier_z + lamp_side * 3.2), Vector3(0.16, 4.8, 0.16), Color(0.16, 0.2, 0.3))
+            _make_box(self, Vector3(144.0, 4.85, pier_z + lamp_side * 3.2), Vector3(0.72, 0.12, 0.72), Color(0.08, 0.82, 1.0), false, true)
+    # West Greenway gives the opposite edge a quieter pedestrian route.
+    _make_box(self, Vector3(-140.0, 0.08, 0.0), Vector3(8.0, 0.18, 286.0), Color(0.08, 0.19, 0.16), true)
+    for grove_index in range(15):
+        var grove_z := -126.0 + float(grove_index) * 18.0
+        for side in [-1.0, 1.0]:
+            var tree_x := -142.0 + side * 2.4
+            var trunk := MeshInstance3D.new()
+            var trunk_mesh := CylinderMesh.new()
+            trunk_mesh.top_radius = 0.16
+            trunk_mesh.bottom_radius = 0.24
+            trunk_mesh.height = 2.6
+            trunk.mesh = trunk_mesh
+            trunk.material_override = _material(Color(0.24, 0.14, 0.1))
+            trunk.position = Vector3(tree_x, 1.3, grove_z)
+            add_child(trunk)
+            var crown := MeshInstance3D.new()
+            var crown_mesh := SphereMesh.new()
+            crown_mesh.radius = 1.0
+            crown_mesh.height = 2.0
+            crown.mesh = crown_mesh
+            crown.material_override = _material(Color(0.08, 0.38, 0.25), true)
+            crown.position = Vector3(tree_x, 3.0, grove_z)
+            add_child(crown)
+    for rest_z in [-108.0, -36.0, 36.0, 108.0]:
+        _make_box(self, Vector3(-140.0, 0.52, rest_z), Vector3(2.4, 0.14, 0.62), Color(0.2, 0.24, 0.3))
+        _make_box(self, Vector3(-140.0, 0.9, rest_z - 0.24), Vector3(2.4, 0.72, 0.12), Color(0.14, 0.19, 0.24))
+    _make_label("EASTERN FLOODLINE • BOARDWALK", Vector3(139.0, 5.0, -140.0), Color(0.12, 0.86, 1.0))
+    _make_label("WEST GREENWAY • PUBLIC PARK", Vector3(-140.0, 5.0, -140.0), Color(0.24, 1.0, 0.58))
 
 func _build_transit_network() -> void:
     # CITY LINK connects the starter avenues and all six district gateways.
