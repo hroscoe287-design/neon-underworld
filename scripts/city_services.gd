@@ -837,7 +837,7 @@ func accept_side_contract() -> String:
             {"title": "DISTRICT PEACEKEEPER", "brief": "Defeat eight hostile crew members and help reclaim the streets.", "objective": "combat", "target": 8, "reward": 950},
             {"title": "THE HARBOR SIGNAL", "brief": "Attend two Harbor Circuit gatherings and trace a repeating distress broadcast.", "objective": "event", "target": 2, "reward": 750, "story_id": "harbor_signal"},
             {"title": "GHOSTS IN GLASSLINE", "brief": "Survey two districts and uncover who is deleting resident records.", "objective": "district_visit", "target": 2, "reward": 850, "story_id": "glassline_ghosts"},
-            {"title": "THE FOUNDRY DEBT", "brief": "Defeat five Redline hostiles guarding a stolen transit power core.", "objective": "combat", "target": 5, "reward": 1000, "story_id": "foundry_debt"}
+            {"title": "THE FOUNDRY DEBT", "brief": "Defeat five hostile crew members and follow the stolen transit core trail through Foundry Row.", "objective": "combat", "target": 5, "reward": 1000, "story_id": "foundry_debt"}
         ]
         var attempts := 0
         while attempts < contracts.size():
@@ -869,7 +869,7 @@ func get_story_archive_text() -> String:
     for story_id in completed_story_arcs:
         if entries.has(story_id):
             lines.append(str(entries[story_id]))
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 func _advance_contract(objective: String) -> void:
     if active_contract.is_empty() or str(active_contract.objective) != objective:
