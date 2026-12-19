@@ -26,6 +26,9 @@ var max_vehicle_health: float = 100.0
 var vehicle_health: float = 100.0
 var crash_damage_cooldown: float = 0.0
 var wrecked: bool = false
+var _wheels: Array[MeshInstance3D] = []
+var _thruster_materials: Array[StandardMaterial3D] = []
+var _visual_clock: float = 0.0
 
 func _ready() -> void:
     _build_vehicle()
@@ -74,14 +77,16 @@ func _build_vehicle() -> void:
                 tire.albedo_color = Color(0.012, 0.015, 0.025)
                 wheel.material_override = tire
                 add_child(wheel)
+                _wheels.append(wheel)
     else:
+        var wing := MeshInstance3D.new()
+        var wing_mesh := BoxMesh.new()
+        wing_mesh.size = Vector3(5.8, 0.12, 1.0)
+        wing.mesh = wing_mesh
+        wing.position = Vector3(0.0, 0.72, 0.3)
+        wing.material_override = material
+        add_child(wing)
         for side in [-1.0, 1.0]:
-            var wing := MeshInstance3D.new()
-            var wing_mesh := BoxMesh.new()
-            wing_mesh.size = Vector3(5.8, 0.12, 1.0)
-            wing.mesh = wing_mesh
-            wing.position = Vector3(0.0, 0.72, 0.3)
-            add_child(wing)
             var thruster := MeshInstance3D.new()
             var thruster_mesh := CylinderMesh.new()
             thruster_mesh.top_radius = 0.24
@@ -92,6 +97,7 @@ func _build_vehicle() -> void:
             thruster.position = Vector3(side * 2.0, 0.55, 0.55)
             thruster.material_override = material
             add_child(thruster)
+            _thruster_materials.append(material)
 
     var collision := CollisionShape3D.new()
     var shape := BoxShape3D.new()
@@ -217,6 +223,12 @@ func _physics_process(delta: float) -> void:
             velocity.y = -0.5
 
     move_and_slide()
+    _animate_vehicle_visuals(delta)
+    if is_aircraft and is_on_floor():
+        # Aircraft cannot build vertical speed while resting on the runway;
+        # lift input first needs forward motion to become an actual takeoff.
+        vertical_speed = maxf(vertical_speed, 0.0)
+        velocity.y = vertical_speed
     if not is_aircraft and is_on_wall():
         if crash_damage_cooldown <= 0.0 and absf(current_speed) >= 8.0:
             var impact_damage := clampf((absf(current_speed) - 6.0) * 0.85, 4.0, 22.0)
@@ -228,6 +240,22 @@ func _physics_process(delta: float) -> void:
                 current_speed = 0.0
                 velocity = Vector3.ZERO
         current_speed *= 0.72
+
+func _animate_vehicle_visuals(delta: float) -> void:
+    _visual_clock += delta
+    if is_aircraft:
+        var thrust_ratio := clampf(absf(current_speed) / maxf(boost_speed, 1.0), 0.0, 1.0)
+        var pulse := 0.75 + sin(_visual_clock * 18.0) * 0.12 + thrust_ratio * 0.55
+        for thruster_material in _thruster_materials:
+            if is_instance_valid(thruster_material):
+                thruster_material.emission_energy_multiplier = pulse
+    else:
+        # Wheels roll in proportion to actual forward/reverse speed.
+        var wheel_rotation := current_speed * delta / 0.38
+        for wheel in _wheels:
+            if is_instance_valid(wheel):
+                wheel.rotate_object_local(Vector3.RIGHT, wheel_rotation)
+
 
 func repair_vehicle() -> void:
     vehicle_health = max_vehicle_health
