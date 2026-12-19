@@ -1845,8 +1845,6 @@ func _on_player_attack() -> void:
             if is_boss_defeat:
                 services.call("record_boss_defeat", str(target.get_meta("display_name", "HOSTILE")))
             if is_boss_defeat:
-                services.call("add_experience", 200 if str(target.get_meta("display_name", "")).contains("JADE EMPEROR") else 120)
-                services.call("change_faction_reputation", "City Services", 5)
             services.call("record_crime", 4.0, "PUBLIC ASSAULT")
         _set_status(("FACTION BOSS DEFEATED • " if is_boss_defeat else "ENEMY DEFEATED • ") + "+" + str(bounty) + " CREDITS • BALANCE " + str(credits))
         target.queue_free()
