@@ -82,3 +82,5 @@ Each resident receives a deterministic appearance profile, occupation, temperame
 - Every third attended public event now awards a 150-credit and 35-XP community milestone bonus.
 
 - Safehouse management terminals let owners upgrade businesses (up to three levels) and recruit up to three employees per location; upgrades raise revenue while employees add revenue and recurring payroll.
+
+- Neon Commons recreation hub adds two illuminated streetball courts, a skate plaza with collision-enabled ramps, rails, seating, planters and a CITY LINK stop.
