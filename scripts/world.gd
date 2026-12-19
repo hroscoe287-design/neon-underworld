@@ -122,6 +122,7 @@ func _update_companion_combat(delta: float) -> void:
     if target == null:
         return
     companion_attack_clock = attack_interval
+    _spawn_companion_attack_effect(companion, target, is_drone)
     var damage := 1
     var health := int(target.get_meta("health", 1)) - damage
     target.set_meta("health", health)
@@ -151,6 +152,27 @@ func _update_companion_combat(delta: float) -> void:
         target.queue_free()
     else:
         _set_status(("DRONE COMPANION" if is_drone else "K9 COMPANION") + " HIT • " + str(health) + "/3 ENEMY HEALTH.")
+
+func _spawn_companion_attack_effect(companion: Node3D, target: Node3D, is_drone: bool) -> void:
+    var beam := MeshInstance3D.new()
+    beam.name = "CompanionAttackPulse"
+    var beam_mesh := BoxMesh.new()
+    var beam_length := maxf(0.12, companion.global_position.distance_to(target.global_position))
+    beam_mesh.size = Vector3(0.065, 0.065, beam_length)
+    beam.mesh = beam_mesh
+    var beam_material := StandardMaterial3D.new()
+    beam_material.albedo_color = Color(0.05, 0.82, 1.0) if is_drone else Color(1.0, 0.24, 0.12)
+    beam_material.emission_enabled = true
+    beam_material.emission = beam_material.albedo_color
+    beam_material.emission_energy_multiplier = 2.2
+    beam.material_override = beam_material
+    beam.global_position = (companion.global_position + target.global_position) * 0.5
+    beam.look_at(target.global_position, Vector3.UP)
+    add_child(beam)
+    var pulse_tween := create_tween()
+    pulse_tween.tween_property(beam, "scale", Vector3(0.02, 0.02, 0.02), 0.14)
+    pulse_tween.tween_callback(Callable(beam, "queue_free"))
+
 
 func _update_vehicle_trips() -> void:
     if not is_instance_valid(player) or not is_instance_valid(services):
