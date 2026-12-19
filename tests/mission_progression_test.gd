@@ -34,6 +34,7 @@ func _initialize() -> void:
     _test_police_units_share_last_known_position()
     _test_gang_surround_movement()
     _test_gang_attack_cadence_is_staggered()
+    _test_gang_members_use_distinct_combat_roles()
     _test_persistent_district_territory_control()
     _test_live_district_control_signage()
     _test_district_control_changes_pedestrian_behavior()
@@ -818,6 +819,16 @@ func _test_gang_attack_cadence_is_staggered() -> void:
     assert(world_source.contains("and enemy_attack_timer <= 0.0:"), "Only one nearby gang member should begin a wind-up per cadence window.")
     assert(world_source.contains("enemy_attack_timer = 0.82"), "Crew attacks should be staggered to create readable defensive windows.")
     assert(world_source.contains("enemy.set_meta(\"attack_windup\", 0.38)"), "Staggered attacks must retain their visible wind-up.")
+
+
+func _test_gang_members_use_distinct_combat_roles() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains('gang_role = "FLANKER"'), "Redline runners should be assigned the flanker role.")
+    assert(world_source.contains('gang_role = "SKIRMISHER"'), "Null Syndicate scouts should be assigned the skirmisher role.")
+    assert(world_source.contains('gang_role = "COMMANDER"'), "Chrome Serpent lieutenants should be assigned the commander role.")
+    assert(world_source.contains("formation_radius = 2.8"), "Flankers should use a wider approach arc.")
+    assert(world_source.contains("var orbit := Vector3(-direction.z, 0.0, direction.x) * 0.65"), "Skirmishers should use a lateral movement component.")
+    assert(world_source.contains("move_speed = 3.5"), "Flankers should close distance faster than standard enforcers.")
 
 
 func _test_persistent_district_territory_control() -> void:
