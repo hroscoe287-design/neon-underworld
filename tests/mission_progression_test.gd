@@ -69,6 +69,7 @@ func _initialize() -> void:
     _test_business_contact_first_meeting_rewards_once()
     _test_business_service_side_contract_progress()
     _test_business_contact_save_persistence()
+    _test_interior_customer_activity_cycle()
     print("MISSION PROGRESSION TESTS PASSED")
     quit()
 
@@ -962,6 +963,37 @@ func _test_business_service_side_contract_progress() -> void:
     assert(services.get("active_contract").is_empty(), "A second valid business service should complete the contract.")
     assert(int(services.get("credits")) == 1240, "The completed business contract should award its 360-credit reward after the purchase cost.")
     services.free()
+
+
+func _test_interior_customer_activity_cycle() -> void:
+    var interior_script: GDScript = load("res://scripts/interior_manager.gd")
+    var manager: Node = interior_script.new()
+    var root := Node3D.new()
+    get_root().add_child(root)
+    manager.set("world_root", root)
+    manager.set("room_positions", {"clothing": Vector3(420.0, 0.0, 420.0)})
+    manager.call("_build_room", "clothing")
+    var people: Array = manager.get("interior_people")
+    var shopper: Node3D = people[1]
+    var services_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = services_script.new()
+    var starting_credits := int(services.get("credits"))
+    var starting_inventory: Dictionary = services.get("inventory").duplicate(true)
+    manager.call("_update_customer_activity", shopper, 4.0)
+    assert(str(shopper.get_meta("customer_state")) == "QUEUING", "A browsing customer should move into the queue state.")
+    assert(str(shopper.get_node("RoleLabel").text) == "QUEUING", "The visible customer role label should reflect the queue state.")
+    manager.call("_update_customer_activity", shopper, 2.5)
+    assert(str(shopper.get_meta("customer_state")) == "BEING SERVED", "Queued customers should progress to service.")
+    manager.call("_update_customer_activity", shopper, 3.1)
+    assert(str(shopper.get_meta("customer_state")) == "LEAVING", "Served customers should progress to leaving.")
+    manager.call("_update_customer_activity", shopper, 2.1)
+    assert(str(shopper.get_meta("customer_state")) == "BROWSING", "Customers should loop back to browsing for another visit.")
+    assert(int(shopper.get_meta("customer_state_transitions")) >= 4, "Customer activity should record completed state transitions.")
+    assert(int(services.get("credits")) == starting_credits, "Ambient customer activity must not spend player credits.")
+    assert(services.get("inventory") == starting_inventory, "Ambient customer activity must not alter player inventory.")
+    services.free()
+    manager.free()
+    root.free()
 
 
 func _test_business_contact_save_persistence() -> void:
