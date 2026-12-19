@@ -10,12 +10,17 @@ signal player_damaged(amount: float, reason: String)
 const STYLE_NAMES := ["Boxing", "Kung Fu", "Tibetan Flow", "Saber", "Capoeira", "Muay Thai"]
 const SHOP_ITEMS := {
     "Neon Runner Outfit": {"price": 120, "type": "clothing", "description": "A reactive streetwear set."},
-    "Hoverboard Core": {"price": 350, "type": "mobility", "description": "Unlocks a personal hoverboard."},
+    "Hoverboard Core": {"price": 350, "type": "mobility", "description": "A personal anti-gravity board."},
     "Jetpack Rig": {"price": 900, "type": "mobility", "description": "A compact vertical-mobility rig."},
+    "Flying Boots": {"price": 1300, "type": "mobility", "description": "Impulse-assisted aerial boots."},
     "Powered Exosuit": {"price": 2400, "type": "armor", "description": "A reinforced powered suit."},
+    "Gundam-Class Frame": {"price": 6500, "type": "armor", "description": "A heavy humanoid powered frame."},
     "Pulse Saber": {"price": 650, "type": "weapon", "description": "A training-grade energy blade."},
     "Street Bike": {"price": 1100, "type": "vehicle", "description": "A fast personal street bike."},
-    "Drone Companion": {"price": 800, "type": "companion", "description": "A scout drone that follows your progress."},
+    "Drone Companion": {"price": 800, "type": "companion", "description": "A scout drone."},
+    "Robotic K9 Companion": {"price": 2200, "type": "companion", "description": "A patrol-grade robotic dog."},
+    "Cyberdeck": {"price": 750, "type": "technology", "description": "A portable hacking and access terminal."},
+    "Black Market Access": {"price": 1200, "type": "property", "description": "Unlocks the underground dealer network."},
     "Safehouse Key": {"price": 1500, "type": "property", "description": "Access to a personal safehouse."}
 }
 const MISSION_CHAIN := [
@@ -76,6 +81,8 @@ func _update_wanted(delta: float) -> void:
             if wanted_heat <= 0.0:
                 _emit("WANTED STATUS CLEARED • CITY SERVICES LOST YOUR TRAIL.")
                 _advance_objective("wanted_clear", 1)
+    if mission_index < MISSION_CHAIN.size() and str(MISSION_CHAIN[mission_index].objective) == "wanted_clear" and wanted_level > 0:
+        mission_progress = maxi(mission_progress, 1)
     if wanted_level > 0 and police_spawn_clock >= maxf(5.0, 18.0 - float(wanted_level) * 2.5):
         police_spawn_clock = 0.0
         if police_units.size() < wanted_level + 1:
@@ -103,15 +110,23 @@ func _set_wanted_level() -> void:
 func _spawn_police_unit() -> void:
     if not is_instance_valid(world_root) or not is_instance_valid(player):
         return
+    var is_k9 := wanted_level >= 3 and police_units.size() % 2 == 1
     var officer := CharacterBody3D.new()
-    officer.name = "Android_Patrol_" + str(police_units.size() + 1)
+    officer.name = ("Robotic_K9_" if is_k9 else "Android_Patrol_") + str(police_units.size() + 1)
     officer.position = player.global_position + Vector3(_rng.randf_range(-24.0, 24.0), 1.0, _rng.randf_range(-24.0, 24.0))
     var shell := MeshInstance3D.new()
-    var mesh := CapsuleMesh.new()
-    mesh.radius = 0.42
-    mesh.height = 1.9
-    shell.mesh = mesh
-    shell.position.y = 0.95
+    var mesh: Mesh
+    if is_k9:
+        var dog_mesh := BoxMesh.new()
+        dog_mesh.size = Vector3(0.72, 0.62, 1.05)
+        mesh = dog_mesh
+        shell.position.y = 0.62
+    else:
+        var android_mesh := CapsuleMesh.new()
+        android_mesh.radius = 0.42
+        android_mesh.height = 1.9
+        mesh = android_mesh
+        shell.position.y = 0.95
     var material := StandardMaterial3D.new()
     material.albedo_color = Color(0.16, 0.48, 0.72)
     material.metallic = 0.75
@@ -120,15 +135,32 @@ func _spawn_police_unit() -> void:
     material.emission_energy_multiplier = 1.2
     shell.material_override = material
     officer.add_child(shell)
+    if is_k9:
+        for side in [-1.0, 1.0]:
+            for front_back in [-1.0, 1.0]:
+                var leg := MeshInstance3D.new()
+                var leg_mesh := BoxMesh.new()
+                leg_mesh.size = Vector3(0.13, 0.5, 0.14)
+                leg.mesh = leg_mesh
+                leg.position = Vector3(side * 0.22, 0.22, front_back * 0.32)
+                leg.material_override = material
+                officer.add_child(leg)
+        var head := MeshInstance3D.new()
+        var head_mesh := BoxMesh.new()
+        head_mesh.size = Vector3(0.48, 0.42, 0.42)
+        head.mesh = head_mesh
+        head.position = Vector3(0.0, 0.7, -0.58)
+        head.material_override = material
+        officer.add_child(head)
     var collision := CollisionShape3D.new()
     var shape := CapsuleShape3D.new()
-    shape.radius = 0.42
-    shape.height = 1.9
+    shape.radius = 0.42 if not is_k9 else 0.38
+    shape.height = 1.9 if not is_k9 else 1.0
     collision.shape = shape
-    collision.position.y = 0.95
+    collision.position.y = 0.95 if not is_k9 else 0.55
     officer.add_child(collision)
     officer.set_meta("attack_clock", 0.0)
-    officer.set_meta("unit_type", "ANDROID OFFICER")
+    officer.set_meta("unit_type", "ROBOTIC K9" if is_k9 else "ANDROID OFFICER")
     world_root.add_child(officer)
     police_units.append(officer)
     _emit("DISPATCH: ANDROID PATROL UNIT DEPLOYED.")
@@ -148,8 +180,9 @@ func _update_police(delta: float) -> void:
         var distance := offset.length()
         if distance > 2.0 and distance < 90.0:
             var direction := offset.normalized()
-            officer.velocity.x = direction.x * (2.8 + float(wanted_level) * 0.45)
-            officer.velocity.z = direction.z * (2.8 + float(wanted_level) * 0.45)
+            var pursuit_speed := 4.0 + float(wanted_level) * 0.55 if str(officer.get_meta("unit_type", "")) == "ROBOTIC K9" else 2.8 + float(wanted_level) * 0.45
+            officer.velocity.x = direction.x * pursuit_speed
+            officer.velocity.z = direction.z * pursuit_speed
             officer.rotation.y = atan2(-direction.x, -direction.z)
         else:
             officer.velocity.x = move_toward(officer.velocity.x, 0.0, delta * 5.0)
@@ -178,6 +211,11 @@ func _nearest_police_distance() -> float:
     return nearest
 
 func apply_damage(amount: float, reason: String) -> void:
+    var armor_item := str(equipped.get("armor", "None"))
+    if armor_item == "Powered Exosuit":
+        amount *= 0.65
+    elif armor_item == "Gundam-Class Frame":
+        amount *= 0.38
     health = maxf(0.0, health - amount)
     player_damaged.emit(amount, reason)
     if health <= 0.0:
@@ -219,6 +257,15 @@ func purchase(item_name: String) -> bool:
         equipped["outfit"] = item_name
     elif category in ["mobility", "armor", "weapon"]:
         equipped[category] = item_name
+    if is_instance_valid(player):
+        if category == "mobility":
+            player.set_meta("mobility_item", item_name)
+        elif category == "armor":
+            player.set_meta("armor_item", item_name)
+        elif category == "weapon":
+            player.set_meta("weapon_item", item_name)
+        if item_name == "Black Market Access":
+            _emit("UNDERWORLD NETWORK UNLOCKED • A NEW CONTACT HAS BEEN ADDED TO YOUR MAP.")
     _advance_objective("purchase", 1)
     add_experience(20)
     _emit("PURCHASE COMPLETE • " + item_name + " ADDED TO INVENTORY • BALANCE " + str(credits) + ".")
@@ -244,9 +291,15 @@ func train_style(style_name: String) -> bool:
     _emit("STYLE TRAINED • " + style_name.to_upper() + " RANK " + str(combat_styles[style_name]) + ".")
     return true
 
-func use_style_move() -> void:
+func get_attack_multiplier() -> float:
     var rank := int(combat_styles.get(active_style, 0))
     var bonus := 1.0 + float(rank) * 0.12
+    if str(equipped.get("weapon", "Unarmed")) == "Pulse Saber":
+        bonus *= 1.35
+    return bonus
+
+func use_style_move() -> void:
+    var bonus := get_attack_multiplier()
     add_experience(5)
     _emit(active_style.to_upper() + " TECHNIQUE • DAMAGE BONUS " + str(snappedf(bonus, 0.1)) + "X.")
 
