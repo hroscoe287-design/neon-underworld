@@ -20,6 +20,7 @@ func _initialize() -> void:
     _test_faction_perk_economy()
     _test_vehicle_mission_requires_driving()
     _test_police_drone_search_memory()
+    _test_coordinated_police_and_drone_scanning()
     _test_repeatable_side_contracts()
     _test_side_contract_hud()
     _test_additional_named_residents()
@@ -434,3 +435,13 @@ func _test_side_contract_hud() -> void:
     assert(world_source.contains("var contract_label: Label"), "The HUD should have a persistent side-contract display.")
     assert(world_source.contains('services.call("get_side_contract_text")'), "The HUD should display active contract progress.")
     assert(world_source.contains("contract_label.position"), "The side-contract display should have a dedicated screen position.")
+
+
+func _test_coordinated_police_and_drone_scanning() -> void:
+    var services_source := FileAccess.get_file_as_string("res://scripts/city_services.gd")
+    assert(services_source.contains('"formation_slot"'), "Patrol officers need distinct squad formation slots.")
+    assert(services_source.contains("formation_angle"), "Patrol officers should spread around the suspect.")
+    assert(services_source.contains('"scan_progress"'), "Surveillance drones need a timed scan-lock state.")
+    assert(services_source.contains("SURVEILLANCE LOCK"), "A completed drone scan should announce a confirmed lock.")
+    assert(services_source.contains('player.set_meta("surveillance_marked", surveillance_active)'), "Drone lock state must be relayed to patrol AI.")
+    assert(services_source.contains('player.get_meta("surveillance_marked", false)'), "Marked suspects should trigger faster coordinated patrol pursuit.")
