@@ -1,0 +1,153 @@
+extends Node
+class_name CityPopulationManager
+
+## Two million deterministic resident identities; only a small nearby subset is
+## instantiated as full 3D actors. This avoids creating millions of scene nodes.
+
+const TOTAL_POPULATION: int = 2000000
+const MAX_STREAMED_RESIDENTS: int = 36
+const STREAM_RADIUS: float = 58.0
+const DESPAWN_RADIUS: float = 78.0
+const STREAM_INTERVAL: float = 2.0
+const CITIZEN_SCRIPT = preload("res://scripts/city_citizen.gd")
+
+const FIRST_NAMES: Array[String] = [
+    "Amara", "Jordan", "Luis", "Tariq", "Grace", "Elena", "Caleb", "Zuri",
+    "Owen", "Camila", "Rafael", "Mina", "DeShawn", "Lena", "Isaac", "Fatima",
+    "Ethan", "Simone", "Diego", "Harper", "Nikhil", "Tessa", "Gabriel", "Yara",
+    "Miles", "Anika", "Javier", "Brooke", "Samir", "Kiara", "Victor", "June",
+    "Avery", "Imani", "Leo", "Sana", "Malik", "Priya", "Andre", "Sofia",
+    "Noah", "Keisha", "Marcus", "Valentina", "Felix", "Maya", "Darius", "Inez"
+]
+const LAST_NAMES: Array[String] = [
+    "Bennett", "Rivera", "Patel", "Washington", "Foster", "Nguyen", "Turner",
+    "Ahmed", "Price", "Santos", "Murphy", "Thompson", "Wong", "Campbell",
+    "Hassan", "Brooks", "Diaz", "Morgan", "Reyes", "Parker", "James", "Wilson",
+    "Khan", "Baker", "Robinson", "Lopez", "Edwards", "Clark", "Young", "Mitchell",
+    "Carter", "Bell", "Adams", "Flores", "Ward", "Collins"
+]
+const JOBS: Array[String] = [
+    "Nurse", "Bus driver", "Teacher", "Barista", "Construction worker",
+    "Accountant", "Delivery rider", "Chef", "Electrician", "Hair stylist",
+    "Architect", "Security guard", "College student", "Lawyer", "Firefighter",
+    "Cleaner", "Retail worker", "Social worker", "Photographer", "Personal trainer",
+    "DJ", "Warehouse worker", "Veterinarian", "Plumber", "Entrepreneur",
+    "Software tester", "Artist", "Librarian", "Real-estate agent", "Bartender",
+    "Journalist", "Transit mechanic", "Dental assistant", "Paramedic",
+    "Landscaper", "Community organizer", "Police officer", "Detective",
+    "Mechanic", "Cybersecurity analyst", "Pilot", "Scientist", "Chef",
+    "Street vendor", "Club owner", "Courier", "Gang lookout", "Fence",
+    "Underground medic", "Fixer", "Private investigator", "Bodyguard",
+    "Street racer", "Dock worker", "Drone technician", "Black-market broker"
+]
+const TRAITS: Array[String] = [
+    "Optimistic", "Cynical", "Bold", "Shy", "Curious", "Ambitious", "Funny",
+    "Protective", "Patient", "Independent", "Creative", "Practical", "Reserved",
+    "Outgoing"
+]
+const MOODS: Array[String] = [
+    "Calm", "Nervous", "Hot-headed", "Easygoing", "Focused", "Restless"
+]
+const HOBBIES: Array[String] = [
+    "cooking", "basketball", "live music", "gardening", "gaming", "reading",
+    "photography", "motorcycles", "fashion", "hiking", "dance", "science",
+    "old movies", "street art", "cars", "chess", "fitness", "collecting records",
+    "volunteering", "fishing", "robotics", "comedy", "nightlife", "technology"
+]
+const COLORS: Array[Color] = [
+    Color(0.82, 0.48, 0.34), Color(0.25, 0.55, 0.78),
+    Color(0.72, 0.36, 0.62), Color(0.28, 0.68, 0.48),
+    Color(0.82, 0.68, 0.3), Color(0.48, 0.42, 0.76),
+    Color(0.22, 0.68, 0.72), Color(0.78, 0.38, 0.28)
+]
+
+var world_root: Node3D
+var player: Node3D
+var shared_citizens: Array[CityCitizen]
+var streamed: Dictionary = {}
+var next_resident_id: int = 18
+var stream_clock: float = 0.0
+var total_population: int = TOTAL_POPULATION
+
+func initialize_population(root: Node3D, player_node: Node3D, citizens: Array[CityCitizen]) -> void:
+    world_root = root
+    player = player_node
+    shared_citizens = citizens
+    _refresh_stream()
+
+func _process(delta: float) -> void:
+    if not is_instance_valid(player):
+        return
+    stream_clock += delta
+    if stream_clock >= STREAM_INTERVAL:
+        stream_clock = 0.0
+        _refresh_stream()
+
+func _refresh_stream() -> void:
+    if not is_instance_valid(player) or not is_instance_valid(world_root):
+        return
+    var player_position := player.global_position
+    var remove_ids: Array[int] = []
+    for resident_id in streamed.keys():
+        var actor: CityCitizen = streamed[resident_id]
+        if not is_instance_valid(actor) or actor.global_position.distance_to(player_position) > DESPAWN_RADIUS:
+            remove_ids.append(int(resident_id))
+    for resident_id in remove_ids:
+        var old_actor: CityCitizen = streamed[resident_id]
+        if is_instance_valid(old_actor):
+            shared_citizens.erase(old_actor)
+            old_actor.queue_free()
+        streamed.erase(resident_id)
+
+    var attempts := 0
+    while streamed.size() < MAX_STREAMED_RESIDENTS and attempts < MAX_STREAMED_RESIDENTS * 4:
+        attempts += 1
+        var resident_id := next_resident_id
+        next_resident_id += 1
+        if resident_id >= TOTAL_POPULATION:
+            next_resident_id = 18
+            resident_id = next_resident_id
+            next_resident_id += 1
+        if streamed.has(resident_id):
+            continue
+        var angle := float(resident_id * 137 % 360) * PI / 180.0
+        var ring := 12.0 + float((resident_id * 17) % 4300) / 100.0
+        var spawn_position := player_position + Vector3(cos(angle) * minf(ring, STREAM_RADIUS), 0.0, sin(angle) * minf(ring, STREAM_RADIUS))
+        spawn_position.y = 1.0
+        _spawn_resident(resident_id, spawn_position)
+
+func _spawn_resident(resident_id: int, spawn_position: Vector3) -> void:
+    var rng := RandomNumberGenerator.new()
+    rng.seed = resident_id * 7919 + 104729
+    var first := FIRST_NAMES[resident_id % FIRST_NAMES.size()]
+    var last := LAST_NAMES[int(resident_id / FIRST_NAMES.size()) % LAST_NAMES.size()]
+    # The numeric suffix guarantees a unique identity even after name pools repeat.
+    var full_name := first + " " + last + " #" + str(resident_id + 1)
+    var home := spawn_position + Vector3(rng.randf_range(-18.0, 18.0), 0.0, rng.randf_range(-18.0, 18.0))
+    var work := spawn_position + Vector3(rng.randf_range(-24.0, 24.0), 0.0, rng.randf_range(-24.0, 24.0))
+    var social := spawn_position + Vector3(rng.randf_range(-20.0, 20.0), 0.0, rng.randf_range(-20.0, 20.0))
+    var actor := CharacterBody3D.new()
+    actor.set_script(CITIZEN_SCRIPT)
+    actor.configure(
+        full_name,
+        JOBS[rng.randi_range(0, JOBS.size() - 1)],
+        TRAITS[rng.randi_range(0, TRAITS.size() - 1)],
+        MOODS[rng.randi_range(0, MOODS.size() - 1)],
+        HOBBIES[rng.randi_range(0, HOBBIES.size() - 1)],
+        COLORS[rng.randi_range(0, COLORS.size() - 1)],
+        home, work, social
+    )
+    actor.position = spawn_position
+    actor.name = "Resident_" + str(resident_id)
+    world_root.add_child(actor)
+    shared_citizens.append(actor)
+    streamed[resident_id] = actor
+
+func get_population_count() -> int:
+    return TOTAL_POPULATION
+
+func get_streamed_count() -> int:
+    return streamed.size()
+
+func get_population_summary() -> String:
+    return "2,000,000 residents • " + str(streamed.size()) + " streamed 3D actors"
