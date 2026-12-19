@@ -27,6 +27,8 @@ var _last_routine_phase: int = -1
 var destination: Vector3
 var pause_timer: float = 0.0
 var walk_speed: float = 1.5
+var base_walk_speed: float = 1.5
+var panic_timer: float = 0.0
 var body_color: Color = Color(0.2, 0.7, 0.9)
 var skin_color: Color = Color(0.58, 0.39, 0.28)
 var hair_color: Color = Color(0.08, 0.055, 0.045)
@@ -111,6 +113,7 @@ func configure(profile_name: String, job: String, trait: String, mood: String, h
         walk_speed *= 1.28
     elif job in ["Elder", "Retired", "Accessibility assistant"]:
         walk_speed *= 0.78
+    base_walk_speed = walk_speed
     _rng.seed = abs(profile_name.hash()) + 918273
     skin_color = SKIN_TONES[_rng.randi_range(0, SKIN_TONES.size() - 1)]
     hair_color = HAIR_COLORS[_rng.randi_range(0, HAIR_COLORS.size() - 1)]
@@ -125,6 +128,7 @@ func configure(profile_name: String, job: String, trait: String, mood: String, h
     background = _make_background()
 
 func _ready() -> void:
+    add_to_group("city_citizens")
     _build_appearance()
     _activity_rng.seed = abs(citizen_name.hash()) + 445566
     _activity_timer = _activity_rng.randf_range(1.0, 4.0)
@@ -448,9 +452,13 @@ func _build_hiphop_futurist_details(parent: Node3D, style_index: int) -> void:
 func _physics_process(delta: float) -> void:
     routine_clock = fposmod(routine_clock + delta, 180.0)
     var schedule_phase := int(fposmod(routine_clock + schedule_offset, 180.0) / 60.0)
-    if schedule_phase != _last_routine_phase:
+    if schedule_phase != _last_routine_phase and panic_timer <= 0.0:
         _choose_routine_destination()
 
+    panic_timer = maxf(0.0, panic_timer - delta)
+    if panic_timer <= 0.0 and walk_speed > base_walk_speed:
+        walk_speed = base_walk_speed
+        _choose_routine_destination()
     pause_timer = maxf(0.0, pause_timer - delta)
     var desired_velocity := Vector3.ZERO
     var offset := destination - global_position
@@ -675,6 +683,21 @@ func _choose_routine_destination() -> void:
         cos(schedule_offset * 0.053) * 2.1
     )
     destination = anchor + personal_offset
+
+func react_to_danger(threat_position: Vector3) -> void:
+    if panic_timer > 0.0:
+        return
+    var escape_direction := global_position - threat_position
+    escape_direction.y = 0.0
+    if escape_direction.length_squared() < 0.01:
+        escape_direction = Vector3.RIGHT.rotated(Vector3.UP, float(abs(citizen_name.hash()) % 628) / 100.0)
+    destination = global_position + escape_direction.normalized() * 13.0
+    panic_timer = 5.5
+    pause_timer = 0.0
+    walk_speed = base_walk_speed * 1.65
+    _activity_name = "panic"
+    if memory.size() < 8 and not memory.has("Witnessed violence nearby"):
+        memory.append("Witnessed violence nearby")
 
 func _get_civic_destination() -> Vector3:
     var destinations: Array[Vector3] = []
