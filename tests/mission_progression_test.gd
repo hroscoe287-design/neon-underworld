@@ -55,6 +55,7 @@ func _initialize() -> void:
     _test_vehicle_repair_credit_transaction()
     _test_dynamic_weather_cycle()
     _test_weather_changes_citizen_behavior()
+    _test_weather_hud_indicator()
     print("MISSION PROGRESSION TESTS PASSED")
     quit()
 
@@ -663,3 +664,11 @@ func _test_weather_changes_citizen_behavior() -> void:
     assert(citizen_source.contains('weather_id == "STORM"'), "Storms should trigger a stronger shelter response.")
     assert(weather_source.contains("func _sync_citizen_weather()"), "Newly streamed residents should receive the active weather state.")
     assert(weather_source.contains('citizen.call("react_to_weather", state_id)'), "The weather director should notify nearby residents.")
+
+
+func _test_weather_hud_indicator() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("var weather_label: Label"), "The HUD should keep a persistent weather indicator.")
+    assert(world_source.contains('weather_label.text = "WEATHER // "'), "The HUD should display the active city weather.")
+    assert(world_source.contains("func _update_weather_label()"), "The weather label should refresh through a dedicated update path.")
+    assert(world_source.contains("_update_weather_label()"), "Weather transitions should refresh the visible HUD indicator.")
