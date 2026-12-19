@@ -322,6 +322,7 @@ func _use_transit_stop() -> bool:
     var destination_position: Vector3 = destination["position"]
     player.global_position = destination_position + Vector3(0.0, 1.0, 0.0)
     player.velocity = Vector3.ZERO
+    services.call("record_transit_use")
     _set_status("CITY LINK ARRIVED • " + str(destination["name"]) + " • 15 CREDITS • NEXT STOP: " + str(transit_stops[(destination_index + 1) % transit_stops.size()]["name"]))
     return true
 
@@ -707,6 +708,8 @@ func interact() -> void:
             return
         if player.global_position.distance_to(vehicle.global_position) < 5.0:
             vehicle.interact_with(player)
+            if vehicle.occupant == player and is_instance_valid(services):
+                services.call("record_vehicle_use")
             _set_status("ENTERED " + vehicle.vehicle_name + ". WASD TO MOVE • SHIFT TO BOOST • Q TO EXIT" + (" • SPACE/CTRL FOR ALTITUDE" if vehicle.is_aircraft else ""))
             return
     var player_position := player.global_position
