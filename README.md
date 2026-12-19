@@ -106,3 +106,9 @@ Each resident receives a deterministic appearance profile, occupation, temperame
 - Six interactive street-food vendors now operate across Afterglow: noodle bowls, tacos, grilled fish, chicken skewers, fresh juice and dumplings. Players can buy meals with city credits to restore health, earn XP and build City Services reputation.
 
 - Added AFTERGLOW MOTOR EXCHANGE and AFTERGLOW MARINA, with a purchasable Nighthawk Coupe and the Aqua-Ghost hover-sub yacht. The yacht supports surface cruising, H-key hover mode, C-key submarine dive mode, and Space/Ctrl depth control in the deep-water test zone, plus dedicated HOVER and DIVE touchscreen buttons.
+
+## Waterfront Mansion District
+- Added three enterable over-water estates: Azure Crown Estate, Palm Regalia Mansion and Neptune Pearl Palace.
+- Each landmark includes an elevated platform on support pylons, illuminated glass architecture, private yacht dock, infinity pool and rooftop deck.
+- Dedicated interiors include a grand staircase, luxury lounge, dining room, kitchen island, bedroom, indoor pool, cinema and garage display.
+- Estate rest and pool interactions award health recovery and progression XP; all three destinations are connected to CITY LINK.
