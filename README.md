@@ -1,13 +1,24 @@
 # NEON UNDERWORLD
 
-A 3D mobile open-world action game prototype built with **Godot 4**.
+A 3D cyberpunk open-world action game prototype built with **Godot 4**. The creative direction is a persistent-feeling neon metropolis with the scale and discovery spirit of a virtual-world adventure, built from original characters, factions, locations and lore.
 
-## Current prototype
-- Procedurally assembled neon city block at night
-- Third-person player controller and follow camera
-- Basic walk/run and jump controls
-- Android-friendly on-screen movement/action controls
-- Starter project structure intended for iterative expansion
+## Current foundation
+- Procedural neon city block and third-person over-the-shoulder camera
+- Visible player placeholder, movement, sprint, jump, basic combo attacks and block
+- Touch movement and action HUD
+- Fighting-style training hubs: boxing, kung fu, fictional Vajra Mountain Art, neon saber form, capoeira and Muay Thai
+- Prototype inventory selection wheel
+
+## New open-world expansion
+- Six named districts: The Glass Mile, The Sink, Saint Circuit, Nocturne Heights, The Floodline and Afterglow
+- Activity hubs for a recruitable crew safehouse, fictional street-economy missions, rooftop club events, vampire-court investigations, cryptid hunts and masked-vigilante encounters
+- Rival faction framework: Mercy-9, Chrome Serpents, Velvet Knives, The Veil, Dawnwatch and The Hollow Choir
+- Original villain roster: Grinwire, Janus Vale, Morrowmorph, Countess Vesper and The Pale Signal
+- Eight story-arc concepts spanning gang conflict, corporate conspiracies, vigilante alliances, occult intrigue and cryptid investigations
+
+## Controls
+- Desktop: WASD / arrows to move, Space to jump, Shift to sprint, F attack, G block, E train, Q interact.
+- Touch: on-screen directional pad, jump, attack, block, train, interact and inventory controls.
 
 ## Open the project
 1. Install **Godot 4.x Standard** (not .NET) on a desktop or supported development environment.
@@ -15,12 +26,8 @@ A 3D mobile open-world action game prototype built with **Godot 4**.
 3. In Godot, choose **Import** and select `project.godot`.
 4. Press **F6/F5** to run the prototype.
 
-## Controls
-- Desktop: WASD / arrow keys to move, Space to jump, Shift to sprint.
-- Touch: use the on-screen directional pad and jump button.
+## Important project status
+This is an expanding prototype, not a finished commercial open-world game. The new district markers and activity hubs are implemented as a first-pass world layer. Recruitment, rival-gang AI, sellable in-game inventory, full interiors, vehicles, missions with objectives, branching dialogue, vampire/cryptid enemy AI, advanced combat hit detection, detailed human character models, animations, save/load and Android export still need implementation and testing in Godot. The current player body is a capsule placeholder, and the inventory wheel is a selection prototype.
 
-## Project status
-This is the first playable foundation, not a finished GTA-scale game. The city, missions, vehicles, interiors, NPCs, combat, save system, and Android performance work will be built in stages.
-
-## Direction
-Original characters, locations, factions, vehicles, and story. No copied GTA characters or assets.
+## Creative direction and content boundaries
+All named characters, factions, locations and storylines are original. Vigilante, crime-boss, vampire and shapeshifter archetypes are broad genre inspirations; the game does not use Batman, Joker, Two-Face, Clayface, Morbius, Daredevil, GTA or Ready Player One characters, storylines or assets. Drug-related content is fictional and abstracted into game-economy mission objectives rather than real-world instructions.
