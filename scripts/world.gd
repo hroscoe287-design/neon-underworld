@@ -924,13 +924,13 @@ func _spawn_enemies() -> void:
     _spawn_enemy(Vector3(14.0, 1.0, -16.0), "CHROME SERPENT", Color(0.8, 0.2, 0.55))
     _spawn_enemy(Vector3(0.0, 1.0, -36.0), "ROGUE DRONE", Color(0.25, 0.65, 1.0))
     # Three faction capos anchor rival territories. Their crews guard the approach.
-    _spawn_enemy(Vector3(-82.0, 1.0, -82.0), "JADE EMPEROR LIU • CHINESE WARLORD", Color(0.78, 0.12, 0.16))
-    _spawn_enemy(Vector3(-88.0, 1.0, -78.0), "JADE GUARD BODYGUARD", Color(0.72, 0.42, 0.12))
-    _spawn_enemy(Vector3(-76.0, 1.0, -88.0), "JADE GUARD BODYGUARD", Color(0.72, 0.42, 0.12))
-    _spawn_enemy(Vector3(82.0, 1.0, 82.0), "NEON JACKAL CAPO", Color(0.16, 0.62, 0.48))
-    _spawn_enemy(Vector3(76.0, 1.0, 88.0), "JACKAL ENFORCER", Color(0.12, 0.42, 0.38))
-    _spawn_enemy(Vector3(82.0, 1.0, -82.0), "CHROME SAINT CAPO", Color(0.34, 0.28, 0.82))
-    _spawn_enemy(Vector3(88.0, 1.0, -76.0), "CHROME SAINT ENFORCER", Color(0.26, 0.2, 0.62))
+    _spawn_enemy(Vector3(-58.0, 1.0, -58.0), "JADE EMPEROR LIU • CHINESE WARLORD", Color(0.78, 0.12, 0.16))
+    _spawn_enemy(Vector3(-64.0, 1.0, -58.0), "JADE GUARD BODYGUARD", Color(0.72, 0.42, 0.12))
+    _spawn_enemy(Vector3(-52.0, 1.0, -58.0), "JADE GUARD BODYGUARD", Color(0.72, 0.42, 0.12))
+    _spawn_enemy(Vector3(58.0, 1.0, 58.0), "NEON JACKAL CAPO", Color(0.16, 0.62, 0.48))
+    _spawn_enemy(Vector3(64.0, 1.0, 58.0), "JACKAL ENFORCER", Color(0.12, 0.42, 0.38))
+    _spawn_enemy(Vector3(58.0, 1.0, -58.0), "CHROME SAINT CAPO", Color(0.34, 0.28, 0.82))
+    _spawn_enemy(Vector3(52.0, 1.0, -58.0), "CHROME SAINT ENFORCER", Color(0.26, 0.2, 0.62))
 
 func _count_active_enemies() -> int:
     var count := 0
