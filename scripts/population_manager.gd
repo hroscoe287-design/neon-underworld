@@ -37,6 +37,22 @@ const LAST_NAMES: Array[String] = [
     "Novak", "Rahman", "Bennett", "Silva", "Gonzalez", "Haddad", "Bauer",
     "Larsen", "Morrison", "Das", "Rossi", "Fujimoto", "Mensah", "Clarke"
 ]
+const CULTURAL_HERITAGES: Array[String] = [
+    "Chinese", "Dutch", "Scottish", "German", "Portuguese", "Spanish",
+    "Mexican", "Italian", "Greek", "Jewish diaspora", "African diaspora",
+    "West African", "East African", "North African", "Caribbean",
+    "African American", "Indigenous North American", "First Nations",
+    "Māori", "Samoan", "Filipino", "Vietnamese", "Korean", "Japanese",
+    "South Asian", "Punjabi", "Tamil", "Bengali", "Pakistani", "Persian",
+    "Arab", "Turkish", "Armenian", "Lebanese", "Brazilian", "Colombian",
+    "Peruvian", "Cuban", "Puerto Rican", "Dominican", "Irish", "Welsh",
+    "English", "French", "Polish", "Ukrainian", "Russian", "Scandinavian",
+    "Swedish", "Norwegian", "Danish", "Finnish", "Balkan", "Roma",
+    "Ashkenazi Jewish", "Sephardi Jewish", "Mizrahi Jewish", "Ethiopian",
+    "Haitian", "Jamaican", "Trinidadian", "Indonesian", "Thai", "Malaysian",
+    "Cambodian", "Tibetan", "Nepali", "Sri Lankan", "Pacific Islander",
+    "Mixed and multi-heritage", "Diaspora and blended backgrounds"
+]
 const JOBS: Array[String] = [
     "Nurse", "Bus driver", "Teacher", "Barista", "Construction worker",
     "Accountant", "Delivery rider", "Chef", "Electrician", "Hair stylist",
@@ -180,7 +196,8 @@ func _spawn_resident(resident_id: int, spawn_position: Vector3) -> void:
         MOODS[rng.randi_range(0, MOODS.size() - 1)],
         HOBBIES[rng.randi_range(0, HOBBIES.size() - 1)],
         COLORS[rng.randi_range(0, COLORS.size() - 1)],
-        home, work, social
+        home, work, social,
+        CULTURAL_HERITAGES[rng.randi_range(0, CULTURAL_HERITAGES.size() - 1)]
     )
     actor.position = spawn_position
     actor.name = "Resident_" + str(resident_id)
