@@ -10,6 +10,7 @@ func _initialize() -> void:
     _test_crowd_lifelike_movement_hooks()
     _test_ambient_pedestrian_activities()
     _test_pedestrian_social_behavior()
+    _test_vehicle_crash_damage_and_repair()
     print("MISSION PROGRESSION TESTS PASSED")
     quit()
 
@@ -101,3 +102,10 @@ func _test_pedestrian_social_behavior() -> void:
     assert(citizen_source.contains("_activity_name = \"chat\""), "Pedestrians should sometimes stop and talk in pairs.")
     assert(citizen_source.contains("_right_arm.rotation.x = sin(_idle_clock * 2.2)"), "Conversation should include natural hand gestures.")
     assert(citizen_source.contains("walk_speed *= 1.28"), "Runners and couriers should move faster than ordinary pedestrians.")
+
+func _test_vehicle_crash_damage_and_repair() -> void:
+    var vehicle_source := FileAccess.get_file_as_string("res://scripts/vehicle.gd")
+    assert(vehicle_source.contains("var vehicle_health: float = 100.0"), "Vehicles need a health pool.")
+    assert(vehicle_source.contains("vehicle_damaged.emit"), "Vehicle impacts must report damage to the game.")
+    assert(vehicle_source.contains("wrecked = true"), "A vehicle must become undriveable when destroyed.")
+    assert(vehicle_source.contains("func repair_vehicle"), "Destroyed vehicles need a recovery/repair path.")
