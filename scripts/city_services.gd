@@ -108,6 +108,8 @@ var business_operating_costs: Dictionary = {}
 var business_upgrades: Dictionary = {}
 var business_employees: Dictionary = {}
 var business_training_levels: Dictionary = {}
+var business_last_attendance: Dictionary = {}
+var business_last_productivity: Dictionary = {}
 var district_market_clock: float = 0.0
 var district_market_cycle: int = 0
 var district_market_demand: Dictionary = {
@@ -734,6 +736,10 @@ func _update_business_income(delta: float) -> void:
                 continue
             var customers := get_business_foot_traffic(business_name)
             var staff := clampi(int(business_employees.get(business_name, 0)), 0, 3)
+            var attendance := get_business_attendance_rate(business_name)
+            var productivity := get_business_productivity_multiplier(business_name)
+            business_last_attendance[business_name] = attendance
+            business_last_productivity[business_name] = productivity
             var payroll := staff * 20
             var vip_customers := get_business_vip_customers(business_name)
             var vip_sales := get_business_vip_revenue(business_name)
@@ -882,7 +888,30 @@ func get_business_projected_income(business_name: String) -> int:
     var employees := clampi(int(business_employees.get(business_name, 0)), 0, 3)
     var improved_income := float(base_income) * (1.0 + float(upgrades) * 0.35 + float(employees) * 0.40)
     var net_income := (improved_income - float(employees * 20)) * get_business_demand_multiplier(business_name)
-    return maxi(0, int(round(net_income)) + get_business_vip_revenue(business_name))
+    var operating_revenue := net_income + float(get_business_vip_revenue(business_name))
+    return maxi(0, roundi(operating_revenue * get_business_attendance_rate(business_name) / 100.0 * get_business_productivity_multiplier(business_name)))
+
+func get_business_attendance_rate(business_name: String) -> int:
+    var owned: Array = inventory.get("property", [])
+    if not owned.has(business_name) or business_name not in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
+        return 0
+    var staff := clampi(int(business_employees.get(business_name, 0)), 0, 3)
+    if staff == 0:
+        return 100
+    var training := clampi(int(business_training_levels.get(business_name, 0)), 0, 3)
+    return clampi(82 + staff * 4 + training * 3, 0, 98)
+
+
+func get_business_productivity_multiplier(business_name: String) -> float:
+    var owned: Array = inventory.get("property", [])
+    if not owned.has(business_name) or business_name not in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
+        return 0.0
+    var staff := clampi(int(business_employees.get(business_name, 0)), 0, 3)
+    if staff == 0:
+        return 1.0
+    var training := clampi(int(business_training_levels.get(business_name, 0)), 0, 3)
+    return snappedf(clampf(0.85 + float(staff) * 0.04 + float(training) * 0.03, 0.5, 1.06), 0.01)
+
 
 func get_business_employee_roster(business_name: String) -> Array[String]:
     var roster: Array[String] = []
@@ -974,7 +1003,8 @@ func get_business_portfolio_text() -> String:
         var roster := get_business_employee_roster(business_name)
         var roster_text := "NO STAFF" if roster.is_empty() else " | ".join(roster)
         lines.append(business_name.to_upper() + " • " + district.to_upper() + " • UPGRADE " + str(level_now) + "/3 • STAFF " + str(staff_now) + "/3 • SERVICE " + service_tier + " " + str(service_rating) + "/100 • DEMAND " + str(demand) + "% • EST. " + str(foot_traffic) + " CUSTOMERS / CYCLE • " + str(get_business_projected_income(business_name)) + " CREDITS / CYCLE")
-        lines.append("ACTIVE SHIFT: " + get_business_active_shift() + " • TEAM: " + roster_text)
+        lines.append("ACTIVE SHIFT: " + get_business_active_shift() + " • TEAM: " + roster_text + " • ATTENDANCE " + str(get_business_attendance_rate(business_name)) + "% • PRODUCTIVITY " + str(snappedf(get_business_productivity_multiplier(business_name) * 100.0, 1.0)) + "%")
+        lines.append("LAST SETTLEMENT: ATTENDANCE " + str(int(business_last_attendance.get(business_name, get_business_attendance_rate(business_name)))) + "% • PRODUCTIVITY " + str(snappedf(float(business_last_productivity.get(business_name, get_business_productivity_multiplier(business_name))) * 100.0, 1.0)) + "%")
         lines.append("SECURITY: " + str(get_business_security_level(business_name)) + "/3 • ROBBERY RISK: " + str(get_business_robbery_risk(business_name)) + "% • INCIDENTS: " + str(int(business_robbery_incidents.get(business_name, 0))) + " • LOSSES: " + str(int(business_robbery_losses.get(business_name, 0))) + " CREDITS")
     if not found:
         lines.append("NO BUSINESSES OWNED • VISIT THE TECH STORE AND BROWSE PROPERTY STOCK.")
@@ -1511,7 +1541,9 @@ func get_save_data() -> Dictionary:
         "district_market_demand": district_market_demand.duplicate(true),
         "business_upgrades": business_upgrades.duplicate(true),
         "business_employees": business_employees.duplicate(true),
-        "business_training_levels": business_training_levels.duplicate(true)
+        "business_training_levels": business_training_levels.duplicate(true),
+        "business_last_attendance": business_last_attendance.duplicate(true),
+        "business_last_productivity": business_last_productivity.duplicate(true)
     }
 
 func load_save_data(data: Dictionary) -> void:
@@ -1557,6 +1589,8 @@ func load_save_data(data: Dictionary) -> void:
     business_upgrades = data.get("business_upgrades", {}).duplicate(true)
     business_employees = data.get("business_employees", {}).duplicate(true)
     business_training_levels = data.get("business_training_levels", {}).duplicate(true)
+    business_last_attendance = data.get("business_last_attendance", {}).duplicate(true)
+    business_last_productivity = data.get("business_last_productivity", {}).duplicate(true)
     for location in business_contacts_met:
         business_contact_visits[location] = maxi(1, int(business_contact_visits.get(location, 1)))
     contract_rotation = maxi(0, int(data.get("contract_rotation", 0)))
