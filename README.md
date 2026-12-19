@@ -25,6 +25,7 @@ A Godot 4, GDScript-only 3D open-world action-game foundation. This repository h
 - Ambient moving road traffic and aerial shuttles.
 - A rotating city weather system with clear skies, neon rain, electric storms, lightning flashes and industrial haze; GPU rain particles scale down on mobile.
 - A drivable car and pilotable VTOL with separate cameras, steering, boost and altitude control; touch controls now steer vehicles too.
+- Vehicle exits now probe both sides and front/rear clearance with the player's collision shape, preventing routine exits into nearby walls or parked vehicles and providing a safe overhead fallback in tight spaces.
 - On-screen Android-friendly movement, attack, jump, block, interact, equipment, boost and lift controls.
 - Versioned save/load for career progression, equipment, citizen relationships and memories, player position and vehicle positions.
 - Active companion combat: owned Drone Companions provide ranged support and Robotic K9 Companions engage nearby hostile crews; companion takedowns feed into the existing bounty, faction, and wanted systems.
