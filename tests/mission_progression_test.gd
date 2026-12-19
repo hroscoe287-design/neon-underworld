@@ -20,6 +20,7 @@ func _initialize() -> void:
     _test_extended_campaign_and_dispatch_systems()
     _test_civilian_assistance_loop()
     _test_recurring_city_events()
+    _test_animated_city_event_beacons()
     _test_city_event_rewards()
     _test_pedestrian_aware_traffic()
     _test_extended_campaign_progression()
@@ -728,3 +729,11 @@ func _test_adaptive_mobile_crowd_budget() -> void:
     assert(float(population.call("_get_stream_radius")) > 0.0, "The resident streaming radius should be valid.")
     assert(float(population.call("_get_despawn_radius")) > float(population.call("_get_stream_radius")), "Despawn radius should include hysteresis to prevent crowd popping.")
     population.free()
+
+
+func _test_animated_city_event_beacons() -> void:
+    var event_source := FileAccess.get_file_as_string("res://scripts/city_event_director.gd")
+    assert(event_source.contains("func _animate_event_beacons() -> void:"), "City event beacons should animate instead of remaining static props.")
+    assert(event_source.contains("beacon.position.y = 0.16 + sin(phase) * 0.12"), "Event beacons should have subtle vertical motion.")
+    assert(event_source.contains("platform.scale = Vector3(pulse, 1.0, pulse)"), "Event beacons should have a pulsing neon platform.")
+    assert(event_source.contains("beacon.rotation.y += 0.22 * get_process_delta_time()"), "Event beacons should rotate smoothly over time.")
