@@ -1,6 +1,11 @@
 extends Node3D
 ## Drivable ground vehicles and aircraft with dedicated chase/cockpit cameras.
 signal vehicle_message(message: String)
+signal vehicle_mode_changed(active: bool, is_flight: bool)
+
+var touch_throttle := 0.0
+var touch_steering := 0.0
+var touch_lift := 0.0
 
 const VEHICLES := [
     {"name":"VANTA R-9","kind":"GROUND","color":Color(0.035,0.055,0.09),"pos":Vector3(-8,0.45,-7),"speed":27.0},
@@ -41,6 +46,8 @@ func _physics_process(delta: float) -> void:
         return
     var forward_input := Input.get_axis("ui_down", "ui_up")
     var turn_input := Input.get_axis("ui_left", "ui_right")
+    if absf(touch_throttle) > absf(forward_input): forward_input = touch_throttle
+    if absf(touch_steering) > absf(turn_input): turn_input = touch_steering
     if Input.is_key_pressed(KEY_W): forward_input = 1.0
     elif Input.is_key_pressed(KEY_S): forward_input = -1.0
     if Input.is_key_pressed(KEY_A): turn_input = -1.0
@@ -60,6 +67,7 @@ func _physics_process(delta: float) -> void:
         active_vehicle.global_position.y = 0.45
     else:
         var lift := Input.get_axis("ui_page_down", "ui_page_up")
+        if absf(touch_lift) > absf(lift): lift = touch_lift
         if Input.is_key_pressed(KEY_SPACE): lift = 1.0
         elif Input.is_key_pressed(KEY_CTRL): lift = -1.0
         vertical_input = move_toward(vertical_input, lift, delta * 2.0)
@@ -182,6 +190,7 @@ func enter_vehicle(vehicle: CharacterBody3D) -> void:
     cockpit_view=false
     _set_camera_view(false)
     speed_now=0.0
+    vehicle_mode_changed.emit(true, active_data.kind == "FLIGHT")
     vehicle_message.emit("PILOTING " + active_data.name + " • W/S THROTTLE • A/D STEER" + (" • SPACE/CTRL ALTITUDE • C COCKPIT VIEW" if active_data.kind=="FLIGHT" else " • Q EXIT"))
 
 func exit_vehicle() -> void:
@@ -203,7 +212,11 @@ func exit_vehicle() -> void:
     active_vehicle=null
     active_data={}
     speed_now=0.0
+    touch_throttle=0.0
+    touch_steering=0.0
+    touch_lift=0.0
     nearby_vehicle=null
+    vehicle_mode_changed.emit(false, false)
     vehicle_message.emit("EXITED VEHICLE")
 
 func _set_camera_view(cockpit: bool) -> void:
@@ -221,3 +234,12 @@ func _set_camera_view(cockpit: bool) -> void:
         vehicle_camera.rotation_degrees=Vector3(-12,0,0)
         vehicle_camera.fov=78.0 if active_data.kind=="GROUND" else 84.0
         vehicle_camera.current=true
+
+func set_touch_throttle(value: float) -> void:
+    touch_throttle = clampf(value,-1.0,1.0)
+
+func set_touch_steering(value: float) -> void:
+    touch_steering = clampf(value,-1.0,1.0)
+
+func set_touch_lift(value: float) -> void:
+    touch_lift = clampf(value,-1.0,1.0)
