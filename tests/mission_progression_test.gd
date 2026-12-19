@@ -10,6 +10,7 @@ func _initialize() -> void:
     _test_crowd_lifelike_movement_hooks()
     _test_ambient_pedestrian_activities()
     _test_pedestrian_social_behavior()
+    _test_hip_hop_futurist_npc_style()
     _test_vehicle_crash_damage_and_repair()
     _test_vehicle_repair_credit_transaction()
     print("MISSION PROGRESSION TESTS PASSED")
@@ -120,3 +121,12 @@ func _test_vehicle_repair_credit_transaction() -> void:
     assert(not bool(services.call("spend_credits", 100, "TEST REPAIR")), "A repair must fail when funds are insufficient.")
     assert(int(services.get("credits")) == 50, "A failed repair must not change the balance.")
     services.free()
+
+func _test_hip_hop_futurist_npc_style() -> void:
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    assert(citizen_source.contains("Neo-Hip-Hop"), "NPC style library needs original hip-hop fashion archetypes.")
+    assert(citizen_source.contains("if _rng.randf() < 0.36"), "Hip-hop and future streetwear should appear throughout the population.")
+    assert(citizen_source.contains("func _build_hiphop_futurist_details"), "Futuristic streetwear needs distinct procedural clothing details.")
+    assert(citizen_source.contains("OversizedHoodie"), "Some residents should wear oversized streetwear silhouettes.")
+    assert(citizen_source.contains("CustomEmblem"), "Luxury street looks should use original fictional insignia.")
+    assert(citizen_source.contains("LeftCustomSneaker"), "Residents should have varied custom sneaker designs.")
