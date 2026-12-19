@@ -9,6 +9,7 @@ func _initialize() -> void:
     _test_streamed_resident_memory_persistence()
     _test_crowd_lifelike_movement_hooks()
     _test_obstacle_aware_pedestrian_routing()
+    _test_city_link_transit_network()
     _test_ambient_pedestrian_activities()
     _test_pedestrian_social_behavior()
     _test_hip_hop_futurist_npc_style()
@@ -274,3 +275,12 @@ func _test_obstacle_aware_pedestrian_routing() -> void:
     assert(citizen_source.contains("PhysicsRayQueryParameters3D.create"), "Pedestrians should probe walkable space before moving.")
     assert(citizen_source.contains("_path_probe_timer = 0.32"), "Obstacle probes should be throttled for crowd performance.")
     assert(citizen_source.contains("direction += _path_steering"), "Pedestrian movement should use its obstacle avoidance result.")
+
+func _test_city_link_transit_network() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("func _build_transit_network() -> void:"), "The city needs a built public transit network.")
+    assert(world_source.contains("func _use_transit_stop() -> bool:"), "Players need a usable transit interaction.")
+    assert(world_source.contains('"name": "NEON MARKET"') and world_source.contains('"name": "SKYGARDEN"'), "Transit should connect the city districts.")
+    assert(world_source.contains('services.call("spend_credits", 15, "CITY LINK TRANSIT")'), "Transit should charge the shared credits balance.")
+    assert(world_source.contains("player.global_position = destination_position + Vector3(0.0, 1.0, 0.0)"), "Transit should move the player to the next station.")
+    assert(world_source.contains("if _use_transit_stop():"), "The main interaction control should activate nearby transit.")
