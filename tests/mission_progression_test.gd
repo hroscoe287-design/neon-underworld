@@ -2270,6 +2270,8 @@ func _test_marina_charter_gameplay_loop() -> void:
     assert(world_source.contains('charter_complete = charter_complete and bool(vehicle.get("is_submerged"))'), "Submersible tours must be completed underwater.")
     assert(world_source.contains('"FLOODLINE MARINA CHARTER PAYOUT"'), "Completed charters should pay the player.")
     assert(world_source.contains('bool(candidate.get("is_watercraft"))'), "Marina tours should require an actual watercraft.")
+    assert(world_source.contains('"Floodline Marina": Vector3(126.0, 0.0, 54.0)'), "Marina foot traffic should be measured at the built boathouse.")
+    assert(world_source.contains('{"name": "Floodline Marina", "position": Vector3(126.0, 0.0, 54.0)}'), "The marina service counter should be at the actual boathouse, beside the launch pier.")
 
 
 func _test_business_service_gameplay_effects() -> void:
