@@ -900,6 +900,8 @@ func record_district_activity(district: String, activity: String) -> void:
     if change == 0:
         return
     district_influence[district] = clampi(int(district_influence[district]) + change, -100, 100)
+    if change > 0:
+        _advance_contract("territory")
     _award_district_control_milestones(district)
     var district_factions := {
         "Neon Market": "Nightlife Circuit", "Glassline Financial": "City Services",
@@ -1031,7 +1033,8 @@ func accept_side_contract() -> String:
             {"title": "CROWNLINE ESTATE", "brief": "Attend two private waterfront gatherings and learn why the three estates are being targeted.", "objective": "event", "target": 2, "reward": 900, "story_id": "crownline_estate"},
             {"title": "GHOST YACHT", "brief": "Take a watercraft trip and trace an unregistered signal beneath the lagoon.", "objective": "vehicle", "target": 1, "reward": 1100, "story_id": "ghost_yacht"},
             {"title": "THE LAST CAPO", "brief": "Defeat six hostile crew members guarding the stolen estate security ledger.", "objective": "combat", "target": 6, "reward": 1400, "story_id": "last_capo"},
-            {"title": "CAPO HUNT", "brief": "Defeat two named faction bosses and bring their districts under control.", "objective": "boss", "target": 2, "reward": 2200, "story_id": "capo_hunt"}
+            {"title": "CAPO HUNT", "brief": "Defeat two named faction bosses and bring their districts under control.", "objective": "boss", "target": 2, "reward": 2200, "story_id": "capo_hunt"},
+            {"title": "DISTRICT RECLAMATION", "brief": "Complete five positive actions that strengthen neighborhood control.", "objective": "territory", "target": 5, "reward": 1100}
         ]
         var attempts := 0
         while attempts < contracts.size():
