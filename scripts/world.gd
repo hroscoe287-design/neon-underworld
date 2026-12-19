@@ -51,6 +51,8 @@ var audio_director: Node
 
 func _process(delta: float) -> void:
     witness_report_cooldown = maxf(0.0, witness_report_cooldown - delta)
+    if is_instance_valid(services) and is_instance_valid(interior_manager):
+        services.call("set_player_sheltered", bool(interior_manager.call("is_inside")))
     # One complete in-game day takes roughly thirty minutes of real play.
     city_clock = fposmod(city_clock + delta * 0.0035, TAU)
     var daylight := maxf(0.0, sin(city_clock))
