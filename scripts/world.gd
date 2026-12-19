@@ -2,15 +2,18 @@ extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const TRAINING_SCRIPT = preload("res://scripts/training_station.gd")
+const OPEN_WORLD_SCRIPT = preload("res://scripts/open_world_system.gd")
 
 var hud_layer: CanvasLayer
 var status_label: Label
 var wheel_panel: Panel
 var player_ref: CharacterBody3D
+var open_world_ref: Node3D
 
 func _ready() -> void:
     _setup_environment()
     _build_city()
+    _build_open_world_layer()
     _build_training_district()
     _spawn_player()
     _build_hud()
@@ -97,6 +100,13 @@ func _build_city() -> void:
     sign.outline_size = 8
     add_child(sign)
 
+func _build_open_world_layer() -> void:
+    open_world_ref = Node3D.new()
+    open_world_ref.name = "OpenWorldDistrictsAndActivities"
+    open_world_ref.set_script(OPEN_WORLD_SCRIPT)
+    open_world_ref.world_message.connect(_show_status)
+    add_child(open_world_ref)
+
 func _build_training_district() -> void:
     var stations := [
         ["IRON CORNER BOXING", "Boxing", Vector3(-13, 0.1, 5), Color(1.0, 0.25, 0.12)],
@@ -151,7 +161,7 @@ func _build_hud() -> void:
     title.add_theme_color_override("font_color", Color(0.15, 0.9, 1.0))
     hud_layer.add_child(title)
     status_label = Label.new()
-    status_label.text = "STYLE: STREET BASICS  •  F: ATTACK  G: BLOCK  E: TRAIN"
+    status_label.text = "OPEN WORLD • F: ATTACK  G: BLOCK  E: TRAIN  Q: INTERACT"
     status_label.position = Vector2(24, 52)
     status_label.add_theme_color_override("font_color", Color(0.85, 0.9, 1.0))
     hud_layer.add_child(status_label)
@@ -165,6 +175,8 @@ func _build_hud() -> void:
     train.pressed.connect(func(): player_ref.learn_nearby_style())
     var inventory := _make_button("ITEM WHEEL", Vector2(900, 510), Vector2(150, 68))
     inventory.pressed.connect(_toggle_inventory_wheel)
+    var interact := _make_button("INTERACT", Vector2(720, 510), Vector2(150, 68))
+    interact.pressed.connect(func(): open_world_ref.interact())
     _build_inventory_wheel()
 
     var pad := HBoxContainer.new()
