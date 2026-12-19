@@ -29,6 +29,27 @@ var contact_positions: Array[Vector3] = [Vector3(-35.0, 0.0, 25.0), Vector3(34.0
 var mission_position: Vector3 = Vector3(0.0, 0.0, -8.0)
 var black_market_position: Vector3 = Vector3(38.0, 0.0, 44.0)
 var clinic_position: Vector3 = Vector3(-38.0, 0.0, 44.0)
+var city_environment: Environment
+var city_sky_material: ProceduralSkyMaterial
+var city_key_light: DirectionalLight3D
+var city_clock: float = 0.0
+
+func _process(delta: float) -> void:
+    # One complete in-game day takes roughly thirty minutes of real play.
+    city_clock = fposmod(city_clock + delta * 0.0035, TAU)
+    var daylight := maxf(0.0, sin(city_clock))
+    var twilight := 1.0 - absf(sin(city_clock))
+    if is_instance_valid(city_environment):
+        city_environment.ambient_light_energy = lerpf(0.22, 0.92, daylight)
+        city_environment.ambient_light_color = Color(0.16, 0.2, 0.38).lerp(Color(0.72, 0.76, 0.88), daylight)
+        city_environment.fog_light_color = Color(0.035, 0.045, 0.12).lerp(Color(0.42, 0.48, 0.62), daylight)
+    if is_instance_valid(city_sky_material):
+        city_sky_material.sky_top_color = Color(0.006, 0.012, 0.045).lerp(Color(0.22, 0.48, 0.82), daylight)
+        city_sky_material.sky_horizon_color = Color(0.12, 0.025, 0.16).lerp(Color(0.78, 0.58, 0.42), daylight)
+        city_sky_material.ground_bottom_color = Color(0.012, 0.018, 0.045).lerp(Color(0.18, 0.2, 0.24), daylight)
+    if is_instance_valid(city_key_light):
+        city_key_light.light_energy = 0.08 + daylight * 0.9 + twilight * 0.12
+        city_key_light.rotation_degrees = Vector3(-90.0 - sin(city_clock) * 68.0, -25.0, 0.0)
 
 func _ready() -> void:
     _setup_environment()
@@ -92,28 +113,28 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _setup_environment() -> void:
     var world_environment := WorldEnvironment.new()
-    var environment := Environment.new()
-    environment.background_mode = Environment.BG_SKY
+    city_environment = Environment.new()
+    city_environment.background_mode = Environment.BG_SKY
     var sky := Sky.new()
-    var sky_material := ProceduralSkyMaterial.new()
-    sky_material.sky_top_color = Color(0.015, 0.025, 0.09)
-    sky_material.sky_horizon_color = Color(0.12, 0.035, 0.12)
-    sky.sky_material = sky_material
-    environment.sky = sky
-    environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    environment.ambient_light_color = Color(0.32, 0.36, 0.58)
-    environment.ambient_light_energy = 0.75
-    environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-    environment.fog_enabled = true
-    environment.fog_light_color = Color(0.12, 0.09, 0.2)
-    environment.fog_density = 0.006
-    environment.fog_sky_affect = 0.28
-    world_environment.environment = environment
+    city_sky_material = ProceduralSkyMaterial.new()
+    city_sky_material.sky_top_color = Color(0.015, 0.025, 0.09)
+    city_sky_material.sky_horizon_color = Color(0.12, 0.035, 0.12)
+    sky.sky_material = city_sky_material
+    city_environment.sky = sky
+    city_environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+    city_environment.ambient_light_color = Color(0.32, 0.36, 0.58)
+    city_environment.ambient_light_energy = 0.75
+    city_environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+    city_environment.fog_enabled = true
+    city_environment.fog_light_color = Color(0.12, 0.09, 0.2)
+    city_environment.fog_density = 0.006
+    city_environment.fog_sky_affect = 0.28
+    world_environment.environment = city_environment
     add_child(world_environment)
-    var moon := DirectionalLight3D.new()
-    moon.rotation_degrees = Vector3(-48.0, -25.0, 0.0)
-    moon.light_energy = 0.55
-    add_child(moon)
+    city_key_light = DirectionalLight3D.new()
+    city_key_light.rotation_degrees = Vector3(-48.0, -25.0, 0.0)
+    city_key_light.light_energy = 0.55
+    add_child(city_key_light)
     var neon_fill := OmniLight3D.new()
     neon_fill.position = Vector3(0.0, 15.0, 0.0)
     neon_fill.light_color = Color(0.16, 0.28, 0.72)
