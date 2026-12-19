@@ -7,12 +7,17 @@ class_name TrafficDirector
 var world_root: Node3D
 var traffic: Array[Dictionary] = []
 var initialized: bool = false
+var signal_clock: float = 0.0
+var horizontal_green: bool = true
+var signal_lamps: Array[MeshInstance3D] = []
 const ROAD_LIMIT := 104.0
+const SIGNAL_PHASE_SECONDS := 9.0
 
 func initialize(root: Node3D) -> void:
     world_root = root
     _spawn_road_traffic()
     _spawn_air_traffic()
+    _build_traffic_signals()
     initialized = true
 
 func _material(color: Color, glow: bool = false) -> StandardMaterial3D:
@@ -54,7 +59,7 @@ func _make_vehicle(position: Vector3, direction: Vector3, color: Color, speed: f
         lamp.material_override = _material(Color(0.15, 0.9, 1.0), true)
         root.add_child(lamp)
     world_root.add_child(root)
-    traffic.append({"node": root, "direction": direction, "speed": speed, "aircraft": aircraft})
+    traffic.append({"node": root, "direction": direction, "speed": speed, "current_speed": speed, "aircraft": aircraft})
 
 func _spawn_road_traffic() -> void:
     var colors := [Color(0.06, 0.22, 0.34), Color(0.45, 0.08, 0.18), Color(0.12, 0.28, 0.2), Color(0.3, 0.27, 0.38), Color(0.62, 0.42, 0.12)]
@@ -84,15 +89,74 @@ func _spawn_air_traffic() -> void:
         var altitude := 22.0 + float(i % 4) * 5.0
         _make_vehicle(Vector3(x, altitude, z), direction, Color(0.08, 0.55, 0.82) if i % 2 == 0 else Color(0.55, 0.25, 0.9), 10.0 + float(i % 4) * 2.0, true)
 
+func _build_traffic_signals() -> void:
+    # Two signal heads make the main avenue crossing legible to drivers.
+    for position in [Vector3(-5.2, 0.0, -5.2), Vector3(5.2, 0.0, 5.2)]:
+        var pole := MeshInstance3D.new()
+        var pole_mesh := BoxMesh.new()
+        pole_mesh.size = Vector3(0.16, 4.2, 0.16)
+        pole.mesh = pole_mesh
+        pole.position = position + Vector3(0.0, 2.1, 0.0)
+        pole.material_override = _material(Color(0.12, 0.15, 0.2))
+        world_root.add_child(pole)
+        var head := MeshInstance3D.new()
+        var head_mesh := BoxMesh.new()
+        head_mesh.size = Vector3(0.48, 1.25, 0.38)
+        head.mesh = head_mesh
+        head.position = position + Vector3(0.0, 4.25, 0.0)
+        head.material_override = _material(Color(0.025, 0.035, 0.05))
+        world_root.add_child(head)
+        for lamp_index in range(2):
+            var lamp := MeshInstance3D.new()
+            var lamp_mesh := SphereMesh.new()
+            lamp_mesh.radius = 0.13
+            lamp_mesh.height = 0.26
+            lamp.mesh = lamp_mesh
+            lamp.position = position + Vector3(0.0, 4.62 - float(lamp_index) * 0.48, 0.205)
+            lamp.material_override = _material(Color(0.12, 0.95, 0.28) if lamp_index == 0 else Color(0.95, 0.08, 0.06), true)
+            world_root.add_child(lamp)
+            signal_lamps.append(lamp)
+
+func _is_vehicle_stopped_by_signal(vehicle: Node3D, direction: Vector3) -> bool:
+    if absf(direction.x) > 0.5:
+        if horizontal_green:
+            return false
+        if direction.x > 0.0:
+            return vehicle.position.x < -7.0 and vehicle.position.x > -18.0
+        return vehicle.position.x > 7.0 and vehicle.position.x < 18.0
+    if horizontal_green:
+        return true
+    if direction.z > 0.0:
+        return vehicle.position.z < -7.0 and vehicle.position.z > -18.0
+    return vehicle.position.z > 7.0 and vehicle.position.z < 18.0
+
 func _process(delta: float) -> void:
     if not initialized:
         return
+    signal_clock += delta
+    if signal_clock >= SIGNAL_PHASE_SECONDS:
+        signal_clock = fposmod(signal_clock, SIGNAL_PHASE_SECONDS)
+        horizontal_green = not horizontal_green
+    for i in range(signal_lamps.size()):
+        var lamp := signal_lamps[i]
+        if not is_instance_valid(lamp):
+            continue
+        var is_green_lamp := i % 2 == 0
+        var active := is_green_lamp == horizontal_green
+        var lamp_material := lamp.material_override as StandardMaterial3D
+        if lamp_material != null:
+            lamp_material.albedo_color = Color(0.08, 0.95, 0.22) if active and is_green_lamp else Color(0.95, 0.08, 0.05) if active else Color(0.12, 0.12, 0.14)
+            lamp_material.emission = lamp_material.albedo_color
     for entry in traffic:
         var vehicle: Node3D = entry.node
         if not is_instance_valid(vehicle):
             continue
         var direction: Vector3 = entry.direction
-        vehicle.position += direction * float(entry.speed) * delta
+        var target_speed := float(entry.speed)
+        if not bool(entry.aircraft) and _is_vehicle_stopped_by_signal(vehicle, direction):
+            target_speed = 0.0
+        entry.current_speed = move_toward(float(entry.current_speed), target_speed, 16.0 * delta)
+        vehicle.position += direction * float(entry.current_speed) * delta
         if direction.x > 0.0 and vehicle.position.x > ROAD_LIMIT:
             vehicle.position.x = -ROAD_LIMIT
         elif direction.x < 0.0 and vehicle.position.x < -ROAD_LIMIT:
