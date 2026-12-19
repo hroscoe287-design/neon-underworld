@@ -222,3 +222,12 @@
 - Added two business-focused contract variants with distinct targets and rewards.
 - Persisted the list of met business contacts in career save data so introductions and one-time rewards survive save/load.
 - Added runtime tests for contract progression, failed-purchase protection, reward payout and contact persistence.
+
+
+## 2026-12-19 — Active business customer journeys
+
+- Interior customers now cycle through visible browsing, queueing, service and leaving states instead of only wandering in place.
+- Customer state labels update in-world and transition counters support deterministic runtime testing.
+- Kept ambient customer activity separate from the player's economy: background shoppers never spend player credits or alter inventory.
+- Added runtime coverage for the complete customer journey and economy isolation.
+
