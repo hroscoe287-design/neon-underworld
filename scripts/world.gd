@@ -2674,6 +2674,17 @@ func _build_hud() -> void:
     hud.add_child(help_label)
 
 
+func _set_touch_target_size(button: Button, authored_size: Vector2) -> void:
+    # HUD scaling can shrink authored controls below comfortable Android tap size.
+    # Compensate in local HUD units so the final on-screen target stays at least 44 px.
+    var scale_factor := maxf(0.01, hud.scale.x)
+    var minimum_local_size := 44.0 / scale_factor
+    button.size = Vector2(
+        maxf(authored_size.x, minimum_local_size),
+        maxf(authored_size.y, minimum_local_size)
+    )
+
+
 func _style_hud_button(button: Button, accent: Color) -> void:
     var normal := StyleBoxFlat.new()
     normal.bg_color = Color(0.018, 0.045, 0.075, 0.94)
@@ -2728,7 +2739,7 @@ func _add_touch_button(caption: String, position: Vector2, direction: Vector2) -
     var button := Button.new()
     button.text = caption
     button.position = position
-    button.size = Vector2(62.0, 62.0)
+    _set_touch_target_size(button, Vector2(62.0, 62.0))
     _style_hud_button(button, Color(0.04, 0.68, 0.88))
     button.add_theme_font_size_override("font_size", 22)
     hud.add_child(button)
@@ -2739,7 +2750,7 @@ func _add_hold_action_button(caption: String, position: Vector2, action: Callabl
     var button := Button.new()
     button.text = caption
     button.position = position
-    button.size = Vector2(130.0, 48.0)
+    _set_touch_target_size(button, Vector2(130.0, 48.0))
     _style_hud_button(button, Color(0.16, 0.72, 0.48))
     button.add_theme_font_size_override("font_size", 14)
     hud.add_child(button)
@@ -2750,7 +2761,7 @@ func _add_block_button(caption: String, position: Vector2) -> void:
     var button := Button.new()
     button.text = caption
     button.position = position
-    button.size = Vector2(130.0, 58.0)
+    _set_touch_target_size(button, Vector2(130.0, 58.0))
     _style_hud_button(button, Color(0.76, 0.34, 0.18))
     button.add_theme_font_size_override("font_size", 16)
     hud.add_child(button)
@@ -2777,7 +2788,7 @@ func _add_vehicle_control_button(caption: String, position: Vector2, control: St
     var button := Button.new()
     button.text = caption
     button.position = position
-    button.size = Vector2(130.0, 48.0)
+    _set_touch_target_size(button, Vector2(130.0, 48.0))
     _style_hud_button(button, Color(0.22, 0.48, 0.78))
     button.add_theme_font_size_override("font_size", 14)
     hud.add_child(button)
@@ -2788,7 +2799,7 @@ func _add_purchase_button(caption: String, position: Vector2, item_name: String)
     var button := Button.new()
     button.text = caption
     button.position = position
-    button.size = Vector2(130.0, 48.0)
+    _set_touch_target_size(button, Vector2(130.0, 48.0))
     _style_hud_button(button, Color(0.42, 0.24, 0.68))
     button.add_theme_font_size_override("font_size", 13)
     hud.add_child(button)
@@ -2801,7 +2812,7 @@ func _add_action_button(caption: String, position: Vector2, action: Callable) ->
     var button := Button.new()
     button.text = caption
     button.position = position
-    button.size = Vector2(130.0, 58.0)
+    _set_touch_target_size(button, Vector2(130.0, 58.0))
     _style_hud_button(button, Color(0.04, 0.62, 0.72))
     button.add_theme_font_size_override("font_size", 16)
     hud.add_child(button)
