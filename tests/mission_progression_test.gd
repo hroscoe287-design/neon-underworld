@@ -12,6 +12,7 @@ func _initialize() -> void:
     _test_business_staff_training_progression()
     _test_business_employee_attendance_and_productivity()
     _test_business_staff_morale_and_bonus_program()
+    _test_business_employee_release_and_payroll()
     _test_business_customer_settlement_ledger()
     _test_business_vip_customer_revenue()
     _test_business_security_and_robbery_risk()
@@ -2052,6 +2053,20 @@ func _test_waterfront_story_contracts() -> void:
     services.call("_advance_contract", "vehicle")
     assert(services.get("active_contract").is_empty(), "A completed watercraft journey should resolve the yacht investigation.")
     assert(str(services.call("get_story_archive_text")).contains("hidden smuggling tunnel"), "The yacht investigation should unlock its story evidence.")
+    services.free()
+
+
+func _test_business_employee_release_and_payroll() -> void:
+    var services_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = services_script.new()
+    services.set("inventory", {"property": ["Night Market Stall"]})
+    services.set("business_employees", {"Night Market Stall": 2})
+    assert(bool(services.call("fire_business_employee", "Night Market Stall")), "Owners should be able to release an employee.")
+    assert(int(services.get("business_employees").get("Night Market Stall", 0)) == 1, "Releasing an employee should reduce the roster.")
+    assert(not bool(services.call("fire_business_employee", "Unknown Venue")), "Unowned businesses must not change staffing.")
+    assert(bool(services.call("fire_business_employee", "Night Market Stall")), "The final employee should be releasable.")
+    assert(int(services.call("get_business_attendance_rate", "Night Market Stall")) == 100, "An owner-operated business should return to full attendance.")
+    assert(not bool(services.call("fire_business_employee", "Night Market Stall")), "Staffing cannot fall below zero.")
     services.free()
 
 
