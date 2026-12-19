@@ -1175,6 +1175,12 @@ func _build_waterfront_mansions() -> void:
     for estate in estates:
         var center: Vector3 = estate["center"]
         var accent: Color = estate["accent"]
+        var bridge_end_x := center.x - 19.5
+        var bridge_length := bridge_end_x - 153.0
+        if bridge_length > 0.0:
+            _make_box(self, Vector3(153.0 + bridge_length * 0.5, 0.22, center.z), Vector3(bridge_length, 0.38, 5.5), Color(0.19, 0.23, 0.29), true)
+            for rail_z in [-2.65, 2.65]:
+                _make_box(self, Vector3(153.0 + bridge_length * 0.5, 0.78, center.z + rail_z), Vector3(bridge_length, 1.1, 0.16), accent, false, true)
         _make_box(self, center + Vector3(0.0, 0.18, 0.0), Vector3(39.0, 0.7, 32.0), Color(0.11, 0.16, 0.22), true)
         _make_box(self, center + Vector3(0.0, 0.58, 0.0), Vector3(37.0, 0.12, 30.0), accent, false, true)
         for support_x in [-16.0, 16.0]:
