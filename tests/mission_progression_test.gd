@@ -11,6 +11,7 @@ func _initialize() -> void:
     _test_business_employee_rosters_and_shifts()
     _test_business_customer_settlement_ledger()
     _test_business_vip_customer_revenue()
+    _test_business_security_and_robbery_risk()
     _test_vehicle_dealership_and_hover_sub_yacht()
     _test_interactive_street_food_stands()
     _test_jail_bail_and_eclipse_vip_loop()
@@ -2049,6 +2050,25 @@ func _test_waterfront_story_contracts() -> void:
     assert(services.get("active_contract").is_empty(), "A completed watercraft journey should resolve the yacht investigation.")
     assert(str(services.call("get_story_archive_text")).contains("hidden smuggling tunnel"), "The yacht investigation should unlock its story evidence.")
     services.free()
+
+
+func _test_business_security_and_robbery_risk() -> void:
+    var services_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = services_script.new()
+    services.set("credits", 10000)
+    services.set("inventory", {"property": ["Night Market Stall"]})
+    var initial_risk := int(services.call("get_business_robbery_risk", "Night Market Stall"))
+    assert(initial_risk > 0, "Unsecured owned businesses should have robbery exposure.")
+    assert(bool(services.call("upgrade_business_security", "Night Market Stall")), "An owned business should be able to purchase security.")
+    assert(int(services.call("get_business_security_level", "Night Market Stall")) == 1, "Security purchase should advance the protection level.")
+    assert(int(services.call("get_business_robbery_risk", "Night Market Stall")) < initial_risk, "Security should reduce robbery risk.")
+    assert(not bool(services.call("upgrade_business_security", "Unknown Venue")), "Unowned businesses must not receive security upgrades.")
+    var saved: Dictionary = services.call("get_save_data")
+    var restored: Node = services_script.new()
+    restored.call("load_save_data", saved)
+    assert(int(restored.call("get_business_security_level", "Night Market Stall")) == 1, "Security level should persist across save/load.")
+    services.free()
+    restored.free()
 
 
 func _test_business_vip_customer_revenue() -> void:
