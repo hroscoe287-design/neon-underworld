@@ -18,6 +18,7 @@ var event_clock: float = 0.0
 var active_event_timer: float = 0.0
 var invitation_clock: float = 0.0
 var active_event: Dictionary = {}
+var player_rewarded_this_event: bool = false
 var event_beacons: Array[Node3D] = []
 
 func initialize(root: Node3D) -> void:
@@ -70,10 +71,12 @@ func _process(delta: float) -> void:
     if not active_event.is_empty() and invitation_clock >= 7.0:
         invitation_clock = 0.0
         _invite_nearby_residents()
+    _check_player_event_participation()
 
 func _activate_next_event() -> void:
     event_index = (event_index + 1) % EVENTS.size()
     active_event = EVENTS[event_index]
+    player_rewarded_this_event = false
     event_clock = 0.0
     active_event_timer = EVENT_DURATION
     invitation_clock = 7.0
@@ -94,3 +97,19 @@ func _invite_nearby_residents() -> void:
         attendees += 1
     if attendees > 0:
         event_changed.emit("CITY EVENT • " + str(active_event.name) + " • " + str(attendees) + " RESIDENTS INVITED.")
+
+func _check_player_event_participation() -> void:
+    if active_event.is_empty() or player_rewarded_this_event or not is_instance_valid(world_root):
+        return
+    var player_node := world_root.get("player") as CharacterBody3D
+    if not is_instance_valid(player_node):
+        return
+    var event_position: Vector3 = active_event.position
+    if player_node.global_position.distance_to(event_position) > 13.0:
+        return
+    player_rewarded_this_event = true
+    var services := world_root.get("services") as Node
+    if is_instance_valid(services):
+        services.call("add_credits", 75, "CITY EVENT PARTICIPATION")
+        services.call("record_city_event_visit")
+    event_changed.emit("EVENT PARTICIPATION REWARDED • +75 CREDITS • " + str(active_event.name))
