@@ -1056,7 +1056,10 @@ func _advance_contract(objective: String) -> void:
 func record_boss_defeat(boss_name: String) -> void:
     if boss_name.is_empty():
         return
-    _emit("CAPO ELIMINATED • " + boss_name + ".")
+    var is_jade_emperor := boss_name.to_upper().contains("JADE EMPEROR")
+    add_experience(200 if is_jade_emperor else 120)
+    change_faction_reputation("City Services", 5)
+    _emit("CAPO ELIMINATED • " + boss_name + " • +" + ("200" if is_jade_emperor else "120") + " BONUS XP • CITY SERVICES REP +5.")
     _advance_contract("boss")
 
 
