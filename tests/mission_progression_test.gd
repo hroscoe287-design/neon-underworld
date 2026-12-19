@@ -230,9 +230,9 @@ func _test_capo_hunt_contract() -> void:
 
 
 func _test_boss_defeat_rewards() -> void:
-    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
-    assert(world_source.contains('services.call("add_experience", 200 if str(target.get_meta("display_name", "")).contains("JADE EMPEROR") else 120)'), "Faction boss victories should award a substantial XP bonus, with a larger Jade Emperor reward.")
-    assert(world_source.contains('services.call("change_faction_reputation", "City Services", 5)'), "Defeating a faction capo should improve the player's city-service reputation.")
+    var service_source := FileAccess.get_file_as_string("res://scripts/city_services.gd")
+    assert(service_source.contains("add_experience(200 if is_jade_emperor else 120)"), "Every faction boss takedown path should award a substantial XP bonus, with a larger Jade Emperor reward.")
+    assert(service_source.contains('change_faction_reputation("City Services", 5)'), "Defeating a faction capo should improve the player's city-service reputation.")
 
 
 func _test_boss_special_attack_telegraph() -> void:
