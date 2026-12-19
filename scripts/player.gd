@@ -17,6 +17,12 @@ var dodge_timer: float = 0.0
 var dodge_cooldown: float = 0.0
 var dodge_direction: Vector3 = Vector3.ZERO
 var _attack_arm: Node3D
+var _left_leg: Node3D
+var _right_leg: Node3D
+var _left_arm: Node3D
+var _head_pivot: Node3D
+var _gait_clock: float = 0.0
+var _movement_blend: float = 0.0
 
 var touch_direction: Vector2 = Vector2.ZERO
 var blocking: bool = false
@@ -53,6 +59,103 @@ func _build_body() -> void:
     body_material.emission_energy_multiplier = 1.2
     body_mesh.material_override = body_material
     add_child(body_mesh)
+
+    # Readable third-person silhouette: head, hair, eyes, articulated limbs,
+    # and footwear layered over the capsule collision body.
+    var skin_material := StandardMaterial3D.new()
+    skin_material.albedo_color = Color(0.56, 0.36, 0.27)
+    skin_material.roughness = 0.82
+    _head_pivot = Node3D.new()
+    _head_pivot.name = "PlayerHeadPivot"
+    _head_pivot.position = Vector3(0.0, 1.78, 0.0)
+    add_child(_head_pivot)
+    var head := MeshInstance3D.new()
+    var head_mesh := SphereMesh.new()
+    head_mesh.radius = 0.245
+    head_mesh.height = 0.49
+    head.mesh = head_mesh
+    head.material_override = skin_material
+    _head_pivot.add_child(head)
+    var hair := MeshInstance3D.new()
+    var hair_mesh := SphereMesh.new()
+    hair_mesh.radius = 0.25
+    hair_mesh.height = 0.28
+    hair.mesh = hair_mesh
+    hair.position = Vector3(0.0, 0.13, 0.025)
+    var hair_material := StandardMaterial3D.new()
+    hair_material.albedo_color = Color(0.025, 0.035, 0.065)
+    hair_material.roughness = 0.7
+    hair.material_override = hair_material
+    _head_pivot.add_child(hair)
+    for side in [-1.0, 1.0]:
+        var eye := MeshInstance3D.new()
+        var eye_mesh := SphereMesh.new()
+        eye_mesh.radius = 0.035
+        eye_mesh.height = 0.07
+        eye.mesh = eye_mesh
+        eye.position = Vector3(side * 0.09, 0.015, -0.218)
+        var eye_material := StandardMaterial3D.new()
+        eye_material.albedo_color = Color(0.12, 0.82, 1.0)
+        eye_material.emission_enabled = true
+        eye_material.emission = eye_material.albedo_color
+        eye_material.emission_energy_multiplier = 0.8
+        eye.material_override = eye_material
+        _head_pivot.add_child(eye)
+
+    for side in [-1.0, 1.0]:
+        var leg_pivot := Node3D.new()
+        leg_pivot.name = "LeftLegPivot" if side < 0.0 else "RightLegPivot"
+        leg_pivot.position = Vector3(side * 0.16, 0.67, 0.0)
+        add_child(leg_pivot)
+        var leg_mesh := CapsuleMesh.new()
+        leg_mesh.radius = 0.13
+        leg_mesh.height = 0.78
+        var leg := MeshInstance3D.new()
+        leg.mesh = leg_mesh
+        leg.position.y = -0.28
+        var leg_material := StandardMaterial3D.new()
+        leg_material.albedo_color = Color(0.045, 0.075, 0.13)
+        leg_material.roughness = 0.76
+        leg.material_override = leg_material
+        leg_pivot.add_child(leg)
+        var shoe := MeshInstance3D.new()
+        var shoe_mesh := BoxMesh.new()
+        shoe_mesh.size = Vector3(0.28, 0.16, 0.42)
+        shoe.mesh = shoe_mesh
+        shoe.position = Vector3(0.0, -0.59, -0.055)
+        var shoe_material := StandardMaterial3D.new()
+        shoe_material.albedo_color = Color(0.018, 0.03, 0.055)
+        shoe_material.emission_enabled = true
+        shoe_material.emission = Color(0.0, 0.36, 0.55)
+        shoe_material.emission_energy_multiplier = 0.55
+        shoe.material_override = shoe_material
+        leg_pivot.add_child(shoe)
+        if side < 0.0:
+            _left_leg = leg_pivot
+        else:
+            _right_leg = leg_pivot
+
+    _left_arm = Node3D.new()
+    _left_arm.name = "LeftArmPivot"
+    _left_arm.position = Vector3(-0.43, 1.2, -0.02)
+    add_child(_left_arm)
+    var left_arm_mesh := CapsuleMesh.new()
+    left_arm_mesh.radius = 0.13
+    left_arm_mesh.height = 0.72
+    var left_arm_visual := MeshInstance3D.new()
+    left_arm_visual.mesh = left_arm_mesh
+    left_arm_visual.position = Vector3(0.0, -0.22, 0.0)
+    left_arm_visual.rotation.z = 0.18
+    left_arm_visual.material_override = body_material
+    _left_arm.add_child(left_arm_visual)
+    var left_hand := MeshInstance3D.new()
+    var left_hand_mesh := SphereMesh.new()
+    left_hand_mesh.radius = 0.14
+    left_hand_mesh.height = 0.24
+    left_hand.mesh = left_hand_mesh
+    left_hand.position = Vector3(0.0, -0.52, -0.06)
+    left_hand.material_override = skin_material
+    _left_arm.add_child(left_hand)
 
     _attack_arm = Node3D.new()
     _attack_arm.name = "RightCombatArm"
@@ -171,6 +274,7 @@ func _physics_process(delta: float) -> void:
         else:
             velocity.y = -0.3
         move_and_slide()
+        _animate_player_body(delta)
         return
     var forward := -camera_pivot.global_transform.basis.z
     var right := camera_pivot.global_transform.basis.x
@@ -198,6 +302,25 @@ func _physics_process(delta: float) -> void:
     if not is_on_floor():
         velocity.y -= gravity * delta
     move_and_slide()
+    _animate_player_body(delta)
+
+
+func _animate_player_body(delta: float) -> void:
+    var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+    var target_blend := clampf(horizontal_speed / maxf(sprint_speed, 0.1), 0.0, 1.0)
+    _movement_blend = move_toward(_movement_blend, target_blend, delta * 5.0)
+    _gait_clock += delta * (5.0 + horizontal_speed * 1.7)
+    var stride := sin(_gait_clock) * 0.62 * _movement_blend
+    if is_instance_valid(_left_leg):
+        _left_leg.rotation.x = stride
+    if is_instance_valid(_right_leg):
+        _right_leg.rotation.x = -stride
+    if is_instance_valid(_left_arm):
+        var arm_swing := -stride * 0.7 + sin(_gait_clock * 0.5) * 0.035
+        _left_arm.rotation.x = lerpf(_left_arm.rotation.x, -0.85 if blocking else arm_swing, clampf(delta * 9.0, 0.0, 1.0))
+    if is_instance_valid(_head_pivot):
+        var look_scan := sin(_gait_clock * 0.22) * 0.035
+        _head_pivot.rotation.y = lerp_angle(_head_pivot.rotation.y, look_scan, clampf(delta * 2.0, 0.0, 1.0))
 
 
 func dodge() -> void:
