@@ -658,6 +658,7 @@ func _test_weather_changes_citizen_behavior() -> void:
     var weather_source := FileAccess.get_file_as_string("res://scripts/weather_director.gd")
     assert(citizen_source.contains("func react_to_weather(weather_id: String)"), "Residents should react to city weather transitions.")
     assert(citizen_source.contains("func _get_weather_shelter_destination()"), "Residents should seek their nearest personal shelter during rain.")
+    assert(citizen_source.contains('if weather_condition == "RAIN" or weather_condition == "STORM":'), "Residents should keep seeking shelter when an event ends during bad weather.")
     assert(citizen_source.contains("PersonalRainUmbrella"), "Some residents should visibly carry personal umbrellas.")
     assert(citizen_source.contains('weather_id == "STORM"'), "Storms should trigger a stronger shelter response.")
     assert(weather_source.contains("func _sync_citizen_weather()"), "Newly streamed residents should receive the active weather state.")
