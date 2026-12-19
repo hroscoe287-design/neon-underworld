@@ -53,6 +53,7 @@ func _initialize() -> void:
     _test_civilians_witness_player_combat()
     _test_civilian_witnesses_remember_player_violence()
     _test_civilian_relationship_status_and_dialogue()
+    _test_resident_friendship_bonds()
     _test_signalized_traffic()
     _test_resident_schedule_matches_city_day()
     _test_store_catalog_selection()
@@ -389,6 +390,27 @@ func _test_civilian_relationship_status_and_dialogue() -> void:
     var hostile_dialogue: String = citizen.call("speak_to_player")
     assert(hostile_dialogue.contains("trust") or hostile_dialogue.contains("remember"), "Negative relationships should change the resident's response.")
     citizen.free()
+
+
+func _test_resident_friendship_bonds() -> void:
+    var citizen_script: GDScript = load("res://scripts/city_citizen.gd")
+    var first: CharacterBody3D = citizen_script.new()
+    var second: CharacterBody3D = citizen_script.new()
+    first.set("citizen_name", "Ari Test")
+    second.set("citizen_name", "Mika Test")
+    first.call("record_social_interaction", second)
+    first.call("record_social_interaction", second)
+    first.call("record_social_interaction", second)
+    assert(float(first.call("get_social_bond", "Mika Test")) >= 0.24, "Repeated social interactions should build a friendship bond.")
+    assert(str(first.call("get_social_status", "Mika Test")) == "FRIEND", "A growing bond should be recognized as a friendship.")
+    first.call("record_social_interaction", second)
+    first.call("record_social_interaction", second)
+    first.call("record_social_interaction", second)
+    first.call("record_social_interaction", second)
+    first.call("record_social_interaction", second)
+    assert(str(first.call("get_social_status", "Mika Test")) == "CLOSE FRIEND", "Sustained social contact should build a close friendship.")
+    first.free()
+    second.free()
 
 
 func _test_signalized_traffic() -> void:
