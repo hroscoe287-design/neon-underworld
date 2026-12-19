@@ -40,7 +40,7 @@ var experience: int = 0
 var level: int = 1
 var wanted_heat: float = 0.0
 var wanted_level: int = 0
-var inventory: Dictionary = {"clothing": [], "mobility": [], "armor": [], "weapon": [], "vehicle": [], "companion": [], "property": []}
+var inventory: Dictionary = {"clothing": [], "mobility": [], "armor": [], "weapon": [], "vehicle": [], "companion": [], "technology": [], "property": []}
 var equipped: Dictionary = {"outfit": "Streetwear", "mobility": "None", "armor": "None", "weapon": "Unarmed"}
 var faction_reputation: Dictionary = {"City Services": 0, "Nightlife Circuit": 0, "Tech Collective": 0, "Afterglow Crew": 0, "Underworld Network": 0}
 var combat_styles: Dictionary = {"Boxing": 1, "Kung Fu": 0, "Tibetan Flow": 0, "Saber": 0, "Capoeira": 0, "Muay Thai": 0}
@@ -48,6 +48,7 @@ var active_style: String = "Boxing"
 var mission_index: int = 0
 var mission_progress: int = 0
 var police_units: Array[CharacterBody3D] = []
+var companion: Node3D
 var police_spawn_clock: float = 0.0
 var wanted_decay_clock: float = 0.0
 var dispatch_clock: float = 0.0
@@ -66,9 +67,47 @@ func _process(delta: float) -> void:
     _update_wanted(delta)
     _update_police(delta)
     _update_mission_auto_progress()
+    _update_companion(delta)
 
 func _emit(message: String) -> void:
     state_changed.emit(message)
+
+func _spawn_companion(item_name: String) -> void:
+    if is_instance_valid(companion):
+        companion.queue_free()
+    companion = Node3D.new()
+    companion.name = "Player_" + item_name.replace(" ", "_")
+    companion.position = player.global_position + Vector3(2.0, 1.0, 2.0)
+    var body := MeshInstance3D.new()
+    var material := StandardMaterial3D.new()
+    material.albedo_color = Color(0.12, 0.72, 0.9) if item_name == "Drone Companion" else Color(0.18, 0.24, 0.32)
+    material.metallic = 0.82
+    material.emission_enabled = true
+    material.emission = Color(0.0, 0.55, 0.95)
+    material.emission_energy_multiplier = 1.5
+    if item_name == "Drone Companion":
+        var orb := SphereMesh.new()
+        orb.radius = 0.42
+        orb.height = 0.84
+        body.mesh = orb
+        body.position.y = 0.0
+    else:
+        var dog := BoxMesh.new()
+        dog.size = Vector3(0.7, 0.55, 1.0)
+        body.mesh = dog
+        body.position.y = 0.45
+    body.material_override = material
+    companion.add_child(body)
+    world_root.add_child(companion)
+    _emit(item_name.to_upper() + " DEPLOYED • COMPANION LINK ESTABLISHED.")
+
+func _update_companion(delta: float) -> void:
+    if not is_instance_valid(companion) or not is_instance_valid(player):
+        return
+    var hover_height := 1.8 if companion.name == "Player_Drone_Companion" else 0.0
+    var follow_position := player.global_position + player.global_transform.basis.x * 1.8 + Vector3.UP * hover_height
+    companion.global_position = companion.global_position.lerp(follow_position, clampf(delta * 2.4, 0.0, 1.0))
+    companion.rotation.y = lerp_angle(companion.rotation.y, player.rotation.y, delta * 2.0)
 
 func _update_wanted(delta: float) -> void:
     police_spawn_clock += delta
@@ -264,6 +303,8 @@ func purchase(item_name: String) -> bool:
             player.set_meta("armor_item", item_name)
         elif category == "weapon":
             player.set_meta("weapon_item", item_name)
+        if category == "companion":
+            _spawn_companion(item_name)
         if item_name == "Black Market Access":
             _emit("UNDERWORLD NETWORK UNLOCKED • A NEW CONTACT HAS BEEN ADDED TO YOUR MAP.")
     _advance_objective("purchase", 1)
@@ -391,4 +432,12 @@ func load_save_data(data: Dictionary) -> void:
     mission_index = clampi(int(data.get("mission_index", mission_index)), 0, MISSION_CHAIN.size())
     mission_progress = maxi(0, int(data.get("mission_progress", 0)))
     _set_wanted_level()
+    if is_instance_valid(player):
+        player.set_meta("mobility_item", str(equipped.get("mobility", "")))
+        player.set_meta("armor_item", str(equipped.get("armor", "")))
+        player.set_meta("weapon_item", str(equipped.get("weapon", "")))
+    for category in ["companion"]:
+        var owned_companions: Array = inventory.get(category, [])
+        if not owned_companions.is_empty():
+            _spawn_companion(str(owned_companions[owned_companions.size() - 1]))
     _emit("CAREER DATA RESTORED • " + get_status_text())
