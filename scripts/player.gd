@@ -344,14 +344,15 @@ func set_touch_direction(direction: Vector2) -> void:
 
 func jump() -> void:
     var mobility_item := str(get_meta("mobility_item", ""))
-    if is_on_floor() or coyote_timer > 0.0:
-        # Buffer touch and keyboard jumps so the next physics tick can consume
-        # the input consistently, including the short coyote-time grace window.
-        jump_buffer_timer = 0.16
-    elif (mobility_item == "Jetpack Rig" or mobility_item == "Flying Boots") and jetpack_fuel >= 8.0:
+    var has_air_boost := mobility_item == "Jetpack Rig" or mobility_item == "Flying Boots"
+    if not is_on_floor() and coyote_timer <= 0.0 and has_air_boost and jetpack_fuel >= 8.0:
         # Keep the mid-air mobility boost as a separate action from a normal jump.
         velocity.y = 7.5
         jetpack_fuel -= 8.0
+    else:
+        # Always buffer ordinary jump input. The physics step consumes it on
+        # landing or during coyote time, so slightly early mobile taps register.
+        jump_buffer_timer = 0.16
 
 func _sync_equipment_visuals() -> void:
     var mobility_item := str(get_meta("mobility_item", ""))
