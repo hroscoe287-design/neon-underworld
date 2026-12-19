@@ -52,7 +52,8 @@ func initialize(root: Node3D, player_node: CharacterBody3D, services_node: Node)
         "massage_spa": Vector3(1066.0, 0.0, 420.0),
         "residence": Vector3(1100.0, 0.0, 420.0),
         "drug_house": Vector3(1134.0, 0.0, 420.0),
-        "jail": Vector3(1168.0, 0.0, 420.0)
+        "jail": Vector3(1168.0, 0.0, 420.0),
+        "eclipse_house": Vector3(1202.0, 0.0, 420.0)
     }
 
 func is_inside() -> bool:
@@ -207,6 +208,9 @@ func _build_room(location: String) -> void:
         "jail":
             accent = Color(0.12, 0.68, 1.0)
             title = "AFTERGLOW CORRECTIONAL • DETENTION"
+        "eclipse_house":
+            accent = Color(0.95, 0.12, 0.34)
+            title = "ECLIPSE HOUSE • ADULT HOSPITALITY • 21+"
     var is_large_event_room := location in ["megadome", "festival_park", "velvet_circuit", "grand_hotel", "jail"]
     var room_width := 48.0 if location == "jail" else 82.0 if is_large_event_room else 22.0
     var room_depth := 32.0 if location == "jail" else 62.0 if is_large_event_room else 18.0
@@ -315,6 +319,9 @@ func _build_interior_people(room: Node3D, location: String, accent: Color) -> vo
         "drug_house":
             roles = ["LOOKOUT", "GANG MEMBER", "GANG MEMBER", "RUNNER", "OCCUPANT"]
             positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4), Vector3(-7.0, 0.0, 6.0), Vector3(7.0, 0.0, 6.0)]
+        "eclipse_house":
+            roles = ["FRONT DESK HOST", "HOUSE MANAGER", "LOUNGE HOST", "ADULT GUEST", "ADULT GUEST", "ADULT GUEST", "SECURITY"]
+            positions = [Vector3(0.0, 0.0, 7.0), Vector3(-7.0, 0.0, -6.0), Vector3(7.0, 0.0, -5.0), Vector3(-7.0, 0.0, 1.0), Vector3(7.0, 0.0, 1.0), Vector3(0.0, 0.0, -1.0), Vector3(9.0, 0.0, 7.0)]
         "jail":
             roles = ["CORRECTIONS OFFICER", "BOOKING CLERK", "INMATE", "INMATE", "INMATE"]
             positions = [Vector3(-18.0, 0.0, 10.0), Vector3(-12.0, 0.0, -10.0), Vector3(-12.0, 0.0, -3.0), Vector3(0.0, 0.0, -3.0), Vector3(12.0, 0.0, -3.0)]
@@ -559,6 +566,17 @@ func _build_location_dressing(room: Node3D, location: String, accent: Color) -> 
                 _box(room, "EvidenceTag_" + str(crate_index), Vector3(crate_x, 1.43, crate_z), Vector3(0.9, 0.04, 0.12), accent, false, true)
             _box(room, "SecurityMonitorWall", Vector3(0.0, 2.6, -8.4), Vector3(6.0, 2.4, 0.18), accent, false, true)
             _box(room, "LookoutDesk", Vector3(-7.0, 0.6, -5.5), Vector3(3.0, 1.2, 1.6), Color(0.08, 0.1, 0.12))
+        "eclipse_house":
+            _box(room, "ReceptionCounter", Vector3(0.0, 0.72, 7.0), Vector3(9.0, 1.4, 1.6), Color(0.12, 0.06, 0.1), false, true)
+            _box(room, "ReceptionDisplay", Vector3(0.0, 2.0, 6.1), Vector3(4.0, 1.2, 0.12), accent, false, true)
+            _box(room, "MainLoungeSofa", Vector3(-5.0, 0.65, -1.0), Vector3(6.0, 1.3, 2.0), Color(0.22, 0.08, 0.14))
+            _box(room, "LoungeCoffeeTable", Vector3(-5.0, 0.4, 1.0), Vector3(3.0, 0.18, 1.4), Color(0.42, 0.28, 0.16))
+            _box(room, "RefreshmentBar", Vector3(6.0, 0.65, -5.0), Vector3(7.0, 1.3, 1.6), Color(0.08, 0.1, 0.16), false, true)
+            for suite_index in range(3):
+                var suite_x := -7.0 + float(suite_index) * 7.0
+                _box(room, "PrivateSuiteDoor_" + str(suite_index), Vector3(suite_x, 1.5, -8.55), Vector3(3.2, 3.0, 0.18), Color(0.18, 0.08, 0.13), false, true)
+                _box(room, "SuiteLight_" + str(suite_index), Vector3(suite_x, 3.25, -8.3), Vector3(2.4, 0.12, 0.2), accent, false, true)
+            _box(room, "HouseRulesDisplay", Vector3(0.0, 2.0, -8.35), Vector3(4.8, 1.0, 0.12), Color(0.3, 0.12, 0.18), false, true)
         "jail":
             _box(room, "BookingDesk", Vector3(-13.0, 0.72, 9.0), Vector3(10.0, 1.4, 2.0), Color(0.12, 0.18, 0.24))
             _box(room, "BookingScreen", Vector3(-13.0, 2.0, 8.0), Vector3(3.0, 1.4, 0.12), accent, false, true)
@@ -700,6 +718,8 @@ func _get_location_welcome(location: String) -> String:
             return "CASINO HOST: Welcome to the House of Neon. Slots, roulette and blackjack are open. All wagers use fictional city credits."
         "velvet_circuit":
             return "DOOR HOST: Welcome to the Velvet Circuit. This is a fictional 21+ nightlife venue with live stage shows, VIP booths and a full bar. Keep it respectful and follow staff directions."
+        "eclipse_house":
+            return "FRONT DESK: Welcome to Eclipse House. This fictional 21+ adult hospitality venue has a lounge, private suites and house rules. All guests and staff are adults; interactions remain non-explicit and consensual."
         _:
             return "Welcome inside."
 
