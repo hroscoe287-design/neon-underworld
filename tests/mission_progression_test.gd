@@ -6,6 +6,7 @@ func _initialize() -> void:
     _test_district_plazas_match_population_regions()
     _test_vehicle_and_police_system_hooks_exist()
     _test_player_commercial_movement_and_camera()
+    _test_combat_animation_and_hud_visual_polish()
     _test_citizen_procedural_animation_exists()
     _test_streamed_resident_memory_persistence()
     _test_crowd_lifelike_movement_hooks()
@@ -59,6 +60,18 @@ func _test_player_commercial_movement_and_camera() -> void:
     assert(player_source.contains("air_control"), "Air steering should be weaker than grounded steering.")
     assert(player_source.contains("jump_buffer_timer"), "Jump input should be buffered for responsive platforming.")
     assert(player_source.contains("coyote_timer"), "Jumping should allow a short grace window after leaving an edge.")
+
+
+func _test_combat_animation_and_hud_visual_polish() -> void:
+    var player_source := FileAccess.get_file_as_string("res://scripts/player.gd")
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(player_source.contains("RightCombatArm"), "Player combat should have a visible arm rig.")
+    assert(player_source.contains("attack_animation_timer"), "Punches should animate with a timed follow-through.")
+    assert(player_source.contains("CombatGlove"), "The combat rig should include a readable glove silhouette.")
+    assert(world_source.contains("HUDHeaderPanel"), "The HUD should have a structured dark header panel.")
+    assert(world_source.contains("HUDControlsPanel"), "Touch controls should sit over a legible control backing.")
+    assert(world_source.contains("func _style_hud_button"), "Interactive HUD buttons should share a consistent visual style.")
+    assert(world_source.contains("set_corner_radius_all(8)"), "HUD buttons should use softened commercial UI corners.")
 
 func _test_district_mission_counts_only_unique_visits() -> void:
     var service_script: GDScript = load("res://scripts/city_services.gd")
