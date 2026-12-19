@@ -439,6 +439,7 @@ func load_save_data(data: Dictionary) -> void:
     mission_progress = maxi(0, int(data.get("mission_progress", 0)))
     _set_wanted_level()
     if is_instance_valid(player):
+        player.set_meta("outfit_item", str(equipped.get("outfit", "")))
         player.set_meta("mobility_item", str(equipped.get("mobility", "")))
         player.set_meta("armor_item", str(equipped.get("armor", "")))
         player.set_meta("weapon_item", str(equipped.get("weapon", "")))
