@@ -101,6 +101,7 @@ func _initialize() -> void:
     _test_expanded_city_and_enterable_venues()
     _test_house_of_neon_casino()
     _test_velvet_circuit_nightclub()
+    _test_afterglow_grand_hotel()
     _test_afterglow_skyscraper_skyline()
     _test_residents_are_assigned_to_districts_and_public_spaces()
     print("MISSION PROGRESSION TESTS PASSED")
@@ -1672,3 +1673,13 @@ func _test_residents_are_assigned_to_districts_and_public_spaces() -> void:
     assert(citizen_source.contains('"Foundry Row":'), "Residents should route toward local Foundry public destinations.")
     assert(citizen_source.contains('"Neon Market":'), "Residents should route toward local Neon Market public destinations.")
 
+
+func _test_afterglow_grand_hotel() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    var interior_source := FileAccess.get_file_as_string("res://scripts/interior_manager.gd")
+    assert(world_source.contains("func _build_afterglow_hotel_exterior()"), "The Grand Hotel needs a dedicated skyline-facing exterior.")
+    assert(world_source.contains('"location": "grand_hotel"') and world_source.contains('"name": "AFTERGLOW GRAND HOTEL"'), "The hotel needs a world entrance and CITY LINK stop.")
+    assert(interior_source.contains('"grand_hotel": Vector3('), "The hotel needs a persistent enterable interior.")
+    assert(interior_source.contains("ReceptionDesk") and interior_source.contains("SkyPool") and interior_source.contains("PoolCabana_"), "The hotel needs a lobby, rooftop pool and cabanas.")
+    assert(interior_source.contains("CONCIERGE") and interior_source.contains("POOL ATTENDANT"), "The hotel needs a staffed guest experience.")
+    assert(interior_source.contains("GRAND HOTEL SKY POOL BREAK") and interior_source.contains("GRAND HOTEL VISIT"), "The hotel needs playable guest activities and rewards.")
