@@ -180,6 +180,8 @@ func _update_companion_combat(delta: float) -> void:
         var bounty := 75 if not is_boss_defeat else (2500 if defeated_name.contains("JADE EMPEROR") else 1500)
         services.call("add_credits", bounty, "BOSS BOUNTY" if is_boss_defeat else "COMPANION BOUNTY")
         services.call("record_enemy_defeat", defeated_name)
+        if is_boss_defeat:
+            services.call("record_boss_defeat", defeated_name)
         services.call("record_crime", 2.0, "COMPANION ASSAULT")
         _set_status(("BOSS TAKEDOWN • " if is_boss_defeat else "COMPANION TAKEDOWN • ") + defeated_name + " • +" + str(bounty) + " CREDITS.")
         target.queue_free()
@@ -1840,6 +1842,8 @@ func _on_player_attack() -> void:
         if is_instance_valid(services):
             services.call("add_credits", bounty, "BOSS BOUNTY" if is_boss_defeat else "BOUNTY")
             services.call("record_enemy_defeat", str(target.get_meta("display_name", "HOSTILE")))
+            if is_boss_defeat:
+                services.call("record_boss_defeat", str(target.get_meta("display_name", "HOSTILE")))
             if is_boss_defeat:
                 services.call("add_experience", 200 if str(target.get_meta("display_name", "")).contains("JADE EMPEROR") else 120)
                 services.call("change_faction_reputation", "City Services", 5)
