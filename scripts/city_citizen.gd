@@ -10,6 +10,7 @@ var district_name: String = "Neon Market"
 var district_control_tier: String = "CONTESTED"
 var district_social_chance: float = 0.58
 var district_watchfulness: float = 0.0
+var faction_standing: String = "UNKNOWN"
 var weather_condition: String = "CLEAR"
 var _weather_umbrella: Node3D
 var occupation: String = "Resident"
@@ -1320,6 +1321,29 @@ func update_district_control(tier: String) -> void:
             district_watchfulness = 0.7
     _activity_timer = minf(_activity_timer, 0.8)
 
+func update_faction_standing(member_faction: String, standing: String) -> void:
+    if member_faction != faction or standing == faction_standing:
+        return
+    faction_standing = standing
+    remember_event("faction standing changed to " + standing.to_lower() + " with " + member_faction)
+
+
+func _faction_standing_dialogue() -> String:
+    if faction == "Independent":
+        return ""
+    match faction_standing:
+        "HOSTILE":
+            return " My people don't trust the way things are going with our crew. "
+        "KNOWN":
+            return " Word about your actions is getting around our circle. "
+        "RESPECTED":
+            return " You've earned real respect with our people. "
+        "ALLIED":
+            return " We're aligned now. Our people look out for each other. "
+        _:
+            return ""
+
+
 func _district_control_dialogue() -> String:
     match district_control_tier:
         "GANG-DOMINATED":
@@ -1450,12 +1474,13 @@ func speak_to_player() -> String:
     var job_line := "I'm a " + occupation.to_lower() + " around " + district_name + ". "
     var hobby_line := "Off the clock, I'm into " + interest.to_lower() + ". "
     var district_line := _district_control_dialogue()
+    var faction_line := _faction_standing_dialogue()
     var context_line := _current_context_line()
     if temperament == "Hot-headed" and relationship < 0.2:
         return citizen_name + ": What do you want? Don't waste my time." + _district_control_dialogue()
     if temperament == "Nervous":
         return citizen_name + ": " + greeting + "Things feel tense lately. " + _district_control_dialogue() + _recent_memory_summary()
-    return citizen_name + ": " + _voice_flavor(greeting + line + job_line + district_line + context_line + _routine_context_line() + hobby_line) + _recent_memory_summary()
+    return citizen_name + ": " + _voice_flavor(greeting + line + job_line + district_line + faction_line + context_line + _routine_context_line() + hobby_line) + _recent_memory_summary()
 
 func react_to_player_action(action: String) -> void:
     if action == "help":
