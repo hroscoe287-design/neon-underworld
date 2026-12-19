@@ -195,7 +195,50 @@ func _spawn_citizens() -> void:
         citizen.name = str(profile[0]).replace(" ", "_")
         add_child(citizen)
         citizens.append(citizen)
-    _set_status("AFTERGLOW IS ALIVE • 18 named residents have distinct traits, jobs, interests and daily routines.")
+    _spawn_procedural_residents(72)
+    _set_status("AFTERGLOW IS ALIVE • " + str(citizens.size()) + " residents across many real-world jobs, lifestyles and personality types.")
+
+func _spawn_procedural_residents(amount: int) -> void:
+    # Everyday fictional residents: broad human variety, not copies of real individuals.
+    var first_names := ["Amara", "Jordan", "Luis", "Tariq", "Grace", "Elena", "Caleb", "Zuri", "Owen", "Camila", "Rafael", "Mina", "DeShawn", "Lena", "Isaac", "Fatima", "Ethan", "Simone", "Diego", "Harper", "Nikhil", "Tessa", "Gabriel", "Yara", "Miles", "Anika", "Javier", "Brooke", "Samir", "Kiara", "Victor", "June", "Avery", "Imani", "Leo", "Sana"]
+    var last_names := ["Bennett", "Rivera", "Patel", "Washington", "Foster", "Nguyen", "Turner", "Ahmed", "Price", "Santos", "Murphy", "Thompson", "Wong", "Campbell", "Hassan", "Brooks", "Diaz", "Morgan", "Reyes", "Parker", "James", "Wilson", "Khan", "Baker", "Robinson", "Lopez", "Edwards", "Clark", "Young", "Mitchell", "Carter", "Bell", "Adams", "Flores", "Ward", "Collins"]
+    var jobs := ["Nurse", "Bus driver", "Teacher", "Barista", "Construction worker", "Accountant", "Delivery rider", "Chef", "Electrician", "Hair stylist", "Architect", "Security guard", "College student", "Lawyer", "Firefighter", "Cleaner", "Retail worker", "Social worker", "Photographer", "Personal trainer", "DJ", "Warehouse worker", "Veterinarian", "Plumber", "Entrepreneur", "Software tester", "Artist", "Librarian", "Real-estate agent", "Bartender", " journalist", "Transit mechanic", "Dental assistant", "Paramedic", " landscaper", "Community organizer"]
+    var traits := ["Optimistic", "Cynical", "Bold", "Shy", "Curious", "Ambitious", "Funny", "Protective", "Patient", "Independent", "Creative", "Practical", "Reserved", "Outgoing"]
+    var moods := ["Calm", "Nervous", "Hot-headed", "Easygoing", "Focused", "Restless"]
+    var hobbies := ["cooking", "basketball", "live music", "gardening", "gaming", "reading", "photography", "motorcycles", "fashion", "hiking", "dance", "science", "old movies", "street art", "cars", "chess", "fitness", "collecting records", "volunteering", "fishing", "robotics", "comedy"]
+    var colors := [Color(0.82, 0.48, 0.34), Color(0.25, 0.55, 0.78), Color(0.72, 0.36, 0.62), Color(0.28, 0.68, 0.48), Color(0.82, 0.68, 0.3), Color(0.48, 0.42, 0.76), Color(0.22, 0.68, 0.72), Color(0.78, 0.38, 0.28)]
+    var used_names: Dictionary = {}
+    for citizen in citizens:
+        used_names[citizen.citizen_name] = true
+    for i in range(amount):
+        var seed_value := i + 101
+        var rng := RandomNumberGenerator.new()
+        rng.seed = seed_value
+        var full_name := ""
+        var attempts := 0
+        while attempts < 20:
+            full_name = first_names[rng.randi_range(0, first_names.size() - 1)] + " " + last_names[rng.randi_range(0, last_names.size() - 1)]
+            if not used_names.has(full_name):
+                break
+            attempts += 1
+        if used_names.has(full_name):
+            full_name += " " + str(i + 2)
+        used_names[full_name] = true
+        var row := i / 9
+        var column := i % 9
+        var street_x := -92.0 + float(column) * 23.0
+        var street_z := -92.0 + float(row) * 23.0
+        var home := Vector3(street_x + (9.5 if column % 2 == 0 else -9.5), 1.0, street_z + 9.5)
+        var work := Vector3(home.x, 1.0, clampf(home.z - 10.0, -100.0, 100.0))
+        var social := Vector3(clampf(home.x + (12.0 if i % 2 == 0 else -12.0), -100.0, 100.0), 1.0, home.z)
+        var profile_color: Color = colors[rng.randi_range(0, colors.size() - 1)]
+        var citizen := CharacterBody3D.new()
+        citizen.set_script(CITIZEN_SCRIPT)
+        citizen.configure(full_name, jobs[rng.randi_range(0, jobs.size() - 1)], traits[rng.randi_range(0, traits.size() - 1)], moods[rng.randi_range(0, moods.size() - 1)], hobbies[rng.randi_range(0, hobbies.size() - 1)], profile_color, home, work, social)
+        citizen.position = home
+        citizen.name = "Resident_" + str(seed_value)
+        add_child(citizen)
+        citizens.append(citizen)
 
 func _spawn_enemies() -> void:
     _spawn_enemy(Vector3(-14.0, 1.0, -13.0), "STREET ENFORCER", Color(0.9, 0.12, 0.22))
