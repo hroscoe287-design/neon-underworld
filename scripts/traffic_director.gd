@@ -69,6 +69,12 @@ func _spawn_road_traffic() -> void:
         var direction := Vector3.FORWARD if i % 2 == 0 else Vector3.BACK
         var z := -85.0 + float(i) * 30.0
         _make_vehicle(Vector3(lane, 0.0, z), direction, colors[(i + 2) % colors.size()], 6.0 + float(i % 3) * 1.7, false)
+    # Extra cross-avenue traffic adds visible movement deeper into the city grid.
+    for i in range(8):
+        var lane := -6.0 if i % 2 == 0 else 6.0
+        var direction := Vector3.RIGHT if i % 2 == 0 else Vector3.LEFT
+        var x := -96.0 + float(i) * 27.0
+        _make_vehicle(Vector3(x, 0.0, lane), direction, colors[(i + 1) % colors.size()], 5.5 + float(i % 4) * 1.8, false)
 
 func _spawn_air_traffic() -> void:
     for i in range(4):
