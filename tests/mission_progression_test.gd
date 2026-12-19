@@ -51,6 +51,7 @@ func _initialize() -> void:
     _test_vehicle_keyboard_and_touch_inputs_combine()
     _test_vehicle_damage_lifecycle()
     _test_vehicle_repair_resets_drive_state()
+    _test_vehicle_brakes_before_reversing()
     _test_vehicle_weather_handling()
     _test_procedural_city_audio()
     _test_player_commercial_movement_and_camera()
@@ -433,6 +434,18 @@ func _test_vehicle_repair_resets_drive_state() -> void:
     assert(not bool(vehicle.get("touch_boost")), "Repair should clear held boost.")
     assert(is_zero_approx(float(vehicle.get("touch_lift"))), "Repair should clear held lift.")
     vehicle.free()
+
+
+func _test_vehicle_brakes_before_reversing() -> void:
+    var vehicle_source := FileAccess.get_file_as_string("res://scripts/vehicle.gd")
+    var brake_marker := "# Brake to a full stop before engaging reverse."
+    var brake_index := vehicle_source.find(brake_marker)
+    var reverse_acceleration_index := vehicle_source.find("elif absf(throttle) > 0.05:", brake_index)
+    var rolling_drag_index := vehicle_source.find("else:\n        current_speed = move_toward(current_speed, 0.0, rolling_drag * delta)", brake_index)
+    assert(brake_index >= 0, "Vehicle speed control should explicitly separate braking from reverse acceleration.")
+    assert(reverse_acceleration_index > brake_index, "Reverse acceleration should only be considered after the braking branch.")
+    assert(rolling_drag_index > reverse_acceleration_index, "Coasting drag should remain the final speed-control fallback.")
+    assert(not vehicle_source.substr(brake_index, reverse_acceleration_index - brake_index).contains("desired_speed"), "The braking branch must not also apply reverse acceleration.")
 
 
 func _test_vehicle_weather_handling() -> void:
