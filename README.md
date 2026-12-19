@@ -6,23 +6,30 @@ A Godot 4, GDScript-only 3D open-world action-game foundation. This repository h
 
 - Third-person player movement, sprinting, jumping, camera look and touch movement controls.
 - A procedural neon city block with roads, collision-enabled buildings, skyline lighting and labeled landmarks.
-- Three hostile street characters with simple chase behavior, health and melee combat.
-- A short opening mission: find the blue marker, start the job, defeat the street crew and return to complete it.
-- A credit reward loop and two working proximity-based store interactions.
-- On-screen Android-friendly attack, jump, block and interact controls.
-- A drivable neon sports car and a pilotable VTOL aircraft, with separate follow cameras, boost, steering and vertical flight controls.
+- Hostile street crews, melee combat, repeatable gang waves, rewards and simple pursuit AI.
+- A connected five-stage career mission chain, experience, levels, health, recovery, credits and faction reputation.
+- An inventory and equipment catalog with visible clothing, hoverboard, jetpack, flying boots, exosuit and pulse-saber prototypes.
+- Trainable Boxing, Kung Fu, Tibetan Flow, Saber, Capoeira and Muay Thai style ranks.
+- Enterable clothing, technology, clinic, dojo and underground-exchange interiors.
+- A five-level wanted system, android patrol officers, robotic K9 response units and citywide wanted-alert billboards.
+- Ambient moving road traffic and aerial shuttles.
+- A drivable car and pilotable VTOL with separate cameras, steering, boost and altitude control; touch controls now steer vehicles too.
+- On-screen Android-friendly movement, attack, jump, block, interact, equipment, boost and lift controls.
+- Versioned save/load for career progression, equipment, citizen relationships and memories, player position and vehicle positions.
 - A scalable **2,000,000-resident city population** generated from deterministic resident identities. The city keeps only 18 hand-authored named residents plus up to 36 nearby streamed 3D residents active at once; distant residents remain lightweight virtual identities instead of thousands or millions of scene nodes. Generated residents draw from 100+ occupations (including public services, trades, technology, nightlife and the underworld), 50 fashion archetypes, 29 personality traits, 50+ hobbies, varied body proportions, oval/round/narrow head silhouettes, different eye spacing and colors, nose and mouth shapes, brows, cheek marks, optional facial hair, style-specific accessories, 10 layered garment silhouettes, and individual routines, and 70+ cultural and diaspora heritage backgrounds including Chinese, Dutch, Scottish, German, Portuguese, Spanish, Mexican, Italian, Greek, Jewish diaspora, African and many other communities. Heritage is identity/lore metadata, not a shortcut for assigning facial features or stereotypes; each resident's appearance and wardrobe are independently generated. Walk close and press Q or E to talk.
 
 ## Controls
 
 | Action | Desktop | Touch UI |
 |---|---|---|
-| Move | WASD / arrow keys | Direction pad |
-| Sprint | Shift | — |
-| Jump | Space | JUMP |
+| Move / steer | WASD / arrow keys | Direction pad |
+| Sprint / vehicle boost | Shift | BOOST |
+| Jump / VTOL lift | Space / Ctrl | JUMP / LIFT |
 | Attack | F | ATTACK |
 | Block | Hold G | Hold BLOCK |
-| Interact | Q or E | INTERACT |
+| Interact / enter / exit | Q or E | INTERACT |
+| Save / load | F6 / F7 | — |
+| Train a style | Keys 1–6 | Visit the dojo and interact |
 | Look | Mouse | Third-person follow camera |
 
 ## Import
@@ -35,9 +42,11 @@ A Godot 4, GDScript-only 3D open-world action-game foundation. This repository h
 
 ## Project status and honest scope
 
-This is a playable first slice, not a finished commercial-scale open-world game. The city, player controller, opening combat encounter, mission step, credit rewards and store interactions are implemented with original procedural geometry and GDScript. This build also includes basic drivable-car and pilotable-VTOL prototypes, a versioned local save/load system (F6/F7 on desktop), and short NPC interaction memories. Character animation, voice, full traffic simulation, deep persistent NPC social networks, complete enterable interiors, branching story content, advanced combat styles, police/underworld systems and final Android packaging remain future work. Those should be added in tested increments on top of this stable foundation.
+The project has moved beyond the original vertical slice, but it is **not yet a finished full-scale open-world game**. Implemented systems are original procedural GDScript prototypes, not final AAA assets or production-balanced systems. The current work includes the connected career/economy layer, basic law response, city alerts, interiors, traffic, touch vehicle controls and expanded save data. The two-million-resident figure is a virtual identity pool with nearby 3D actor streaming, not two million simultaneously animated characters.
 
-The project targets Godot 4.x and uses the Compatibility renderer for broader mobile-device support. The two-million figure is the virtual city population capacity, not two million simultaneously animated 3D actors. A GitHub Actions workflow runs a headless Godot editor import check on pushes and pull requests.
+Still required for the full vision: a much larger authored city and district map; fully animated player/NPC rigs and combat; deeper enemy tactics and police dispatch; proper vehicle physics, flight handling and additional vehicle classes; functional mech and companion combat; more story missions, dialogue, cutscenes and branching outcomes; full building interiors and business simulations; persistent schedules and social relationships for streamed residents; robust Android performance tuning, device testing and export packaging; audio, music, effects, accessibility and final content polish. These must be built and tested in increments. The current GitHub Actions workflow verifies Godot 4.8 project import, GDScript parsing and a headless main-scene launch; it does not certify every gameplay interaction or Android-device performance.
+
+The project uses the Godot 4 Compatibility renderer for broader mobile-device support. No external game engine or Replit project is required.
 
 ## Resident art direction
 
