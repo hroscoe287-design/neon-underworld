@@ -30,6 +30,7 @@ var blocking: bool = false
 var stamina: float = 100.0
 var max_stamina: float = 100.0
 var stamina_regen_delay: float = 0.0
+var sprint_exhausted: bool = false
 const STAMINA_REGEN_DELAY := 0.7
 const BLOCK_RELEASE_REGEN_DELAY := 0.35
 const ATTACK_STAMINA_COST := 8.0
@@ -37,6 +38,7 @@ const DODGE_STAMINA_COST := 22.0
 const BLOCK_STAMINA_DRAIN := 14.0
 const SPRINT_STAMINA_DRAIN := 10.0
 const SPRINT_REGEN_DELAY := 0.25
+const SPRINT_RECOVERY_THRESHOLD := 20.0
 const STAMINA_REGEN_RATE := 18.0
 var camera_pivot: Node3D
 var camera: Camera3D
@@ -301,10 +303,16 @@ func _physics_process(delta: float) -> void:
     move_direction = move_direction.normalized()
     var wants_sprint := (Input.is_key_pressed(KEY_SHIFT) or touch_sprinting) and input_vector.length_squared() > 0.01
     var can_sprint := wants_sprint and stamina > 0.0
-    if wants_sprint:
+    if stamina <= 0.0:
+        sprint_exhausted = true
+    if sprint_exhausted and stamina >= SPRINT_RECOVERY_THRESHOLD:
+        sprint_exhausted = false
+    can_sprint = wants_sprint and stamina > 0.0 and not sprint_exhausted
+    if wants_sprint and can_sprint:
         stamina_regen_delay = maxf(stamina_regen_delay, SPRINT_REGEN_DELAY)
-        if can_sprint:
-            stamina = maxf(0.0, stamina - SPRINT_STAMINA_DRAIN * delta)
+        stamina = maxf(0.0, stamina - SPRINT_STAMINA_DRAIN * delta)
+        if stamina <= 0.0:
+            sprint_exhausted = true
     var speed := sprint_speed if can_sprint else walk_speed
     var mobility_item := str(get_meta("mobility_item", ""))
     if mobility_item == "Hoverboard Core":
@@ -583,3 +591,5 @@ func _update_stamina(delta: float) -> void:
             set_meta("combat_notice", "GUARD BROKEN • RECOVER STAMINA")
     elif dodge_timer <= 0.0 and stamina_regen_delay <= 0.0:
         stamina = minf(max_stamina, stamina + STAMINA_REGEN_RATE * delta)
+    if sprint_exhausted and stamina >= SPRINT_RECOVERY_THRESHOLD:
+        sprint_exhausted = false
