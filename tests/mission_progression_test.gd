@@ -1924,6 +1924,8 @@ func _test_mirage_wellness_spa() -> void:
     assert(interior_source.contains('"massage_spa": Vector3(1066.0, 0.0, 420.0)'), "Mirage Wellness needs a dedicated interior.")
     assert(interior_source.contains("MassageTable_") and interior_source.contains("MASSAGE THERAPIST"), "The spa needs treatment rooms and staff.")
     assert(interior_source.contains("MIRAGE SPA MASSAGE TREATMENT") and interior_source.contains("MIRAGE SPA TREATMENT COMPLETE"), "Massage treatments must charge credits and restore health.")
+    assert(interior_source.contains("var spa_treatment_cooldown: float = 0.0") and interior_source.contains("spa_treatment_cooldown = 45.0"), "Spa recovery should apply a timed cooldown after a paid treatment.")
+    assert(interior_source.contains("MIRAGE SPA RECOVERY IN PROGRESS"), "The spa should explain when a repeat treatment is not yet available.")
 
 func _test_residence_drug_house_and_jail() -> void:
     var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
