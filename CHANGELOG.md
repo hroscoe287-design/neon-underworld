@@ -6,6 +6,10 @@
 
 ## Unreleased
 
+- Added three waterfront story contracts tied to the new mansion and marina district: Crownline Estate, Ghost Yacht and The Last Capo.
+- Completing each contract records persistent story intelligence that can be reviewed with F8; added regression coverage for contract rotation, objective completion and archive unlocks.
+
+
 - Added the House of Neon casino, a new exterior destination and enterable interior with casino staff, slot machines, roulette and blackjack. All games use fictional city credits only, with a 25-credit wager, balance check and randomized in-game payouts.
 
 ## Unreleased
