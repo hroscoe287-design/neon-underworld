@@ -426,6 +426,7 @@ func _test_store_catalog_selection() -> void:
     var interior_source := FileAccess.get_file_as_string("res://scripts/interior_manager.gd")
     assert(interior_source.contains('"tech": ["Hoverboard Core", "Jetpack Rig", "Flying Boots"'), "Tech store should expose multiple mobility upgrades.")
     assert(interior_source.contains('"Gundam-Class Frame"'), "Tech store should offer the powered frame.")
+    assert(interior_source.contains('"black_market": ["Black Market Access", "Robotic K9 Companion", "Cyberdeck", "Safehouse Key"]'), "The black market should expose a browsable catalog instead of a fixed three-item purchase chain.")
     assert(interior_source.contains("func _interact_with_store_counter(location: String) -> void:"), "Stores need a catalog selection interaction.")
     assert(interior_source.contains("INTERACT AGAIN TO BUY"), "Store selection should require a clear purchase confirmation.")
     assert(interior_source.contains('services.call("purchase", item_name)'), "Confirmed store selection should use the shared credit and inventory transaction.")
@@ -445,6 +446,13 @@ func _test_store_catalog_selection() -> void:
     manager.call("_interact_with_store_counter", "clothing")
     var selections: Dictionary = manager.get("shop_selection_index")
     assert(int(selections.get("clothing", 0)) == 1, "An owned item must not trap the player; the clothing catalog should advance after a failed purchase attempt.")
+    services.set("inventory", {"property": ["Black Market Access"], "companion": ["Robotic K9 Companion"], "technology": ["Cyberdeck"]})
+    selections["black_market"] = 2
+    manager.set("shop_selection_index", selections)
+    manager.call("_interact_with_store_counter", "black_market")
+    manager.call("_interact_with_store_counter", "black_market")
+    selections = manager.get("shop_selection_index")
+    assert(int(selections.get("black_market", 0)) == 3, "An owned black-market item must advance to the next selection instead of trapping the player.")
     manager.free()
     services.free()
 
