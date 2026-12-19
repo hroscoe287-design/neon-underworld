@@ -914,6 +914,26 @@ func _shop(shop_index: int) -> void:
 func _build_hud() -> void:
     hud = CanvasLayer.new()
     add_child(hud)
+    var top_panel := ColorRect.new()
+    top_panel.name = "HUDHeaderPanel"
+    top_panel.position = Vector2(12.0, 8.0)
+    top_panel.size = Vector2(690.0, 202.0)
+    top_panel.color = Color(0.012, 0.025, 0.055, 0.78)
+    top_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    hud.add_child(top_panel)
+    var accent_rule := ColorRect.new()
+    accent_rule.position = Vector2(12.0, 8.0)
+    accent_rule.size = Vector2(4.0, 202.0)
+    accent_rule.color = Color(0.05, 0.78, 1.0, 0.95)
+    accent_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    hud.add_child(accent_rule)
+    var bottom_panel := ColorRect.new()
+    bottom_panel.name = "HUDControlsPanel"
+    bottom_panel.position = Vector2(14.0, 488.0)
+    bottom_panel.size = Vector2(1250.0, 218.0)
+    bottom_panel.color = Color(0.012, 0.02, 0.045, 0.28)
+    bottom_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    hud.add_child(bottom_panel)
     var title := Label.new()
     title.text = "NEON UNDERWORLD  //  AFTERGLOW"
     title.position = Vector2(22.0, 16.0)
@@ -961,6 +981,29 @@ func _build_hud() -> void:
     _add_vehicle_control_button("BOOST", Vector2(760.0, 545.0), "boost")
     _add_vehicle_control_button("LIFT", Vector2(760.0, 610.0), "lift")
 
+
+func _style_hud_button(button: Button, accent: Color) -> void:
+    var normal := StyleBoxFlat.new()
+    normal.bg_color = Color(0.018, 0.045, 0.075, 0.94)
+    normal.border_color = accent
+    normal.set_border_width_all(2)
+    normal.set_corner_radius_all(8)
+    normal.content_margin_left = 8.0
+    normal.content_margin_right = 8.0
+    normal.content_margin_top = 5.0
+    normal.content_margin_bottom = 5.0
+    var hover := normal.duplicate() as StyleBoxFlat
+    hover.bg_color = Color(0.045, 0.11, 0.16, 0.98)
+    hover.border_color = accent.lightened(0.22)
+    var pressed := normal.duplicate() as StyleBoxFlat
+    pressed.bg_color = accent.darkened(0.68)
+    button.add_theme_stylebox_override("normal", normal)
+    button.add_theme_stylebox_override("hover", hover)
+    button.add_theme_stylebox_override("pressed", pressed)
+    button.add_theme_color_override("font_color", Color(0.88, 0.96, 1.0))
+    button.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0))
+    button.add_theme_color_override("font_pressed_color", Color(1.0, 1.0, 1.0))
+
 func _set_touch_direction(direction: Vector2) -> void:
     for vehicle in vehicles:
         if is_instance_valid(vehicle) and vehicle.occupant == player:
@@ -974,6 +1017,7 @@ func _add_touch_button(caption: String, position: Vector2, direction: Vector2) -
     button.text = caption
     button.position = position
     button.size = Vector2(62.0, 62.0)
+    _style_hud_button(button, Color(0.04, 0.68, 0.88))
     button.add_theme_font_size_override("font_size", 22)
     hud.add_child(button)
     button.button_down.connect(func(): _set_touch_direction(direction))
@@ -984,6 +1028,7 @@ func _add_block_button(caption: String, position: Vector2) -> void:
     button.text = caption
     button.position = position
     button.size = Vector2(130.0, 58.0)
+    _style_hud_button(button, Color(0.76, 0.34, 0.18))
     button.add_theme_font_size_override("font_size", 16)
     hud.add_child(button)
     button.button_down.connect(func(): player.call("set_block", true))
@@ -1003,6 +1048,7 @@ func _add_vehicle_control_button(caption: String, position: Vector2, control: St
     button.text = caption
     button.position = position
     button.size = Vector2(130.0, 48.0)
+    _style_hud_button(button, Color(0.22, 0.48, 0.78))
     button.add_theme_font_size_override("font_size", 14)
     hud.add_child(button)
     button.button_down.connect(func(): _set_vehicle_control(control, true))
@@ -1013,6 +1059,7 @@ func _add_purchase_button(caption: String, position: Vector2, item_name: String)
     button.text = caption
     button.position = position
     button.size = Vector2(130.0, 48.0)
+    _style_hud_button(button, Color(0.42, 0.24, 0.68))
     button.add_theme_font_size_override("font_size", 13)
     hud.add_child(button)
     button.pressed.connect(func():
@@ -1025,6 +1072,7 @@ func _add_action_button(caption: String, position: Vector2, action: Callable) ->
     button.text = caption
     button.position = position
     button.size = Vector2(130.0, 58.0)
+    _style_hud_button(button, Color(0.04, 0.62, 0.72))
     button.add_theme_font_size_override("font_size", 16)
     hud.add_child(button)
     button.pressed.connect(action)
