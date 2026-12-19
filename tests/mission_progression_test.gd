@@ -446,6 +446,7 @@ func _test_store_catalog_selection() -> void:
     manager.call("_interact_with_store_counter", "clothing")
     var selections: Dictionary = manager.get("shop_selection_index")
     assert(int(selections.get("clothing", 0)) == 1, "An owned item must not trap the player; the clothing catalog should advance after a failed purchase attempt.")
+    services.set("credits", 5000)
     services.set("inventory", {"property": ["Black Market Access"], "companion": ["Robotic K9 Companion"], "technology": ["Cyberdeck"]})
     selections["black_market"] = 2
     manager.set("shop_selection_index", selections)
