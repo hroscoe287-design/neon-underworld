@@ -7,6 +7,11 @@ signal player_message(message: String)
 @export var sprint_speed: float = 9.0
 @export var jump_velocity: float = 6.0
 @export var gravity: float = 18.0
+@export var ground_acceleration: float = 30.0
+@export var ground_braking: float = 38.0
+@export var air_control: float = 0.32
+var jump_buffer_timer: float = 0.0
+var coyote_timer: float = 0.0
 
 var touch_direction: Vector2 = Vector2.ZERO
 var blocking: bool = false
@@ -54,13 +59,19 @@ func _build_camera() -> void:
     camera_pivot.name = "CameraPivot"
     camera_pivot.position = Vector3(0.0, 1.5, 0.0)
     add_child(camera_pivot)
+    var spring_arm := SpringArm3D.new()
+    spring_arm.name = "CameraCollisionArm"
+    spring_arm.spring_length = 5.8
+    spring_arm.margin = 0.25
+    spring_arm.collision_mask = 1
+    spring_arm.rotation_degrees.x = -10.0
+    camera_pivot.add_child(spring_arm)
     camera = Camera3D.new()
     camera.name = "ThirdPersonCamera"
-    camera.position = Vector3(0.0, 1.0, 5.8)
-    camera.rotation_degrees.x = -10.0
+    camera.position = Vector3.ZERO
     camera.fov = 72.0
     camera.current = true
-    camera_pivot.add_child(camera)
+    spring_arm.add_child(camera)
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -73,17 +84,25 @@ func _unhandled_input(event: InputEvent) -> void:
             attack()
         elif event.keycode == KEY_G:
             blocking = true
+        elif event.keycode == KEY_SPACE:
+            jump_buffer_timer = 0.16
     if event is InputEventKey and not event.pressed and event.keycode == KEY_G:
         blocking = false
 
 func _physics_process(delta: float) -> void:
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
+    jump_buffer_timer = maxf(0.0, jump_buffer_timer - delta)
+    coyote_timer = 0.12 if is_on_floor() else maxf(0.0, coyote_timer - delta)
     _sync_equipment_visuals()
     if is_on_floor():
         jetpack_fuel = minf(100.0, jetpack_fuel + delta * 12.0)
     elif (str(get_meta("mobility_item", "")) == "Jetpack Rig" or str(get_meta("mobility_item", "")) == "Flying Boots") and Input.is_key_pressed(KEY_SPACE) and jetpack_fuel > 0.0:
         velocity.y = maxf(velocity.y, 4.5)
         jetpack_fuel = maxf(0.0, jetpack_fuel - delta * 28.0)
+    if jump_buffer_timer > 0.0 and (is_on_floor() or coyote_timer > 0.0):
+        velocity.y = jump_velocity
+        jump_buffer_timer = 0.0
+        coyote_timer = 0.0
     var keyboard := Vector2.ZERO
     if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
         keyboard.x -= 1.0
@@ -108,14 +127,18 @@ func _physics_process(delta: float) -> void:
         speed *= 1.12
     if blocking:
         speed *= 0.45
-    velocity.x = move_direction.x * speed
-    velocity.z = move_direction.z * speed
+    var desired_horizontal := move_direction * speed
+    var current_horizontal := Vector3(velocity.x, 0.0, velocity.z)
+    var response := ground_acceleration if move_direction.length_squared() > 0.01 else ground_braking
+    if not is_on_floor():
+        response *= air_control
+    current_horizontal = current_horizontal.move_toward(desired_horizontal, response * delta)
+    velocity.x = current_horizontal.x
+    velocity.z = current_horizontal.z
     if move_direction.length() > 0.1:
         rotation.y = lerp_angle(rotation.y, atan2(-move_direction.x, -move_direction.z), delta * 9.0)
     if not is_on_floor():
         velocity.y -= gravity * delta
-    elif Input.is_key_pressed(KEY_SPACE) and Input.is_action_just_pressed("ui_accept"):
-        velocity.y = jump_velocity
     move_and_slide()
 
 func set_touch_direction(direction: Vector2) -> void:
