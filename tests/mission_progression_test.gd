@@ -793,6 +793,8 @@ func _test_coordinated_police_and_drone_scanning() -> void:
     var services_source := FileAccess.get_file_as_string("res://scripts/city_services.gd")
     assert(services_source.contains('"formation_slot"'), "Patrol officers need distinct squad formation slots.")
     assert(services_source.contains("formation_angle"), "Patrol officers should spread around the suspect.")
+    assert(services_source.contains("var containment_radius := minf(3.8, 1.55 + float(wanted_level - 1) * 0.45)"), "Police containment should widen as wanted heat rises.")
+    assert(services_source.contains("* containment_radius"), "Patrol flank positions should use the wanted-level containment radius.")
     assert(services_source.contains('"scan_progress"'), "Surveillance drones need a timed scan-lock state.")
     assert(services_source.contains("SURVEILLANCE LOCK"), "A completed drone scan should announce a confirmed lock.")
     assert(services_source.contains('player.set_meta("surveillance_marked", surveillance_active)'), "Drone lock state must be relayed to patrol AI.")
