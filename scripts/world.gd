@@ -786,6 +786,19 @@ func _spawn_enemy(position: Vector3, enemy_name: String, color: Color) -> void:
     enemies.append(enemy)
     _make_label(enemy_name, position + Vector3(0.0, 2.0, 0.0), color)
 
+func _has_nearby_gang_commander(enemy: CharacterBody3D) -> bool:
+    if not is_instance_valid(enemy):
+        return false
+    for support_enemy in enemies:
+        if not is_instance_valid(support_enemy) or support_enemy == enemy:
+            continue
+        if str(support_enemy.get_meta("gang_role", "ENFORCER")) != "COMMANDER":
+            continue
+        if support_enemy.global_position.distance_squared_to(enemy.global_position) <= 100.0:
+            return true
+    return false
+
+
 func _update_enemies(delta: float) -> void:
     if not is_instance_valid(player):
         return
@@ -834,6 +847,9 @@ func _update_enemies(delta: float) -> void:
                 direction = (direction + orbit).normalized()
             elif gang_role == "COMMANDER":
                 move_speed = 2.8
+            elif _has_nearby_gang_commander(enemy):
+                # Nearby lieutenants rally their crew into a faster push.
+                move_speed *= 1.2
             enemy.velocity.x = direction.x * move_speed
             enemy.velocity.z = direction.z * move_speed
             enemy.velocity.y -= 18.0 * delta
