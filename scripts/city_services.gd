@@ -6,6 +6,7 @@ class_name CityServices
 
 signal state_changed(message: String)
 signal player_damaged(amount: float, reason: String)
+signal wanted_changed(level: int, heat: float)
 
 const STYLE_NAMES := ["Boxing", "Kung Fu", "Tibetan Flow", "Saber", "Capoeira", "Muay Thai"]
 const SHOP_ITEMS := {
@@ -133,6 +134,7 @@ func record_crime(severity: float, description: String) -> void:
     _emit("CITY ALERT: " + description + " • HEAT " + str(roundi(wanted_heat)) + "% • WANTED " + str(wanted_level) + " STAR(S).")
 
 func _set_wanted_level() -> void:
+    var previous_level := wanted_level
     var next_level := 0
     if wanted_heat >= 75.0:
         next_level = 5
@@ -145,6 +147,8 @@ func _set_wanted_level() -> void:
     elif wanted_heat > 0.0:
         next_level = 1
     wanted_level = next_level
+    if previous_level != wanted_level:
+        wanted_changed.emit(wanted_level, wanted_heat)
 
 func _spawn_police_unit() -> void:
     if not is_instance_valid(world_root) or not is_instance_valid(player):
