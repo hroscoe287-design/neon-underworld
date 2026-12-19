@@ -708,12 +708,29 @@ func _test_friends_react_to_danger_together() -> void:
     assert(float(friend.get("panic_timer")) > 0.0, "The threatened resident should flee.")
     assert(float(bystander.get("panic_timer")) > 0.0, "A nearby friend should react to danger affecting a friend.")
     assert(float(bystander.get("panic_timer")) == 7.0, "A friend in a gang-dominated district should receive the extended high-alert response even at fourteen meters.")
+    var third_friend: CharacterBody3D = citizen_script.new()
+    third_friend.set("citizen_name", "Friend Of Nearby Friend")
+    third_friend.position = Vector3(28.0, 0.0, 0.0)
+    third_friend.call("update_district_control", "GANG-DOMINATED")
+    bystander.set("social_bonds", {"Friend In Danger": 0.5, "Friend Of Nearby Friend": 0.5})
+    third_friend.set("social_bonds", {"Nearby Friend": 0.5})
+    crowd.add_child(third_friend)
+    # B is outside A's alert radius; C is outside A and B's original direct
+    # reach, so only a bonded-neighbor chain can alert C.
+    friend.set("social_bonds", {"Nearby Friend": 0.5})
+    friend.set("social_bonds", {"Nearby Friend": 0.5})
     var stranger: CharacterBody3D = citizen_script.new()
     stranger.set("citizen_name", "Unrelated Stranger")
     stranger.position = Vector3(5.0, 0.0, 0.0)
     crowd.add_child(stranger)
     stranger.call("react_to_friend_danger", friend, Vector3.ZERO)
     assert(float(stranger.get("panic_timer")) == 0.0, "Unconnected bystanders should not receive the friendship-specific reaction.")
+    # Trigger a fresh chain from A. The middle resident relays the alert to C.
+    friend.set("panic_timer", 0.0)
+    bystander.set("panic_timer", 0.0)
+    third_friend.set("panic_timer", 0.0)
+    friend.call("react_to_danger", Vector3(-2.0, 0.0, 0.0))
+    assert(float(third_friend.get("panic_timer")) > 0.0, "A bonded friend-of-a-friend should receive a relayed danger alert through the connected social group.")
     crowd.queue_free()
 
 
