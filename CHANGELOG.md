@@ -1,4 +1,9 @@
-## 2026-12-19 — Citywide faction boss network
+# Changelog
+
+## Unreleased
+
+- Added the Eastern Floodline waterfront promenade, three collision-enabled public piers, neon edge lighting, and a landscaped West Greenway with tree groves and rest areas.
+9 — Citywide faction boss network
 
 - Expanded the criminal empire roster from three to five named district bosses, extending major boss encounters into the Old Quarter and Skygarden Heights as well as the existing Neon Market, Harbor Circuit and Glassline territories.
 - Added Iron Veil and Skygarden Oracle capos with their elite guards; each district stronghold is supported by a local faction crew.
