@@ -1240,6 +1240,43 @@ func _relationship_reaction_line() -> String:
             return ""
 
 
+func _current_context_line() -> String:
+    # Dialogue reacts to what this resident is doing right now, not only their
+    # fixed personality and occupation profile.
+    if panic_timer > 0.0:
+        return "I'm still shaken up after what happened nearby. "
+    if event_timer > 0.0:
+        var event_name := str(get_meta("attending_city_event", "the neighborhood event"))
+        return "I'm here for " + event_name + ". The block could use more nights like this. "
+    if weather_condition == "STORM":
+        return "This electric storm has everybody moving careful. "
+    if weather_condition == "RAIN":
+        return "Trying to stay dry out here. "
+    match _activity_name:
+        "phone", "record_clip":
+            return "I'm catching up on the city feed right now. "
+        "dance", "listen_music", "street_perform":
+            return "The sound on this block is different today. "
+        "exercise", "practice_move":
+            return "Keeping the body sharp. You never know what the day brings. "
+        "work_gesture":
+            return "Busy shift, but we keep the neighborhood moving. "
+        "take_photo":
+            return "There's always a new angle to this city. "
+        "read":
+            return "Trying to learn something new between stops. "
+        "eat":
+            return "Had to grab a quick bite before getting back to it. "
+        "inspect_gear":
+            return "Making sure my equipment is ready before I head out. "
+        "chat":
+            return "Good conversations make this place feel smaller. "
+        "seek_cover":
+            return "I'm waiting for the weather to ease up. "
+        _:
+            return ""
+
+
 func speak_to_player() -> String:
     relationship = clampf(relationship + 0.08, -1.0, 1.0)
     known_player_actions["talk"] = int(known_player_actions.get("talk", 0)) + 1
@@ -1278,11 +1315,12 @@ func speak_to_player() -> String:
     var job_line := "I'm a " + occupation.to_lower() + " around " + district_name + ". "
     var hobby_line := "Off the clock, I'm into " + interest.to_lower() + ". "
     var district_line := _district_control_dialogue()
+    var context_line := _current_context_line()
     if temperament == "Hot-headed" and relationship < 0.2:
         return citizen_name + ": What do you want? Don't waste my time." + _district_control_dialogue()
     if temperament == "Nervous":
         return citizen_name + ": " + greeting + "Things feel tense lately. " + _district_control_dialogue() + _recent_memory_summary()
-    return citizen_name + ": " + _voice_flavor(greeting + line + job_line + district_line + hobby_line) + _recent_memory_summary()
+    return citizen_name + ": " + _voice_flavor(greeting + line + job_line + district_line + context_line + hobby_line) + _recent_memory_summary()
 
 func react_to_player_action(action: String) -> void:
     if action == "help":
