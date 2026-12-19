@@ -105,7 +105,7 @@ func _build_city() -> void:
                 continue
             var height := 9.0 + float(abs(grid_x * 13 + grid_z * 7) % 6) * 3.2
             var position := Vector3(float(grid_x) * 23.0, height * 0.5, float(grid_z) * 23.0)
-            var color_index := abs(grid_x + grid_z) % building_colors.size()
+            var color_index: int = posmod(grid_x + grid_z, building_colors.size())
             var building := _make_box(self, position, Vector3(12.0, height, 12.0), building_colors[color_index], true)
             _make_box(building, Vector3(0.0, height * 0.5 + 0.12, 0.0), Vector3(12.25, 0.18, 12.25), Color(0.05, 0.8, 1.0) if (grid_x + grid_z) % 2 == 0 else Color(1.0, 0.08, 0.48), false, true)
             for floor_index in range(1, int(height / 3.0)):
