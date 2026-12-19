@@ -106,7 +106,7 @@ func _update_vehicle_trips() -> void:
         if bool(vehicle.get_meta("trip_recorded", false)):
             continue
         var trip_start: Vector3 = vehicle.get_meta("trip_start_position")
-        var distance_travelled := vehicle.global_position.distance_to(trip_start)
+        var distance_travelled: float = vehicle.global_position.distance_to(trip_start)
         if distance_travelled >= 20.0:
             vehicle.set_meta("trip_recorded", true)
             services.call("record_vehicle_use")
