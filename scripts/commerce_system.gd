@@ -2,6 +2,7 @@ extends Node3D
 ## Clothing boutiques and experimental mobility/armor technology stores.
 signal shop_message(message: String)
 signal item_purchased(item_name: String)
+signal shop_opened(shop_name: String, items: Array, balance: int)
 
 const SHOPS := [
     {"name":"THREADS OF TOMORROW","kind":"clothing","pos":Vector3(-28,0,-42),"color":Color(1.0,0.18,0.62),"subtitle":"Cyber couture • streetwear • armor skins"},
@@ -98,6 +99,7 @@ func interact() -> bool:
     for item in catalog:
         names.append(item.name + " (" + str(item.price) + " CR)")
     shop_message.emit(nearby_shop.name + " • CREDITS " + str(credits) + " • " + " | ".join(names))
+    shop_opened.emit(nearby_shop.name, catalog, credits)
     return true
 
 func purchase_item(item_name: String) -> bool:
