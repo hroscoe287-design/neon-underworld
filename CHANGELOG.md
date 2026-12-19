@@ -247,3 +247,10 @@
 - Return dialogue changes as familiarity grows instead of repeating one identical greeting forever.
 - Contact visit counts are included in career save data and restored safely for older saves that do not contain the field.
 - Added runtime coverage for repeat visits and multi-cycle save/load persistence.
+
+
+## 2026-12-19 — Relationship-aware civilian dialogue
+
+- Added five readable resident relationship tiers: hostile, distrustful, neutral, friendly and trusted.
+- Civilian greetings now use relationship-specific responses at the stronger positive and negative tiers while retaining personality dialogue for neutral interactions.
+- Added runtime coverage for relationship changes after help and repeated threats, plus dialogue reactions.
