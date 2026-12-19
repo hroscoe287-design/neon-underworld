@@ -42,6 +42,7 @@ var accent_color: Color = Color(0.05, 0.8, 1.0)
 var pants_color: Color = Color(0.08, 0.1, 0.16)
 var memory: Array[String] = []
 var known_player_actions: Dictionary = {"help": 0, "threaten": 0, "talk": 0}
+var social_bonds: Dictionary = {}
 var _gravity: float = 18.0
 var _gait_clock: float = 0.0
 var _idle_clock: float = 0.0
@@ -630,11 +631,43 @@ func _choose_ambient_activity() -> void:
     _social_partner = _find_social_partner()
     if is_instance_valid(_social_partner) and _activity_rng.randf() < district_social_chance:
         _activity_name = "chat"
+        record_social_interaction(_social_partner)
+        if _social_partner.has_method("record_social_interaction"):
+            _social_partner.call("record_social_interaction", self)
     else:
         _activity_name = choices[_activity_rng.randi_range(0, choices.size() - 1)]
     _activity_timer = _activity_rng.randf_range(2.5, 7.5)
     if is_instance_valid(_phone_prop):
         _phone_prop.visible = _activity_name == "phone"
+
+func record_social_interaction(other: Node3D) -> void:
+    if not is_instance_valid(other) or other == self:
+        return
+    var other_name := str(other.get("citizen_name"))
+    if other_name.is_empty():
+        return
+    var bond := clampf(float(social_bonds.get(other_name, 0.0)) + 0.08, -1.0, 1.0)
+    social_bonds[other_name] = bond
+    if bond >= 0.24:
+        var memory_line := "I know " + other_name + " from around the neighborhood"
+        if not memory.has(memory_line):
+            remember_event(memory_line)
+
+
+func get_social_bond(other_name: String) -> float:
+    return float(social_bonds.get(other_name, 0.0))
+
+
+func get_social_status(other_name: String) -> String:
+    var bond := get_social_bond(other_name)
+    if bond >= 0.65:
+        return "CLOSE FRIEND"
+    if bond >= 0.24:
+        return "FRIEND"
+    if bond <= -0.25:
+        return "RIVAL"
+    return "ACQUAINTANCE"
+
 
 func _find_social_partner() -> Node3D:
     var nearest: Node3D
