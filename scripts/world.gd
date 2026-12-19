@@ -53,6 +53,7 @@ var selected_business_index: int = 0
 var business_counter_selection: Dictionary = {}
 var business_staff_actors: Dictionary = {}
 var business_footfall_scan_clock: float = 0.0
+var deep_current_scan_clock: float = 0.0
 const MANAGED_BUSINESSES := ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]
 
 func _process(delta: float) -> void:
@@ -140,6 +141,27 @@ func _physics_process(delta: float) -> void:
     _update_district_discovery(delta)
     _update_companion_combat(delta)
     _update_business_footfall(delta)
+    _update_deep_current_discovery(delta)
+
+
+func _update_deep_current_discovery(delta: float) -> void:
+    if not is_instance_valid(services):
+        return
+    deep_current_scan_clock += delta
+    if deep_current_scan_clock < 0.5:
+        return
+    deep_current_scan_clock = 0.0
+    var platform_position := Vector3(226.0, -10.4, 94.0)
+    for vehicle in vehicles:
+        if not is_instance_valid(vehicle) or not bool(vehicle.get("is_watercraft")):
+            continue
+        if not bool(vehicle.get("is_submerged")):
+            continue
+        if vehicle.global_position.distance_to(platform_position) > 18.0:
+            continue
+        if bool(services.call("record_deep_current_discovery")):
+            _set_status("DEEP CURRENT PLATFORM DISCOVERED • BEACON TELEMETRY MAPPED • PRESS F8 TO REVIEW THE NEW INTELLIGENCE.")
+        return
 
 
 func _update_business_footfall(delta: float) -> void:
