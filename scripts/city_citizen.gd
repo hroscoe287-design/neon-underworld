@@ -965,6 +965,13 @@ func react_to_friend_danger(friend: Node3D, threat_position: Vector3) -> void:
     _flee_from_danger(threat_position)
     if panic_timer > 0.0:
         remember_event("I ran when " + friend_name + " was in danger")
+        # A frightened resident can alert their own bonded circle, allowing
+        # danger awareness to travel through a connected neighborhood group.
+        for neighbor in get_parent().get_children():
+            if neighbor == self or neighbor == friend or not neighbor is CharacterBody3D or neighbor.get_script() != CITIZEN_SCRIPT:
+                continue
+            if get_social_bond(str(neighbor.get("citizen_name"))) >= 0.24:
+                neighbor.call("react_to_friend_danger", self, threat_position)
 
 
 func get_danger_response_radius() -> float:
