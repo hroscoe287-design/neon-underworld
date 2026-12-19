@@ -63,3 +63,5 @@ NPCs use an original visual language informed by broad open-world crowd-design p
 Each resident receives a deterministic appearance profile, occupation, temperament, interests, faction affiliation, short background and a small memory of player interactions. This is a procedural character foundation; bespoke face models, voice acting, advanced animation and persistent world-scale relationship simulation remain future work.
 
 - Live city events now require sustained on-site participation before awarding credits and campaign progress.
+
+- Every third attended public event now awards a 150-credit and 35-XP community milestone bonus.
