@@ -16,6 +16,7 @@ func _initialize() -> void:
     _test_expanded_ambient_npc_activities()
     _test_citizens_visit_civic_destinations()
     _test_dynamic_day_night_cycle()
+    _test_civilian_fear_response()
     _test_denser_ambient_traffic()
     _test_vehicle_crash_damage_and_repair()
     _test_vehicle_repair_credit_transaction()
@@ -203,3 +204,13 @@ func _test_dynamic_day_night_cycle() -> void:
     assert(world_source.contains("city_environment.ambient_light_energy = lerpf"), "Ambient lighting should change with daylight.")
     assert(world_source.contains("city_sky_material.sky_top_color ="), "Sky colors should transition over the day.")
     assert(world_source.contains("city_key_light.light_energy ="), "Directional sunlight should track the time of day.")
+
+func _test_civilian_fear_response() -> void:
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(citizen_source.contains('add_to_group("city_citizens")'), "All streamed and named residents should be discoverable by threat scans.")
+    assert(citizen_source.contains("func react_to_danger(threat_position: Vector3) -> void:"), "Citizens need a civilian danger response.")
+    assert(citizen_source.contains("panic_timer = 5.5"), "Bystanders should flee for a finite panic window.")
+    assert(citizen_source.contains("Witnessed violence nearby"), "Residents should remember nearby violence.")
+    assert(world_source.contains("func _update_civilian_threats(delta: float) -> void:"), "The world should scan for nearby civilian threats.")
+    assert(world_source.contains("citizen.call(\"react_to_danger\", enemy.global_position)"), "Hostile NPCs should trigger nearby civilian flight.")
