@@ -340,3 +340,10 @@
 - Robotic K9 units now close faster, strike from a slightly longer range and use a shorter attack interval than android patrol officers.
 - K9 hits have their own combat source label and a higher wanted-level-scaled damage profile; blocking and dodge protections still apply.
 - Added regression checks for K9 strike reach, damage scaling and combat attribution.
+
+
+## 2026-12-19 — Advanced combat side contracts
+
+- Expanded the repeatable side-contract rotation with CREW BREAKER (five hostile crew defeats, 600 credits) and DISTRICT PEACEKEEPER (eight defeats, 950 credits).
+- Both contracts use the existing combat-victory progression and reward pipeline, so they persist and pay out consistently with other contracts.
+- Added progression tests for both targets, rotation order and exact reward totals.
