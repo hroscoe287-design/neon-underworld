@@ -170,6 +170,16 @@ func interact_with(player: CharacterBody3D) -> void:
     vehicle_camera.current = true
     set_physics_process(true)
 
+func toggle_water_mode(mode: String) -> void:
+    if not is_watercraft:
+        return
+    if mode == "hover":
+        hover_mode = not hover_mode
+        is_submerged = false
+    elif mode == "submerge" and global_position.x >= 168.0:
+        is_submerged = not is_submerged
+        hover_mode = false
+
 func set_touch_direction(direction: Vector2) -> void:
     touch_direction = direction.limit_length(1.0)
 
@@ -246,11 +256,9 @@ func _physics_process(delta: float) -> void:
 
     if is_watercraft:
         if Input.is_key_just_pressed(KEY_H):
-            hover_mode = not hover_mode
-            is_submerged = false
-        if Input.is_key_just_pressed(KEY_C) and global_position.x >= 168.0:
-            is_submerged = not is_submerged
-            hover_mode = false
+            toggle_water_mode("hover")
+        if Input.is_key_just_pressed(KEY_C):
+            toggle_water_mode("submerge")
         var vertical_input := 0.0
         if Input.is_key_pressed(KEY_SPACE):
             vertical_input += 1.0
