@@ -93,6 +93,7 @@ func _ready() -> void:
     _build_afterglow_hotel_exterior()
     _build_mirage_spa_exterior()
     _build_residential_and_civic_exteriors()
+    _build_eclipse_house_exterior()
     _build_nightlife_valet_district()
     _build_transit_network()
     _build_districts()
@@ -717,6 +718,21 @@ func _build_residential_and_civic_exteriors() -> void:
         _make_box(self, jail + Vector3(x, 3.0, 0.0), Vector3(0.5, 6.0, 27.0), blue, false, true)
     _make_label("AFTERGLOW CORRECTIONAL\nDETENTION & BOOKING", jail + Vector3(0.0, 14.0, 0.0), blue)
 
+func _build_eclipse_house_exterior() -> void:
+    var center := Vector3(92.0, 0.0, 78.0)
+    var crimson := Color(0.95, 0.12, 0.34)
+    var gold := Color(1.0, 0.68, 0.28)
+    _make_box(self, center + Vector3(0.0, 5.0, 0.0), Vector3(32.0, 10.0, 24.0), Color(0.055, 0.035, 0.065), true)
+    _make_box(self, center + Vector3(0.0, 10.1, 0.0), Vector3(34.0, 0.28, 26.0), crimson, false, true)
+    _make_box(self, center + Vector3(0.0, 3.8, 12.15), Vector3(25.0, 0.3, 0.25), gold, false, true)
+    for x in [-13.0, -8.0, 8.0, 13.0]:
+        _make_box(self, center + Vector3(x, 3.0, 12.0), Vector3(0.55, 6.0, 0.55), crimson, false, true)
+    _make_box(self, center + Vector3(0.0, 2.0, 12.25), Vector3(6.0, 4.0, 0.2), Color(0.16, 0.06, 0.1), false, true)
+    _make_label("ECLIPSE HOUSE\nADULT HOSPITALITY • 21+", center + Vector3(0.0, 13.0, 0.0), gold)
+    _make_box(self, center + Vector3(0.0, 0.08, 20.0), Vector3(28.0, 0.16, 10.0), Color(0.035, 0.045, 0.065), false, true)
+    for x in [-12.0, 12.0]:
+        _make_box(self, center + Vector3(x, 0.75, 20.0), Vector3(0.55, 1.5, 0.55), gold, false, true)
+
 func _build_nightlife_valet_district() -> void:
     # A connected premium arrival experience outside the hotel, casino and club.
     var sites := [
@@ -769,7 +785,8 @@ func _build_transit_network() -> void:
         {"name": "AFTERGLOW GRAND HOTEL", "position": Vector3(-72.0, 0.0, -142.0)},
         {"name": "RESIDENTIAL BLOCK", "position": Vector3(145.0, 0.0, 48.0)},
         {"name": "REDLINE SAFE DEN", "position": Vector3(-145.0, 0.0, 48.0)},
-        {"name": "CORRECTIONAL FACILITY", "position": Vector3(0.0, 0.0, -128.0)}
+        {"name": "CORRECTIONAL FACILITY", "position": Vector3(0.0, 0.0, -128.0)},
+        {"name": "ECLIPSE HOUSE", "position": Vector3(92.0, 0.0, 105.0)}
     ]
     for stop in transit_stops:
         var stop_position: Vector3 = stop["position"]
@@ -1675,7 +1692,8 @@ func interact() -> void:
         {"name": "MIRAGE WELLNESS & MASSAGE", "location": "massage_spa", "position": Vector3(-138.0, 0.0, -18.0)},
         {"name": "AFTERGLOW RESIDENCE", "location": "residence", "position": Vector3(145.0, 0.0, 72.0)},
         {"name": "REDLINE SAFE DEN", "location": "drug_house", "position": Vector3(-145.0, 0.0, 72.0)},
-        {"name": "AFTERGLOW CORRECTIONAL", "location": "jail", "position": Vector3(0.0, 0.0, -154.0)}
+        {"name": "AFTERGLOW CORRECTIONAL", "location": "jail", "position": Vector3(0.0, 0.0, -154.0)},
+        {"name": "ECLIPSE HOUSE", "location": "eclipse_house", "position": Vector3(92.0, 0.0, 78.0)}
     ]
     for venue in outer_venues:
         if player_position.distance_to(venue["position"]) < 10.0:
