@@ -484,6 +484,8 @@ func _test_pedestrian_aware_traffic() -> void:
     assert(traffic_source.contains("func _vehicle_following_speed("), "Cars should maintain distance from slower traffic.")
     assert(traffic_source.contains('get_nodes_in_group("city_citizens")'), "Traffic should use the live pedestrian population.")
     assert(traffic_source.contains("pedestrian_scan_clock >= 0.28"), "Pedestrian sensing should be throttled for performance.")
+    assert(traffic_source.contains("for vehicle_index in range(traffic.size())"), "Each traffic car must evaluate its own index when checking following distance.")
+    assert(traffic_source.contains("_vehicle_following_speed(vehicle_index, vehicle, direction, target_speed)"), "Following-distance checks must exclude the correct car, not a stale loop index.")
 
 func _test_extended_campaign_chapters() -> void:
     var services_source := FileAccess.get_file_as_string("res://scripts/city_services.gd")
