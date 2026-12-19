@@ -1,6 +1,7 @@
 extends SceneTree
 
 func _initialize() -> void:
+    _test_interactive_street_food_stands()
     _test_jail_bail_and_eclipse_vip_loop()
     _test_eclipse_house_adult_hospitality()
     _test_residence_drug_house_and_jail()
@@ -1740,3 +1741,12 @@ func _test_jail_bail_and_eclipse_vip_loop() -> void:
     assert(services_source.contains("wanted_heat = 0.0") and services_source.contains("_set_wanted_level()"), "Paid bail must clear active wanted status.")
     assert(interior_source.contains('services.call("settle_bail")'), "The booking desk must trigger bail settlement.")
     assert(interior_source.contains("ECLIPSE HOUSE VIP LOUNGE RESERVATION") and interior_source.contains('"Nightlife Circuit", 3'), "Eclipse House must provide a paid VIP progression activity.")
+
+func _test_interactive_street_food_stands() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("func _build_food_stands()"), "The city needs a dedicated street food stand builder.")
+    assert(world_source.contains("func _buy_nearby_street_food()"), "Street food stands must have a purchase interaction.")
+    assert(world_source.contains("food_stands = [") and world_source.contains("FLOODLINE DUMPLINGS"), "Six named street food vendors should be registered.")
+    assert(world_source.contains("services.call(\"spend_credits\", cost, meal_name)"), "Food purchases must use the city credit economy.")
+    assert(world_source.contains("services.set(\"health\", old_health + restored)"), "Purchased meals must restore player health.")
+    assert(world_source.contains("services.call(\"add_experience\", 5)"), "Street food purchases must award progression XP.")
