@@ -21,6 +21,7 @@ var contract_label: Label
 var weather_label: Label
 var mission_label: Label
 var stamina_bar: ProgressBar
+var stamina_value_label: Label
 var stamina_fill_style: StyleBoxFlat
 var stamina_hud_clock: float = 0.0
 var credits: int = 500
@@ -2576,6 +2577,14 @@ func _build_hud() -> void:
     stamina_bar.add_theme_stylebox_override("fill", stamina_fill_style)
     stamina_bar.add_theme_stylebox_override("background", stamina_background)
     hud.add_child(stamina_bar)
+    stamina_value_label = Label.new()
+    stamina_value_label.name = "StaminaValue"
+    stamina_value_label.position = Vector2(220.0, 229.0)
+    stamina_value_label.size = Vector2(86.0, 18.0)
+    stamina_value_label.add_theme_font_size_override("font_size", 11)
+    stamina_value_label.add_theme_color_override("font_color", Color(0.55, 0.9, 1.0))
+    stamina_value_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    hud.add_child(stamina_value_label)
     _refresh_stamina_hud()
     status_label = Label.new()
     status_label.position = Vector2(22.0, 82.0)
@@ -2846,4 +2855,8 @@ func _refresh_stamina_hud() -> void:
     var stamina_capacity := maxf(1.0, float(player.get("max_stamina")))
     stamina_bar.max_value = stamina_capacity
     stamina_bar.value = current_stamina
-    stamina_fill_style.bg_color = Color(0.12, 0.92, 0.72) if current_stamina / stamina_capacity > 0.35 else Color(1.0, 0.42, 0.16)
+    var stamina_ratio := current_stamina / stamina_capacity
+    stamina_fill_style.bg_color = Color(0.12, 0.92, 0.72) if stamina_ratio > 0.35 else Color(1.0, 0.42, 0.16)
+    if is_instance_valid(stamina_value_label):
+        stamina_value_label.text = str(roundi(stamina_ratio * 100.0)) + "%"
+        stamina_value_label.add_theme_color_override("font_color", Color(1.0, 0.48, 0.22) if stamina_ratio <= 0.2 else Color(0.55, 0.9, 1.0))
