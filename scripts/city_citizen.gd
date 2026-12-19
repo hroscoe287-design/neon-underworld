@@ -52,7 +52,13 @@ const STYLE_NAMES: Array[String] = [
     "Street Medic", "Metro Professional", "Synthwave Clubber", "Eco Builder",
     "Underground Racer", "Data Broker", "Community Organizer", "Harbor Workwear",
     "Neo Western", "DIY Inventor", "Quiet Academic", "Security Contractor",
-    "Festival Nomad", "High-Fashion Experimental"
+    "Festival Nomad", "High-Fashion Experimental", "Neo-Han Tailoring",
+    "Tartan Techwear", "Andean Future Utility", "Mediterranean Minimal",
+    "Afro-Atlantic Futurism", "Desert Lightwear", "Arctic Modular",
+    "Pacific Weave Tech", "Diaspora Street Couture", "Global Market Mix",
+    "Neo-Baroque Formal", "Solarpunk Artisan", "Monsoon Commuter",
+    "Future Folk Layering", "Cyber-Cowboy", "Transnational Clubwear",
+    "Adaptive Everyday", "Ceremonial Future Formal"
 ]
 const ACCENTS: Array[Color] = [
     Color(0.05, 0.82, 1.0), Color(1.0, 0.12, 0.48),
