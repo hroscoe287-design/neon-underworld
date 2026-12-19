@@ -61,6 +61,10 @@ var active_style: String = "Boxing"
 var mission_index: int = 0
 var mission_progress: int = 0
 var discovered_districts: Array[String] = []
+var district_influence: Dictionary = {
+    "Neon Market": 0, "Glassline Financial": 0, "Foundry Row": 0,
+    "Harbor Circuit": 0, "Old Quarter": 0, "Skygarden Heights": 0
+}
 var police_units: Array[CharacterBody3D] = []
 var companion: Node3D
 var police_spawn_clock: float = 0.0
@@ -153,6 +157,7 @@ func _update_wanted(delta: float) -> void:
             _spawn_police_unit()
 
 func record_crime(severity: float, description: String) -> void:
+    record_district_activity(_get_player_district_name(), "crime")
     wanted_heat = clampf(wanted_heat + severity, 0.0, 100.0)
     _set_wanted_level()
     _emit("CITY ALERT: " + description + " • HEAT " + str(roundi(wanted_heat)) + "% • WANTED " + str(wanted_level) + " STAR(S).")
@@ -565,10 +570,73 @@ func use_style_move() -> void:
     add_experience(5)
     _emit(active_style.to_upper() + " TECHNIQUE • DAMAGE BONUS " + str(snappedf(bonus, 0.1)) + "X.")
 
+func _get_player_district_name() -> String:
+    if not is_instance_valid(player):
+        return "Neon Market"
+    var districts: Array[Dictionary] = [
+        {"name": "Neon Market", "center": Vector3(-58.0, 0.0, -58.0)},
+        {"name": "Glassline Financial", "center": Vector3(58.0, 0.0, -58.0)},
+        {"name": "Foundry Row", "center": Vector3(-58.0, 0.0, 58.0)},
+        {"name": "Harbor Circuit", "center": Vector3(58.0, 0.0, 58.0)},
+        {"name": "Old Quarter", "center": Vector3(0.0, 0.0, -82.0)},
+        {"name": "Skygarden Heights", "center": Vector3(0.0, 0.0, 82.0)}
+    ]
+    var nearest_name := "Neon Market"
+    var nearest_distance := INF
+    for district in districts:
+        var distance: float = player.global_position.distance_to(district.center)
+        if distance < nearest_distance:
+            nearest_distance = distance
+            nearest_name = str(district.name)
+    return nearest_name
+
+func get_district_control_tier(district: String) -> String:
+    var influence := int(district_influence.get(district, 0))
+    if influence < 0:
+        return "GANG-DOMINATED"
+    if influence < 20:
+        return "CONTESTED"
+    if influence < 40:
+        return "LOCAL INFLUENCE"
+    if influence < 70:
+        return "COMMUNITY-BACKED"
+    if influence < 100:
+        return "PLAYER CONTROL"
+    return "SECURED"
+
+func record_district_activity(district: String, activity: String) -> void:
+    if not district_influence.has(district):
+        return
+    var old_tier := get_district_control_tier(district)
+    var activity_values := {"combat": 8, "help": 6, "event": 5, "mission": 12, "crime": -4, "explore": 2}
+    var change := int(activity_values.get(activity, 0))
+    if change == 0:
+        return
+    district_influence[district] = clampi(int(district_influence[district]) + change, -100, 100)
+    var new_tier := get_district_control_tier(district)
+    if old_tier != new_tier:
+        _emit("TERRITORY SHIFT • " + district.to_upper() + " • " + new_tier + " • INFLUENCE " + str(district_influence[district]) + "%.")
+        if new_tier in ["COMMUNITY-BACKED", "PLAYER CONTROL", "SECURED"]:
+            var district_factions := {
+                "Neon Market": "Nightlife Circuit", "Glassline Financial": "City Services",
+                "Foundry Row": "Afterglow Crew", "Harbor Circuit": "Underworld Network",
+                "Old Quarter": "City Services", "Skygarden Heights": "Tech Collective"
+            }
+            change_faction_reputation(str(district_factions.get(district, "City Services")), 2)
+    elif change > 0 and int(district_influence[district]) % 20 < change:
+        _emit("TERRITORY PROGRESS • " + district.to_upper() + " • " + str(district_influence[district]) + "% • " + new_tier + ".")
+    
+func get_district_control_text() -> String:
+    var lines: Array[String] = []
+    for district in district_influence.keys():
+        lines.append(str(district) + ": " + get_district_control_tier(str(district)) + " (" + str(district_influence[district]) + "%)")
+    return "\n".join(lines)
+
 func record_district_visit(district_name: String) -> void:
     if district_name.strip_edges().is_empty() or discovered_districts.has(district_name):
         return
     discovered_districts.append(district_name)
+    record_district_activity(district_name, "explore")
     _emit("DISTRICT DISCOVERED • " + district_name.to_upper() + " • " + str(discovered_districts.size()) + "/6 CITY DISTRICTS MAPPED.")
     add_experience(25)
     _advance_objective("district_visit", 1)
@@ -642,6 +710,7 @@ func _advance_contract(objective: String) -> void:
     _emit("CONTRACT COMPLETE • " + title + " • +" + str(reward) + " CREDITS.")
 
 func record_combat_victory() -> void:
+    record_district_activity(_get_player_district_name(), "combat")
     add_experience(30)
     change_faction_reputation("Afterglow Crew", 2)
     _advance_objective("combat", 1)
@@ -663,6 +732,7 @@ func record_vehicle_use() -> void:
     _advance_contract("vehicle")
 
 func record_citizen_help() -> void:
+    record_district_activity(_get_player_district_name(), "help")
     citizens_helped += 1
     change_faction_reputation("City Services", 2)
     _emit("CIVILIAN ASSISTED • " + str(citizens_helped) + " TOTAL RESCUE(S).")
@@ -670,6 +740,7 @@ func record_citizen_help() -> void:
     _advance_contract("help")
 
 func record_city_event_visit() -> void:
+    record_district_activity(_get_player_district_name(), "event")
     events_attended += 1
     change_faction_reputation("Nightlife Circuit", 2)
     _emit("NEIGHBORHOOD EVENT ATTENDED • " + str(events_attended) + " TOTAL.")
@@ -740,6 +811,7 @@ func get_save_data() -> Dictionary:
         "combat_styles": combat_styles.duplicate(true), "active_style": active_style,
         "mission_index": mission_index, "mission_progress": mission_progress,
         "discovered_districts": discovered_districts.duplicate(),
+        "district_influence": district_influence.duplicate(true),
         "transit_rides": transit_rides, "vehicle_entries": vehicle_entries,
         "citizens_helped": citizens_helped, "events_attended": events_attended,
         "active_contract": active_contract.duplicate(true),
@@ -767,6 +839,7 @@ func load_save_data(data: Dictionary) -> void:
     active_contract = data.get("active_contract", {}).duplicate(true)
     contract_progress = maxi(0, int(data.get("contract_progress", 0)))
     contract_rotation = maxi(0, int(data.get("contract_rotation", 0)))
+    district_influence = data.get("district_influence", district_influence).duplicate(true)
     discovered_districts.clear()
     for district in data.get("discovered_districts", []):
         discovered_districts.append(str(district))
