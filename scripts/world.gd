@@ -90,6 +90,7 @@ func _ready() -> void:
     _build_event_venues()
     _build_casino_exterior()
     _build_strip_club_exterior()
+    _build_afterglow_hotel_exterior()
     _build_transit_network()
     _build_districts()
     _build_district_life_spaces()
@@ -650,6 +651,24 @@ func _build_strip_club_exterior() -> void:
     for x in [-16.0, -8.0, 0.0, 8.0, 16.0]:
         _make_box(self, point + Vector3(x, 1.4, 17.5), Vector3(0.45, 2.8, 0.3), cyan, false, true)
 
+func _build_afterglow_hotel_exterior() -> void:
+    var point := Vector3(-72.0, 0.0, -142.0)
+    var gold := Color(1.0, 0.72, 0.28)
+    var cyan := Color(0.08, 0.82, 1.0)
+    var shell := _make_box(self, point + Vector3(0.0, 12.0, 0.0), Vector3(54.0, 24.0, 38.0), Color(0.035, 0.055, 0.105), true)
+    _make_box(shell, Vector3(0.0, 12.2, 0.0), Vector3(55.0, 0.3, 39.0), gold, false, true)
+    _make_box(shell, Vector3(0.0, 2.2, 19.2), Vector3(18.0, 4.4, 0.3), cyan, false, true)
+    _make_box(shell, Vector3(-19.0, 12.0, 0.0), Vector3(0.18, 21.0, 0.18), gold, false, true)
+    _make_box(shell, Vector3(19.0, 12.0, 0.0), Vector3(0.18, 21.0, 0.18), gold, false, true)
+    for floor_index in range(1, 6):
+        var y := float(floor_index) * 3.5
+        _make_box(shell, Vector3(0.0, y, 19.25), Vector3(42.0, 0.12, 0.12), cyan if floor_index % 2 == 0 else gold, false, true)
+    _make_box(self, point + Vector3(0.0, 24.3, 0.0), Vector3(38.0, 0.45, 27.0), gold, false, true)
+    _make_box(self, point + Vector3(0.0, 24.55, 0.0), Vector3(22.0, 0.12, 15.0), Color(0.05, 0.35, 0.52), false, true)
+    _make_label("AFTERGLOW GRAND HOTEL\nLUXURY • SKY POOL • CITY VIEWS", point + Vector3(0.0, 29.0, 0.0), gold)
+    for x in [-23.0, 23.0]:
+        _make_box(self, point + Vector3(x, 3.0, 20.0), Vector3(1.2, 6.0, 0.8), gold, false, true)
+
 func _build_transit_network() -> void:
     # CITY LINK connects the starter avenues and all six district gateways.
     transit_stops = [
@@ -675,7 +694,8 @@ func _build_transit_network() -> void:
         {"name": "AFTERGLOW MEGADOME", "position": Vector3(22.0, 0.0, 112.0)},
         {"name": "CROWNLINE FESTIVAL PARK", "position": Vector3(-72.0, 0.0, 112.0)},
         {"name": "HOUSE OF NEON CASINO", "position": Vector3(72.0, 0.0, -112.0)},
-        {"name": "VELVET CIRCUIT", "position": Vector3(138.0, 0.0, -18.0)}
+        {"name": "VELVET CIRCUIT", "position": Vector3(138.0, 0.0, -18.0)},
+        {"name": "AFTERGLOW GRAND HOTEL", "position": Vector3(-72.0, 0.0, -142.0)}
     ]
     for stop in transit_stops:
         var stop_position: Vector3 = stop["position"]
@@ -1576,7 +1596,8 @@ func interact() -> void:
         {"name": "AFTERGLOW MEGADOME", "location": "megadome", "position": Vector3(22.0, 0.0, 142.0)},
         {"name": "CROWNLINE FESTIVAL PARK", "location": "festival_park", "position": Vector3(-72.0, 0.0, 142.0)},
         {"name": "HOUSE OF NEON CASINO", "location": "casino", "position": Vector3(72.0, 0.0, -142.0)},
-        {"name": "THE VELVET CIRCUIT", "location": "velvet_circuit", "position": Vector3(138.0, 0.0, -18.0)}
+        {"name": "THE VELVET CIRCUIT", "location": "velvet_circuit", "position": Vector3(138.0, 0.0, -18.0)},
+        {"name": "AFTERGLOW GRAND HOTEL", "location": "grand_hotel", "position": Vector3(-72.0, 0.0, -142.0)}
     ]
     for venue in outer_venues:
         if player_position.distance_to(venue["position"]) < 10.0:
