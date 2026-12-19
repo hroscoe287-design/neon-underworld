@@ -96,7 +96,10 @@ const STYLE_NAMES: Array[String] = [
     "Luxury Minimalist", "Indie Film Crew", "Street Food Entrepreneur",
     "Climate Activist", "Cybersecurity Freelancer", "Rooftop Mechanic",
     "Festival Light Artist", "Community Sports Coach", "Future Folk Dancer",
-    "Adaptive Techwear", "Arcade Regular", "Night Market Chef"
+    "Adaptive Techwear", "Arcade Regular", "Night Market Chef",
+    "Modular Techwear", "Kinetic Tailoring", "Solar Festival Utility", "Harbor Luxe",
+    "Analog Athletics", "Bioluminescent Streetwear", "Neo-Celtic Futurism", "Quantum Knitwear",
+    "Chrome Workwear", "Sound-System Couture", "Urban Explorer Layers", "Adaptive Performance"
 ]
 const ACCENTS: Array[Color] = [
     Color(0.05, 0.82, 1.0), Color(1.0, 0.12, 0.48),
