@@ -17,6 +17,7 @@ func _initialize() -> void:
     _test_citizens_visit_civic_destinations()
     _test_dynamic_day_night_cycle()
     _test_civilian_fear_response()
+    _test_civilians_witness_player_combat()
     _test_denser_ambient_traffic()
     _test_vehicle_crash_damage_and_repair()
     _test_vehicle_repair_credit_transaction()
@@ -214,3 +215,10 @@ func _test_civilian_fear_response() -> void:
     assert(citizen_source.contains("Witnessed violence nearby"), "Residents should remember nearby violence.")
     assert(world_source.contains("func _update_civilian_threats(delta: float) -> void:"), "The world should scan for nearby civilian threats.")
     assert(world_source.contains("citizen.call(\"react_to_danger\", enemy.global_position)"), "Hostile NPCs should trigger nearby civilian flight.")
+
+func _test_civilians_witness_player_combat() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("func _notify_civilians_of_violence() -> void:"), "The world needs a civilian witness response to player violence.")
+    assert(world_source.contains("_notify_civilians_of_violence()\n    var target"), "Player attacks should alert nearby witnesses.")
+    assert(world_source.contains('distance_squared_to(player.global_position) <= 324.0'), "Witness response should be limited to nearby residents.")
+    assert(world_source.contains('citizen.call("react_to_danger", player.global_position)'), "Witnesses should flee and remember violence.")
