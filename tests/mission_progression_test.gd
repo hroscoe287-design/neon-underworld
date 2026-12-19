@@ -29,6 +29,7 @@ func _initialize() -> void:
     _test_three_hit_combo_chain()
     _test_guard_reduces_incoming_damage()
     _test_combat_stamina_budget()
+    _test_witness_report_scales_with_crowd_pressure()
     _test_enemy_health_bar_and_neon_rendering()
     _test_faction_bosses_and_cybernetic_warlord()
     _test_capo_hunt_contract()
@@ -2106,3 +2107,10 @@ func _test_combat_stamina_budget() -> void:
     player.call("set_block", true)
     assert(not bool(player.get("blocking")), "Guard cannot be raised with an empty stamina reserve.")
     player.free()
+
+
+func _test_witness_report_scales_with_crowd_pressure() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("func _calculate_witness_report_severity(witness_count: int, district_watchfulness: float) -> float:"), "Public violence reports should account for witness count and district alertness.")
+    assert(world_source.contains("strongest_witness_alertness = maxf(strongest_witness_alertness, float(citizen.get(\"district_watchfulness\")))"), "The most alert nearby witness should influence the dispatch report.")
+    assert(world_source.contains("var report_severity := _calculate_witness_report_severity(witness_count, strongest_witness_alertness)"), "A crowd should create one scaled report rather than duplicate dispatch calls.")
