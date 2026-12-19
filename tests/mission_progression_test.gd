@@ -28,6 +28,7 @@ func _initialize() -> void:
     _test_guard_reduces_incoming_damage()
     _test_enemy_health_bar_and_neon_rendering()
     _test_faction_bosses_and_cybernetic_warlord()
+    _test_capo_hunt_contract()
     _test_boss_defeat_rewards()
     _test_boss_special_attack_telegraph()
     _test_dodge_evade_and_mobile_control()
@@ -211,6 +212,21 @@ func _test_enemy_health_bar_and_neon_rendering() -> void:
     assert(world_source.contains("health_fill.scale.x = health_ratio"), "Enemy health bars should shrink proportionally to remaining health.")
     assert(world_source.contains("city_environment.glow_enabled = true"), "Neon signage should use restrained scene glow.")
     assert(world_source.contains('city_key_light.shadow_enabled = not OS.has_feature("mobile")'), "Desktop shadows should be enabled while mobile rendering protects frame time.")
+
+
+func _test_capo_hunt_contract() -> void:
+    var service_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = service_script.new()
+    services.set("contract_rotation", 16)
+    var accepted := str(services.call("accept_side_contract"))
+    assert(accepted.contains("CAPO HUNT") and accepted.contains("two named faction bosses"), "The city should offer a dedicated named-boss hunt contract.")
+    services.call("record_boss_defeat", "IRON VEIL CAPO")
+    assert(str(services.call("get_side_contract_text")).contains("1/2"), "A named boss victory should advance the capo hunt exactly once.")
+    services.call("record_boss_defeat", "JADE EMPEROR LIU")
+    assert(services.get("active_contract").is_empty(), "Two boss victories should complete the capo hunt.")
+    assert(services.get("completed_story_arcs").has("capo_hunt"), "Completing the capo hunt should unlock its story intelligence.")
+    assert(int(services.get("credits")) >= 2700, "The capo hunt should pay its 2,200-credit reward.")
+    services.free()
 
 
 func _test_boss_defeat_rewards() -> void:
