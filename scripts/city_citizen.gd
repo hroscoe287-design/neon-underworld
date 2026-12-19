@@ -52,6 +52,7 @@ var _right_leg: Node3D
 var _left_arm: Node3D
 var _right_arm: Node3D
 var _outfit_root: Node3D
+var _head_pivot: Node3D
 var _phone_prop: MeshInstance3D
 var _activity_name: String = "look_around"
 var _social_partner: Node3D
@@ -222,9 +223,13 @@ func _build_appearance() -> void:
     var head_width := _rng.randf_range(0.84, 1.18)
     var head_height := _rng.randf_range(0.88, 1.2)
     var head_depth := _rng.randf_range(0.82, 1.16)
-    _add_sphere(outfit, "Head", Vector3(0.0, 1.75, 0.0), Vector3(0.46 * head_width, 0.54 * head_height, 0.4 * head_depth), skin_color)
-    _add_sphere(outfit, "LeftEar", Vector3(-0.225 * head_width, 1.74, 0.0), Vector3(0.09, 0.14, 0.08), skin_color)
-    _add_sphere(outfit, "RightEar", Vector3(0.225 * head_width, 1.74, 0.0), Vector3(0.09, 0.14, 0.08), skin_color)
+    _head_pivot = Node3D.new()
+    _head_pivot.name = "HeadLookPivot"
+    _head_pivot.position = Vector3(0.0, 1.75, 0.0)
+    outfit.add_child(_head_pivot)
+    _add_sphere(_head_pivot, "Head", Vector3.ZERO, Vector3(0.46 * head_width, 0.54 * head_height, 0.4 * head_depth), skin_color)
+    _add_sphere(_head_pivot, "LeftEar", Vector3(-0.225 * head_width, -0.01, 0.0), Vector3(0.09, 0.14, 0.08), skin_color)
+    _add_sphere(_head_pivot, "RightEar", Vector3(0.225 * head_width, -0.01, 0.0), Vector3(0.09, 0.14, 0.08), skin_color)
     _left_leg = _add_capsule(outfit, "LeftLeg", Vector3(-0.13, 0.39, 0.0), 0.115 * leg_width, 0.76, pants_color)
     _right_leg = _add_capsule(outfit, "RightLeg", Vector3(0.13, 0.39, 0.0), 0.115 * leg_width, 0.76, pants_color)
     _left_arm = _add_capsule(outfit, "LeftArm", Vector3(-0.39 * shoulder_width, 1.04, 0.0), 0.095 * shoulder_width, 0.72, body_color)
@@ -691,6 +696,18 @@ func _animate_citizen(delta: float) -> void:
     _movement_blend = move_toward(_movement_blend, target_blend, delta * 4.5)
     _gait_clock += delta * (5.5 + horizontal_speed * 1.8)
     _idle_clock += delta
+    # Residents subtly scan the street; heightened neighborhood tension makes
+    # their head checks more frequent and more pronounced.
+    if is_instance_valid(_head_pivot):
+        var scan_rate := 0.55 + district_watchfulness * 0.9
+        var scan_angle := sin(_idle_clock * scan_rate + float(abs(citizen_name.hash()) % 100) * 0.07)
+        var target_head_yaw := scan_angle * (0.08 + district_watchfulness * 0.2)
+        if _activity_name == "chat":
+            target_head_yaw *= 0.35
+        if _activity_name == "phone":
+            target_head_yaw *= 0.15
+        _head_pivot.rotation.y = lerp_angle(_head_pivot.rotation.y, target_head_yaw, clampf(delta * 2.8, 0.0, 1.0))
+        _head_pivot.rotation.x = sin(_idle_clock * 0.7 + float(abs(citizen_name.hash()) % 13)) * 0.025
     var stride := sin(_gait_clock) * 0.48 * _movement_blend
     var arm_swing := stride * 0.72
     if is_instance_valid(_left_leg):
