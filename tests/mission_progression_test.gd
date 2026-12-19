@@ -65,6 +65,7 @@ func _initialize() -> void:
     _test_police_dispatch_clock_is_declared_once()
     _test_clinic_treatment_credit_transaction()
     _test_interior_staff_and_customer_population()
+    _test_interior_role_specific_welcome_dialogue()
     print("MISSION PROGRESSION TESTS PASSED")
     quit()
 
@@ -905,3 +906,21 @@ func _test_interior_staff_and_customer_population() -> void:
     assert(absf(first_person.position.y - base_y) <= 0.03, "Interior people should use subtle idle motion rather than remaining perfectly static.")
     manager.free()
     root.free()
+
+
+func _test_interior_role_specific_welcome_dialogue() -> void:
+    var interior_script: GDScript = load("res://scripts/interior_manager.gd")
+    var manager: Node = interior_script.new()
+    var locations := ["clothing", "tech", "clinic", "black_market", "dojo"]
+    var greetings: Array[String] = []
+    for location in locations:
+        var greeting := str(manager.call("_get_location_welcome", location))
+        assert(not greeting.is_empty(), "Every interior should greet visitors.")
+        greetings.append(greeting)
+    for index in range(greetings.size()):
+        for other_index in range(index + 1, greetings.size()):
+            assert(greetings[index] != greetings[other_index], "Each business should have its own role-specific welcome dialogue.")
+    assert(greetings[0].contains("STYLE CONSULTANT"), "The clothing store should be greeted by its style consultant.")
+    assert(greetings[2].contains("MEDIC"), "The clinic should be greeted by medical staff.")
+    assert(greetings[4].contains("INSTRUCTOR"), "The dojo should be greeted by its instructor.")
+    manager.free()
