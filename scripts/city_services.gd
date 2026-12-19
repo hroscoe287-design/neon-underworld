@@ -1060,7 +1060,8 @@ func record_boss_defeat(boss_name: String) -> void:
     var is_jade_emperor := boss_name.to_upper().contains("JADE EMPEROR")
     add_experience(200 if is_jade_emperor else 120)
     change_faction_reputation("City Services", 5)
-    _emit("CAPO ELIMINATED • " + boss_name + " • +" + ("200" if is_jade_emperor else "120") + " BONUS XP • CITY SERVICES REP +5.")
+    record_district_activity(_get_player_district_name(), "mission")
+    _emit("CAPO ELIMINATED • " + boss_name + " • +" + ("200" if is_jade_emperor else "120") + " BONUS XP • CITY SERVICES REP +5 • LOCAL TERRITORY +12.")
     _advance_contract("boss")
 
 
