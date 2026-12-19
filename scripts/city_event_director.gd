@@ -131,10 +131,15 @@ func _animate_event_beacons() -> void:
         if not is_instance_valid(beacon):
             continue
         var phase := beacon_animation_clock * 1.7 + float(i) * 0.85
-        beacon.position.y = 0.16 + sin(phase) * 0.12
-        beacon.rotation.y += 0.22 * get_process_delta_time()
+        var is_active := not active_event.is_empty() and str(active_event.get("name", "")) == str(EVENTS[i].name)
+        beacon.position.y = 0.16 + sin(phase) * (0.2 if is_active else 0.12)
+        beacon.rotation.y += (0.8 if is_active else 0.22) * get_process_delta_time()
         if beacon.get_child_count() > 0:
             var platform := beacon.get_child(0) as Node3D
             if is_instance_valid(platform):
-                var pulse := 1.0 + (sin(phase * 1.6) + 1.0) * 0.055
+                var pulse_strength := 0.105 if is_active else 0.055
+                var pulse := 1.0 + (sin(phase * (2.4 if is_active else 1.6)) + 1.0) * pulse_strength
                 platform.scale = Vector3(pulse, 1.0, pulse)
+                var material := platform.material_override as StandardMaterial3D
+                if is_instance_valid(material):
+                    material.emission_energy_multiplier = 1.8 if is_active else 0.65
