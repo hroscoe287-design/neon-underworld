@@ -919,7 +919,9 @@ func _on_player_attack() -> void:
     if target == null:
         _set_status("PUNCH MISSED. Get closer to an enemy.")
         return
-    var damage_multiplier := float(services.call("get_attack_multiplier")) if is_instance_valid(services) else 1.0
+    var equipment_multiplier := float(services.call("get_attack_multiplier")) if is_instance_valid(services) else 1.0
+    var combo_multiplier := float(player.get_meta("combo_damage_multiplier", 1.0))
+    var damage_multiplier := equipment_multiplier * combo_multiplier
     var damage := maxi(1, roundi(damage_multiplier))
     var health := int(target.get_meta("health", 1)) - damage
     target.set_meta("health", health)
@@ -953,7 +955,9 @@ func _on_player_attack() -> void:
             services.call("add_experience", 5)
         if is_instance_valid(services):
             services.call("use_style_move")
-        _set_status("HIT CONFIRMED • " + str(damage) + " DAMAGE • ENEMY HEALTH " + str(health) + "/3")
+        var combo_step := int(player.get_meta("combo_step", 1))
+        var combo_label := " • COMBO " + str(combo_step) + "/3" if combo_step > 1 else ""
+        _set_status("HIT CONFIRMED" + combo_label + " • " + str(damage) + " DAMAGE • ENEMY HEALTH " + str(health) + "/3")
 
 func interact() -> void:
     if player == null:
