@@ -41,7 +41,11 @@ func initialize(root: Node3D, player_node: CharacterBody3D, services_node: Node)
         "garage": Vector3(692.0, 0.0, 420.0),
         "food_hall": Vector3(726.0, 0.0, 420.0),
         "gallery": Vector3(760.0, 0.0, 420.0),
-        "rooftop": Vector3(794.0, 0.0, 420.0)
+        "rooftop": Vector3(794.0, 0.0, 420.0),
+        "volt_club": Vector3(828.0, 0.0, 420.0),
+        "silk_club": Vector3(862.0, 0.0, 420.0),
+        "megadome": Vector3(896.0, 0.0, 420.0),
+        "festival_park": Vector3(930.0, 0.0, 420.0)
     }
 
 func is_inside() -> bool:
@@ -163,12 +167,33 @@ func _build_room(location: String) -> void:
         "rooftop":
             accent = Color(0.2, 0.95, 0.68)
             title = "SKYLINE ROOFTOP LOUNGE"
-    _box(room, "Floor", Vector3(0.0, -0.25, 0.0), Vector3(22.0, 0.5, 18.0), Color(0.025, 0.035, 0.065), true)
-    _box(room, "BackWall", Vector3(0.0, 2.0, -9.0), Vector3(22.0, 4.0, 0.5), Color(0.045, 0.06, 0.1), true)
-    _box(room, "LeftWall", Vector3(-11.0, 2.0, 0.0), Vector3(0.5, 4.0, 18.0), Color(0.045, 0.06, 0.1), true)
-    _box(room, "RightWall", Vector3(11.0, 2.0, 0.0), Vector3(0.5, 4.0, 18.0), Color(0.045, 0.06, 0.1), true)
-    _box(room, "FrontLeftWall", Vector3(-8.0, 2.0, 9.0), Vector3(6.0, 4.0, 0.5), Color(0.045, 0.06, 0.1), true)
-    _box(room, "FrontRightWall", Vector3(8.0, 2.0, 9.0), Vector3(6.0, 4.0, 0.5), Color(0.045, 0.06, 0.1), true)
+        "volt_club":
+            accent = Color(0.12, 0.82, 1.0)
+            title = "VOLT UNDERGROUND • LIVE DJ ROOM"
+        "silk_club":
+            accent = Color(1.0, 0.28, 0.58)
+            title = "SILK DISTRICT SOCIAL • VIP CLUB"
+        "megadome":
+            accent = Color(0.12, 0.82, 1.0)
+            title = "AFTERGLOW MEGADOME • EVENT ARENA"
+        "festival_park":
+            accent = Color(1.0, 0.48, 0.16)
+            title = "CROWNLINE FESTIVAL PARK • LIVE GROUNDS"
+    var is_large_event_room := location in ["megadome", "festival_park"]
+    var room_width := 82.0 if is_large_event_room else 22.0
+    var room_depth := 62.0 if is_large_event_room else 18.0
+    var wall_height := 12.0 if is_large_event_room else 4.0
+    _box(room, "Floor", Vector3(0.0, -0.25, 0.0), Vector3(room_width, 0.5, room_depth), Color(0.025, 0.035, 0.065), true)
+    if is_large_event_room:
+        _box(room, "BackWall", Vector3(0.0, wall_height * 0.5, -room_depth * 0.5), Vector3(room_width, wall_height, 0.5), Color(0.045, 0.06, 0.1), true)
+        _box(room, "LeftWall", Vector3(-room_width * 0.5, wall_height * 0.5, 0.0), Vector3(0.5, wall_height, room_depth), Color(0.045, 0.06, 0.1), true)
+        _box(room, "RightWall", Vector3(room_width * 0.5, wall_height * 0.5, 0.0), Vector3(0.5, wall_height, room_depth), Color(0.045, 0.06, 0.1), true)
+    else:
+        _box(room, "BackWall", Vector3(0.0, 2.0, -9.0), Vector3(22.0, 4.0, 0.5), Color(0.045, 0.06, 0.1), true)
+        _box(room, "LeftWall", Vector3(-11.0, 2.0, 0.0), Vector3(0.5, 4.0, 18.0), Color(0.045, 0.06, 0.1), true)
+        _box(room, "RightWall", Vector3(11.0, 2.0, 0.0), Vector3(0.5, 4.0, 18.0), Color(0.045, 0.06, 0.1), true)
+        _box(room, "FrontLeftWall", Vector3(-8.0, 2.0, 9.0), Vector3(6.0, 4.0, 0.5), Color(0.045, 0.06, 0.1), true)
+        _box(room, "FrontRightWall", Vector3(8.0, 2.0, 9.0), Vector3(6.0, 4.0, 0.5), Color(0.045, 0.06, 0.1), true)
     _box(room, "Counter", Vector3(0.0, 0.65, -4.5), Vector3(8.0, 1.3, 1.2), accent, false, true)
     _box(room, "DisplayLeft", Vector3(-7.0, 0.8, -1.0), Vector3(2.0, 1.6, 3.0), Color(0.07, 0.1, 0.16), false, true)
     _box(room, "DisplayRight", Vector3(7.0, 0.8, -1.0), Vector3(2.0, 1.6, 3.0), Color(0.07, 0.1, 0.16), false, true)
@@ -237,6 +262,15 @@ func _build_interior_people(room: Node3D, location: String, accent: Color) -> vo
             positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4)]
         "rooftop":
             roles = ["LOUNGE HOST", "RESIDENT DJ", "CITY PHOTOGRAPHER"]
+            positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4)]
+        "volt_club":
+            roles = ["NIGHTLIFE PROMOTER", "RESIDENT DJ", "DANCE FLOOR REGULAR"]
+            positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4)]
+        "silk_club":
+            roles = ["VIP HOST", "LIVE DJ", "EVENT PHOTOGRAPHER"]
+            positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4)]
+        "megadome", "festival_park":
+            roles = ["EVENT COORDINATOR", "SECURITY STEWARD", "MERCH VENDOR"]
             positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4)]
     for index in range(roles.size()):
         var person := Node3D.new()
@@ -421,6 +455,21 @@ func _build_location_dressing(room: Node3D, location: String, accent: Color) -> 
             for art_index in range(4):
                 var art_x := -7.5 + float(art_index) * 5.0
                 _box(room, "ArtPanel_" + str(art_index), Vector3(art_x, 2.0, -8.55), Vector3(3.0, 2.2, 0.12), accent if art_index % 2 == 0 else accent.lightened(0.25), false, true)
+        "volt_club", "silk_club":
+            _box(room, "DanceFloor", Vector3(0.0, 0.06, 0.0), Vector3(12.0, 0.12, 8.0), accent.darkened(0.55), false, true)
+            _box(room, "DJBooth", Vector3(0.0, 0.9, -6.0), Vector3(8.0, 1.8, 1.5), accent, false, true)
+            for speaker_x in [-9.0, 9.0]:
+                _box(room, "ClubSpeaker_" + str(speaker_x), Vector3(speaker_x, 1.8, -5.5), Vector3(1.2, 3.6, 1.0), Color(0.025, 0.035, 0.06), false, true)
+            for beam_x in [-5.0, 0.0, 5.0]:
+                _box(room, "ClubLight_" + str(beam_x), Vector3(beam_x, 3.5, 0.0), Vector3(0.22, 0.12, 5.0), accent, false, true)
+        "megadome", "festival_park":
+            _box(room, "EventStage", Vector3(0.0, 0.8, -22.0), Vector3(30.0, 1.6, 8.0), accent, true, true)
+            _box(room, "MainScreen", Vector3(0.0, 8.0, -27.0), Vector3(28.0, 12.0, 0.5), Color(0.015, 0.025, 0.045), false, true)
+            _box(room, "ArenaFloor", Vector3(0.0, 0.08, 0.0), Vector3(36.0, 0.16, 24.0), accent.darkened(0.65), false, true)
+            for tier in range(4):
+                var tier_y := 1.2 + float(tier) * 1.15
+                for side in [-1.0, 1.0]:
+                    _box(room, "ArenaSeat_" + str(tier) + "_" + str(side), Vector3(side * (23.0 + float(tier) * 2.0), tier_y, 0.0), Vector3(8.0, 0.7, 48.0), accent.darkened(0.25 + float(tier) * 0.08), false, true)
         "rooftop":
             _box(room, "RooftopViewDeck", Vector3(0.0, 0.08, 2.0), Vector3(16.0, 0.16, 8.0), Color(0.08, 0.16, 0.2), false, true)
             for rail_x in [-8.0, 8.0]:
@@ -614,3 +663,13 @@ func interact_inside() -> void:
             services.call("record_city_event_visit")
             services.call("add_credits", 20, "ROOFTOP PHOTO COMMISSION")
             services.emit_signal("state_changed", "ROOFTOP PHOTO COMMISSION • +20 CREDITS • CITY EVENT LOG UPDATED.")
+        "volt_club", "silk_club":
+            services.call("record_city_event_visit")
+            services.call("add_experience", 40)
+            services.call("add_credits", 30, "NIGHTLIFE EVENT")
+            services.emit_signal("state_changed", "CLUB NIGHT COMPLETE • +40 XP • +30 CREDITS • EVENT REPUTATION UP.")
+        "megadome", "festival_park":
+            services.call("record_city_event_visit")
+            services.call("add_experience", 60)
+            services.call("add_credits", 50, "MAJOR CITY EVENT")
+            services.emit_signal("state_changed", "MAJOR EVENT ATTENDED • +60 XP • +50 CREDITS • CITYWIDE REPUTATION UP.")
