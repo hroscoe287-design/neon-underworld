@@ -1,6 +1,7 @@
 extends SceneTree
 
 func _initialize() -> void:
+    _test_waterfront_mansion_district()
     _test_vehicle_dealership_and_hover_sub_yacht()
     _test_interactive_street_food_stands()
     _test_jail_bail_and_eclipse_vip_loop()
@@ -1765,3 +1766,15 @@ func _test_vehicle_dealership_and_hover_sub_yacht() -> void:
     assert(vehicle_source.contains("toggle_water_mode(\"submerge\")") and vehicle_source.contains("is_submerged"), "The yacht must support submarine dive mode.")
     assert(world_source.contains('_add_action_button("HOVER"') and world_source.contains('_add_action_button("DIVE"'), "Touch users must have dedicated yacht hover and dive buttons.")
     assert(vehicle_source.contains("target_depth = -8.0"), "Submarine mode must descend beneath the water surface.")
+
+func _test_waterfront_mansion_district() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    var interior_source := FileAccess.get_file_as_string("res://scripts/interior_manager.gd")
+    assert(world_source.contains("func _build_waterfront_mansions()"), "The lagoon needs a dedicated over-water mansion district.")
+    assert(world_source.contains("AZURE CROWN ESTATE") and world_source.contains("PALM REGALIA MANSION") and world_source.contains("NEPTUNE PEARL PALACE"), "Three landmark waterfront mansions must be built.")
+    assert(world_source.contains("PRIVATE WATERFRONT RESIDENCE"), "The mansions need a clear waterfront identity.")
+    assert(world_source.contains('"location": "azure_estate"') and world_source.contains('"location": "palm_mansion"') and world_source.contains('"location": "pearl_palace"'), "All three mansions must be enterable.")
+    assert(world_source.contains('"name": "AZURE CROWN ESTATE"') and world_source.contains('"name": "PALM REGALIA MANSION"') and world_source.contains('"name": "NEPTUNE PEARL PALACE"'), "CITY LINK must serve the mansion district.")
+    assert(interior_source.contains('"azure_estate": Vector3(') and interior_source.contains('"palm_mansion": Vector3(') and interior_source.contains('"pearl_palace": Vector3('), "Each mansion needs its own interior.")
+    assert(interior_source.contains("MansionGrandStaircase") and interior_source.contains("MansionIndoorPool") and interior_source.contains("MansionCinemaScreen"), "Mansion interiors need luxury amenities.")
+    assert(interior_source.contains("WATERFRONT ESTATE REST") and interior_source.contains("PRIVATE INFINITY POOL"), "Mansion amenities must have playable interactions.")
