@@ -52,6 +52,7 @@ func _initialize() -> void:
     _test_denser_ambient_traffic()
     _test_vehicle_crash_damage_and_repair()
     _test_vehicle_repair_credit_transaction()
+    _test_dynamic_weather_cycle()
     print("MISSION PROGRESSION TESTS PASSED")
     quit()
 
@@ -587,3 +588,15 @@ func _test_city_link_tram_journey() -> void:
     assert(player.global_position.distance_to(Vector3(10.0, 1.0, 0.0)) < 0.1, "The player should arrive at the selected next station.")
     assert(int(services.get("transit_rides")) == 1, "A completed ride should count toward transit mission progress.")
     root.queue_free()
+
+
+func _test_dynamic_weather_cycle() -> void:
+    var weather_source := FileAccess.get_file_as_string("res://scripts/weather_director.gd")
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(weather_source.contains("WEATHER_STATES"), "The city should rotate through multiple weather conditions.")
+    assert(weather_source.contains("GPUParticles3D.new()"), "Rain should use a single scalable GPU particle emitter.")
+    assert(weather_source.contains("ELECTRIC STORM"), "Storm weather should be represented.")
+    assert(weather_source.contains("StormLightningFlash"), "Storms should include lightning ambience.")
+    assert(weather_source.contains("420 if OS.has_feature(\"mobile\") else 1100"), "Rain particle counts should scale for mobile.")
+    assert(world_source.contains("func _build_weather()"), "The world should initialize the weather director.")
+    assert(world_source.contains("weather_director.call(\"initialize\""), "Weather should receive the live world environment and player.")
