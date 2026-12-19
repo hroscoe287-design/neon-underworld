@@ -319,6 +319,15 @@ func _build_transit_network() -> void:
         _make_box(self, stop_position + Vector3(0.0, 2.75, 0.0), Vector3(1.2, 0.18, 0.18), Color(0.08, 0.82, 1.0), false, true)
         _make_label("CITY LINK\\n" + str(stop["name"]), stop_position + Vector3(0.0, 3.8, 0.0), Color(0.2, 0.9, 1.0))
 
+func _offer_side_contract() -> bool:
+    if not is_instance_valid(player) or not is_instance_valid(services):
+        return false
+    for contact_position in contact_positions:
+        if player.global_position.distance_to(contact_position) <= 7.0:
+            _set_status(str(services.call("accept_side_contract")))
+            return true
+    return false
+
 func _use_transit_stop() -> bool:
     if not is_instance_valid(player) or transit_stops.is_empty():
         return false
@@ -765,6 +774,8 @@ func interact() -> void:
             return
     var player_position := player.global_position
     if _use_transit_stop():
+        return
+    if _offer_side_contract():
         return
     if player_position.distance_to(shop_positions[1]) < 9.0:
         for damaged_vehicle in vehicles:
