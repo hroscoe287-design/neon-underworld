@@ -12,6 +12,8 @@ signal player_message(message: String)
 @export var air_control: float = 0.32
 var jump_buffer_timer: float = 0.0
 var coyote_timer: float = 0.0
+var attack_animation_timer: float = 0.0
+var _attack_arm: Node3D
 
 var touch_direction: Vector2 = Vector2.ZERO
 var blocking: bool = false
@@ -45,6 +47,35 @@ func _build_body() -> void:
     body_material.emission_energy_multiplier = 1.2
     body_mesh.material_override = body_material
     add_child(body_mesh)
+
+    _attack_arm = Node3D.new()
+    _attack_arm.name = "RightCombatArm"
+    _attack_arm.position = Vector3(0.43, 1.2, -0.02)
+    add_child(_attack_arm)
+    var arm_mesh := CapsuleMesh.new()
+    arm_mesh.radius = 0.13
+    arm_mesh.height = 0.72
+    var arm_visual := MeshInstance3D.new()
+    arm_visual.name = "ArmVisual"
+    arm_visual.mesh = arm_mesh
+    arm_visual.position = Vector3(0.0, -0.22, -0.02)
+    arm_visual.rotation.z = -0.18
+    arm_visual.material_override = body_material
+    _attack_arm.add_child(arm_visual)
+    var glove := MeshInstance3D.new()
+    glove.name = "CombatGlove"
+    var glove_mesh := SphereMesh.new()
+    glove_mesh.radius = 0.14
+    glove_mesh.height = 0.24
+    glove.mesh = glove_mesh
+    glove.position = Vector3(0.0, -0.52, -0.06)
+    var glove_material := StandardMaterial3D.new()
+    glove_material.albedo_color = Color(0.035, 0.12, 0.2)
+    glove_material.emission_enabled = true
+    glove_material.emission = Color(0.02, 0.48, 0.72)
+    glove_material.emission_energy_multiplier = 0.75
+    glove.material_override = glove_material
+    _attack_arm.add_child(glove)
 
     var collision := CollisionShape3D.new()
     var capsule_shape := CapsuleShape3D.new()
@@ -91,6 +122,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
     attack_cooldown = maxf(0.0, attack_cooldown - delta)
+    attack_animation_timer = maxf(0.0, attack_animation_timer - delta)
+    if is_instance_valid(_attack_arm):
+        var swing := sin((attack_animation_timer / 0.22) * PI)
+        _attack_arm.rotation.z = lerpf(_attack_arm.rotation.z, -1.15 * swing, clampf(delta * 18.0, 0.0, 1.0))
+        _attack_arm.rotation.x = lerpf(_attack_arm.rotation.x, -0.38 * swing, clampf(delta * 18.0, 0.0, 1.0))
     jump_buffer_timer = maxf(0.0, jump_buffer_timer - delta)
     coyote_timer = 0.12 if is_on_floor() else maxf(0.0, coyote_timer - delta)
     _sync_equipment_visuals()
@@ -268,6 +304,7 @@ func attack() -> void:
     if attack_cooldown > 0.0:
         return
     attack_cooldown = 0.55
+    attack_animation_timer = 0.22
     attack_requested.emit()
 
 func set_block(value: bool) -> void:
