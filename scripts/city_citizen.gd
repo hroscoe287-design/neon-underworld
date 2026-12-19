@@ -119,6 +119,19 @@ func _add_box(parent: Node3D, part_name: String, position: Vector3, size: Vector
     parent.add_child(node)
     return node
 
+func _add_sphere(parent: Node3D, part_name: String, position: Vector3, scale_value: Vector3, color: Color) -> MeshInstance3D:
+    var node := MeshInstance3D.new()
+    node.name = part_name
+    var mesh := SphereMesh.new()
+    mesh.radius = 0.5
+    mesh.height = 1.0
+    node.mesh = mesh
+    node.position = position
+    node.scale = scale_value
+    node.material_override = _material(color)
+    parent.add_child(node)
+    return node
+
 func _build_appearance() -> void:
     var outfit := Node3D.new()
     outfit.name = "ProceduralOutfit"
@@ -136,7 +149,12 @@ func _build_appearance() -> void:
     _add_capsule(outfit, "Shoulders", Vector3(0.0, 1.31, 0.0), 0.36 * shoulder_width, 0.28, body_color)
     
     _add_capsule(outfit, "Neck", Vector3(0.0, 1.48, 0.0), 0.105, 0.24, skin_color)
-    _add_capsule(outfit, "Head", Vector3(0.0, 1.73, 0.0), 0.235, 0.48, skin_color)
+    var head_width := _rng.randf_range(0.84, 1.18)
+    var head_height := _rng.randf_range(0.88, 1.2)
+    var head_depth := _rng.randf_range(0.82, 1.16)
+    _add_sphere(outfit, "Head", Vector3(0.0, 1.75, 0.0), Vector3(0.46 * head_width, 0.54 * head_height, 0.4 * head_depth), skin_color)
+    _add_sphere(outfit, "LeftEar", Vector3(-0.225 * head_width, 1.74, 0.0), Vector3(0.09, 0.14, 0.08), skin_color)
+    _add_sphere(outfit, "RightEar", Vector3(0.225 * head_width, 1.74, 0.0), Vector3(0.09, 0.14, 0.08), skin_color)
     _add_capsule(outfit, "LeftLeg", Vector3(-0.13, 0.39, 0.0), 0.115 * leg_width, 0.76, pants_color)
     _add_capsule(outfit, "RightLeg", Vector3(0.13, 0.39, 0.0), 0.115 * leg_width, 0.76, pants_color)
     _add_capsule(outfit, "LeftArm", Vector3(-0.39 * shoulder_width, 1.04, 0.0), 0.095 * shoulder_width, 0.72, body_color)
@@ -180,6 +198,7 @@ func _build_appearance() -> void:
         _add_box(outfit, "WristDevice", Vector3(0.42, 0.83, -0.02), Vector3(0.12, 0.1, 0.16), accent_color, 0.55, true)
     if _rng.randf() > 0.62:
         _add_box(outfit, "ShoulderPatch", Vector3(-0.34, 1.25, -0.01), Vector3(0.16, 0.13, 0.18), accent_color, 0.1, true)
+    _build_clothing_layers(outfit, style_index)
     _build_style_accessories(outfit, style_index)
 
     var collision := CollisionShape3D.new()
@@ -199,19 +218,74 @@ func _build_appearance() -> void:
     add_child(name_tag)
 
 func _build_face(parent: Node3D) -> void:
-    # Minimal readable facial features: eyes, brows and mouth, kept stylized
-    # so procedural residents remain original rather than resembling real people.
+    var eye_spacing := _rng.randf_range(0.065, 0.095)
+    var eye_size := _rng.randf_range(0.022, 0.039)
+    var eye_colors: Array[Color] = [Color(0.025, 0.03, 0.045), Color(0.12, 0.07, 0.035), Color(0.08, 0.22, 0.24), Color(0.24, 0.16, 0.09), Color(0.32, 0.38, 0.42)]
+    var eye_color := eye_colors[_rng.randi_range(0, eye_colors.size() - 1)]
     for side in [-1.0, 1.0]:
-        var eye := MeshInstance3D.new()
-        var eye_mesh := SphereMesh.new()
-        eye_mesh.radius = 0.035
-        eye_mesh.height = 0.07
-        eye.mesh = eye_mesh
-        eye.position = Vector3(side * 0.078, 1.77, -0.211)
-        eye.material_override = _material(Color(0.025, 0.035, 0.055))
-        parent.add_child(eye)
-        _add_box(parent, "Brow", Vector3(side * 0.078, 1.825, -0.205), Vector3(0.075, 0.018, 0.025), hair_color)
-    _add_box(parent, "Mouth", Vector3(0.0, 1.675, -0.225), Vector3(0.07, 0.018, 0.018), Color(0.22, 0.07, 0.08))
+        _add_sphere(parent, "Eye", Vector3(side * eye_spacing, 1.79, -0.195), Vector3(eye_size * 2.0, eye_size * 1.35, 0.025), eye_color)
+        var brow := _add_box(parent, "Brow", Vector3(side * eye_spacing, 1.845, -0.19), Vector3(_rng.randf_range(0.055, 0.085), 0.014, 0.022), hair_color)
+        brow.rotation.z = _rng.randf_range(-0.12, 0.12)
+    var nose_width := _rng.randf_range(0.035, 0.065)
+    _add_sphere(parent, "NoseBridge", Vector3(0.0, 1.735, -0.205), Vector3(nose_width, _rng.randf_range(0.07, 0.12), 0.045), skin_color.darkened(0.035))
+    _add_sphere(parent, "NoseTip", Vector3(0.0, 1.705, -0.235), Vector3(nose_width * 1.25, 0.035, 0.035), skin_color)
+    var mouth := _add_box(parent, "Mouth", Vector3(0.0, 1.645, -0.205), Vector3(_rng.randf_range(0.045, 0.09), _rng.randf_range(0.012, 0.025), 0.018), Color(0.25, 0.075, 0.09))
+    mouth.rotation.z = _rng.randf_range(-0.08, 0.08)
+    if _rng.randf() > 0.58:
+        _add_sphere(parent, "CheekMarkLeft", Vector3(-0.13, 1.69, -0.17), Vector3(0.025, 0.018, 0.012), skin_color.darkened(0.12))
+    if _rng.randf() > 0.58:
+        _add_sphere(parent, "CheekMarkRight", Vector3(0.13, 1.69, -0.17), Vector3(0.025, 0.018, 0.012), skin_color.darkened(0.12))
+    var facial_hair := _rng.randi_range(0, 5)
+    if facial_hair == 1:
+        _add_box(parent, "Mustache", Vector3(0.0, 1.67, -0.224), Vector3(0.12, 0.025, 0.025), hair_color)
+    elif facial_hair == 2:
+        _add_sphere(parent, "Goatee", Vector3(0.0, 1.605, -0.19), Vector3(0.07, 0.07, 0.045), hair_color)
+    elif facial_hair == 3:
+        for side in [-1.0, 1.0]:
+            _add_sphere(parent, "Sideburn", Vector3(side * 0.19, 1.7, -0.06), Vector3(0.035, 0.11, 0.045), hair_color)
+
+func _build_clothing_layers(parent: Node3D, style_index: int) -> void:
+    var garment := _rng.randi_range(0, 9)
+    var dark := body_color.darkened(0.32)
+    var light := body_color.lightened(0.24)
+    match garment:
+        0:
+            _add_box(parent, "HoodiePocket", Vector3(0.0, 0.83, -0.205), Vector3(0.27, 0.12, 0.035), dark)
+            _add_box(parent, "HoodieDrawstring", Vector3(0.0, 1.34, -0.205), Vector3(0.13, 0.18, 0.018), accent_color)
+        1:
+            _add_box(parent, "LongCoatLeft", Vector3(-0.14, 0.91, -0.19), Vector3(0.19, 0.78, 0.07), dark)
+            _add_box(parent, "LongCoatRight", Vector3(0.14, 0.91, -0.19), Vector3(0.19, 0.78, 0.07), dark)
+            _add_box(parent, "CoatLapel", Vector3(0.0, 1.31, -0.225), Vector3(0.19, 0.22, 0.025), light)
+        2:
+            _add_box(parent, "Vest", Vector3(0.0, 1.03, -0.205), Vector3(0.42, 0.56, 0.045), dark)
+            _add_box(parent, "VestZip", Vector3(0.0, 1.03, -0.232), Vector3(0.018, 0.48, 0.012), accent_color)
+        3:
+            _add_box(parent, "ShirtPanel", Vector3(0.0, 1.04, -0.205), Vector3(0.18, 0.56, 0.025), light)
+            _add_box(parent, "Tie", Vector3(0.0, 1.08, -0.23), Vector3(0.055, 0.38, 0.025), accent_color)
+        4:
+            _add_box(parent, "UtilityRig", Vector3(0.0, 1.08, -0.22), Vector3(0.48, 0.3, 0.06), dark)
+            for side in [-1.0, 1.0]:
+                _add_box(parent, "ChestPouch", Vector3(side * 0.14, 0.98, -0.26), Vector3(0.12, 0.13, 0.06), accent_color)
+        5:
+            _add_box(parent, "Poncho", Vector3(0.0, 1.0, -0.16), Vector3(0.62, 0.48, 0.12), light)
+            _add_box(parent, "PonchoTrim", Vector3(0.0, 0.75, -0.23), Vector3(0.58, 0.035, 0.025), accent_color)
+        6:
+            _add_box(parent, "WorkApron", Vector3(0.0, 0.91, -0.225), Vector3(0.32, 0.48, 0.035), dark)
+            _add_box(parent, "ApronPocket", Vector3(0.0, 0.86, -0.25), Vector3(0.2, 0.13, 0.025), light)
+        7:
+            _add_box(parent, "ArmoredChest", Vector3(0.0, 1.08, -0.22), Vector3(0.48, 0.36, 0.08), dark, 0.55)
+            _add_box(parent, "ArmorCore", Vector3(0.0, 1.12, -0.27), Vector3(0.12, 0.12, 0.025), accent_color, 0.4, true)
+        8:
+            _add_box(parent, "TunicHem", Vector3(0.0, 0.65, -0.17), Vector3(0.58, 0.18, 0.055), light)
+            _add_box(parent, "TunicSash", Vector3(0.0, 0.83, -0.21), Vector3(0.52, 0.055, 0.035), accent_color)
+        _:
+            _add_box(parent, "LayeredJacket", Vector3(0.0, 1.08, -0.205), Vector3(0.5, 0.4, 0.055), dark)
+            _add_box(parent, "JacketStripe", Vector3(0.0, 1.28, -0.24), Vector3(0.44, 0.045, 0.025), accent_color)
+    if _rng.randf() > 0.48:
+        _add_box(parent, "Belt", Vector3(0.0, 0.61, -0.19), Vector3(0.48, 0.055, 0.06), dark)
+        _add_box(parent, "BeltBuckle", Vector3(0.0, 0.61, -0.23), Vector3(0.075, 0.07, 0.025), accent_color, 0.45)
+    if _rng.randf() > 0.52:
+        _add_box(parent, "KneePatch", Vector3(-0.13, 0.36, -0.105), Vector3(0.16, 0.18, 0.025), accent_color)
 
 func _build_style_accessories(parent: Node3D, style_index: int) -> void:
     # Each look gets a recognizable accessory silhouette, not just a color swap.
