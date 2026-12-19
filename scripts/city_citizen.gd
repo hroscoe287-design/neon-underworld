@@ -62,6 +62,7 @@ var _activity_timer: float = 0.0
 var _event_social_scan_timer: float = 0.0
 var _path_probe_timer: float = 0.0
 var _path_steering: Vector3 = Vector3.ZERO
+var _crowd_steering: Vector3 = Vector3.ZERO
 var _activity_rng := RandomNumberGenerator.new()
 var _rng := RandomNumberGenerator.new()
 
@@ -565,9 +566,10 @@ func _physics_process(delta: float) -> void:
         _path_probe_timer -= delta
         if _path_probe_timer <= 0.0:
             _path_steering = _get_obstacle_avoidance(direction)
+            _crowd_steering = _get_crowd_avoidance()
             _path_probe_timer = 0.32 + float(abs(citizen_name.hash()) % 7) * 0.035
         direction += _path_steering
-        direction += _get_crowd_avoidance()
+        direction += _crowd_steering
         direction.y = 0.0
         if direction.length_squared() > 0.001:
             direction = direction.normalized()
