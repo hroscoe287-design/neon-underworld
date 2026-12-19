@@ -45,7 +45,8 @@ func initialize(root: Node3D, player_node: CharacterBody3D, services_node: Node)
         "volt_club": Vector3(828.0, 0.0, 420.0),
         "silk_club": Vector3(862.0, 0.0, 420.0),
         "megadome": Vector3(896.0, 0.0, 420.0),
-        "festival_park": Vector3(930.0, 0.0, 420.0)
+        "festival_park": Vector3(930.0, 0.0, 420.0),
+        "casino": Vector3(964.0, 0.0, 420.0)
     }
 
 func is_inside() -> bool:
@@ -179,6 +180,9 @@ func _build_room(location: String) -> void:
         "festival_park":
             accent = Color(1.0, 0.48, 0.16)
             title = "CROWNLINE FESTIVAL PARK • LIVE GROUNDS"
+        "casino":
+            accent = Color(1.0, 0.62, 0.16)
+            title = "THE HOUSE OF NEON • CASINO & LOUNGE"
     var is_large_event_room := location in ["megadome", "festival_park"]
     var room_width := 82.0 if is_large_event_room else 22.0
     var room_depth := 62.0 if is_large_event_room else 18.0
@@ -271,6 +275,9 @@ func _build_interior_people(room: Node3D, location: String, accent: Color) -> vo
             positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4)]
         "megadome", "festival_park":
             roles = ["EVENT COORDINATOR", "SECURITY STEWARD", "MERCH VENDOR"]
+            positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4)]
+        "casino":
+            roles = ["CASINO HOST", "TABLE DEALER", "VIP FLOOR MANAGER"]
             positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4)]
     for index in range(roles.size()):
         var person := Node3D.new()
@@ -470,6 +477,16 @@ func _build_location_dressing(room: Node3D, location: String, accent: Color) -> 
                 var tier_y := 1.2 + float(tier) * 1.15
                 for side in [-1.0, 1.0]:
                     _box(room, "ArenaSeat_" + str(tier) + "_" + str(side), Vector3(side * (23.0 + float(tier) * 2.0), tier_y, 0.0), Vector3(8.0, 0.7, 48.0), accent.darkened(0.25 + float(tier) * 0.08), false, true)
+        "casino":
+            for slot_index in range(4):
+                var slot_x := -8.0 + float(slot_index) * 5.3
+                _box(room, "SlotCabinet_" + str(slot_index), Vector3(slot_x, 1.25, 2.6), Vector3(1.8, 2.5, 1.25), Color(0.035, 0.025, 0.07), false, true)
+                _box(room, "SlotScreen_" + str(slot_index), Vector3(slot_x, 1.8, 1.94), Vector3(1.35, 0.8, 0.08), accent, false, true)
+            for table_x in [-6.0, 6.0]:
+                _box(room, "CasinoTable_" + str(table_x), Vector3(table_x, 0.9, -1.2), Vector3(5.0, 0.35, 3.4), Color(0.025, 0.32, 0.18), false, true)
+                _box(room, "CasinoTableTrim_" + str(table_x), Vector3(table_x, 1.12, -1.2), Vector3(5.1, 0.08, 3.5), accent, false, true)
+            _box(room, "VIPBar", Vector3(0.0, 0.8, -6.5), Vector3(10.0, 1.6, 1.2), Color(0.08, 0.06, 0.12), false, true)
+            _box(room, "CasinoChandelier", Vector3(0.0, 3.55, 0.0), Vector3(12.0, 0.12, 0.12), accent, false, true)
         "rooftop":
             _box(room, "RooftopViewDeck", Vector3(0.0, 0.08, 2.0), Vector3(16.0, 0.16, 8.0), Color(0.08, 0.16, 0.2), false, true)
             for rail_x in [-8.0, 8.0]:
@@ -479,6 +496,30 @@ func _build_location_dressing(room: Node3D, location: String, accent: Color) -> 
                 var mat_x := -6.0 + float(mat_index) * 6.0
                 _box(room, "TrainingMat_" + str(mat_index), Vector3(mat_x, 0.035, 2.2), Vector3(4.4, 0.07, 5.0), Color(0.08, 0.1, 0.14))
                 _box(room, "MatTrim_" + str(mat_index), Vector3(mat_x, 0.08, -0.32), Vector3(4.4, 0.035, 0.08), accent, false, true)
+
+func _play_casino_game(game_name: String) -> void:
+    if not is_instance_valid(services):
+        return
+    var wager := 25
+    var balance := int(services.get("credits"))
+    if balance < wager:
+        services.emit_signal("state_changed", "CASINO TABLE • " + str(wager) + " CITY CREDITS REQUIRED • YOUR BALANCE IS " + str(balance) + ".")
+        return
+    services.set("credits", balance - wager)
+    var roll := randi_range(1, 100)
+    var payout := 0
+    if game_name == "SLOT MACHINES":
+        payout = 150 if roll >= 96 else (50 if roll >= 76 else 0)
+    elif game_name == "ROULETTE":
+        payout = 100 if roll >= 91 else (50 if roll >= 66 else 0)
+    else:
+        payout = 100 if roll >= 86 else (50 if roll >= 61 else 0)
+    if payout > 0:
+        services.call("add_credits", payout, game_name + " PAYOUT")
+        services.call("add_experience", 5)
+        services.emit_signal("state_changed", game_name + " • WIN • WAGER 25 • PAYOUT " + str(payout) + " • NET " + str(payout - wager) + " CITY CREDITS.")
+    else:
+        services.emit_signal("state_changed", game_name + " • NO WIN • 25 CITY CREDITS USED • TRY ANOTHER TABLE IF YOU CHOOSE.")
 
 func _get_location_welcome(location: String) -> String:
     match location:
@@ -506,6 +547,8 @@ func _get_location_welcome(location: String) -> String:
             return "CURATOR: New city artists are on the walls. Take a look around."
         "rooftop":
             return "LOUNGE HOST: Best skyline view in Afterglow. Stay a while."
+        "casino":
+            return "CASINO HOST: Welcome to the House of Neon. Slots, roulette and blackjack are open. All wagers use fictional city credits."
         _:
             return "Welcome inside."
 
@@ -613,6 +656,16 @@ func interact_inside() -> void:
     if active_location == "safehouse" and player.global_position.distance_to(center + Vector3(5.0, 0.0, 4.0)) < 3.5:
         services.call("hire_business_employee", _get_next_managed_business("staff"))
         return
+    if active_location == "casino":
+        var casino_games := [
+            {"name": "SLOT MACHINES", "position": center + Vector3(-6.0, 0.0, 2.6)},
+            {"name": "ROULETTE", "position": center + Vector3(-6.0, 0.0, -1.2)},
+            {"name": "BLACKJACK", "position": center + Vector3(6.0, 0.0, -1.2)}
+        ]
+        for game in casino_games:
+            if player.global_position.distance_to(game["position"]) <= 3.2:
+                _play_casino_game(str(game["name"]))
+                return
     if player.global_position.distance_to(center + Vector3(0.0, 0.0, 7.0)) < 4.0:
         player.global_position = return_position
         player.velocity = Vector3.ZERO
