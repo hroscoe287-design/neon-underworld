@@ -3,12 +3,14 @@ extends Node3D
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const TRAINING_SCRIPT = preload("res://scripts/training_station.gd")
 const OPEN_WORLD_SCRIPT = preload("res://scripts/open_world_system.gd")
+const CITY_LIFE_SCRIPT = preload("res://scripts/city_life.gd")
 
 var hud_layer: CanvasLayer
 var status_label: Label
 var wheel_panel: Panel
 var player_ref: CharacterBody3D
 var open_world_ref: Node3D
+var city_life_ref: Node3D
 
 func _ready() -> void:
     _setup_environment()
@@ -16,12 +18,16 @@ func _ready() -> void:
     _build_open_world_layer()
     _build_training_district()
     _spawn_player()
+    _build_city_life()
     _build_hud()
 
 func _unhandled_input(event: InputEvent) -> void:
     if event.is_action_pressed("ui_focus_next") or (event is InputEventKey and event.pressed and event.keycode == KEY_Q):
         if open_world_ref:
-            open_world_ref.interact()
+            if city_life_ref and city_life_ref.interact():
+                return
+            if open_world_ref:
+                open_world_ref.interact()
 
 func _setup_environment() -> void:
     var world_env := WorldEnvironment.new()
@@ -112,6 +118,13 @@ func _build_open_world_layer() -> void:
     open_world_ref.world_message.connect(_show_status)
     add_child(open_world_ref)
 
+func _build_city_life() -> void:
+    city_life_ref = Node3D.new()
+    city_life_ref.name = "LivingCityNPCsAndVehicles"
+    city_life_ref.set_script(CITY_LIFE_SCRIPT)
+    city_life_ref.crowd_message.connect(_show_status)
+    add_child(city_life_ref)
+
 func _build_training_district() -> void:
     var stations := [
         ["IRON CORNER BOXING", "Boxing", Vector3(-13, 0.1, 5), Color(1.0, 0.25, 0.12)],
@@ -181,7 +194,9 @@ func _build_hud() -> void:
     var inventory := _make_button("ITEM WHEEL", Vector2(900, 510), Vector2(150, 68))
     inventory.pressed.connect(_toggle_inventory_wheel)
     var interact := _make_button("INTERACT", Vector2(720, 510), Vector2(150, 68))
-    interact.pressed.connect(func(): open_world_ref.interact())
+    interact.pressed.connect(func():
+        if not city_life_ref.interact():
+            open_world_ref.interact())
     _build_inventory_wheel()
 
     var pad := HBoxContainer.new()
