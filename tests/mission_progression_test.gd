@@ -272,7 +272,7 @@ func _test_boss_defeat_rewards() -> void:
     var service_source := FileAccess.get_file_as_string("res://scripts/city_services.gd")
     assert(service_source.contains("add_experience(200 if is_jade_emperor else 120)"), "Every faction boss takedown path should award a substantial XP bonus, with a larger Jade Emperor reward.")
     assert(service_source.contains('change_faction_reputation("City Services", 5)'), "Defeating a faction capo should improve the player's city-service reputation.")
-    assert(service_source.contains('record_district_activity(_get_player_district_name(), "mission")'), "Defeating a capo should advance local territory influence in the district where the fight occurs.")
+    assert(service_source.contains('record_district_activity(district, "mission")'), "Defeating a capo should advance local territory influence in the district where the fight occurs.")
     assert(service_source.contains("LOCAL TERRITORY +12"), "Boss victory feedback should report the territory influence reward.")
     assert(service_source.contains('var local_faction := str(district_factions.get(district, "City Services"))'), "Boss victories should identify the faction controlling the player's current district.")
     assert(service_source.contains('change_faction_reputation(local_faction, 3)'), "Boss victories should reward the local district faction when it differs from City Services.")
