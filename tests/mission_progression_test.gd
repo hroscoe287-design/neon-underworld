@@ -467,7 +467,11 @@ func _test_crowd_lifelike_movement_hooks() -> void:
     assert(citizen_source.contains("HeadLookPivot"), "Residents need an independently animated head pivot.")
     assert(citizen_source.contains("target_head_yaw"), "Residents should make subtle head scans while idle.")
     assert(citizen_source.contains("district_watchfulness * 0.2"), "Street tension should influence resident scanning intensity.")
-    assert(population_source.contains("const MAX_STREAMED_RESIDENTS: int = 96"), "Crowd streaming should support a denser nearby city population.")
+    assert(population_source.contains("const DESKTOP_RESIDENT_BUDGET: int = 112"), "Desktop crowd streaming should use its current active-resident budget.")
+    assert(population_source.contains("const MOBILE_RESIDENT_BUDGET: int = 48"), "Mobile crowd streaming should retain its lower active-resident budget.")
+    assert(citizen_source.contains("var scan_budget := mini(32, resident_count - 1)"), "Each pedestrian must cap its neighbor scan to protect dense-scene performance.")
+    assert(citizen_source.contains("if neighbors >= 5:"), "Crowd avoidance should stop after a small nearby-neighbor set.")
+    assert(citizen_source.contains("_crowd_scan_cursor = posmod(_crowd_scan_cursor + 11, resident_count)"), "Neighbor scans should rotate through the crowd instead of checking the same slice every time.")
 
 func _test_ambient_pedestrian_activities() -> void:
     var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
