@@ -2500,9 +2500,12 @@ func _test_sprinting_uses_stamina_reserve() -> void:
     var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
     assert(player_source.contains("const SPRINT_STAMINA_DRAIN := 10.0"), "Sprinting should consume a bounded stamina reserve.")
     assert(player_source.contains("var wants_sprint :="), "Sprint drain should only apply when the player is actively moving.")
-    assert(player_source.contains("var can_sprint := wants_sprint and stamina > 0.0"), "An empty stamina reserve should prevent sprint speed.")
+    assert(player_source.contains("var can_sprint := wants_sprint and stamina > 0.0"), "Sprint should initially require a non-empty stamina reserve.")
+    assert(player_source.contains("const SPRINT_RECOVERY_THRESHOLD := 20.0"), "An exhausted runner should rebuild a meaningful reserve before sprinting again.")
+    assert(player_source.contains("sprint_exhausted = true"), "Draining the reserve should latch sprint exhaustion.")
+    assert(player_source.contains("can_sprint = wants_sprint and stamina > 0.0 and not sprint_exhausted"), "Sprint should remain disabled until the recovery threshold is reached.")
+    assert(player_source.contains("if wants_sprint and can_sprint:"), "An exhausted player holding sprint must be allowed to recover stamina.")
     assert(player_source.contains("stamina = maxf(0.0, stamina - SPRINT_STAMINA_DRAIN * delta)"), "Sprint stamina drain should scale with elapsed physics time.")
-    assert(player_source.contains("if wants_sprint:\n        stamina_regen_delay = maxf(stamina_regen_delay, SPRINT_REGEN_DELAY)"), "Holding sprint should delay stamina recovery even when the reserve is empty.")
     assert(world_source.contains('stamina_state = "SPRINTING"'), "The stamina HUD should identify active sprinting.")
 
 
