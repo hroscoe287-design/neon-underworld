@@ -107,6 +107,7 @@ var business_gross_sales: Dictionary = {}
 var business_operating_costs: Dictionary = {}
 var business_upgrades: Dictionary = {}
 var business_employees: Dictionary = {}
+var business_training_levels: Dictionary = {}
 var district_market_clock: float = 0.0
 var district_market_cycle: int = 0
 var district_market_demand: Dictionary = {
@@ -922,7 +923,8 @@ func get_business_service_rating(business_name: String) -> int:
     var upgrades := clampi(int(business_upgrades.get(business_name, 0)), 0, 3)
     var employees := clampi(int(business_employees.get(business_name, 0)), 0, 3)
     var demand := get_business_demand_multiplier(business_name)
-    var rating := 55 + upgrades * 7 + employees * 6 + roundi((demand - 1.0) * 30.0)
+    var training := clampi(int(business_training_levels.get(business_name, 0)), 0, 3)
+    var rating := 55 + upgrades * 7 + employees * 6 + training * 5 + roundi((demand - 1.0) * 30.0)
     return clampi(rating, 25, 100)
 
 
@@ -1017,6 +1019,25 @@ func hire_business_employee(business_name: String) -> bool:
     business_employees[business_name] = current_staff + 1
     _emit("EMPLOYEE HIRED • " + business_name.to_upper() + " • STAFF " + str(current_staff + 1) + "/3 • PAYROLL 20 CREDITS PER CYCLE.")
     _advance_contract("business")
+    return true
+
+func train_business_employees(business_name: String) -> bool:
+    var owned: Array = inventory.get("property", [])
+    if not owned.has(business_name) or business_name not in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
+        _emit("STAFF TRAINING FAILED • BUSINESS NOT OWNED.")
+        return false
+    if int(business_employees.get(business_name, 0)) <= 0:
+        _emit("STAFF TRAINING FAILED • HIRE EMPLOYEES FIRST.")
+        return false
+    var current_level := clampi(int(business_training_levels.get(business_name, 0)), 0, 3)
+    if current_level >= 3:
+        _emit("STAFF TRAINING MAXIMUM REACHED • " + business_name.to_upper() + ".")
+        return false
+    var price := 500 + current_level * 650
+    if not spend_credits(price, "BUSINESS STAFF TRAINING"):
+        return false
+    business_training_levels[business_name] = current_level + 1
+    _emit("STAFF TRAINING COMPLETE • " + business_name.to_upper() + " • CERTIFICATION " + str(current_level + 1) + "/3 • SERVICE RATING +" + str(5 * (current_level + 1)) + ".")
     return true
 
 func add_experience(amount: int) -> void:
@@ -1489,7 +1510,8 @@ func get_save_data() -> Dictionary:
         "district_market_cycle": district_market_cycle,
         "district_market_demand": district_market_demand.duplicate(true),
         "business_upgrades": business_upgrades.duplicate(true),
-        "business_employees": business_employees.duplicate(true)
+        "business_employees": business_employees.duplicate(true),
+        "business_training_levels": business_training_levels.duplicate(true)
     }
 
 func load_save_data(data: Dictionary) -> void:
@@ -1534,6 +1556,7 @@ func load_save_data(data: Dictionary) -> void:
         district_market_demand[district] = clampf(float(saved_market_demand.get(district, 1.0)), 0.75, 1.30)
     business_upgrades = data.get("business_upgrades", {}).duplicate(true)
     business_employees = data.get("business_employees", {}).duplicate(true)
+    business_training_levels = data.get("business_training_levels", {}).duplicate(true)
     for location in business_contacts_met:
         business_contact_visits[location] = maxi(1, int(business_contact_visits.get(location, 1)))
     contract_rotation = maxi(0, int(data.get("contract_rotation", 0)))
