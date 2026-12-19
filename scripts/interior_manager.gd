@@ -13,11 +13,12 @@ var return_position: Vector3 = Vector3.ZERO
 var room_positions: Dictionary = {}
 var built_rooms: Dictionary = {}
 var dojo_style_index: int = 0
-var shop_selection_index: Dictionary = {"clothing": 0, "tech": 0}
+var shop_selection_index: Dictionary = {"clothing": 0, "tech": 0, "black_market": 0}
 var pending_shop_purchase: Dictionary = {}
 const STORE_CATALOGS := {
     "clothing": ["Neon Runner Outfit", "Harbor Deck Jacket", "Solar Nomad Wrap", "Chrome Minimal Suit", "Nightlife Circuit Set", "Foundry Utility Rig"],
-    "tech": ["Hoverboard Core", "Jetpack Rig", "Flying Boots", "Powered Exosuit", "Gundam-Class Frame", "Pulse Saber", "Street Bike", "Drone Companion", "Cyberdeck", "Safehouse Key"]
+    "tech": ["Hoverboard Core", "Jetpack Rig", "Flying Boots", "Powered Exosuit", "Gundam-Class Frame", "Pulse Saber", "Street Bike", "Drone Companion", "Cyberdeck", "Safehouse Key"],
+    "black_market": ["Black Market Access", "Robotic K9 Companion", "Cyberdeck", "Safehouse Key"]
 }
 const DOJO_STYLES := ["Boxing", "Kung Fu", "Tibetan Flow", "Saber", "Capoeira", "Muay Thai"]
 
@@ -206,21 +207,10 @@ func interact_inside() -> void:
             services.emit_signal("state_changed", "MOVE TO THE COUNTER OR THE EXIT PAD.")
         return
     match active_location:
-        "clothing", "tech":
+        "clothing", "tech", "black_market":
             _interact_with_store_counter(active_location)
         "clinic":
             services.call("purchase_medical_treatment")
-        "black_market":
-            var inventory: Dictionary = services.get("inventory")
-            var property_items: Array = inventory.get("property", [])
-            if not property_items.has("Black Market Access"):
-                services.call("purchase", "Black Market Access")
-            else:
-                var companion_items: Array = inventory.get("companion", [])
-                if not companion_items.has("Robotic K9 Companion"):
-                    services.call("purchase", "Robotic K9 Companion")
-                else:
-                    services.call("purchase", "Cyberdeck")
         "dojo":
             services.call("train_style", DOJO_STYLES[dojo_style_index])
             dojo_style_index = (dojo_style_index + 1) % DOJO_STYLES.size()
