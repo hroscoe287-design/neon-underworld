@@ -173,8 +173,14 @@ func _test_expanded_ambient_npc_activities() -> void:
     assert(citizen_source.contains('elif _activity_name == "take_photo"'), "Taking photos needs its own pose.")
     assert(citizen_source.contains('elif _activity_name == "exercise"'), "Exercise needs a movement animation.")
     assert(citizen_source.contains('elif _activity_name == "street_perform"'), "Street performances need a distinct animation.")
+    assert(citizen_source.contains('choices.append("read")'), "Students and knowledge workers need reading downtime.")
+    assert(citizen_source.contains('choices.append("eat")'), "Food workers need eating downtime.")
+    assert(citizen_source.contains('elif _activity_name == "read"'), "Reading needs a distinct pose.")
+    assert(citizen_source.contains('elif _activity_name == "eat"'), "Eating needs a distinct pose.")
 
 func _test_denser_ambient_traffic() -> void:
     var traffic_source := FileAccess.get_file_as_string("res://scripts/traffic_director.gd")
     assert(traffic_source.contains("for i in range(8):"), "City traffic needs additional cross-avenue vehicles.")
     assert(traffic_source.contains("Extra cross-avenue traffic"), "Additional traffic should use a separate road stream.")
+    assert(traffic_source.contains("for i in range(8):"), "Ambient air traffic should populate the skyline with multiple shuttles.")
+    assert(traffic_source.contains("var altitude := 22.0 + float(i % 4) * 5.0"), "Air traffic should use varied flight levels.")
