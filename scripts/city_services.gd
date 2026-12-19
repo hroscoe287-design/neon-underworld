@@ -206,6 +206,23 @@ func _update_dispatch_drones(delta: float) -> void:
         drone.global_position = drone.global_position.lerp(dispatch_last_known_position + orbit, clampf(delta * 1.8, 0.0, 1.0))
         drone.rotation.y = phase + PI
         drone.rotation.z = sin(phase * 1.4) * 0.06
+        var scan_progress := float(drone.get_meta("scan_progress", 0.0))
+        var scan_distance := drone.global_position.distance_to(player.global_position)
+        if scan_distance <= 26.0:
+            scan_progress = minf(3.0, scan_progress + delta)
+            if scan_progress >= 2.5 and not bool(drone.get_meta("scan_announced", false)):
+                drone.set_meta("scan_announced", true)
+                _emit("SURVEILLANCE LOCK • YOUR POSITION IS BEING RELAYED TO PATROL UNITS.")
+        elif scan_distance >= 38.0:
+            scan_progress = maxf(0.0, scan_progress - delta * 1.8)
+            if scan_progress <= 0.0:
+                drone.set_meta("scan_announced", false)
+        drone.set_meta("scan_progress", scan_progress)
+        var scanner := drone.get_node_or_null("Scanner") as MeshInstance3D
+        if is_instance_valid(scanner):
+            var scanner_material := scanner.material_override as StandardMaterial3D
+            if scanner_material != null:
+                scanner_material.emission_energy_multiplier = 1.0 + scan_progress * 1.1
 
 func _spawn_dispatch_drone() -> void:
     if not is_instance_valid(world_root) or not is_instance_valid(player):
@@ -242,6 +259,7 @@ func _spawn_dispatch_drone() -> void:
     scanner_mesh.radius = 0.18
     scanner_mesh.height = 0.36
     scanner.mesh = scanner_mesh
+    scanner.name = "Scanner"
     scanner.position = Vector3(0.0, -0.2, 0.0)
     var scanner_material := StandardMaterial3D.new()
     scanner_material.albedo_color = Color(1.0, 0.12, 0.16)
@@ -311,6 +329,7 @@ func _spawn_police_unit() -> void:
     officer.set_meta("last_known_player_position", player.global_position)
     officer.set_meta("search_clock", 0.0)
     officer.set_meta("search_phase", float(police_units.size()) * 1.7)
+    officer.set_meta("formation_slot", police_units.size())
     world_root.add_child(officer)
     police_units.append(officer)
     _emit("DISPATCH: ANDROID PATROL UNIT DEPLOYED.")
@@ -342,15 +361,24 @@ func _update_police(delta: float) -> void:
             var search_radius := minf(18.0, maxf(3.0, search_clock * 0.8))
             var search_angle := search_phase + search_clock * 0.72
             target_position += Vector3(cos(search_angle) * search_radius, 0.0, sin(search_angle) * search_radius)
+        var is_dog := str(officer.get_meta("unit_type", "")) == "ROBOTIC K9"
+        if distance < 90.0 and not is_dog and police_units.size() > 1:
+            # Patrol officers take staggered positions around the suspect instead of
+            # stacking on one point; K9 units remain direct trackers.
+            var slot := int(officer.get_meta("formation_slot", 0))
+            var formation_angle := float(slot) * TAU / float(maxi(1, police_units.size()))
+            var flank_offset := Vector3(cos(formation_angle), 0.0, sin(formation_angle)) * 1.55
+            target_position = player.global_position + flank_offset
         var pursuit_offset := target_position - officer.global_position
         pursuit_offset.y = 0.0
         var pursuit_distance := pursuit_offset.length()
-        if pursuit_distance > 1.6:
+        if pursuit_distance > 1.15:
             var direction := pursuit_offset.normalized()
-            var is_dog := str(officer.get_meta("unit_type", "")) == "ROBOTIC K9"
             var pursuit_speed := 4.0 + float(wanted_level) * 0.55 if is_dog else 2.8 + float(wanted_level) * 0.45
             if distance >= 90.0:
                 pursuit_speed *= 0.72
+            if not is_dog and bool(player.get_meta("surveillance_marked", false)):
+                pursuit_speed *= 1.18
             officer.velocity.x = direction.x * pursuit_speed
             officer.velocity.z = direction.z * pursuit_speed
             officer.rotation.y = atan2(-direction.x, -direction.z)
