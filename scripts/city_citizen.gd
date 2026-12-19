@@ -460,6 +460,9 @@ func _choose_ambient_activity() -> void:
         choices.append("work_gesture")
     if occupation in ["Courier", "Delivery rider", "Street racer", "Skater", "Fitness coach"]:
         choices.append("restless")
+    if occupation in ["DJ", "Dancer", "Club promoter", "Street performer"] or interest in ["Music", "Dance", "Fashion"]:
+        choices.append("dance")
+        choices.append("fit_check")
     _social_partner = _find_social_partner()
     if is_instance_valid(_social_partner) and _activity_rng.randf() < 0.58:
         _activity_name = "chat"
@@ -530,6 +533,23 @@ func _animate_citizen(delta: float) -> void:
             _right_arm.rotation.x = sin(_idle_clock * 3.0) * 0.42 * idle_weight
         elif _activity_name == "restless" and is_instance_valid(_left_arm):
             _left_arm.rotation.x = sin(_idle_clock * 2.5) * 0.18 * idle_weight
+        elif _activity_name == "dance":
+            if is_instance_valid(_left_arm):
+                _left_arm.rotation.x = sin(_idle_clock * 4.1) * 0.72 * idle_weight - 0.25
+                _left_arm.rotation.z = sin(_idle_clock * 2.3) * 0.42 * idle_weight
+            if is_instance_valid(_right_arm):
+                _right_arm.rotation.x = sin(_idle_clock * 4.1 + 1.4) * 0.72 * idle_weight - 0.25
+                _right_arm.rotation.z = -sin(_idle_clock * 2.3 + 0.7) * 0.42 * idle_weight
+            if is_instance_valid(_left_leg):
+                _left_leg.rotation.x = sin(_idle_clock * 4.1) * 0.22 * idle_weight
+            if is_instance_valid(_right_leg):
+                _right_leg.rotation.x = -sin(_idle_clock * 4.1 + 1.4) * 0.22 * idle_weight
+        elif _activity_name == "fit_check":
+            if is_instance_valid(_right_arm):
+                _right_arm.rotation.x = -0.35 * idle_weight + sin(_idle_clock * 1.6) * 0.12
+                _right_arm.rotation.z = -0.5 * idle_weight
+            if is_instance_valid(_outfit_root):
+                _outfit_root.rotation.y = sin(_idle_clock * 1.2) * 0.24 * idle_weight
         elif _activity_name == "chat":
             if is_instance_valid(_social_partner):
                 var to_partner := _social_partner.global_position - global_position
