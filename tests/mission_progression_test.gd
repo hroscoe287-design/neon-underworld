@@ -8,6 +8,7 @@ func _initialize() -> void:
     _test_floodline_marina_business()
     _test_business_service_quality_rating()
     _test_business_customer_foot_traffic()
+    _test_business_live_visitor_tracking()
     _test_business_employee_rosters_and_shifts()
     _test_business_staff_training_progression()
     _test_business_employee_attendance_and_productivity()
@@ -2220,6 +2221,18 @@ func _test_business_employee_rosters_and_shifts() -> void:
     services.set("business_income_clock", 150.0)
     assert(str(services.call("get_business_active_shift")) == "NIGHT", "The final business-cycle segment should be the night shift.")
     assert(str(services.call("get_business_portfolio_text")).contains("ACTIVE SHIFT"), "The portfolio should show the currently active shift.")
+    services.free()
+
+
+func _test_business_live_visitor_tracking() -> void:
+    var services_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = services_script.new()
+    services.set("inventory", {"property": ["Night Market Stall"]})
+    services.call("update_business_live_visitors", {"Night Market Stall": 7, "Skyline Noodle Bar": 4, "Floodline Marina": 2})
+    assert(int(services.get("business_live_visitors").get("Night Market Stall", 0)) == 7, "Owned businesses should record current nearby walk-in visitors.")
+    assert(int(services.get("business_live_visitors").get("Skyline Noodle Bar", 0)) == 0, "Unowned businesses should not retain live visitor counts.")
+    services.call("update_business_live_visitors", {"Night Market Stall": 999})
+    assert(int(services.get("business_live_visitors").get("Night Market Stall", 0)) == 200, "Live visitor counts should be bounded.")
     services.free()
 
 
