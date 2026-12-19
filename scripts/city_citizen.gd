@@ -519,8 +519,16 @@ func _choose_ambient_activity() -> void:
         choices.append("street_perform")
     if occupation in ["College student", "Librarian", "Teacher", "Professor", "Research assistant"] or interest in ["Reading", "Science", "Learning"]:
         choices.append("read")
-    if occupation in ["Barista", "Chef", "Food-truck owner", "Restaurant manager"] or interest in ["Food", "Cooking"]:
+    if occupation in ["Barista", "Chef", "Food-truck owner", "Restaurant manager", "Night-market chef"] or interest in ["Food", "Cooking"]:
         choices.append("eat")
+    if occupation in ["Photographer", "Drone photographer", "Podcast host", "Journalist"] or interest in ["Photography", "Drone videography"]:
+        choices.append("record_clip")
+    if occupation in ["Transit mechanic", "Motorcycle mechanic", "Bike-share mechanic", "Electrician"] or interest in ["Motor repair"]:
+        choices.append("inspect_gear")
+    if occupation in ["Teacher", "Youth mentor", "Community organizer", "Coach"] or interest in ["Volunteering"]:
+        choices.append("wave_greet")
+    if occupation in ["Streetball coach", "Boxing trainer", "Dance instructor", "Athlete"] or interest in ["Basketball", "Dance", "Martial arts"]:
+        choices.append("practice_move")
     _social_partner = _find_social_partner()
     if is_instance_valid(_social_partner) and _activity_rng.randf() < 0.58:
         _activity_name = "chat"
@@ -656,6 +664,31 @@ func _animate_citizen(delta: float) -> void:
                 _right_arm.rotation.z = -0.12 * idle_weight
             if is_instance_valid(_left_arm):
                 _left_arm.rotation.x = -0.48 * idle_weight
+        elif _activity_name == "record_clip":
+            if is_instance_valid(_right_arm):
+                _right_arm.rotation.x = -1.02 * idle_weight
+                _right_arm.rotation.z = -0.32 * idle_weight
+            if is_instance_valid(_left_arm):
+                _left_arm.rotation.x = -0.58 * idle_weight
+        elif _activity_name == "inspect_gear":
+            if is_instance_valid(_left_arm):
+                _left_arm.rotation.x = -0.72 * idle_weight
+                _left_arm.rotation.z = 0.24 * idle_weight
+            if is_instance_valid(_right_arm):
+                _right_arm.rotation.x = -0.42 * idle_weight + sin(_idle_clock * 2.8) * 0.12
+        elif _activity_name == "wave_greet":
+            if is_instance_valid(_right_arm):
+                _right_arm.rotation.x = -0.9 * idle_weight
+                _right_arm.rotation.z = sin(_idle_clock * 5.0) * 0.48 * idle_weight - 0.18
+        elif _activity_name == "practice_move":
+            if is_instance_valid(_left_arm):
+                _left_arm.rotation.x = sin(_idle_clock * 3.4) * 0.52 * idle_weight
+                _left_arm.rotation.z = -0.28 * idle_weight
+            if is_instance_valid(_right_arm):
+                _right_arm.rotation.x = -sin(_idle_clock * 3.4 + 0.8) * 0.52 * idle_weight
+                _right_arm.rotation.z = 0.28 * idle_weight
+            if is_instance_valid(_left_leg):
+                _left_leg.rotation.x = sin(_idle_clock * 3.4) * 0.16 * idle_weight
         elif _activity_name == "chat":
             if is_instance_valid(_social_partner):
                 var to_partner := _social_partner.global_position - global_position
