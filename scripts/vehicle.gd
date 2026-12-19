@@ -234,7 +234,7 @@ func _physics_process(delta: float) -> void:
     var forward := -global_transform.basis.z
     var horizontal_velocity := Vector3(velocity.x, 0.0, velocity.z)
     var desired_velocity := forward * current_speed
-    var grip := 1.0 if is_aircraft else 4.5
+    var grip := 1.0 if is_aircraft else (1.8 if is_watercraft else 4.5)
     horizontal_velocity = horizontal_velocity.lerp(desired_velocity, clampf(grip * delta, 0.0, 1.0))
     velocity.x = horizontal_velocity.x
     velocity.z = horizontal_velocity.z
@@ -248,7 +248,7 @@ func _physics_process(delta: float) -> void:
         if Input.is_key_just_pressed(KEY_H):
             hover_mode = not hover_mode
             is_submerged = false
-        if Input.is_key_just_pressed(KEY_C) and global_position.x >= 164.0:
+        if Input.is_key_just_pressed(KEY_C) and global_position.x >= 168.0:
             is_submerged = not is_submerged
             hover_mode = false
         var vertical_input := 0.0
