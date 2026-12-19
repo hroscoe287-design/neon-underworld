@@ -563,7 +563,19 @@ func _update_enemies(delta: float) -> void:
                 services.call("apply_damage", 7.0, "STREET CREW")
             _set_status("YOU ARE UNDER ATTACK! Press F to fight or move away.")
 
+func _notify_civilians_of_violence() -> void:
+    if not is_instance_valid(player):
+        return
+    var witnesses := get_tree().get_nodes_in_group("city_citizens")
+    for node in witnesses:
+        var citizen := node as CharacterBody3D
+        if citizen == null or not is_instance_valid(citizen):
+            continue
+        if citizen.global_position.distance_squared_to(player.global_position) <= 324.0:
+            citizen.call("react_to_danger", player.global_position)
+
 func _on_player_attack() -> void:
+    _notify_civilians_of_violence()
     var target: CharacterBody3D = null
     var best_distance := 3.4
     for enemy in enemies:
