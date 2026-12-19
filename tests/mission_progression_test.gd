@@ -1,6 +1,7 @@
 extends SceneTree
 
 func _initialize() -> void:
+    _test_save_system_round_trip()
     _test_waterfront_mansion_district()
     _test_waterfront_story_contracts()
     _test_floodline_marina_business()
@@ -1823,3 +1824,24 @@ func _test_floodline_marina_business() -> void:
     assert(int(restored.call("get_business_income_rate")) == int(services.call("get_business_income_rate")), "Marina ownership, upgrades and staff should persist across saves.")
     services.free()
     restored.free()
+
+
+func _test_save_system_round_trip() -> void:
+    var save_script: Script = load("res://scripts/save_system.gd")
+    var test_path := "user://neon_underworld_test_save.json"
+    var original := {"credits": 875, "player_position": [12.5, 1.0, -8.25], "inventory": ["Pulse Saber", "Hoverboard"]}
+    var write_result: Dictionary = save_script.write_save(original, test_path)
+    assert(bool(write_result.get("ok", false)), "The save system should write a test save to an isolated path.")
+    var read_result: Dictionary = save_script.read_save(test_path)
+    assert(bool(read_result.get("ok", false)), "The save system should read a valid saved game.")
+    var restored: Dictionary = read_result.get("data", {})
+    assert(int(restored.get("credits", -1)) == 875, "Credits should survive save/load round trips.")
+    assert(restored.get("player_position", []) == [12.5, 1.0, -8.25], "Player position should survive save/load round trips.")
+    assert(restored.get("inventory", []) == ["Pulse Saber", "Hoverboard"], "Inventory should survive save/load round trips.")
+    var corrupt_file := FileAccess.open(test_path, FileAccess.WRITE)
+    assert(corrupt_file != null, "The isolated test save should be writable for corruption testing.")
+    corrupt_file.store_string("{broken json")
+    corrupt_file.close()
+    var corrupt_result: Dictionary = save_script.read_save(test_path)
+    assert(not bool(corrupt_result.get("ok", true)), "The save system should reject damaged JSON without crashing.")
+    DirAccess.remove_absolute(ProjectSettings.globalize_path(test_path))
