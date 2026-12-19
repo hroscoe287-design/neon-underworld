@@ -3,6 +3,7 @@ extends Node3D
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const VEHICLE_SCRIPT = preload("res://scripts/vehicle.gd")
 const CITIZEN_SCRIPT = preload("res://scripts/city_citizen.gd")
+const SAVE_SYSTEM = preload("res://scripts/save_system.gd")
 
 var player: CharacterBody3D
 var enemies: Array[CharacterBody3D] = []
@@ -38,6 +39,10 @@ func _unhandled_input(event: InputEvent) -> void:
             interact()
         elif event.keycode == KEY_F:
             player.call("attack")
+        elif event.keycode == KEY_F6:
+            _save_game()
+        elif event.keycode == KEY_F7:
+            _load_game()
 
 func _setup_environment() -> void:
     var world_environment := WorldEnvironment.new()
@@ -472,3 +477,27 @@ func _set_status(message: String) -> void:
     if status_label != null:
         status_label.text = message
     _update_mission_label()
+
+
+func _save_game() -> void:
+    if not is_instance_valid(player):
+        return
+    var data := {"credits": credits, "mission_step": mission_step, "player_position": [player.global_position.x, player.global_position.y, player.global_position.z], "player_rotation_y": player.rotation.y}
+    var result: Dictionary = SAVE_SYSTEM.write_save(data)
+    _set_status("GAME SAVED" if bool(result.get("ok", false)) else "SAVE FAILED: " + str(result.get("error", "unknown error")))
+
+func _load_game() -> void:
+    var result: Dictionary = SAVE_SYSTEM.read_save()
+    if not bool(result.get("ok", false)):
+        _set_status("NO VALID SAVE: " + str(result.get("error", "unknown error")))
+        return
+    var data: Dictionary = result.get("data", {})
+    credits = maxi(0, int(data.get("credits", credits)))
+    mission_step = clampi(int(data.get("mission_step", mission_step)), 0, 2)
+    var saved_position: Array = data.get("player_position", [])
+    if saved_position.size() == 3 and is_instance_valid(player):
+        player.global_position = Vector3(float(saved_position[0]), float(saved_position[1]), float(saved_position[2]))
+        player.velocity = Vector3.ZERO
+        player.rotation.y = float(data.get("player_rotation_y", player.rotation.y))
+    _update_mission_label()
+    _set_status("SAVE LOADED • CREDITS " + str(credits))
