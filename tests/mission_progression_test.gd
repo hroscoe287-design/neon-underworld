@@ -28,6 +28,7 @@ func _initialize() -> void:
     _test_guard_reduces_incoming_damage()
     _test_enemy_health_bar_and_neon_rendering()
     _test_faction_bosses_and_cybernetic_warlord()
+    _test_boss_defeat_rewards()
     _test_boss_special_attack_telegraph()
     _test_dodge_evade_and_mobile_control()
     _test_citizen_procedural_animation_exists()
@@ -210,6 +211,12 @@ func _test_enemy_health_bar_and_neon_rendering() -> void:
     assert(world_source.contains("health_fill.scale.x = health_ratio"), "Enemy health bars should shrink proportionally to remaining health.")
     assert(world_source.contains("city_environment.glow_enabled = true"), "Neon signage should use restrained scene glow.")
     assert(world_source.contains('city_key_light.shadow_enabled = not OS.has_feature("mobile")'), "Desktop shadows should be enabled while mobile rendering protects frame time.")
+
+
+func _test_boss_defeat_rewards() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains('services.call("add_experience", 200 if str(target.get_meta("display_name", "")).contains("JADE EMPEROR") else 120)'), "Faction boss victories should award a substantial XP bonus, with a larger Jade Emperor reward.")
+    assert(world_source.contains('services.call("change_faction_reputation", "City Services", 5)'), "Defeating a faction capo should improve the player's city-service reputation.")
 
 
 func _test_boss_special_attack_telegraph() -> void:
