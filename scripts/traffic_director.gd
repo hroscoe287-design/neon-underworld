@@ -52,16 +52,40 @@ func _make_vehicle(position: Vector3, direction: Vector3, color: Color, speed: f
     canopy.position = Vector3(0.0, 1.12, -0.35)
     canopy.material_override = _material(Color(0.025, 0.3, 0.42), true)
     root.add_child(canopy)
+    var brake_lamps: Array[MeshInstance3D] = []
     for side in [-1.0, 1.0]:
-        var lamp := MeshInstance3D.new()
-        var lamp_mesh := BoxMesh.new()
-        lamp_mesh.size = Vector3(0.18, 0.12, 0.08)
-        lamp.mesh = lamp_mesh
-        lamp.position = Vector3(side * 0.68, 0.58, -2.02)
-        lamp.material_override = _material(Color(0.15, 0.9, 1.0), true)
-        root.add_child(lamp)
+        var headlamp := MeshInstance3D.new()
+        var headlamp_mesh := BoxMesh.new()
+        headlamp_mesh.size = Vector3(0.2, 0.12, 0.08)
+        headlamp.mesh = headlamp_mesh
+        headlamp.position = Vector3(side * 0.68, 0.58, -2.02)
+        headlamp.material_override = _material(Color(0.18, 0.82, 1.0), true)
+        root.add_child(headlamp)
+        var tail_lamp := MeshInstance3D.new()
+        var tail_mesh := BoxMesh.new()
+        tail_mesh.size = Vector3(0.2, 0.14, 0.08)
+        tail_lamp.mesh = tail_mesh
+        tail_lamp.position = Vector3(side * 0.68, 0.58, 2.02)
+        tail_lamp.material_override = _material(Color(0.85, 0.025, 0.045), true)
+        root.add_child(tail_lamp)
+        brake_lamps.append(tail_lamp)
+    var wheels: Array[MeshInstance3D] = []
+    if not aircraft:
+        for side in [-1.0, 1.0]:
+            for axle in [-1.0, 1.0]:
+                var wheel := MeshInstance3D.new()
+                var wheel_mesh := CylinderMesh.new()
+                wheel_mesh.top_radius = 0.34
+                wheel_mesh.bottom_radius = 0.34
+                wheel_mesh.height = 0.2
+                wheel.mesh = wheel_mesh
+                wheel.position = Vector3(side * 0.98, 0.38, axle * 1.25)
+                wheel.rotation.z = PI * 0.5
+                wheel.material_override = _material(Color(0.018, 0.025, 0.04))
+                root.add_child(wheel)
+                wheels.append(wheel)
     world_root.add_child(root)
-    traffic.append({"node": root, "direction": direction, "speed": speed, "current_speed": speed, "aircraft": aircraft})
+    traffic.append({"node": root, "direction": direction, "speed": speed, "current_speed": speed, "aircraft": aircraft, "wheels": wheels, "brake_lamps": brake_lamps})
 
 func _spawn_road_traffic() -> void:
     var colors := [Color(0.06, 0.22, 0.34), Color(0.45, 0.08, 0.18), Color(0.12, 0.28, 0.2), Color(0.3, 0.27, 0.38), Color(0.62, 0.42, 0.12)]
@@ -170,6 +194,18 @@ func _process(delta: float) -> void:
             else:
                 target_speed = minf(target_speed, _vehicle_following_speed(i, vehicle, direction, target_speed))
         entry.current_speed = move_toward(float(entry.current_speed), target_speed, 16.0 * delta)
+        var is_braking := float(entry.current_speed) < float(entry.speed) * 0.72
+        for brake_lamp in entry.brake_lamps:
+            if not is_instance_valid(brake_lamp):
+                continue
+            var brake_material := brake_lamp.material_override as StandardMaterial3D
+            if brake_material != null:
+                brake_material.albedo_color = Color(1.0, 0.025, 0.035) if is_braking else Color(0.42, 0.012, 0.02)
+                brake_material.emission = brake_material.albedo_color
+                brake_material.emission_energy_multiplier = 2.4 if is_braking else 0.8
+        for wheel in entry.wheels:
+            if is_instance_valid(wheel):
+                wheel.rotation.x += float(entry.current_speed) * delta / 0.34
         vehicle.position += direction * float(entry.current_speed) * delta
         if direction.x > 0.0 and vehicle.position.x > ROAD_LIMIT:
             vehicle.position.x = -ROAD_LIMIT
