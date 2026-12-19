@@ -19,6 +19,7 @@ func _initialize() -> void:
     _test_district_plazas_match_population_regions()
     _test_vehicle_and_police_system_hooks_exist()
     _test_vehicle_exit_checks_clearance()
+    _test_indoor_wanted_heat_cooldown()
     _test_vehicle_visual_feedback()
     _test_procedural_city_audio()
     _test_player_commercial_movement_and_camera()
@@ -2070,3 +2071,19 @@ func _test_vehicle_exit_checks_clearance() -> void:
     assert(vehicle_source.contains("global_position - right * 2.7"), "Vehicle exits should check the opposite side when the driver's side is blocked.")
     assert(vehicle_source.contains("global_position + Vector3.UP * 3.0"), "Vehicle exits need a vertical fallback if all side positions are obstructed.")
     assert(vehicle_source.contains("player.global_position = _find_safe_exit_position(player)"), "Exiting should use the collision-checked position.")
+
+
+func _test_indoor_wanted_heat_cooldown() -> void:
+    var service_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = service_script.new()
+    services.set("wanted_heat", 10.0)
+    services.set("wanted_decay_clock", 3.0)
+    services.call("set_player_sheltered", true)
+    services.call("_update_wanted", 0.0)
+    assert(is_equal_approx(float(services.get("wanted_heat")), 5.8), "Hiding inside an enterable venue should cool wanted heat three times faster than staying exposed.")
+    services.set("wanted_heat", 10.0)
+    services.set("wanted_decay_clock", 3.0)
+    services.call("set_player_sheltered", false)
+    services.call("_update_wanted", 0.0)
+    assert(is_equal_approx(float(services.get("wanted_heat")), 8.6), "Outdoor wanted heat should retain the standard search cooldown.")
+    services.free()
