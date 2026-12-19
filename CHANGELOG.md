@@ -105,3 +105,10 @@
 - Street combat builds Afterglow Crew recognition; helping residents improves City Services standing; live events build Nightlife Circuit standing; missions strengthen the local district faction.
 - Public crime raises Underworld Network recognition while reducing City Services reputation.
 - Added regression checks for reputation changes caused by combat, civilian assistance and crime.
+
+
+## 2026-12-19 — District-aware crime response
+
+- Community-backed districts make public crime more visible, increasing the initial wanted-heat response by 25%.
+- Gang-dominated districts reduce the initial civic reporting response by 25%, reflecting weaker local trust in authorities.
+- Added regression coverage for both district conditions and their wanted-heat outcomes.
