@@ -355,3 +355,11 @@
 - Redline, Null Syndicate, Iron Veil and Chrome Serpent defeats reduce the defeated faction's standing while the player's Afterglow Crew reputation still increases.
 - Combat experience, mission progress and side-contract progress continue through the existing victory pipeline.
 - Added regression coverage for rival-faction penalties and preserved combat rewards.
+
+
+## 2026-12-19 — Timed three-hit combat combo
+
+- Player attacks now chain into a three-step combo when follow-up strikes land inside a 1.05-second continuation window.
+- The second hit gains 25% damage and the third finisher gains 60% damage; the finisher also has a slightly longer recovery.
+- Combo state resets after the continuation window expires, and the HUD feedback identifies follow-up combo hits.
+- Added runtime coverage for combo step progression and damage multipliers.
