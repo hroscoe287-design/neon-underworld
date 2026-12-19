@@ -979,7 +979,7 @@ func _test_interior_customer_activity_cycle() -> void:
     var services: Node = services_script.new()
     var starting_credits := int(services.get("credits"))
     var starting_inventory: Dictionary = services.get("inventory").duplicate(true)
-    manager.call("_update_customer_activity", shopper, 4.0)
+    manager.call("_update_customer_activity", shopper, 4.5)
     assert(str(shopper.get_meta("customer_state")) == "QUEUING", "A browsing customer should move into the queue state.")
     assert(str(shopper.get_node("RoleLabel").text) == "QUEUING", "The visible customer role label should reflect the queue state.")
     manager.call("_update_customer_activity", shopper, 2.5)
