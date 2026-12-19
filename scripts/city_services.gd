@@ -27,7 +27,9 @@ const SHOP_ITEMS := {
     "Robotic K9 Companion": {"price": 2200, "type": "companion", "description": "A patrol-grade robotic dog."},
     "Cyberdeck": {"price": 750, "type": "technology", "description": "A portable hacking and access terminal."},
     "Black Market Access": {"price": 1200, "type": "property", "description": "Unlocks the underground dealer network."},
-    "Safehouse Key": {"price": 1500, "type": "property", "description": "Access to a personal safehouse."}
+    "Safehouse Key": {"price": 1500, "type": "property", "description": "Access to a personal safehouse."},
+    "Night Market Stall": {"price": 2800, "type": "property", "description": "A player-owned street-food stall with recurring neighborhood revenue."},
+    "Skyline Noodle Bar": {"price": 5200, "type": "property", "description": "A premium late-night restaurant with higher recurring revenue."}
 }
 const MISSION_CHAIN := [
     {"title": "First Contact", "brief": "Meet the fixer in Afterglow.", "reward": 150, "objective": "talk"},
@@ -94,6 +96,8 @@ var citizens_helped: int = 0
 var events_attended: int = 0
 var business_contacts_met: Array[String] = []
 var business_contact_visits: Dictionary = {}
+var business_income_clock: float = 0.0
+var business_income_cycle: int = 0
 var active_contract: Dictionary = {}
 var contract_progress: int = 0
 var contract_rotation: int = 0
@@ -114,6 +118,7 @@ func _process(delta: float) -> void:
     _update_dispatch_drones(delta)
     _update_mission_auto_progress()
     _update_companion(delta)
+    _update_business_income(delta)
 
 func _emit(message: String) -> void:
     state_changed.emit(message)
@@ -639,6 +644,34 @@ func purchase(item_name: String) -> bool:
     _emit("PURCHASE COMPLETE • " + item_name + " ADDED TO INVENTORY • BALANCE " + str(credits) + ".")
     return true
 
+func _update_business_income(delta: float) -> void:
+    if delta <= 0.0:
+        return
+    var owned_properties: Array = inventory.get("property", [])
+    var income_per_cycle := 0
+    if owned_properties.has("Night Market Stall"):
+        income_per_cycle += 90
+    if owned_properties.has("Skyline Noodle Bar"):
+        income_per_cycle += 190
+    if income_per_cycle <= 0:
+        business_income_clock = 0.0
+        return
+    business_income_clock += delta
+    while business_income_clock >= 180.0:
+        business_income_clock -= 180.0
+        business_income_cycle += 1
+        add_credits(income_per_cycle, "OWNED BUSINESS REVENUE")
+        _emit("BUSINESS PAYOUT • +" + str(income_per_cycle) + " CREDITS • CYCLE " + str(business_income_cycle) + ".")
+
+func get_business_income_rate() -> int:
+    var owned_properties: Array = inventory.get("property", [])
+    var income := 0
+    if owned_properties.has("Night Market Stall"):
+        income += 90
+    if owned_properties.has("Skyline Noodle Bar"):
+        income += 190
+    return income
+
 func add_experience(amount: int) -> void:
     experience += maxi(0, amount)
     var required := level * 100
@@ -1027,7 +1060,9 @@ func get_save_data() -> Dictionary:
         "contract_progress": contract_progress, "contract_rotation": contract_rotation,
         "completed_story_arcs": completed_story_arcs.duplicate(),
         "business_contacts_met": business_contacts_met.duplicate(),
-        "business_contact_visits": business_contact_visits.duplicate(true)
+        "business_contact_visits": business_contact_visits.duplicate(true),
+        "business_income_clock": business_income_clock,
+        "business_income_cycle": business_income_cycle
     }
 
 func load_save_data(data: Dictionary) -> void:
@@ -1054,6 +1089,8 @@ func load_save_data(data: Dictionary) -> void:
     for location in data.get("business_contacts_met", []):
         business_contacts_met.append(str(location))
     business_contact_visits = data.get("business_contact_visits", {}).duplicate(true)
+    business_income_clock = clampf(float(data.get("business_income_clock", 0.0)), 0.0, 179.999)
+    business_income_cycle = maxi(0, int(data.get("business_income_cycle", 0)))
     for location in business_contacts_met:
         business_contact_visits[location] = maxi(1, int(business_contact_visits.get(location, 1)))
     contract_rotation = maxi(0, int(data.get("contract_rotation", 0)))
