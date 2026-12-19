@@ -183,7 +183,11 @@ func _spawn_citizens() -> void:
     ]
     for i in range(profiles.size()):
         var profile: Array = profiles[i]
-        var lane_x := [-6.0, 0.0, 6.0][i % 3]
+        var lane_x: float = -6.0
+        if i % 3 == 1:
+            lane_x = 0.0
+        elif i % 3 == 2:
+            lane_x = 6.0
         var lane_z := -68.0 + float(i / 3) * 21.0
         var home := Vector3(lane_x, 1.0, lane_z)
         var work := Vector3(lane_x, 1.0, clampf(lane_z + 18.0, -85.0, 85.0))
