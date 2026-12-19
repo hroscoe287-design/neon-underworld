@@ -49,6 +49,8 @@ var district_control_names: Array[String] = []
 var territory_sign_refresh_clock: float = 0.0
 var companion_attack_clock: float = 0.0
 var audio_director: Node
+var selected_business_index: int = 0
+const MANAGED_BUSINESSES := ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]
 
 func _process(delta: float) -> void:
     witness_report_cooldown = maxf(0.0, witness_report_cooldown - delta)
@@ -311,9 +313,41 @@ func _unhandled_input(event: InputEvent) -> void:
             _show_district_market_report()
         elif event.keycode == KEY_P and is_instance_valid(services):
             _set_status(str(services.call("get_business_portfolio_text")))
+        elif event.keycode == KEY_BRACKETRIGHT and is_instance_valid(services):
+            selected_business_index = posmod(selected_business_index + 1, MANAGED_BUSINESSES.size())
+            _show_business_management()
+        elif event.keycode == KEY_BRACKETLEFT and is_instance_valid(services):
+            selected_business_index = posmod(selected_business_index - 1, MANAGED_BUSINESSES.size())
+            _show_business_management()
+        elif event.keycode == KEY_J and is_instance_valid(services):
+            services.call("hire_business_employee", _get_selected_business())
+            _show_business_management()
+        elif event.keycode == KEY_T and is_instance_valid(services):
+            services.call("train_business_employees", _get_selected_business())
+            _show_business_management()
+        elif event.keycode == KEY_U and is_instance_valid(services):
+            services.call("upgrade_business", _get_selected_business())
+            _show_business_management()
+        elif event.keycode == KEY_G and is_instance_valid(services):
+            services.call("award_business_staff_bonus", _get_selected_business())
+            _show_business_management()
+        elif event.keycode == KEY_K and is_instance_valid(services):
+            services.call("upgrade_business_security", _get_selected_business())
+            _show_business_management()
         elif event.keycode >= KEY_1 and event.keycode <= KEY_6 and is_instance_valid(services):
             var styles := ["Boxing", "Kung Fu", "Tibetan Flow", "Saber", "Capoeira", "Muay Thai"]
             services.call("train_style", styles[event.keycode - KEY_1])
+
+func _get_selected_business() -> String:
+    return MANAGED_BUSINESSES[clampi(selected_business_index, 0, MANAGED_BUSINESSES.size() - 1)]
+
+
+func _show_business_management() -> void:
+    if not is_instance_valid(services):
+        return
+    var business_name := _get_selected_business()
+    _set_status("BUSINESS MANAGEMENT • " + business_name.to_upper() + "\n[ [ ] ] CHANGE BUSINESS • J HIRE • T TRAIN • U UPGRADE • G STAFF BONUS • K SECURITY • P PORTFOLIO\n" + str(services.call("get_business_portfolio_text")))
+
 
 func _show_district_market_report() -> void:
     if not is_instance_valid(services):
