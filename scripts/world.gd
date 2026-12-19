@@ -7,7 +7,7 @@ const CITIZEN_SCRIPT = preload("res://scripts/city_citizen.gd")
 var player: CharacterBody3D
 var enemies: Array[CharacterBody3D] = []
 var vehicles: Array[DriveableVehicle] = []
-var citizens: Array[CityCitizen] = []
+var citizens: Array[CharacterBody3D] = []
 var hud: CanvasLayer
 var status_label: Label
 var mission_label: Label
@@ -194,7 +194,7 @@ func _spawn_citizens() -> void:
         var social := Vector3(-lane_x, 1.0, clampf(lane_z - 14.0, -85.0, 85.0))
         var citizen := CharacterBody3D.new()
         citizen.set_script(CITIZEN_SCRIPT)
-        citizen.configure(str(profile[0]), str(profile[1]), str(profile[2]), str(profile[3]), str(profile[4]), profile[5], home, work, social)
+        citizen.call("configure", str(profile[0]), str(profile[1]), str(profile[2]), str(profile[3]), str(profile[4]), profile[5], home, work, social)
         citizen.position = home
         citizen.name = str(profile[0]).replace(" ", "_")
         add_child(citizen)
@@ -218,7 +218,7 @@ func _spawn_procedural_residents(amount: int) -> void:
     var colors := [Color(0.82, 0.48, 0.34), Color(0.25, 0.55, 0.78), Color(0.72, 0.36, 0.62), Color(0.28, 0.68, 0.48), Color(0.82, 0.68, 0.3), Color(0.48, 0.42, 0.76), Color(0.22, 0.68, 0.72), Color(0.78, 0.38, 0.28)]
     var used_names: Dictionary = {}
     for citizen in citizens:
-        used_names[citizen.citizen_name] = true
+        used_names[str(citizen.get("citizen_name"))] = true
     for i in range(amount):
         var seed_value := i + 101
         var rng := RandomNumberGenerator.new()
@@ -243,7 +243,7 @@ func _spawn_procedural_residents(amount: int) -> void:
         var profile_color: Color = colors[rng.randi_range(0, colors.size() - 1)]
         var citizen := CharacterBody3D.new()
         citizen.set_script(CITIZEN_SCRIPT)
-        citizen.configure(full_name, jobs[rng.randi_range(0, jobs.size() - 1)], traits[rng.randi_range(0, traits.size() - 1)], moods[rng.randi_range(0, moods.size() - 1)], hobbies[rng.randi_range(0, hobbies.size() - 1)], profile_color, home, work, social)
+        citizen.call("configure", full_name, jobs[rng.randi_range(0, jobs.size() - 1)], traits[rng.randi_range(0, traits.size() - 1)], moods[rng.randi_range(0, moods.size() - 1)], hobbies[rng.randi_range(0, hobbies.size() - 1)], profile_color, home, work, social)
         citizen.position = home
         citizen.name = "Resident_" + str(seed_value)
         add_child(citizen)
@@ -341,7 +341,7 @@ func interact() -> void:
             _set_status("ENTERED " + vehicle.vehicle_name + ". WASD TO MOVE • SHIFT TO BOOST • Q TO EXIT" + (" • SPACE/CTRL FOR ALTITUDE" if vehicle.is_aircraft else ""))
             return
     var player_position := player.global_position
-    var nearest_citizen: CityCitizen = null
+    var nearest_citizen: CharacterBody3D = null
     var citizen_distance := 3.8
     for citizen in citizens:
         if not is_instance_valid(citizen):
@@ -351,7 +351,7 @@ func interact() -> void:
             citizen_distance = distance_to_citizen
             nearest_citizen = citizen
     if nearest_citizen != null:
-        _set_status(nearest_citizen.speak_to_player())
+        _set_status(str(nearest_citizen.call("speak_to_player")))
         return
     if player_position.distance_to(mission_position) < 7.0:
         _advance_mission()
