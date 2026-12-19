@@ -21,6 +21,7 @@ func _initialize() -> void:
     _test_signalized_traffic()
     _test_resident_schedule_matches_city_day()
     _test_store_catalog_selection()
+    _test_witness_police_reporting()
     _test_denser_ambient_traffic()
     _test_vehicle_crash_damage_and_repair()
     _test_vehicle_repair_credit_transaction()
@@ -252,3 +253,10 @@ func _test_store_catalog_selection() -> void:
     assert(interior_source.contains('services.call("purchase", item_name)'), "Confirmed store selection should use the shared credit and inventory transaction.")
     var services_source := FileAccess.get_file_as_string("res://scripts/city_services.gd")
     assert(services_source.contains("func get_shop_item(item_name: String) -> Dictionary:"), "Storefronts should retrieve catalog details through a public service API.")
+
+func _test_witness_police_reporting() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("var witness_report_cooldown: float = 0.0"), "Witness reports need a cooldown.")
+    assert(world_source.contains('services.call("record_crime", 1.5, "CIVILIAN WITNESS REPORTED PUBLIC VIOLENCE")'), "Nearby witnesses should be able to report public violence.")
+    assert(world_source.contains("witness_report_cooldown = 10.0"), "Witness reports should not spam wanted heat during one attack combo.")
+    assert(world_source.contains("closest_witness_distance <= 12.0"), "Only nearby witnesses should make a report.")
