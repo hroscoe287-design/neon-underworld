@@ -16,7 +16,7 @@ var dojo_style_index: int = 0
 var shop_selection_index: Dictionary = {"clothing": 0, "tech": 0}
 var pending_shop_purchase: Dictionary = {}
 const STORE_CATALOGS := {
-    "clothing": ["Neon Runner Outfit"],
+    "clothing": ["Neon Runner Outfit", "Harbor Deck Jacket", "Solar Nomad Wrap", "Chrome Minimal Suit", "Nightlife Circuit Set", "Foundry Utility Rig"],
     "tech": ["Hoverboard Core", "Jetpack Rig", "Flying Boots", "Powered Exosuit", "Gundam-Class Frame", "Pulse Saber", "Street Bike", "Drone Companion", "Cyberdeck", "Safehouse Key"]
 }
 const DOJO_STYLES := ["Boxing", "Kung Fu", "Tibetan Flow", "Saber", "Capoeira", "Muay Thai"]
