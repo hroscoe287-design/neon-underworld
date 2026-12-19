@@ -52,6 +52,7 @@ func _initialize() -> void:
     _test_civilian_fear_response()
     _test_civilians_witness_player_combat()
     _test_civilian_witnesses_remember_player_violence()
+    _test_civilian_relationship_status_and_dialogue()
     _test_signalized_traffic()
     _test_resident_schedule_matches_city_day()
     _test_store_catalog_selection()
@@ -371,6 +372,24 @@ func _test_civilian_witnesses_remember_player_violence() -> void:
     assert(float(witness.get("relationship")) < 0.0, "Witnessing player violence should reduce trust.")
     assert(float(witness.get("panic_timer")) > 0.0, "A witness should enter a panic response.")
     witness.free()
+
+func _test_civilian_relationship_status_and_dialogue() -> void:
+    var citizen_script: GDScript = load("res://scripts/city_citizen.gd")
+    var citizen: CharacterBody3D = citizen_script.new()
+    citizen.set("citizen_name", "Test Resident")
+    citizen.set("relationship", 0.0)
+    assert(str(citizen.call("get_relationship_status")) == "NEUTRAL", "New residents should begin neutral.")
+    citizen.call("react_to_player_action", "help")
+    assert(str(citizen.call("get_relationship_status")) == "FRIENDLY", "Helping a resident should move their relationship into friendly standing.")
+    var friendly_dialogue: String = citizen.call("speak_to_player")
+    assert(friendly_dialogue.contains("treats people right") or friendly_dialogue.contains("Good to see you again"), "Positive relationships should influence the resident's greeting.")
+    citizen.call("react_to_player_action", "threaten")
+    citizen.call("react_to_player_action", "threaten")
+    assert(str(citizen.call("get_relationship_status")) == "DISTRUSTFUL" or str(citizen.call("get_relationship_status")) == "HOSTILE", "Repeated threats should move the resident into distrust or hostility.")
+    var hostile_dialogue: String = citizen.call("speak_to_player")
+    assert(hostile_dialogue.contains("trust") or hostile_dialogue.contains("remember"), "Negative relationships should change the resident's response.")
+    citizen.free()
+
 
 func _test_signalized_traffic() -> void:
     var traffic_source := FileAccess.get_file_as_string("res://scripts/traffic_director.gd")
