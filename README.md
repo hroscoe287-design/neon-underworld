@@ -132,3 +132,7 @@ The service HUD now refreshes twice per second while the player moves between in
 ### Combat stamina and guard pressure
 
 Melee strikes and dodges now spend stamina from a shared reserve. Guarding continuously drains stamina and automatically breaks at zero; stamina regenerates when the player is not guarding or dodging. The HUD displays the live stamina reserve so combat decisions are readable on desktop and mobile.
+
+### Civilian witness and police response
+- Public violence reports now scale with the number of nearby witnesses and the district's alertness, while retaining one dispatch report per incident cooldown.
+- Witness density increases report severity up to a bounded cap; high-watchfulness districts make reports more urgent without generating duplicate calls from every bystander.
