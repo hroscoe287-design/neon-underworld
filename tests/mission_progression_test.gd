@@ -67,6 +67,8 @@ func _initialize() -> void:
     _test_interior_staff_and_customer_population()
     _test_interior_role_specific_welcome_dialogue()
     _test_business_contact_first_meeting_rewards_once()
+    _test_business_service_side_contract_progress()
+    _test_business_contact_save_persistence()
     print("MISSION PROGRESSION TESTS PASSED")
     quit()
 
@@ -944,3 +946,32 @@ func _test_business_contact_first_meeting_rewards_once() -> void:
     assert(bool(services.call("meet_business_contact", "tech")), "Different businesses should have independent contacts.")
     assert(services.get("business_contacts_met").size() == 2, "Met contacts should be tracked separately by business.")
     services.free()
+
+
+func _test_business_service_side_contract_progress() -> void:
+    var service_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = service_script.new()
+    services.set("credits", 1000)
+    services.set("active_contract", {"title": "LOCAL BUSINESS RUN", "objective": "business", "target": 2, "reward": 360})
+    services.set("contract_progress", 0)
+    assert(bool(services.call("purchase", "Neon Runner Outfit")), "A valid shop purchase should complete a business service.")
+    assert(int(services.get("contract_progress")) == 1, "A successful purchase should advance the business contract.")
+    assert(not bool(services.call("purchase", "Neon Runner Outfit")), "An already-owned item should not count as another business service.")
+    assert(int(services.get("contract_progress")) == 1, "A failed purchase must not advance the business contract.")
+    services.call("train_style", "Kung Fu")
+    assert(services.get("active_contract").is_empty(), "A second valid business service should complete the contract.")
+    assert(int(services.get("credits")) == 1120, "The completed business contract should award its 360-credit reward after the purchase cost.")
+    services.free()
+
+
+func _test_business_contact_save_persistence() -> void:
+    var service_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = service_script.new()
+    services.call("meet_business_contact", "clothing")
+    var save_data: Dictionary = services.call("get_save_data")
+    var restored: Node = service_script.new()
+    restored.call("load_save_data", save_data)
+    assert(restored.get("business_contacts_met").has("clothing"), "Met business contacts should persist across save/load.")
+    assert(not bool(restored.call("meet_business_contact", "clothing")), "A restored contact should not pay the first-meeting reward again.")
+    services.free()
+    restored.free()
