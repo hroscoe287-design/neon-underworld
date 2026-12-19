@@ -1845,15 +1845,15 @@ func _update_enemies(delta: float) -> void:
                     shockwave_warning.visible = special_windup > 0.0
                 if special_windup <= 0.0:
                     var blast_distance := player.global_position.distance_to(enemy.global_position)
-                    var signature := _get_boss_signature(enemy)
-                    if blast_distance <= float(signature["radius"]) and is_instance_valid(services):
-                        var blast_damage := float(signature["damage"]) if phase == 1 else float(signature["damage"]) + 5.0
-                        services.call("apply_damage", blast_damage, str(signature["title"]))
-                        _set_status(str(enemy.get_meta("display_name", "CAPO")) + " • " + str(signature["title"]) + " RELEASED • DODGE THE BLAST!")
+                    var signature_release := _get_boss_signature(enemy)
+                    if blast_distance <= float(signature_release["radius"]) and is_instance_valid(services):
+                        var blast_damage := float(signature_release["damage"]) if phase == 1 else float(signature_release["damage"]) + 5.0
+                        services.call("apply_damage", blast_damage, str(signature_release["title"]))
+                        _set_status(str(enemy.get_meta("display_name", "CAPO")) + " • " + str(signature_release["title"]) + " RELEASED • DODGE THE BLAST!")
             elif special_cooldown <= 0.0 and distance >= 4.0 and distance <= 9.0:
-                var signature := _get_boss_signature(enemy)
-                enemy.set_meta("boss_special_windup", float(signature["windup"]))
-                enemy.set_meta("boss_special_cooldown", float(signature["cooldown"]) if phase == 1 else float(signature["cooldown"]) * 0.78)
+                var signature_charge := _get_boss_signature(enemy)
+                enemy.set_meta("boss_special_windup", float(signature_charge["windup"]))
+                enemy.set_meta("boss_special_cooldown", float(signature_charge["cooldown"]) if phase == 1 else float(signature_charge["cooldown"]) * 0.78)
                 var warning_ring := enemy.get_node_or_null("BossShockwaveWarning") as MeshInstance3D
                 if warning_ring == null:
                     warning_ring = MeshInstance3D.new()
@@ -1869,7 +1869,7 @@ func _update_enemies(delta: float) -> void:
                     var ring_material := StandardMaterial3D.new()
                     ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
                     ring_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-                    var signature_color := _get_boss_signature(enemy)["color"] as Color
+                    var signature_color: Color = _get_boss_signature(enemy)["color"]
                     ring_material.albedo_color = Color(signature_color.r, signature_color.g, signature_color.b, 0.72)
                     ring_material.emission_enabled = true
                     ring_material.emission = signature_color
@@ -1883,13 +1883,13 @@ func _update_enemies(delta: float) -> void:
                     if charge_material != null:
                         charge_material.emission = Color(1.0, 0.18, 0.04)
                         charge_material.emission_energy_multiplier = 3.2
-                var signature := _get_boss_signature(enemy)
+                var signature_telegraph := _get_boss_signature(enemy)
                 var ring_mesh := warning_ring.mesh as TorusMesh
                 if ring_mesh != null:
-                    var attack_radius := float(signature["radius"])
+                    var attack_radius := float(signature_telegraph["radius"])
                     ring_mesh.inner_radius = maxf(0.5, attack_radius - 0.45)
                     ring_mesh.outer_radius = attack_radius
-                _set_status(str(enemy.get_meta("display_name", "CAPO")) + " • " + str(signature["title"]) + " CHARGING • DODGE NOW!")
+                _set_status(str(enemy.get_meta("display_name", "CAPO")) + " • " + str(signature_telegraph["title"]) + " CHARGING • DODGE NOW!")
         if bool(enemy.get_meta("attack_pending", false)) and attack_windup <= 0.0:
             enemy.set_meta("attack_pending", false)
             if distance < 2.5 and is_instance_valid(services):
