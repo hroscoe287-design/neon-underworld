@@ -1482,7 +1482,8 @@ func get_story_archive_text() -> String:
         "velvet_cipher": "THE VELVET CIPHER • Three nightlife events carried fragments of an encrypted dispatch. Together they identify the brokers coordinating the citywide signal theft.",
         "iron_veil_uprising": "IRON VEIL UPRISING • The enforcers planned to seize the district grid and sell emergency power back to the neighborhoods. Their recovered orders expose the command chain.",
         "deep_current": "DEEP CURRENT • The charter logs reveal a submerged service corridor beneath the lagoon. Its route map points to a sealed maintenance platform and a network of unregistered harbor beacons.",
-        "deep_current_platform": "DEEP CURRENT PLATFORM • The sealed hatch is a decoy. Beacon telemetry exposes a maintenance channel leading to an abandoned harbor control room; its access code is still held by the original survey crew."
+        "deep_current_platform": "DEEP CURRENT PLATFORM • The sealed hatch is a decoy. Beacon telemetry exposes a maintenance channel leading to an abandoned harbor control room; its access code is still held by the original survey crew.",
+        "harbor_control_recovered": "HARBOR CONTROL RECOVERED • The archived survey logs prove the harbor patrol network was deliberately erased. A private security contractor rerouted the beacon grid to conceal an unregistered shipping corridor and a hidden command relay."
     }
     var lines: Array[String] = ["RECOVERED CITY INTELLIGENCE"]
     for story_id in completed_story_arcs:
@@ -1554,6 +1555,14 @@ func record_transit_use() -> void:
     _emit("CITY LINK JOURNEY LOGGED • " + str(transit_rides) + " TOTAL RIDE(S).")
     _advance_objective("transit", 1)
     _advance_contract("transit")
+
+func record_harbor_control_recovery() -> bool:
+    const story_id := "harbor_control_recovered"
+    if completed_story_arcs.has(story_id):
+        return false
+    completed_story_arcs.append(story_id)
+    _emit("HARBOR CONTROL ARCHIVE RECOVERED • SECURITY GRID EVIDENCE ADDED TO STORY INTEL.")
+    return true
 
 func record_deep_current_discovery() -> bool:
     const story_id := "deep_current_platform"
