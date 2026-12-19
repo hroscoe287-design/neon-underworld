@@ -2745,6 +2745,7 @@ func _add_touch_button(caption: String, position: Vector2, direction: Vector2) -
     hud.add_child(button)
     button.button_down.connect(func(): _set_touch_direction(direction))
     button.button_up.connect(func(): _set_touch_direction(Vector2.ZERO))
+    button.tree_exiting.connect(func(): _set_touch_direction(Vector2.ZERO))
 
 func _add_hold_action_button(caption: String, position: Vector2, action: Callable) -> void:
     var button := Button.new()
@@ -2756,6 +2757,7 @@ func _add_hold_action_button(caption: String, position: Vector2, action: Callabl
     hud.add_child(button)
     button.button_down.connect(func(): action.call(true))
     button.button_up.connect(func(): action.call(false))
+    button.tree_exiting.connect(func(): action.call(false))
 
 func _add_block_button(caption: String, position: Vector2) -> void:
     var button := Button.new()
@@ -2767,6 +2769,10 @@ func _add_block_button(caption: String, position: Vector2) -> void:
     hud.add_child(button)
     button.button_down.connect(func(): player.call("set_block", true))
     button.button_up.connect(func(): player.call("set_block", false))
+    button.tree_exiting.connect(func():
+        if is_instance_valid(player):
+            player.call("set_block", false)
+    )
 
 func _toggle_vehicle_mode(mode: String) -> void:
     for vehicle in vehicles:
@@ -2794,6 +2800,7 @@ func _add_vehicle_control_button(caption: String, position: Vector2, control: St
     hud.add_child(button)
     button.button_down.connect(func(): _set_vehicle_control(control, true))
     button.button_up.connect(func(): _set_vehicle_control(control, false))
+    button.tree_exiting.connect(func(): _set_vehicle_control(control, false))
 
 func _add_purchase_button(caption: String, position: Vector2, item_name: String) -> void:
     var button := Button.new()
