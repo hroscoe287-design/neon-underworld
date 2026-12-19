@@ -326,3 +326,10 @@
 - Chrome Serpent lieutenants now provide a nearby rally effect to standard crew enforcers.
 - Enforcers within 10 meters of a living commander move 20% faster, creating a more coordinated push without changing flankers' or skirmishers' specialist movement.
 - Added regression coverage for commander detection radius and the movement-speed bonus.
+
+
+## 2026-12-19 — Wanted-level police containment
+
+- Android patrol squads now widen their surrounding positions as wanted heat rises, covering more escape lanes at higher levels.
+- Kept robotic K9 units on direct tracking behavior while human-sized patrol units use the expanding containment ring.
+- Added regression checks for the wanted-level radius formula and its use by patrol positioning.
