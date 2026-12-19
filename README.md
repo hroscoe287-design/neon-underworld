@@ -11,7 +11,7 @@ A Godot 4, GDScript-only 3D open-world action-game foundation. This repository h
 - A credit reward loop and two working proximity-based store interactions.
 - On-screen Android-friendly attack, jump, block and interact controls.
 - A drivable neon sports car and a pilotable VTOL aircraft, with separate follow cameras, boost, steering and vertical flight controls.
-- 90 city residents: 18 hand-authored named characters plus 72 procedurally generated fictional residents. The population draws from a wide range of everyday real-world occupations, interests, temperaments and personality styles, with individual names, dialogue, relationship changes and work/social/home routines. Walk close and press Q or E to talk.
+- A scalable **2,000,000-resident city population** generated from deterministic resident identities. The city keeps only 18 hand-authored named residents plus up to 36 nearby streamed 3D residents active at once; distant residents remain lightweight virtual identities instead of thousands or millions of scene nodes. Generated residents draw from 50+ occupations (including public services, trades, technology, nightlife and the underworld), varied personality traits, temperaments, interests, names, and individual routines. Walk close and press Q or E to talk.
 
 ## Controls
 
@@ -37,4 +37,4 @@ A Godot 4, GDScript-only 3D open-world action-game foundation. This repository h
 
 This is a playable first slice, not a finished commercial-scale open-world game. The city, player controller, opening combat encounter, mission step, credit rewards and store interactions are implemented with original procedural geometry and GDScript. Character art, animation, voice, save/load, full traffic, drivable/flying vehicles, deep NPC memory/social networks, complete interiors, branching story content and final Android packaging are not yet part of this build. Those should be added in tested increments on top of this stable foundation.
 
-The project targets Godot 4.x and uses the Compatibility renderer for broader mobile-device support. A GitHub Actions workflow runs a headless Godot editor import check on pushes and pull requests.
+The project targets Godot 4.x and uses the Compatibility renderer for broader mobile-device support. The two-million figure is the virtual city population capacity, not two million simultaneously animated 3D actors. A GitHub Actions workflow runs a headless Godot editor import check on pushes and pull requests.
