@@ -6,6 +6,7 @@ extends CharacterBody3D
 
 var citizen_name: String = "Unknown"
 var cultural_heritage: String = "Mixed and multi-heritage"
+var district_name: String = "Neon Market"
 var occupation: String = "Resident"
 var personality: String = "Friendly"
 var temperament: String = "Calm"
@@ -68,9 +69,10 @@ const ACCENTS: Array[Color] = [
     Color(0.82, 0.9, 0.96), Color(0.22, 0.52, 1.0)
 ]
 
-func configure(profile_name: String, job: String, trait: String, mood: String, hobby: String, color: Color, home: Vector3, work: Vector3, social: Vector3, heritage: String = "Mixed and multi-heritage") -> void:
+func configure(profile_name: String, job: String, trait: String, mood: String, hobby: String, color: Color, home: Vector3, work: Vector3, social: Vector3, heritage: String = "Mixed and multi-heritage", district: String = "Neon Market") -> void:
     citizen_name = profile_name
     cultural_heritage = heritage
+    district_name = district
     occupation = job
     personality = trait
     temperament = mood
@@ -419,7 +421,7 @@ func speak_to_player() -> String:
             line = "I do things my own way. "
         _:
             line = "Just trying to get through the day. "
-    var job_line := "I'm a " + occupation.to_lower() + ". My family background is " + cultural_heritage.to_lower() + ". "
+    var job_line := "I'm a " + occupation.to_lower() + " around " + district_name + ". My family background is " + cultural_heritage.to_lower() + ". "
     var hobby_line := "Off the clock, I'm into " + interest.to_lower() + ". "
     if temperament == "Hot-headed" and relationship < 0.2:
         return citizen_name + ": What do you want? Don't waste my time."
