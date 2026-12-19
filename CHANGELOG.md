@@ -383,3 +383,11 @@
 - Attending every third live city event now grants a recurring COMMUNITY REGULAR milestone: 150 credits and 35 XP.
 - The milestone uses the existing saved event-attendance total, so progress survives loading without a separate streak counter.
 - Added regression checks for the three-event threshold and exact bonus rewards.
+
+
+## 2026-12-19 — Public event neighborhood networking
+
+- Residents who attend the same live event now form reciprocal social bonds when they physically gather within 4.5 meters.
+- Each pair can gain only one introduction bond per event session; the tracker resets when attendance ends, preventing per-frame relationship farming.
+- New acquaintances remember where they met, connecting public gatherings to the persistent resident friendship system.
+- Added runtime regression coverage for reciprocal introductions, duplicate prevention and event isolation.
