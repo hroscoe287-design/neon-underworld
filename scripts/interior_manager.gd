@@ -488,7 +488,7 @@ func _build_location_dressing(room: Node3D, location: String, accent: Color) -> 
     match location:
         "harbor_control":
             for terminal_index in range(3):
-                var terminal_x := -7.0 + float(terminal_index) * 7.0
+                var terminal_x := -5.0 + float(terminal_index) * 5.0
                 _box(room, "HarborConsole_" + str(terminal_index), Vector3(terminal_x, 1.1, -2.0), Vector3(2.2, 2.2, 1.0), Color(0.015, 0.12, 0.18), false, true)
                 _box(room, "HarborConsoleScreen_" + str(terminal_index), Vector3(terminal_x, 2.0, -2.55), Vector3(1.7, 0.72, 0.08), accent, false, true)
             _box(room, "HarborRadarTable", Vector3(0.0, 0.82, 3.0), Vector3(6.0, 1.5, 4.0), Color(0.04, 0.16, 0.2), false, true)
@@ -868,7 +868,7 @@ func interact_inside() -> void:
     if active_location.is_empty() or not is_instance_valid(player):
         return
     var center: Vector3 = room_positions[active_location]
-    if active_location == "harbor_control" and player.global_position.distance_to(center + Vector3(0.0, 0.0, -4.5)) <= 6.0:
+    if active_location == "harbor_control" and player.global_position.distance_to(center + Vector3(-5.0, 0.0, -2.0)) <= 3.5:
         var first_recovery := bool(services.call("record_harbor_control_recovery"))
         if first_recovery:
             services.call("add_experience", 90)
