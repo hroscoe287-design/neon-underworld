@@ -166,9 +166,9 @@ func _spawn_companion_attack_effect(companion: Node3D, target: Node3D, is_drone:
     beam_material.emission = beam_material.albedo_color
     beam_material.emission_energy_multiplier = 2.2
     beam.material_override = beam_material
+    add_child(beam)
     beam.global_position = (companion.global_position + target.global_position) * 0.5
     beam.look_at(target.global_position, Vector3.UP)
-    add_child(beam)
     var pulse_tween := create_tween()
     pulse_tween.tween_property(beam, "scale", Vector3(0.02, 0.02, 0.02), 0.14)
     pulse_tween.tween_callback(Callable(beam, "queue_free"))
