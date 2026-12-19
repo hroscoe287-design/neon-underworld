@@ -37,6 +37,7 @@ var city_sky_material: ProceduralSkyMaterial
 var city_key_light: DirectionalLight3D
 var city_clock: float = 0.0
 var transit_stops: Array[Dictionary] = []
+var transit_director: Node
 var city_event_director: Node
 var district_control_labels: Array[Label3D] = []
 var district_control_names: Array[String] = []
@@ -75,6 +76,7 @@ func _ready() -> void:
     _build_landmarks()
     _spawn_player()
     _build_city_services()
+    _build_transit_director()
     _build_interiors()
     _build_vehicles()
     _spawn_citizens()
@@ -349,20 +351,19 @@ func _use_transit_stop() -> bool:
             nearest_index = i
     if nearest_index < 0:
         return false
-    if not is_instance_valid(services):
-        _set_status("CITY LINK IS OFFLINE. TRANSIT SERVICE UNAVAILABLE.")
+    if not is_instance_valid(transit_director):
+        _set_status("CITY LINK OFFLINE • TRANSIT VEHICLE UNAVAILABLE.")
         return true
-    if not bool(services.call("spend_credits", 15, "CITY LINK TRANSIT")):
-        _set_status("CITY LINK FARE: 15 CREDITS. NOT ENOUGH CREDITS.")
-        return true
-    var destination_index := (nearest_index + 1) % transit_stops.size()
-    var destination: Dictionary = transit_stops[destination_index]
-    var destination_position: Vector3 = destination["position"]
-    player.global_position = destination_position + Vector3(0.0, 1.0, 0.0)
-    player.velocity = Vector3.ZERO
-    services.call("record_transit_use")
-    _set_status("CITY LINK ARRIVED • " + str(destination["name"]) + " • 15 CREDITS • NEXT STOP: " + str(transit_stops[(destination_index + 1) % transit_stops.size()]["name"]))
+    transit_director.call("board_at_stop", nearest_index)
     return true
+
+func _build_transit_director() -> void:
+    transit_director = Node3D.new()
+    transit_director.name = "TransitDirector"
+    transit_director.set_script(load("res://scripts/transit_director.gd"))
+    add_child(transit_director)
+    transit_director.connect("transit_message", Callable(self, "_set_status"))
+    transit_director.call("initialize", self, player, services, transit_stops)
 
 func _build_districts() -> void:
     # Six readable district gateways give the starter city a clear sense of place.
