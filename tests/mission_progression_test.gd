@@ -990,6 +990,8 @@ func _test_persistent_story_side_arcs() -> void:
     var service_script: GDScript = load("res://scripts/city_services.gd")
     var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
     assert(world_source.contains('services.call("get_story_archive_text")'), "Players should be able to open recovered city intelligence from the game.")
+    assert(world_source.contains("BROWSE SHOP STOCK"), "The HUD should explain the new shop browsing controls.")
+    assert(world_source.contains("F8 STORY INTEL"), "The HUD should expose the story archive shortcut.")
     var services: Node = service_script.new()
     services.set("contract_rotation", 10)
     var accepted := str(services.call("accept_side_contract"))
