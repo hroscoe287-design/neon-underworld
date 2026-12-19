@@ -502,6 +502,13 @@ func interact() -> void:
             _set_status("ENTERED " + vehicle.vehicle_name + ". WASD TO MOVE • SHIFT TO BOOST • Q TO EXIT" + (" • SPACE/CTRL FOR ALTITUDE" if vehicle.is_aircraft else ""))
             return
     var player_position := player.global_position
+    if player_position.distance_to(shop_positions[1]) < 9.0:
+        for damaged_vehicle in vehicles:
+            if is_instance_valid(damaged_vehicle) and bool(damaged_vehicle.get("wrecked")) and player_position.distance_to(damaged_vehicle.global_position) < 22.0:
+                if is_instance_valid(services) and bool(services.call("spend_credits", 100, "TECH STORE VEHICLE REPAIR")):
+                    damaged_vehicle.call("repair_vehicle")
+                    _set_status("WRECKED VEHICLE REPAIRED • 100 CREDITS • RETURN TO YOUR VEHICLE.")
+                return
     var nearest_citizen: CharacterBody3D = null
     var citizen_distance := 3.8
     for citizen in citizens:
