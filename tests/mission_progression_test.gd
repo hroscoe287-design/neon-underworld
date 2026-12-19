@@ -24,6 +24,7 @@ func _initialize() -> void:
     _test_city_event_rewards()
     _test_pedestrian_aware_traffic()
     _test_extended_campaign_progression()
+    _test_extended_campaign_chapters()
     _test_earlier_civic_progress_is_credited()
     _test_faction_perk_economy()
     _test_vehicle_mission_requires_driving()
@@ -372,6 +373,10 @@ func _test_signalized_traffic() -> void:
     assert(traffic_source.contains("vehicle.position.z < -7.0 and vehicle.position.z > -18.0"), "Vertical traffic should only stop near the intersection.")
     assert(traffic_source.contains("entry.current_speed = move_toward"), "Vehicles should brake and accelerate smoothly at red lights.")
     assert(traffic_source.contains("bool(entry.aircraft)"), "Aircraft should remain independent of road signals.")
+    assert(traffic_source.contains('"wheels": wheels'), "Road traffic should include visible wheel meshes.")
+    assert(traffic_source.contains("wheel.rotation.x +="), "Traffic wheels should rotate with vehicle speed.")
+    assert(traffic_source.contains('"brake_lamps": brake_lamps'), "Vehicles should include rear brake lamps.")
+    assert(traffic_source.contains("emission_energy_multiplier = 2.4 if is_braking"), "Brake lamps should brighten when traffic slows.")
 
 func _test_resident_schedule_matches_city_day() -> void:
     var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
@@ -389,6 +394,10 @@ func _test_store_catalog_selection() -> void:
     assert(interior_source.contains('services.call("purchase", item_name)'), "Confirmed store selection should use the shared credit and inventory transaction.")
     var services_source := FileAccess.get_file_as_string("res://scripts/city_services.gd")
     assert(services_source.contains("func get_shop_item(item_name: String) -> Dictionary:"), "Storefronts should retrieve catalog details through a public service API.")
+    assert(interior_source.contains("func _build_location_dressing"), "Interiors should have a dedicated dressing pass.")
+    assert(interior_source.contains("ClothingRack_") and interior_source.contains("Garment_"), "The clothing store should display merchandise.")
+    assert(interior_source.contains("TechTerminal_") and interior_source.contains("MedicalBed_"), "Tech and clinic interiors should have distinct fixtures.")
+    assert(interior_source.contains("SupplyCrate_") and interior_source.contains("TrainingMat_"), "The black market and dojo should have location-specific props.")
 
 func _test_witness_police_reporting() -> void:
     var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
@@ -475,6 +484,13 @@ func _test_pedestrian_aware_traffic() -> void:
     assert(traffic_source.contains("func _vehicle_following_speed("), "Cars should maintain distance from slower traffic.")
     assert(traffic_source.contains('get_nodes_in_group("city_citizens")'), "Traffic should use the live pedestrian population.")
     assert(traffic_source.contains("pedestrian_scan_clock >= 0.28"), "Pedestrian sensing should be throttled for performance.")
+
+func _test_extended_campaign_chapters() -> void:
+    var services_source := FileAccess.get_file_as_string("res://scripts/city_services.gd")
+    assert(services_source.contains('"title": "Harbor After Dark"'), "The campaign should continue into the Harbor network.")
+    assert(services_source.contains('"title": "Neighborhood Watch"'), "The campaign should include further community missions.")
+    assert(services_source.contains('"title": "Six Districts, One City"'), "The campaign should revisit exploration with new stakes.")
+    assert(services_source.contains('"title": "Afterglow\'s Last Word"'), "The campaign should build toward a district conflict finale.")
 
 func _test_extended_campaign_progression() -> void:
     var service_script: GDScript = load("res://scripts/city_services.gd")
