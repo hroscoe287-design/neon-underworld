@@ -11,6 +11,8 @@ var vehicles: Array = []
 var citizens: Array[CharacterBody3D] = []
 var hud: CanvasLayer
 var status_label: Label
+var services: Node
+var service_label: Label
 var mission_label: Label
 var credits: int = 500
 var mission_step: int = 0
@@ -24,6 +26,7 @@ func _ready() -> void:
     _build_city()
     _build_landmarks()
     _spawn_player()
+    _build_city_services()
     _build_vehicles()
     _spawn_citizens()
     _spawn_enemies()
@@ -41,6 +44,9 @@ func _unhandled_input(event: InputEvent) -> void:
             _save_game()
         elif event.keycode == KEY_F7:
             _load_game()
+        elif event.keycode >= KEY_1 and event.keycode <= KEY_6 and is_instance_valid(services):
+            var styles := ["Boxing", "Kung Fu", "Tibetan Flow", "Saber", "Capoeira", "Muay Thai"]
+            services.call("train_style", styles[event.keycode - KEY_1])
 
 func _setup_environment() -> void:
     var world_environment := WorldEnvironment.new()
@@ -147,6 +153,14 @@ func _spawn_player() -> void:
     player.position = Vector3(0.0, 1.1, 12.0)
     player.connect("attack_requested", Callable(self, "_on_player_attack"))
     add_child(player)
+
+func _build_city_services() -> void:
+    services = Node.new()
+    services.name = "CityServices"
+    services.set_script(load("res://scripts/city_services.gd"))
+    add_child(services)
+    services.call("initialize", self, player)
+    services.connect("state_changed", Callable(self, "_set_status"))
 
 func _build_vehicles() -> void:
     _spawn_vehicle(Vector3(8.0, 0.0, 12.0), "NIGHTRUNNER", false)
@@ -304,6 +318,8 @@ func _update_enemies(delta: float) -> void:
             enemy.move_and_slide()
         if distance < 1.8 and enemy_attack_timer <= 0.0:
             enemy_attack_timer = 1.1
+            if is_instance_valid(services):
+                services.call("apply_damage", 7.0, "STREET CREW")
             _set_status("YOU ARE UNDER ATTACK! Press F to fight or move away.")
 
 func _on_player_attack() -> void:
@@ -323,9 +339,14 @@ func _on_player_attack() -> void:
     target.set_meta("health", health)
     if health <= 0:
         credits += 75
+        if is_instance_valid(services):
+            services.call("record_combat_victory")
+            services.call("record_crime", 4.0, "PUBLIC ASSAULT")
         _set_status("ENEMY DEFEATED • +75 CREDITS • BALANCE " + str(credits))
         target.queue_free()
     else:
+        if is_instance_valid(services):
+            services.call("add_experience", 5)
         _set_status("HIT CONFIRMED • ENEMY HEALTH " + str(health) + "/3")
 
 func interact() -> void:
@@ -364,6 +385,9 @@ func interact() -> void:
             return
     for contact_position in contact_positions:
         if player_position.distance_to(contact_position) < 5.0:
+            if is_instance_valid(services):
+                services.call("record_fixer_contact")
+                services.call("change_faction_reputation", "Underworld Network", 3)
             _set_status("FIXER: The district is heating up. Clear the street crew and meet me at the blue marker.")
             return
     _set_status("NOTHING TO INTERACT WITH. Follow the blue mission marker or visit a store.")
@@ -388,18 +412,12 @@ func _advance_mission() -> void:
     _update_mission_label()
 
 func _shop(shop_index: int) -> void:
+    if not is_instance_valid(services):
+        return
     if shop_index == 0:
-        if credits >= 120:
-            credits -= 120
-            _set_status("OUTFIT PURCHASED: NEON RUNNER • -120 CREDITS • BALANCE " + str(credits))
-        else:
-            _set_status("NOT ENOUGH CREDITS FOR THE NEON RUNNER OUTFIT.")
+        services.call("purchase", "Neon Runner Outfit")
     else:
-        if credits >= 350:
-            credits -= 350
-            _set_status("TECH PURCHASED: HOVERBOARD CORE • -350 CREDITS • BALANCE " + str(credits))
-        else:
-            _set_status("NOT ENOUGH CREDITS FOR THE HOVERBOARD CORE.")
+        services.call("purchase", "Hoverboard Core")
 
 func _build_hud() -> void:
     hud = CanvasLayer.new()
@@ -423,6 +441,12 @@ func _build_hud() -> void:
     status_label.add_theme_font_size_override("font_size", 16)
     status_label.add_theme_color_override("font_color", Color(0.9, 0.94, 1.0))
     hud.add_child(status_label)
+    service_label = Label.new()
+    service_label.position = Vector2(22.0, 132.0)
+    service_label.size = Vector2(850.0, 28.0)
+    service_label.add_theme_font_size_override("font_size", 15)
+    service_label.add_theme_color_override("font_color", Color(0.25, 0.9, 0.72))
+    hud.add_child(service_label)
     _add_touch_button("◀", Vector2(24.0, 570.0), Vector2.LEFT)
     _add_touch_button("▶", Vector2(164.0, 570.0), Vector2.RIGHT)
     _add_touch_button("▲", Vector2(94.0, 500.0), Vector2.UP)
@@ -464,6 +488,9 @@ func _add_action_button(caption: String, position: Vector2, action: Callable) ->
 func _update_mission_label() -> void:
     if mission_label == null:
         return
+    if is_instance_valid(services):
+        mission_label.text = str(services.call("get_mission_text")) + " • " + str(services.call("get_status_text"))
+        return
     if mission_step == 0:
         mission_label.text = "MISSION: FIND THE BLUE MARKER • CREDITS " + str(credits)
     elif mission_step == 1:
@@ -474,6 +501,8 @@ func _update_mission_label() -> void:
 func _set_status(message: String) -> void:
     if status_label != null:
         status_label.text = message
+    if service_label != null and is_instance_valid(services):
+        service_label.text = str(services.call("get_status_text"))
     _update_mission_label()
 
 
@@ -481,6 +510,8 @@ func _save_game() -> void:
     if not is_instance_valid(player):
         return
     var data := {"credits": credits, "mission_step": mission_step, "player_position": [player.global_position.x, player.global_position.y, player.global_position.z], "player_rotation_y": player.rotation.y}
+    if is_instance_valid(services):
+        data["city_services"] = services.call("get_save_data")
     var result: Dictionary = SAVE_SYSTEM.write_save(data)
     _set_status("GAME SAVED" if bool(result.get("ok", false)) else "SAVE FAILED: " + str(result.get("error", "unknown error")))
 
@@ -492,6 +523,8 @@ func _load_game() -> void:
     var data: Dictionary = result.get("data", {})
     credits = maxi(0, int(data.get("credits", credits)))
     mission_step = clampi(int(data.get("mission_step", mission_step)), 0, 2)
+    if is_instance_valid(services) and data.get("city_services", {}) is Dictionary:
+        services.call("load_save_data", data.get("city_services", {}))
     var saved_position: Array = data.get("player_position", [])
     if saved_position.size() == 3 and is_instance_valid(player):
         player.global_position = Vector3(float(saved_position[0]), float(saved_position[1]), float(saved_position[2]))
