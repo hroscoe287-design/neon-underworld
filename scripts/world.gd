@@ -169,6 +169,7 @@ func _ready() -> void:
     _spawn_enemies()
     _build_hud()
     _apply_hud_viewport_layout()
+    get_window().focus_exited.connect(_clear_held_touch_controls)
     _set_status("WELCOME TO AFTERGLOW. Explore, fight, earn credits and complete the opening job.")
 
 func _physics_process(delta: float) -> void:
@@ -2694,6 +2695,24 @@ func _style_hud_button(button: Button, accent: Color) -> void:
     button.add_theme_color_override("font_color", Color(0.88, 0.96, 1.0))
     button.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0))
     button.add_theme_color_override("font_pressed_color", Color(1.0, 1.0, 1.0))
+
+func _clear_held_touch_controls() -> void:
+    # Release every hold-style mobile input if Android backgrounds the app or
+    # the game window loses focus while a finger is still on a control.
+    if is_instance_valid(player):
+        player.call("set_touch_direction", Vector2.ZERO)
+        player.call("set_touch_sprint", false)
+        player.call("set_block", false)
+    for vehicle in vehicles:
+        if not is_instance_valid(vehicle) or vehicle.occupant != player:
+            continue
+        if vehicle.has_method("set_touch_direction"):
+            vehicle.call("set_touch_direction", Vector2.ZERO)
+        if vehicle.has_method("set_touch_boost"):
+            vehicle.call("set_touch_boost", false)
+        if vehicle.has_method("set_touch_lift"):
+            vehicle.call("set_touch_lift", 0.0)
+
 
 func _set_touch_direction(direction: Vector2) -> void:
     for vehicle in vehicles:
