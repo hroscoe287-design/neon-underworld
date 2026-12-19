@@ -35,7 +35,7 @@ func _unhandled_input(event: InputEvent) -> void:
     if active_vehicle == null:
         return
     if event is InputEventKey and event.pressed and not event.echo:
-        if event.keycode == KEY_C and active_data.get("kind","") == "FLIGHT":
+        if event.keycode == KEY_C:
             _set_camera_view(not cockpit_view)
         elif event.keycode == KEY_Q or event.keycode == KEY_E:
             exit_vehicle()
@@ -191,7 +191,7 @@ func enter_vehicle(vehicle: CharacterBody3D) -> void:
     _set_camera_view(false)
     speed_now=0.0
     vehicle_mode_changed.emit(true, active_data.kind == "FLIGHT")
-    vehicle_message.emit("PILOTING " + active_data.name + " • W/S THROTTLE • A/D STEER" + (" • SPACE/CTRL ALTITUDE • C COCKPIT VIEW" if active_data.kind=="FLIGHT" else " • Q EXIT"))
+    vehicle_message.emit("PILOTING " + active_data.name + " • W/S THROTTLE • A/D STEER" + (" • SPACE/CTRL ALTITUDE" if active_data.kind=="FLIGHT" else "") + " • C COCKPIT/CHASE VIEW • Q EXIT")
 
 func exit_vehicle() -> void:
     if active_vehicle == null:
