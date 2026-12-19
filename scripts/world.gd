@@ -460,7 +460,7 @@ func _build_streetscape() -> void:
 func _build_waterfront_and_greenway() -> void:
     # Eastern Floodline: a walkable waterfront edge with piers, public lighting,
     # seating and a continuous promenade. All walk surfaces have collision.
-    _make_box(self, Vector3(151.0, -0.16, 0.0), Vector3(18.0, 0.12, 310.0), Color(0.015, 0.12, 0.2), false, true)
+    _make_box(self, Vector3(151.0, 0.04, 0.0), Vector3(18.0, 0.12, 310.0), Color(0.015, 0.12, 0.2), false, true)
     _make_box(self, Vector3(139.0, 0.12, 0.0), Vector3(5.0, 0.24, 292.0), Color(0.18, 0.22, 0.27), true)
     _make_box(self, Vector3(135.9, 0.52, 0.0), Vector3(0.22, 0.8, 292.0), Color(0.08, 0.78, 0.92), false, true)
     for pier_index in range(3):
@@ -516,7 +516,9 @@ func _build_transit_network() -> void:
         {"name": "TURBO WORKS", "position": Vector3(-120.0, 0.0, 90.0)},
         {"name": "NIGHT MARKET HALL", "position": Vector3(120.0, 0.0, 90.0)},
         {"name": "FUTURE FORMS", "position": Vector3(-90.0, 0.0, 0.0)},
-        {"name": "SKYLINE ROOFTOP", "position": Vector3(90.0, 0.0, 0.0)}
+        {"name": "SKYLINE ROOFTOP", "position": Vector3(90.0, 0.0, 0.0)},
+        {"name": "FLOODLINE PIER", "position": Vector3(139.0, 0.0, 0.0)},
+        {"name": "WEST GREENWAY", "position": Vector3(-140.0, 0.0, 0.0)}
     ]
     for stop in transit_stops:
         var stop_position: Vector3 = stop["position"]
