@@ -216,7 +216,10 @@ func _physics_process(delta: float) -> void:
         # Wing lift builds with forward airspeed; a stationary aircraft
         # cannot climb vertically just because the player holds lift.
         var lift_authority := clampf(speed_ratio / 0.35, 0.0, 1.0)
-        var lift_target := lift * 10.0 * lift_authority
+        # Airspeed supplies wing lift, while slow flight loses lift and sinks.
+        # The lift control adds pilot input on top of the aerodynamic force.
+        var aerodynamic_lift := _gravity * lift_authority
+        var lift_target := lift * 10.0 * lift_authority + aerodynamic_lift - _gravity
         vertical_speed = move_toward(vertical_speed, lift_target, delta * aircraft_lift_response)
         velocity.y = vertical_speed
         var bank_target := -steering * 0.28 * speed_ratio
@@ -230,13 +233,23 @@ func _physics_process(delta: float) -> void:
         else:
             velocity.y = -0.5
 
+    var impact_vertical_speed := vertical_speed
     move_and_slide()
     _animate_vehicle_visuals(delta, steering)
     if is_aircraft and is_on_floor():
-        # Aircraft cannot build vertical speed while resting on the runway;
-        # lift input first needs forward motion to become an actual takeoff.
-        vertical_speed = maxf(vertical_speed, 0.0)
-        velocity.y = vertical_speed
+        # A hard touchdown damages the airframe; a gentle landing is safe.
+        if impact_vertical_speed <= -7.5 and crash_damage_cooldown <= 0.0:
+            var landing_damage := clampf((absf(impact_vertical_speed) - 6.0) * 2.4, 4.0, 35.0)
+            vehicle_health = maxf(0.0, vehicle_health - landing_damage)
+            crash_damage_cooldown = 1.0
+            vehicle_damaged.emit(vehicle_name, vehicle_health, max_vehicle_health)
+            if vehicle_health <= 0.0:
+                wrecked = true
+                current_speed = 0.0
+                velocity = Vector3.ZERO
+        # Keep the aircraft settled on the runway until it accelerates again.
+        vertical_speed = 0.0
+        velocity.y = 0.0
     if not is_aircraft and is_on_wall():
         if crash_damage_cooldown <= 0.0 and absf(current_speed) >= 8.0:
             var impact_damage := clampf((absf(current_speed) - 6.0) * 0.85, 4.0, 22.0)
