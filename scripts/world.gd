@@ -181,7 +181,7 @@ func _setup_environment() -> void:
     city_environment.ambient_light_energy = 0.75
     city_environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
     city_environment.glow_enabled = true
-    city_environment.glow_intensity = 0.48
+    city_environment.glow_intensity = 0.28 if OS.has_feature("mobile") else 0.48
     city_environment.glow_strength = 0.82
     city_environment.glow_bloom = 0.06
     city_environment.fog_enabled = true
@@ -193,7 +193,7 @@ func _setup_environment() -> void:
     city_key_light = DirectionalLight3D.new()
     city_key_light.rotation_degrees = Vector3(-48.0, -25.0, 0.0)
     city_key_light.light_energy = 0.55
-    city_key_light.shadow_enabled = true
+    city_key_light.shadow_enabled = not OS.has_feature("mobile")
     city_key_light.directional_shadow_max_distance = 82.0
     add_child(city_key_light)
     var neon_fill := OmniLight3D.new()
