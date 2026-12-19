@@ -6,6 +6,10 @@
 
 ## Unreleased
 
+- Added Floodline Marina as a purchasable Harbor Circuit business with recurring revenue, district-sensitive demand, three upgrade tiers and up to three employees.
+- Added the P-key business portfolio report and regression coverage for marina purchase, upgrades, staffing, revenue and save/load persistence.
+
+
 - Added three waterfront story contracts tied to the new mansion and marina district: Crownline Estate, Ghost Yacht and The Last Capo.
 - Completing each contract records persistent story intelligence that can be reviewed with F8; added regression coverage for contract rotation, objective completion and archive unlocks.
 
