@@ -666,7 +666,7 @@ func interact_inside() -> void:
         return
     if active_location == "casino":
         var casino_games := [
-            {"name": "SLOT MACHINES", "position": center + Vector3(-6.0, 0.0, 2.6)},
+            {"name": "SLOT MACHINES", "position": center + Vector3(6.0, 0.0, 2.6)},
             {"name": "ROULETTE", "position": center + Vector3(-6.0, 0.0, -1.2)},
             {"name": "BLACKJACK", "position": center + Vector3(6.0, 0.0, -1.2)}
         ]
