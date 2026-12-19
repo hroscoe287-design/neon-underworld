@@ -269,3 +269,10 @@
 - Residents with established friendship bonds now seek out friends already attending the same public event.
 - Friends gather around one another rather than choosing entirely independent event positions; unrelated events remain separate.
 - Added runtime checks for same-event friend gathering and event isolation.
+
+
+## 2026-12-19 — Close friends travel together
+
+- Close friends nearby and on the same daily routine phase now choose destinations around the same route target, with a small personal offset to avoid walking in a single line.
+- Residents on different schedule phases, distant residents, and acquaintances retain independent destinations.
+- Added runtime regression coverage for shared and independent routes.
