@@ -737,19 +737,22 @@ func get_business_demand_multiplier(business_name: String) -> float:
     var market_modifier := float(district_market_demand.get(district, 1.0))
     return clampf(territory_modifier * market_modifier, 0.55, 1.55)
 
-func get_business_income_rate() -> int:
+func get_business_projected_income(business_name: String) -> int:
     var owned_properties: Array = inventory.get("property", [])
+    if not owned_properties.has(business_name) or business_name not in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
+        return 0
+    var base_income := 90 if business_name == "Night Market Stall" else (190 if business_name == "Skyline Noodle Bar" else 260)
+    var upgrades := clampi(int(business_upgrades.get(business_name, 0)), 0, 3)
+    var employees := clampi(int(business_employees.get(business_name, 0)), 0, 3)
+    var improved_income := float(base_income) * (1.0 + float(upgrades) * 0.35 + float(employees) * 0.40)
+    var net_income := (improved_income - float(employees * 20)) * get_business_demand_multiplier(business_name)
+    return maxi(0, int(round(net_income)))
+
+func get_business_income_rate() -> int:
     var income := 0
     for business_name in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
-        if not owned_properties.has(business_name):
-            continue
-        var base_income := 90 if business_name == "Night Market Stall" else (190 if business_name == "Skyline Noodle Bar" else 260)
-        var upgrades := clampi(int(business_upgrades.get(business_name, 0)), 0, 3)
-        var employees := clampi(int(business_employees.get(business_name, 0)), 0, 3)
-        var improved_income := float(base_income) * (1.0 + float(upgrades) * 0.35 + float(employees) * 0.40)
-        var net_income := (improved_income - float(employees * 20)) * get_business_demand_multiplier(business_name)
-        income += int(round(net_income))
-    return maxi(0, income)
+        income += get_business_projected_income(business_name)
+    return income
 
 func get_business_payout_seconds_remaining() -> int:
     if get_business_income_rate() <= 0:
@@ -768,7 +771,7 @@ func get_business_portfolio_text() -> String:
         var level_now := clampi(int(business_upgrades.get(business_name, 0)), 0, 3)
         var staff_now := clampi(int(business_employees.get(business_name, 0)), 0, 3)
         var demand := snappedf(get_business_demand_multiplier(business_name) * 100.0, 1.0)
-        lines.append(business_name.to_upper() + " • " + district.to_upper() + " • UPGRADE " + str(level_now) + "/3 • STAFF " + str(staff_now) + "/3 • DEMAND " + str(demand) + "%")
+        lines.append(business_name.to_upper() + " • " + district.to_upper() + " • UPGRADE " + str(level_now) + "/3 • STAFF " + str(staff_now) + "/3 • DEMAND " + str(demand) + "% • " + str(get_business_projected_income(business_name)) + " CREDITS / CYCLE")
     if not found:
         lines.append("NO BUSINESSES OWNED • VISIT THE TECH STORE AND BROWSE PROPERTY STOCK.")
     lines.append("TOTAL PROJECTED PAYOUT: " + str(get_business_income_rate()) + " CREDITS / CYCLE")
