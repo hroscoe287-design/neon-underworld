@@ -589,6 +589,11 @@ func _physics_process(delta: float) -> void:
             _phone_prop.visible = false
     _animate_citizen(delta)
 
+func _is_nightlife_district() -> bool:
+    var district_key := district_name.to_lower()
+    return district_key.contains("night") or district_key.contains("club") or district_key.contains("entertainment") or district_key.contains("market")
+
+
 func _choose_ambient_activity() -> void:
     var choices: Array[String] = ["phone", "look_around", "stretch", "wait"]
     if occupation in ["Street vendor", "Night-market vendor", "Barista", "Retail worker", "Bartender", "Chef"]:
@@ -628,8 +633,19 @@ func _choose_ambient_activity() -> void:
     elif district_control_tier == "PLAYER CONTROL" or district_control_tier == "SECURED":
         choices.append("chat")
         choices.append("wave_greet")
+    if _is_nightlife_district():
+        choices.append("dance")
+        choices.append("listen_music")
+        choices.append("record_clip")
+        choices.append("eat")
+        if interest in ["Music", "Dance", "Fashion", "Food"] or occupation in ["DJ", "Dancer", "Club promoter", "Bartender", "Night-market vendor"]:
+            choices.append("dance")
+            choices.append("chat")
     _social_partner = _find_social_partner()
-    if is_instance_valid(_social_partner) and _activity_rng.randf() < district_social_chance:
+    var social_chance := district_social_chance
+    if _is_nightlife_district():
+        social_chance = minf(0.92, social_chance + 0.18)
+    if is_instance_valid(_social_partner) and _activity_rng.randf() < social_chance:
         _activity_name = "chat"
         record_social_interaction(_social_partner)
         if _social_partner.has_method("record_social_interaction"):
