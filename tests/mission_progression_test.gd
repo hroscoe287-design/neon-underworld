@@ -206,6 +206,9 @@ func _test_crowd_lifelike_movement_hooks() -> void:
     assert(citizen_source.contains("lerp_angle(rotation.y"), "Pedestrians should turn smoothly toward their direction of travel.")
     assert(citizen_source.contains("_movement_blend"), "Walk cycles should blend naturally when starting and stopping.")
     assert(citizen_source.contains("_idle_clock"), "Pedestrians need subtle idle movement while waiting.")
+    assert(citizen_source.contains("HeadLookPivot"), "Residents need an independently animated head pivot.")
+    assert(citizen_source.contains("target_head_yaw"), "Residents should make subtle head scans while idle.")
+    assert(citizen_source.contains("district_watchfulness * 0.2"), "Street tension should influence resident scanning intensity.")
     assert(population_source.contains("const MAX_STREAMED_RESIDENTS: int = 96"), "Crowd streaming should support a denser nearby city population.")
 
 func _test_ambient_pedestrian_activities() -> void:
