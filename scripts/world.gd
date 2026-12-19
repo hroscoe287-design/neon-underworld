@@ -27,6 +27,7 @@ var gang_respawn_clock: float = 0.0
 var gang_wave_number: int = 0
 var district_scan_clock: float = 0.0
 var civilian_threat_scan_clock: float = 0.0
+var service_hud_refresh_clock: float = 0.0
 var witness_report_cooldown: float = 0.0
 var shop_positions: Array[Vector3] = [Vector3(-24.0, 0.0, -28.0), Vector3(25.0, 0.0, -28.0)]
 var contact_positions: Array[Vector3] = [Vector3(-35.0, 0.0, 25.0), Vector3(34.0, 0.0, 24.0)]
@@ -53,6 +54,11 @@ func _process(delta: float) -> void:
     witness_report_cooldown = maxf(0.0, witness_report_cooldown - delta)
     if is_instance_valid(services) and is_instance_valid(interior_manager):
         services.call("set_player_sheltered", bool(interior_manager.call("is_inside")))
+        service_hud_refresh_clock += delta
+        if service_hud_refresh_clock >= 0.5:
+            service_hud_refresh_clock = 0.0
+            if is_instance_valid(service_label):
+                service_label.text = str(services.call("get_status_text"))
     # One complete in-game day takes roughly thirty minutes of real play.
     city_clock = fposmod(city_clock + delta * 0.0035, TAU)
     var daylight := maxf(0.0, sin(city_clock))
