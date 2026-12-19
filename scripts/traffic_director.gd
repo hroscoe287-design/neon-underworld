@@ -77,11 +77,12 @@ func _spawn_road_traffic() -> void:
         _make_vehicle(Vector3(x, 0.0, lane), direction, colors[(i + 1) % colors.size()], 5.5 + float(i % 4) * 1.8, false)
 
 func _spawn_air_traffic() -> void:
-    for i in range(4):
+    for i in range(8):
         var direction := Vector3.RIGHT if i % 2 == 0 else Vector3.LEFT
         var x := -95.0 + float(i) * 45.0
         var z := -48.0 if i % 2 == 0 else 52.0
-        _make_vehicle(Vector3(x, 24.0 + float(i % 2) * 8.0, z), direction, Color(0.08, 0.55, 0.82), 12.0 + float(i), true)
+        var altitude := 22.0 + float(i % 4) * 5.0
+        _make_vehicle(Vector3(x, altitude, z), direction, Color(0.08, 0.55, 0.82) if i % 2 == 0 else Color(0.55, 0.25, 0.9), 10.0 + float(i % 4) * 2.0, true)
 
 func _process(delta: float) -> void:
     if not initialized:
