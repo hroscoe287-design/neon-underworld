@@ -369,3 +369,10 @@
 
 - Follow-up combo hits now apply progressively stronger knockback, with the third strike adding a small vertical launch for a more readable finisher.
 - Added regression assertions for the combo-scaled horizontal and vertical impact values.
+
+
+## 2026-12-19 — Meaningful city event participation
+
+- City event rewards now require the player to remain within the event area for eight continuous seconds instead of granting an instant reward for briefly passing through.
+- Leaving the event radius resets the attendance timer; each event can still reward the player only once.
+- Added regression checks for timed attendance, leaving-area reset and campaign reward integration.
