@@ -9,6 +9,7 @@ func _initialize() -> void:
     _test_business_service_quality_rating()
     _test_business_customer_foot_traffic()
     _test_business_employee_rosters_and_shifts()
+    _test_business_customer_settlement_ledger()
     _test_vehicle_dealership_and_hover_sub_yacht()
     _test_interactive_street_food_stands()
     _test_jail_bail_and_eclipse_vip_loop()
@@ -2047,6 +2048,35 @@ func _test_waterfront_story_contracts() -> void:
     assert(services.get("active_contract").is_empty(), "A completed watercraft journey should resolve the yacht investigation.")
     assert(str(services.call("get_story_archive_text")).contains("hidden smuggling tunnel"), "The yacht investigation should unlock its story evidence.")
     services.free()
+
+
+func _test_business_customer_settlement_ledger() -> void:
+    var services_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = services_script.new()
+    services.set("inventory", {"property": ["Night Market Stall", "Skyline Noodle Bar"]})
+    services.set("business_employees", {"Night Market Stall": 2, "Skyline Noodle Bar": 1})
+    services.set("business_upgrades", {"Night Market Stall": 1, "Skyline Noodle Bar": 0})
+    services.set("business_income_clock", 179.5)
+    var expected_net := int(services.call("get_business_income_rate"))
+    var expected_customers := int(services.call("get_business_foot_traffic", "Night Market Stall")) + int(services.call("get_business_foot_traffic", "Skyline Noodle Bar"))
+    services.call("_update_business_income", 0.5)
+    assert(int(services.get("business_income_cycle")) == 1, "Customer sales should settle with the completed business cycle.")
+    var served: Dictionary = services.get("business_customers_served")
+    assert(int(served.get("Night Market Stall", 0)) + int(served.get("Skyline Noodle Bar", 0)) == expected_customers, "Settlements should record each owned business's customer traffic.")
+    var gross: Dictionary = services.get("business_gross_sales")
+    var costs: Dictionary = services.get("business_operating_costs")
+    assert(int(gross.get("Night Market Stall", 0)) > int(costs.get("Night Market Stall", 0)), "Business gross sales should exceed payroll costs.")
+    assert(int(services.get("business_lifetime_earnings")) == expected_net, "Settlement net profit should preserve the existing projected payout.")
+    var portfolio := str(services.call("get_business_portfolio_text"))
+    assert(portfolio.contains("CUSTOMERS SERVED:") and portfolio.contains("GROSS SALES:") and portfolio.contains("PAYROLL:"), "Portfolio should summarize real settlement ledger totals.")
+    var saved: Dictionary = services.call("get_save_data")
+    var restored: Node = services_script.new()
+    restored.call("load_save_data", saved)
+    assert(restored.get("business_customers_served") == served, "Customer totals should persist across save/load.")
+    assert(restored.get("business_gross_sales") == gross, "Gross sales should persist across save/load.")
+    assert(restored.get("business_operating_costs") == costs, "Payroll totals should persist across save/load.")
+    services.free()
+    restored.free()
 
 
 func _test_business_employee_rosters_and_shifts() -> void:
