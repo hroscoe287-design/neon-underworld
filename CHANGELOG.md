@@ -444,3 +444,5 @@
 - Canonicalized resident-pair keys and marked both attendees atomically so alternating physics updates cannot award duplicate introductions.
 
 - Added Afterglow Grand Hotel: a skyline-side luxury hotel with an enterable lobby, staffed guest spaces, suite lounges, rooftop sky pool, cabanas, CITY LINK access and playable check-in/pool rewards.
+
+- Expanded hospitality and nightlife crowds with additional adult social guests and stylized evening outfits at Afterglow Grand Hotel, House of Neon Casino and The Velvet Circuit.
