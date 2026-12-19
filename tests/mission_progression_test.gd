@@ -112,7 +112,7 @@ func _test_enemy_health_bar_and_neon_rendering() -> void:
     assert(world_source.contains('get_node_or_null("HealthBarRoot/HealthFill")'), "Damage should update the visible enemy health fill.")
     assert(world_source.contains("health_fill.scale.x = health_ratio"), "Enemy health bars should shrink proportionally to remaining health.")
     assert(world_source.contains("city_environment.glow_enabled = true"), "Neon signage should use restrained scene glow.")
-    assert(world_source.contains("city_key_light.shadow_enabled = true"), "The city key light should cast scene shadows.")
+    assert(world_source.contains('city_key_light.shadow_enabled = not OS.has_feature("mobile")'), "Desktop shadows should be enabled while mobile rendering protects frame time.")
 
 
 func _test_dodge_evade_and_mobile_control() -> void:
