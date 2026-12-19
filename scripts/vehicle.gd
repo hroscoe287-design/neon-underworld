@@ -287,13 +287,14 @@ func _physics_process(delta: float) -> void:
     var response := acceleration
     if is_aircraft:
         response *= 0.72
-    if absf(throttle) > 0.05:
+    # Brake to a full stop before engaging reverse. Applying reverse
+    # acceleration and braking in the same frame made direction changes abrupt.
+    if not is_aircraft and throttle < -0.05 and current_speed > 0.0:
+        current_speed = move_toward(current_speed, 0.0, braking_force * _get_surface_grip() * delta)
+    elif absf(throttle) > 0.05:
         current_speed = move_toward(current_speed, desired_speed, response * delta)
     else:
         current_speed = move_toward(current_speed, 0.0, rolling_drag * delta)
-
-    if not is_aircraft and throttle < -0.05 and current_speed > 0.0:
-        current_speed = move_toward(current_speed, 0.0, braking_force * _get_surface_grip() * delta)
 
     var speed_ratio := clampf(absf(current_speed) / maxf(target_speed, 1.0), 0.0, 1.0)
     var forward := -global_transform.basis.z
