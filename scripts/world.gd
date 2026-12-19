@@ -774,6 +774,14 @@ func _spawn_enemy(position: Vector3, enemy_name: String, color: Color) -> void:
     enemy.set_meta("attack_pending", false)
     enemy.set_meta("attack_cooldown", 0.6 + float(enemies.size() % 4) * 0.22)
     enemy.set_meta("gang_slot", enemies.size())
+    var gang_role := "ENFORCER"
+    if enemy_name.contains("RUNNER"):
+        gang_role = "FLANKER"
+    elif enemy_name.contains("SCOUT"):
+        gang_role = "SKIRMISHER"
+    elif enemy_name.contains("LIEUTENANT"):
+        gang_role = "COMMANDER"
+    enemy.set_meta("gang_role", gang_role)
     add_child(enemy)
     enemies.append(enemy)
     _make_label(enemy_name, position + Vector3(0.0, 2.0, 0.0), color)
@@ -806,13 +814,28 @@ func _update_enemies(delta: float) -> void:
             var slot := int(enemy.get_meta("gang_slot", 0))
             var active_count := maxi(1, _count_active_enemies())
             var formation_angle := float(slot) * TAU / float(active_count) + float(gang_wave_number) * 0.35
-            target_position += Vector3(cos(formation_angle), 0.0, sin(formation_angle)) * 1.25
+            var formation_radius := 1.25
+            if str(enemy.get_meta("gang_role", "ENFORCER")) == "FLANKER":
+                formation_radius = 2.8
+            elif str(enemy.get_meta("gang_role", "ENFORCER")) == "SKIRMISHER":
+                formation_radius = 2.0
+            target_position += Vector3(cos(formation_angle), 0.0, sin(formation_angle)) * formation_radius
         var approach := target_position - enemy.global_position
         approach.y = 0.0
         if distance > 1.8 and distance < 24.0:
             var direction := approach.normalized()
-            enemy.velocity.x = direction.x * 2.6
-            enemy.velocity.z = direction.z * 2.6
+            var gang_role := str(enemy.get_meta("gang_role", "ENFORCER"))
+            var move_speed := 2.6
+            if gang_role == "FLANKER":
+                move_speed = 3.5
+            elif gang_role == "SKIRMISHER":
+                move_speed = 2.9
+                var orbit := Vector3(-direction.z, 0.0, direction.x) * 0.65
+                direction = (direction + orbit).normalized()
+            elif gang_role == "COMMANDER":
+                move_speed = 2.8
+            enemy.velocity.x = direction.x * move_speed
+            enemy.velocity.z = direction.z * move_speed
             enemy.velocity.y -= 18.0 * delta
             enemy.move_and_slide()
             enemy.rotation.y = atan2(-direction.x, -direction.z)
