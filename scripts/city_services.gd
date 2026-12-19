@@ -90,6 +90,7 @@ var transit_rides: int = 0
 var vehicle_entries: int = 0
 var citizens_helped: int = 0
 var events_attended: int = 0
+var business_contacts_met: Array[String] = []
 var active_contract: Dictionary = {}
 var contract_progress: int = 0
 var contract_rotation: int = 0
@@ -592,6 +593,26 @@ func add_experience(amount: int) -> void:
         _emit("LEVEL UP • LEVEL " + str(level) + " • MAX HEALTH INCREASED.")
         max_health += 5.0
         health = max_health
+
+func meet_business_contact(location: String) -> bool:
+    var contacts := {
+        "clothing": {"name": "Mira", "role": "STYLE CONSULTANT", "line": "I can tune your look to the district. The right fit opens doors."},
+        "tech": {"name": "Kade", "role": "SYSTEMS TECH", "line": "Keep your firmware clean. The city's public terminals are never really private."},
+        "clinic": {"name": "Dr. Sato", "role": "MEDIC", "line": "Street injuries tell a story. Get patched up before the next chapter."},
+        "black_market": {"name": "Vex", "role": "MARKET BROKER", "line": "Everything has a price. Information is usually the most expensive."},
+        "dojo": {"name": "Rin", "role": "DOJO INSTRUCTOR", "line": "Technique beats panic. Train until your instincts do the thinking."}
+    }
+    if not contacts.has(location):
+        return false
+    if business_contacts_met.has(location):
+        _emit(str(contacts[location].name) + " • GOOD TO SEE YOU AGAIN. KEEP YOUR HEAD UP OUT THERE.")
+        return false
+    business_contacts_met.append(location)
+    _advance_objective("talk", 1)
+    add_credits(30, "CONTACT INTRODUCTION")
+    add_experience(20)
+    _emit(str(contacts[location].name) + " • " + str(contacts[location].line) + " • CONTACT SAVED.")
+    return true
 
 func train_style(style_name: String) -> bool:
     if not combat_styles.has(style_name):
