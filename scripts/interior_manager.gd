@@ -209,7 +209,7 @@ func interact_inside() -> void:
         "clothing", "tech":
             _interact_with_store_counter(active_location)
         "clinic":
-            services.call("heal", 65.0)
+            services.call("purchase_medical_treatment")
         "black_market":
             var inventory: Dictionary = services.get("inventory")
             var property_items: Array = inventory.get("property", [])
