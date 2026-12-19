@@ -769,6 +769,18 @@ func react_to_danger(threat_position: Vector3) -> void:
     if memory.size() < 8 and not memory.has("Witnessed violence nearby"):
         memory.append("Witnessed violence nearby")
 
+func accept_help() -> bool:
+    if panic_timer <= 0.0:
+        return false
+    panic_timer = 0.0
+    pause_timer = 1.2
+    walk_speed = base_walk_speed
+    destination = social_position
+    _activity_name = "look_around"
+    react_to_player_action("help")
+    remember_event("you helped me get somewhere safe after the street incident")
+    return true
+
 func _get_civic_destination() -> Vector3:
     var destinations: Array[Vector3] = []
     if occupation in ["Nurse", "Doctor", "Paramedic", "Veterinarian", "Social worker"]:
