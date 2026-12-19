@@ -13,6 +13,12 @@ var return_position: Vector3 = Vector3.ZERO
 var room_positions: Dictionary = {}
 var built_rooms: Dictionary = {}
 var dojo_style_index: int = 0
+var shop_selection_index: Dictionary = {"clothing": 0, "tech": 0}
+var pending_shop_purchase: Dictionary = {}
+const STORE_CATALOGS := {
+    "clothing": ["Neon Runner Outfit"],
+    "tech": ["Hoverboard Core", "Jetpack Rig", "Flying Boots", "Powered Exosuit", "Gundam-Class Frame", "Pulse Saber", "Street Bike", "Drone Companion", "Cyberdeck", "Safehouse Key"]
+}
 const DOJO_STYLES := ["Boxing", "Kung Fu", "Tibetan Flow", "Saber", "Capoeira", "Muay Thai"]
 
 func initialize(root: Node3D, player_node: CharacterBody3D, services_node: Node) -> void:
@@ -119,6 +125,31 @@ func enter_location(location: String) -> void:
     else:
         print("Entered ", location)
 
+func _interact_with_store_counter(location: String) -> void:
+    if not is_instance_valid(services):
+        return
+    var catalog: Array = STORE_CATALOGS.get(location, [])
+    if catalog.is_empty():
+        return
+    var index := int(shop_selection_index.get(location, 0)) % catalog.size()
+    var item_name := str(catalog[index])
+    var shop_items: Dictionary = services.get("SHOP_ITEMS")
+    if not shop_items.has(item_name):
+        services.emit_signal("state_changed", "STORE STOCK ERROR • " + item_name)
+        return
+    var item: Dictionary = shop_items[item_name]
+    var price := int(item.get("price", 0))
+    if not bool(pending_shop_purchase.get(location, false)):
+        pending_shop_purchase[location] = true
+        services.emit_signal("state_changed", "STORE SELECTION • " + item_name.to_upper() + " • " + str(price) + " CREDITS • INTERACT AGAIN TO BUY.")
+        return
+    pending_shop_purchase[location] = false
+    var purchased := bool(services.call("purchase", item_name))
+    if purchased:
+        shop_selection_index[location] = (index + 1) % catalog.size()
+    else:
+        services.emit_signal("state_changed", "PURCHASE NOT COMPLETED • " + item_name.to_upper() + " • TRY AGAIN OR CHECK YOUR CREDITS.")
+
 func interact_inside() -> void:
     if active_location.is_empty() or not is_instance_valid(player):
         return
@@ -136,10 +167,8 @@ func interact_inside() -> void:
             services.emit_signal("state_changed", "MOVE TO THE COUNTER OR THE EXIT PAD.")
         return
     match active_location:
-        "clothing":
-            services.call("purchase", "Neon Runner Outfit")
-        "tech":
-            services.call("purchase", "Hoverboard Core")
+        "clothing", "tech":
+            _interact_with_store_counter(active_location)
         "clinic":
             services.call("heal", 65.0)
         "black_market":
