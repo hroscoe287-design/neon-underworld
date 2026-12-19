@@ -29,6 +29,7 @@ var pause_timer: float = 0.0
 var walk_speed: float = 1.5
 var base_walk_speed: float = 1.5
 var panic_timer: float = 0.0
+var event_timer: float = 0.0
 var body_color: Color = Color(0.2, 0.7, 0.9)
 var skin_color: Color = Color(0.58, 0.39, 0.28)
 var hair_color: Color = Color(0.08, 0.055, 0.045)
@@ -461,7 +462,11 @@ func _build_hiphop_futurist_details(parent: Node3D, style_index: int) -> void:
 func _physics_process(delta: float) -> void:
     routine_clock = fposmod(routine_clock + delta, 1800.0)
     var schedule_phase := int(fposmod(routine_clock + schedule_offset, 1800.0) / 600.0)
-    if schedule_phase != _last_routine_phase and panic_timer <= 0.0:
+    var was_at_event := event_timer > 0.0
+    event_timer = maxf(0.0, event_timer - delta)
+    if was_at_event and event_timer <= 0.0 and panic_timer <= 0.0:
+        _choose_routine_destination()
+    if schedule_phase != _last_routine_phase and panic_timer <= 0.0 and event_timer <= 0.0:
         _choose_routine_destination()
 
     panic_timer = maxf(0.0, panic_timer - delta)
@@ -500,7 +505,7 @@ func _physics_process(delta: float) -> void:
     move_and_slide()
     if _movement_blend < 0.12:
         _activity_timer -= delta
-        if _activity_timer <= 0.0:
+        if _activity_timer <= 0.0 and event_timer <= 0.0:
             _choose_ambient_activity()
     else:
         _activity_name = "walking"
@@ -768,6 +773,20 @@ func react_to_danger(threat_position: Vector3) -> void:
     _activity_name = "panic"
     if memory.size() < 8 and not memory.has("Witnessed violence nearby"):
         memory.append("Witnessed violence nearby")
+
+func attend_city_event(event_name: String, event_position: Vector3, activity: String, duration: float = 55.0) -> void:
+    if panic_timer > 0.0:
+        return
+    var seed_value := abs(citizen_name.hash())
+    var angle := float(seed_value % 628) / 100.0
+    var ring := 3.0 + float((seed_value / 7) % 9) * 0.62
+    destination = event_position + Vector3(cos(angle) * ring, 0.0, sin(angle) * ring)
+    event_timer = maxf(event_timer, duration)
+    _activity_name = activity
+    _activity_timer = duration
+    if is_instance_valid(_phone_prop):
+        _phone_prop.visible = activity == "record_clip"
+    set_meta("attending_city_event", event_name)
 
 func accept_help() -> bool:
     if panic_timer <= 0.0:
