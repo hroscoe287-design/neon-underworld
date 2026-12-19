@@ -66,6 +66,7 @@ func _initialize() -> void:
     _test_clinic_treatment_credit_transaction()
     _test_interior_staff_and_customer_population()
     _test_interior_role_specific_welcome_dialogue()
+    _test_business_contact_first_meeting_rewards_once()
     print("MISSION PROGRESSION TESTS PASSED")
     quit()
 
@@ -927,3 +928,19 @@ func _test_interior_role_specific_welcome_dialogue() -> void:
     assert(greetings[2].contains("MEDIC"), "The clinic should be greeted by medical staff.")
     assert(greetings[4].contains("INSTRUCTOR"), "The dojo should be greeted by its instructor.")
     manager.free()
+
+
+func _test_business_contact_first_meeting_rewards_once() -> void:
+    var service_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = service_script.new()
+    services.set("credits", 100)
+    var starting_xp := int(services.get("experience"))
+    assert(bool(services.call("meet_business_contact", "clothing")), "A first meeting with a business contact should succeed.")
+    assert(int(services.get("credits")) == 130, "A first contact should grant the one-time 30-credit introduction reward.")
+    assert(int(services.get("experience")) == starting_xp + 20, "A first contact should grant 20 experience.")
+    assert(not bool(services.call("meet_business_contact", "clothing")), "Meeting the same contact again should not grant repeat rewards.")
+    assert(int(services.get("credits")) == 130, "Repeated contact must not duplicate credits.")
+    assert(int(services.get("experience")) == starting_xp + 20, "Repeated contact must not duplicate experience.")
+    assert(bool(services.call("meet_business_contact", "tech")), "Different businesses should have independent contacts.")
+    assert(services.get("business_contacts_met").size() == 2, "Met contacts should be tracked separately by business.")
+    services.free()
