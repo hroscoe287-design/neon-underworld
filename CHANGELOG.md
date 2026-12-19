@@ -1,3 +1,10 @@
+## 2026-12-19 — Citywide faction boss network
+
+- Expanded the criminal empire roster from three to five named district bosses, extending major boss encounters into the Old Quarter and Skygarden Heights as well as the existing Neon Market, Harbor Circuit and Glassline territories.
+- Added Iron Veil and Skygarden Oracle capos with their elite guards; each district stronghold is supported by a local faction crew.
+- Fixed player melee boss-health scaling so large health pools display correctly, and made companion takedowns use boss bounties and boss-specific HUD feedback.
+- Added regression checks for the wider boss roster, all-district coverage and melee/companion boss-health handling.
+
 ## 2026-12-19 — Faction capos and the Jade Emperor boss
 
 - Added three named faction bosses across rival city territories: the Jade Emperor (Liu), the Neon Jackal capo, and the Chrome Saint capo. Jade guards protect the warlord's stronghold.
