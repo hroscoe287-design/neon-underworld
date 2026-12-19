@@ -27,6 +27,8 @@ var vehicle_health: float = 100.0
 var crash_damage_cooldown: float = 0.0
 var wrecked: bool = false
 var _wheels: Array[MeshInstance3D] = []
+var _front_wheels: Array[MeshInstance3D] = []
+var _body_material: StandardMaterial3D
 var _thruster_materials: Array[StandardMaterial3D] = []
 var _visual_clock: float = 0.0
 
@@ -47,6 +49,7 @@ func _build_vehicle() -> void:
     material.emission_enabled = true
     material.emission = Color(0.0, 0.72, 1.0)
     material.emission_energy_multiplier = 1.2
+    _body_material = material
     body.material_override = material
     add_child(body)
 
@@ -78,6 +81,8 @@ func _build_vehicle() -> void:
                 wheel.material_override = tire
                 add_child(wheel)
                 _wheels.append(wheel)
+                if front_back < 0.0:
+                    _front_wheels.append(wheel)
     else:
         var wing := MeshInstance3D.new()
         var wing_mesh := BoxMesh.new()
@@ -226,7 +231,7 @@ func _physics_process(delta: float) -> void:
             velocity.y = -0.5
 
     move_and_slide()
-    _animate_vehicle_visuals(delta)
+    _animate_vehicle_visuals(delta, steering)
     if is_aircraft and is_on_floor():
         # Aircraft cannot build vertical speed while resting on the runway;
         # lift input first needs forward motion to become an actual takeoff.
@@ -244,7 +249,7 @@ func _physics_process(delta: float) -> void:
                 velocity = Vector3.ZERO
         current_speed *= 0.72
 
-func _animate_vehicle_visuals(delta: float) -> void:
+func _animate_vehicle_visuals(delta: float, steering: float = 0.0) -> void:
     _visual_clock += delta
     if is_aircraft:
         var thrust_ratio := clampf(absf(current_speed) / maxf(boost_speed, 1.0), 0.0, 1.0)
@@ -253,11 +258,19 @@ func _animate_vehicle_visuals(delta: float) -> void:
             if is_instance_valid(thruster_material):
                 thruster_material.emission_energy_multiplier = pulse
     else:
-        # Wheels roll in proportion to actual forward/reverse speed.
+        # Wheels roll in proportion to actual forward/reverse speed; front
+        # wheels visibly steer so cornering reads clearly from the chase camera.
         var wheel_rotation := current_speed * delta / 0.38
         for wheel in _wheels:
             if is_instance_valid(wheel):
                 wheel.rotate_object_local(Vector3.RIGHT, wheel_rotation)
+        for wheel in _front_wheels:
+            if is_instance_valid(wheel):
+                wheel.rotation.y = lerp_angle(wheel.rotation.y, -steering * 0.42, clampf(delta * 10.0, 0.0, 1.0))
+    if is_instance_valid(_body_material):
+        var damage_ratio := 1.0 - clampf(vehicle_health / maxf(max_vehicle_health, 1.0), 0.0, 1.0)
+        _body_material.emission_energy_multiplier = 1.2 + damage_ratio * 0.9
+        _body_material.albedo_color = Color(0.035, 0.09, 0.16).lerp(Color(0.22, 0.035, 0.045), damage_ratio * 0.62) if not is_aircraft else Color(0.08, 0.12, 0.2).lerp(Color(0.22, 0.035, 0.045), damage_ratio * 0.62)
 
 
 func repair_vehicle() -> void:
