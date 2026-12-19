@@ -262,3 +262,10 @@
 - Successful ambient conversations strengthen bonds reciprocally and add neighborhood memories after familiarity develops.
 - Social bond dictionaries are saved with streamed resident records and restored with a safe empty default for older saves.
 - Added runtime tests for friendship progression and close-friend thresholds.
+
+
+## 2026-12-19 — Friends gather together at city events
+
+- Residents with established friendship bonds now seek out friends already attending the same public event.
+- Friends gather around one another rather than choosing entirely independent event positions; unrelated events remain separate.
+- Added runtime checks for same-event friend gathering and event isolation.
