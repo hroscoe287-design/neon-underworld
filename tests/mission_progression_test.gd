@@ -9,6 +9,7 @@ func _initialize() -> void:
     _test_streamed_resident_memory_persistence()
     _test_crowd_lifelike_movement_hooks()
     _test_ambient_pedestrian_activities()
+    _test_pedestrian_social_behavior()
     print("MISSION PROGRESSION TESTS PASSED")
     quit()
 
@@ -93,3 +94,10 @@ func _test_ambient_pedestrian_activities() -> void:
     assert(citizen_source.contains("\"stretch\""), "Idle pedestrians should sometimes stretch.")
     assert(citizen_source.contains("\"work_gesture\""), "Service workers should have work-specific gestures.")
     assert(citizen_source.contains("_phone_prop.visible = _activity_name == \"phone\""), "Phone prop should only appear during phone activity.")
+
+func _test_pedestrian_social_behavior() -> void:
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    assert(citizen_source.contains("func _find_social_partner"), "Pedestrians should identify nearby idle neighbors.")
+    assert(citizen_source.contains("_activity_name = \"chat\""), "Pedestrians should sometimes stop and talk in pairs.")
+    assert(citizen_source.contains("_right_arm.rotation.x = sin(_idle_clock * 2.2)"), "Conversation should include natural hand gestures.")
+    assert(citizen_source.contains("walk_speed *= 1.28"), "Runners and couriers should move faster than ordinary pedestrians.")
