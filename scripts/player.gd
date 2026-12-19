@@ -25,6 +25,7 @@ var _gait_clock: float = 0.0
 var _movement_blend: float = 0.0
 
 var touch_direction: Vector2 = Vector2.ZERO
+var touch_sprinting: bool = false
 var blocking: bool = false
 var camera_pivot: Node3D
 var camera: Camera3D
@@ -281,7 +282,7 @@ func _physics_process(delta: float) -> void:
     var move_direction := right * input_vector.x + forward * -input_vector.y
     move_direction.y = 0.0
     move_direction = move_direction.normalized()
-    var speed := sprint_speed if Input.is_key_pressed(KEY_SHIFT) else walk_speed
+    var speed := sprint_speed if Input.is_key_pressed(KEY_SHIFT) or touch_sprinting else walk_speed
     var mobility_item := str(get_meta("mobility_item", ""))
     if mobility_item == "Hoverboard Core":
         speed *= 1.45
@@ -341,6 +342,9 @@ func is_dodging() -> bool:
 
 func set_touch_direction(direction: Vector2) -> void:
     touch_direction = direction
+
+func set_touch_sprint(enabled: bool) -> void:
+    touch_sprinting = enabled
 
 func jump() -> void:
     var mobility_item := str(get_meta("mobility_item", ""))
