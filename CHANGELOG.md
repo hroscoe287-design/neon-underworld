@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-19 — Expanded city exploration and destinations
+- Expanded the connected procedural city footprint to 320m x 320m and added additional avenue corridors and building blocks.
+- Added six named, enterable destinations: Pixel Palace Arcade, Afterhours Club, Turbo Works Garage, Night Market Food Hall, Future Forms Gallery and Skyline Rooftop Lounge.
+- Built distinct interiors with local NPC roles, venue dressing and activity/reward interactions.
+- Increased nearby resident streaming capacity to 112 desktop actors and 48 mobile actors, with wider exploration coverage.
+- Added regression checks for the expanded map, destination entrances, interior definitions and resident budgets.
+
 ## 2026-12-19 — Living district economy
 - Added independent demand cycles for all six city districts, combining a changing market pulse with local territory influence.
 - Connected live demand to player-owned business revenue and persisted market conditions across save/load.
