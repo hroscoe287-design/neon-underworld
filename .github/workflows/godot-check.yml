@@ -18,5 +18,7 @@ jobs:
         run: godot --headless --editor --path . --quit
       - name: Test mission progression and district discovery
         run: godot --headless --path . --script res://tests/mission_progression_test.gd
+      - name: Test CITY LINK transit service
+        run: godot --headless --path . --script res://tests/city_link_service_test.gd
       - name: Run main scene headlessly
         run: godot --headless --path . --quit-after 120
