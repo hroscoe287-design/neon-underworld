@@ -16,5 +16,7 @@ jobs:
           use-dotnet: false
       - name: Import project and parse GDScript
         run: godot --headless --editor --path . --quit
+      - name: Test mission progression and district discovery
+        run: godot --headless --path . --script res://tests/mission_progression_test.gd
       - name: Run main scene headlessly
         run: godot --headless --path . --quit-after 120
