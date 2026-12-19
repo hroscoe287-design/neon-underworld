@@ -937,6 +937,8 @@ func _spawn_enemies() -> void:
     _spawn_enemy(Vector3(-6.0, 1.0, -82.0), "IRON VEIL ELITE GUARD", Color(0.42, 0.48, 0.56))
     _spawn_enemy(Vector3(0.0, 1.0, 82.0), "SKYGARDEN ORACLE CAPO", Color(0.12, 0.72, 0.76))
     _spawn_enemy(Vector3(6.0, 1.0, 82.0), "ORACLE SENTINEL", Color(0.08, 0.48, 0.58))
+    _spawn_enemy(Vector3(-58.0, 1.0, 58.0), "REDLINE CAPO • FOUNDRY ROW", Color(0.92, 0.34, 0.08))
+    _spawn_enemy(Vector3(-64.0, 1.0, 58.0), "REDLINE HEAVY ENFORCER", Color(0.68, 0.2, 0.06))
 
 func _count_active_enemies() -> int:
     var count := 0
