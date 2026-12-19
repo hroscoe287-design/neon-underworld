@@ -239,3 +239,11 @@
 - Added distinct queue and service positions for each visitor so two customers do not occupy the same counter spot.
 - Kept ambient visits presentation-only; they do not spend player credits or alter inventory.
 - Expanded runtime checks to verify customer destinations move toward the counter and then toward the exit.
+
+
+## 2026-12-19 — Persistent business contact familiarity
+
+- Business contacts now track how many times the player has visited each person.
+- Return dialogue changes as familiarity grows instead of repeating one identical greeting forever.
+- Contact visit counts are included in career save data and restored safely for older saves that do not contain the field.
+- Added runtime coverage for repeat visits and multi-cycle save/load persistence.
