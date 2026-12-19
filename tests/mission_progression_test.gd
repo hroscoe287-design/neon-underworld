@@ -18,6 +18,7 @@ func _initialize() -> void:
     _test_early_exploration_is_credited()
     _test_district_plazas_match_population_regions()
     _test_vehicle_and_police_system_hooks_exist()
+    _test_vehicle_exit_checks_clearance()
     _test_vehicle_visual_feedback()
     _test_procedural_city_audio()
     _test_player_commercial_movement_and_camera()
@@ -2060,3 +2061,12 @@ func _test_expanded_story_arcs() -> void:
     assert(restored_archive.contains("SKYGARDEN BLACKOUT") and restored_archive.contains("THE VELVET CIPHER") and restored_archive.contains("IRON VEIL UPRISING"), "New story intelligence should persist through save/load.")
     services.free()
     restored.free()
+
+
+func _test_vehicle_exit_checks_clearance() -> void:
+    var vehicle_source := FileAccess.get_file_as_string("res://scripts/vehicle.gd")
+    assert(vehicle_source.contains("func _find_safe_exit_position(player: CharacterBody3D) -> Vector3:"), "Vehicle exits should search for a clear player-sized position.")
+    assert(vehicle_source.contains("space.intersect_shape(query, 1).is_empty()"), "Vehicle exits should reject positions blocked by world collision.")
+    assert(vehicle_source.contains("global_position - right * 2.7"), "Vehicle exits should check the opposite side when the driver's side is blocked.")
+    assert(vehicle_source.contains("global_position + Vector3.UP * 3.0"), "Vehicle exits need a vertical fallback if all side positions are obstructed.")
+    assert(vehicle_source.contains("player.global_position = _find_safe_exit_position(player)"), "Exiting should use the collision-checked position.")
