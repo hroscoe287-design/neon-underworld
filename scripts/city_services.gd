@@ -73,6 +73,8 @@ var dispatch_clock: float = 0.0
 var law_message_clock: float = 0.0
 var dispatch_drones: Array[Node3D] = []
 var dispatch_last_known_position: Vector3 = Vector3.ZERO
+var last_witness_report_position: Vector3 = Vector3.ZERO
+var has_witness_report: bool = false
 var transit_rides: int = 0
 var vehicle_entries: int = 0
 var citizens_helped: int = 0
@@ -154,6 +156,13 @@ func _update_wanted(delta: float) -> void:
         police_spawn_clock = 0.0
         if police_units.size() < wanted_level + 1:
             _spawn_police_unit()
+
+func report_witnessed_crime(report_position: Vector3, severity: float, description: String) -> void:
+    last_witness_report_position = report_position
+    has_witness_report = true
+    dispatch_last_known_position = report_position
+    _emit("WITNESS STATEMENT LOGGED • LAST SEEN LOCATION MARKED FOR PATROL.")
+    record_crime(severity, description)
 
 func record_crime(severity: float, description: String) -> void:
     record_district_activity(_get_player_district_name(), "crime")
@@ -336,7 +345,7 @@ func _spawn_police_unit() -> void:
     officer.add_child(collision)
     officer.set_meta("attack_clock", 0.0)
     officer.set_meta("unit_type", "ROBOTIC K9" if is_k9 else "ANDROID OFFICER")
-    officer.set_meta("last_known_player_position", player.global_position)
+    officer.set_meta("last_known_player_position", last_witness_report_position if has_witness_report else player.global_position)
     officer.set_meta("search_clock", 0.0)
     officer.set_meta("search_phase", float(police_units.size()) * 1.7)
     officer.set_meta("formation_slot", police_units.size())
