@@ -112,3 +112,11 @@
 - Community-backed districts make public crime more visible, increasing the initial wanted-heat response by 25%.
 - Gang-dominated districts reduce the initial civic reporting response by 25%, reflecting weaker local trust in authorities.
 - Added regression coverage for both district conditions and their wanted-heat outcomes.
+
+
+## 2026-12-19 — Territory-aware resident conversations
+
+- Active residents now receive the live control tier for their home district as territory signage refreshes.
+- Conversations react to gang-dominated, contested, locally influenced, community-backed and secured neighborhoods.
+- Dialogue updates only when a district's control tier changes, avoiding repeated state churn.
+- Added regression checks for resident dialogue and world-to-citizen synchronization.
