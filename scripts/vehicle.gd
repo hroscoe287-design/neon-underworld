@@ -423,7 +423,14 @@ func _animate_vehicle_visuals(delta: float, steering: float = 0.0) -> void:
 
 
 func repair_vehicle() -> void:
+    # A garage repair restores a safe, neutral vehicle state as well as health.
     vehicle_health = max_vehicle_health
     wrecked = false
     crash_damage_cooldown = 0.0
+    current_speed = 0.0
+    vertical_speed = 0.0
+    velocity = Vector3.ZERO
+    set_touch_direction(Vector2.ZERO)
+    set_touch_boost(false)
+    set_touch_lift(0.0)
     vehicle_damaged.emit(vehicle_name, vehicle_health, max_vehicle_health)
