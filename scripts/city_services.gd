@@ -1227,7 +1227,8 @@ func get_mission_text() -> String:
 func get_status_text() -> String:
     var style_rank := int(combat_styles.get(active_style, 0))
     var companion_status := "NONE" if not is_instance_valid(companion) else ("DRONE" if companion.name == "Player_Drone_Companion" else "ROBOTIC K9")
-    return "HP " + str(roundi(health)) + "/" + str(roundi(max_health)) + " • LV " + str(level) + " • XP " + str(experience) + " • $" + str(credits) + " • HEAT " + str(roundi(wanted_heat)) + "% • " + str(wanted_level) + "★ • " + active_style.to_upper() + " R" + str(style_rank) + " • COMPANION " + companion_status
+    var pursuit_context := " • HIDEOUT" if player_sheltered else ""
+    return "HP " + str(roundi(health)) + "/" + str(roundi(max_health)) + " • LV " + str(level) + " • XP " + str(experience) + " • $" + str(credits) + " • HEAT " + str(roundi(wanted_heat)) + "% • " + str(wanted_level) + "★ • " + active_style.to_upper() + " R" + str(style_rank) + " • COMPANION " + companion_status + pursuit_context
 
 func get_catalog_text(category: String) -> String:
     var lines: Array[String] = []
