@@ -21,6 +21,7 @@ var contract_label: Label
 var weather_label: Label
 var mission_label: Label
 var stamina_bar: ProgressBar
+var stamina_fill_style: StyleBoxFlat
 var stamina_hud_clock: float = 0.0
 var credits: int = 500
 var mission_step: int = 0
@@ -2566,6 +2567,14 @@ func _build_hud() -> void:
     stamina_bar.max_value = 100.0
     stamina_bar.show_percentage = false
     stamina_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    stamina_fill_style = StyleBoxFlat.new()
+    stamina_fill_style.bg_color = Color(0.12, 0.92, 0.72)
+    stamina_fill_style.set_corner_radius_all(4)
+    var stamina_background := StyleBoxFlat.new()
+    stamina_background.bg_color = Color(0.015, 0.035, 0.065, 0.94)
+    stamina_background.set_corner_radius_all(4)
+    stamina_bar.add_theme_stylebox_override("fill", stamina_fill_style)
+    stamina_bar.add_theme_stylebox_override("background", stamina_background)
     hud.add_child(stamina_bar)
     _refresh_stamina_hud()
     status_label = Label.new()
@@ -2837,11 +2846,4 @@ func _refresh_stamina_hud() -> void:
     var stamina_capacity := maxf(1.0, float(player.get("max_stamina")))
     stamina_bar.max_value = stamina_capacity
     stamina_bar.value = current_stamina
-    var fill := StyleBoxFlat.new()
-    fill.bg_color = Color(0.12, 0.92, 0.72) if current_stamina / stamina_capacity > 0.35 else Color(1.0, 0.42, 0.16)
-    fill.set_corner_radius_all(4)
-    stamina_bar.add_theme_stylebox_override("fill", fill)
-    var background := StyleBoxFlat.new()
-    background.bg_color = Color(0.015, 0.035, 0.065, 0.94)
-    background.set_corner_radius_all(4)
-    stamina_bar.add_theme_stylebox_override("background", background)
+    stamina_fill_style.bg_color = Color(0.12, 0.92, 0.72) if current_stamina / stamina_capacity > 0.35 else Color(1.0, 0.42, 0.16)
