@@ -23,6 +23,7 @@ func _initialize() -> void:
     _test_animated_city_event_beacons()
     _test_city_event_rewards()
     _test_pedestrian_aware_traffic()
+    _test_traffic_following_uses_each_vehicle_index()
     _test_extended_campaign_progression()
     _test_extended_campaign_chapters()
     _test_earlier_civic_progress_is_credited()
@@ -486,6 +487,25 @@ func _test_pedestrian_aware_traffic() -> void:
     assert(traffic_source.contains("pedestrian_scan_clock >= 0.28"), "Pedestrian sensing should be throttled for performance.")
     assert(traffic_source.contains("for vehicle_index in range(traffic.size())"), "Each traffic car must evaluate its own index when checking following distance.")
     assert(traffic_source.contains("_vehicle_following_speed(vehicle_index, vehicle, direction, target_speed)"), "Following-distance checks must exclude the correct car, not a stale loop index.")
+
+func _test_traffic_following_uses_each_vehicle_index() -> void:
+    var director_script: GDScript = load("res://scripts/traffic_director.gd")
+    var director: Node = director_script.new()
+    var following_car := Node3D.new()
+    var leading_car := Node3D.new()
+    following_car.position = Vector3.ZERO
+    leading_car.position = Vector3(5.0, 0.0, 0.0)
+    director.set("traffic", [
+        {"node": following_car, "direction": Vector3.RIGHT, "aircraft": false},
+        {"node": leading_car, "direction": Vector3.RIGHT, "aircraft": false}
+    ])
+    var following_speed := float(director.call("_vehicle_following_speed", 0, following_car, Vector3.RIGHT, 10.0))
+    var leading_speed := float(director.call("_vehicle_following_speed", 1, leading_car, Vector3.RIGHT, 10.0))
+    assert(following_speed < 10.0, "A following car must slow for the vehicle ahead.")
+    assert(is_equal_approx(leading_speed, 10.0), "A leading car must not treat the vehicle behind it as an obstacle.")
+    following_car.free()
+    leading_car.free()
+    director.free()
 
 func _test_extended_campaign_chapters() -> void:
     var services_source := FileAccess.get_file_as_string("res://scripts/city_services.gd")
