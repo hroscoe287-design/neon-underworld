@@ -22,6 +22,7 @@ var mission_step: int = 0
 var enemy_attack_timer: float = 0.0
 var gang_respawn_clock: float = 0.0
 var gang_wave_number: int = 0
+var district_scan_clock: float = 0.0
 var shop_positions: Array[Vector3] = [Vector3(-24.0, 0.0, -28.0), Vector3(25.0, 0.0, -28.0)]
 var contact_positions: Array[Vector3] = [Vector3(-35.0, 0.0, 25.0), Vector3(34.0, 0.0, 24.0)]
 var mission_position: Vector3 = Vector3(0.0, 0.0, -8.0)
@@ -45,11 +46,34 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
     _update_enemies(delta)
+    _update_district_discovery(delta)
     if mission_step >= 2 and _count_active_enemies() == 0:
         gang_respawn_clock += delta
         if gang_respawn_clock >= 35.0:
             gang_respawn_clock = 0.0
             _spawn_gang_wave()
+
+func _update_district_discovery(delta: float) -> void:
+    district_scan_clock += delta
+    if district_scan_clock < 1.5:
+        return
+    district_scan_clock = 0.0
+    if not is_instance_valid(player) or not is_instance_valid(services):
+        return
+    var districts: Array[Dictionary] = [
+        {"name": "Neon Market", "center": Vector3(-46.0, 0.0, -46.0)},
+        {"name": "Glassline Financial", "center": Vector3(46.0, 0.0, -46.0)},
+        {"name": "Foundry Row", "center": Vector3(-46.0, 0.0, 46.0)},
+        {"name": "Harbor Circuit", "center": Vector3(46.0, 0.0, 46.0)},
+        {"name": "Old Quarter", "center": Vector3(0.0, 0.0, -82.0)},
+        {"name": "Skygarden Heights", "center": Vector3(0.0, 0.0, 82.0)}
+    ]
+    for district in districts:
+        var center: Vector3 = district["center"]
+        var distance := player.global_position.distance_to(center)
+        if distance <= 17.0:
+            services.call("record_district_visit", str(district["name"]))
+            break
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo:
