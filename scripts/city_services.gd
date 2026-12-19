@@ -66,6 +66,7 @@ var max_health: float = 100.0
 var experience: int = 0
 var level: int = 1
 var wanted_heat: float = 0.0
+var player_sheltered: bool = false
 var wanted_level: int = 0
 var inventory: Dictionary = {"clothing": [], "mobility": [], "armor": [], "weapon": [], "vehicle": [], "companion": [], "technology": [], "property": []}
 var equipped: Dictionary = {"outfit": "Streetwear", "mobility": "None", "armor": "None", "weapon": "Unarmed"}
@@ -197,13 +198,17 @@ func _update_companion(delta: float) -> void:
     companion.global_position = companion.global_position.lerp(follow_position, clampf(delta * (3.4 if not is_drone else 2.4), 0.0, 1.0))
     companion.rotation.y = lerp_angle(companion.rotation.y, target_rotation, delta * 3.0)
 
+func set_player_sheltered(is_sheltered: bool) -> void:
+    player_sheltered = is_sheltered
+
 func _update_wanted(delta: float) -> void:
     police_spawn_clock += delta
     wanted_decay_clock += delta
     if wanted_heat > 0.0 and wanted_decay_clock >= 3.0:
         wanted_decay_clock = 0.0
         if _nearest_police_distance() > 42.0:
-            wanted_heat = maxf(0.0, wanted_heat - 1.4)
+            var decay_rate := 4.2 if player_sheltered else 1.4
+            wanted_heat = maxf(0.0, wanted_heat - decay_rate)
             _set_wanted_level()
             if wanted_heat <= 0.0:
                 _emit("WANTED STATUS CLEARED • CITY SERVICES LOST YOUR TRAIL.")
