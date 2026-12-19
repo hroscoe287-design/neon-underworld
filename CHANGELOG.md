@@ -363,3 +363,9 @@
 - The second hit gains 25% damage and the third finisher gains 60% damage; the finisher also has a slightly longer recovery.
 - Combo state resets after the continuation window expires, and the HUD feedback identifies follow-up combo hits.
 - Added runtime coverage for combo step progression and damage multipliers.
+
+
+## 2026-12-19 — Combo finisher impact feedback
+
+- Follow-up combo hits now apply progressively stronger knockback, with the third strike adding a small vertical launch for a more readable finisher.
+- Added regression assertions for the combo-scaled horizontal and vertical impact values.
