@@ -78,6 +78,8 @@ var district_influence: Dictionary = {
 }
 var police_units: Array[CharacterBody3D] = []
 var companion: Node3D
+var _companion_target: Node3D
+var _companion_target_scan_clock: float = 0.0
 var police_spawn_clock: float = 0.0
 var wanted_decay_clock: float = 0.0
 var dispatch_clock: float = 0.0
@@ -116,6 +118,8 @@ func _emit(message: String) -> void:
     state_changed.emit(message)
 
 func _spawn_companion(item_name: String) -> void:
+    _companion_target = null
+    _companion_target_scan_clock = 0.0
     if is_instance_valid(companion):
         companion.queue_free()
     companion = Node3D.new()
@@ -152,23 +156,26 @@ func _update_companion(delta: float) -> void:
     var follow_position := player.global_position + player.global_transform.basis.x * 1.8 + Vector3.UP * hover_height
     var target_rotation := player.rotation.y
     if not is_drone:
-        var nearest_hostile: Node3D = null
-        var nearest_distance := 16.0
-        for candidate in get_tree().get_nodes_in_group("hostile_enemies"):
-            var hostile := candidate as Node3D
-            if not is_instance_valid(hostile) or int(hostile.get_meta("health", 0)) <= 0:
-                continue
-            var distance := companion.global_position.distance_to(hostile.global_position)
-            if distance < nearest_distance:
-                nearest_distance = distance
-                nearest_hostile = hostile
-        if is_instance_valid(nearest_hostile):
-            var retreat_vector := companion.global_position - nearest_hostile.global_position
+        _companion_target_scan_clock -= delta
+        if _companion_target_scan_clock <= 0.0 or not is_instance_valid(_companion_target) or int(_companion_target.get_meta("health", 0)) <= 0:
+            _companion_target_scan_clock = 0.35
+            _companion_target = null
+            var nearest_distance := 16.0
+            for candidate in get_tree().get_nodes_in_group("hostile_enemies"):
+                var hostile := candidate as Node3D
+                if not is_instance_valid(hostile) or int(hostile.get_meta("health", 0)) <= 0:
+                    continue
+                var distance := companion.global_position.distance_to(hostile.global_position)
+                if distance < nearest_distance:
+                    nearest_distance = distance
+                    _companion_target = hostile
+        if is_instance_valid(_companion_target):
+            var retreat_vector := companion.global_position - _companion_target.global_position
             retreat_vector.y = 0.0
             if retreat_vector.length_squared() < 0.01:
                 retreat_vector = Vector3.RIGHT
-            follow_position = nearest_hostile.global_position + retreat_vector.normalized() * 2.4 + Vector3.UP * 0.12
-            var facing := nearest_hostile.global_position - companion.global_position
+            follow_position = _companion_target.global_position + retreat_vector.normalized() * 2.4 + Vector3.UP * 0.12
+            var facing := _companion_target.global_position - companion.global_position
             target_rotation = atan2(-facing.x, -facing.z)
     companion.global_position = companion.global_position.lerp(follow_position, clampf(delta * (3.4 if not is_drone else 2.4), 0.0, 1.0))
     companion.rotation.y = lerp_angle(companion.rotation.y, target_rotation, delta * 3.0)
