@@ -100,7 +100,7 @@ func _test_crowd_lifelike_movement_hooks() -> void:
     assert(citizen_source.contains("lerp_angle(rotation.y"), "Pedestrians should turn smoothly toward their direction of travel.")
     assert(citizen_source.contains("_movement_blend"), "Walk cycles should blend naturally when starting and stopping.")
     assert(citizen_source.contains("_idle_clock"), "Pedestrians need subtle idle movement while waiting.")
-    assert(population_source.contains("const MAX_STREAMED_RESIDENTS: int = 64"), "Crowd streaming should support a denser nearby city population.")
+    assert(population_source.contains("const MAX_STREAMED_RESIDENTS: int = 96"), "Crowd streaming should support a denser nearby city population.")
 
 func _test_ambient_pedestrian_activities() -> void:
     var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
@@ -162,7 +162,7 @@ func _test_expanded_npc_visuals_and_crowd_capacity() -> void:
     assert(citizen_source.contains("CurlyHairMass"), "NPCs need additional curly hair silhouettes.")
     assert(citizen_source.contains("SideBraid"), "NPCs need braid silhouettes.")
     assert(citizen_source.contains("AfroSilhouette"), "NPCs need additional hair shape diversity.")
-    assert(population_source.contains("MAX_STREAMED_RESIDENTS: int = 64"), "Nearby city crowd capacity should increase.")
+    assert(population_source.contains("MAX_STREAMED_RESIDENTS: int = 96"), "Nearby city crowd capacity should increase.")
     assert(world_source.contains("environment.fog_enabled = true"), "City environment needs atmospheric depth.")
     assert(world_source.contains("var neon_fill := OmniLight3D.new()"), "City needs additional ambient neon illumination.")
     assert(world_source.contains("func _build_streetscape"), "City needs street furniture and public-space details.")
@@ -195,6 +195,7 @@ func _test_denser_ambient_traffic() -> void:
 
 func _test_citizens_visit_civic_destinations() -> void:
     var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
     assert(citizen_source.contains("func _get_civic_destination"), "Citizens need a public destination routine.")
     assert(world_source.contains("Aiko Tanaka") and world_source.contains("Zeke Washington"), "The city needs a wider named resident cast.")
     assert(world_source.contains("Jamal Okoye") and world_source.contains("Kira Van Dijk"), "The expanded cast needs distinct new occupations and identities.")
