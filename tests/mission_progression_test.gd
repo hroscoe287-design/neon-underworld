@@ -56,6 +56,7 @@ func _initialize() -> void:
     _test_resident_friendship_bonds()
     _test_friend_group_event_gathering()
     _test_close_friends_share_routine_routes()
+    _test_nightlife_district_activities()
     _test_signalized_traffic()
     _test_resident_schedule_matches_city_day()
     _test_store_catalog_selection()
@@ -435,6 +436,16 @@ func _test_close_friends_share_routine_routes() -> void:
     assert(separate_route == Vector3(100.0, 0.0, 100.0), "Residents on different routine phases should keep independent destinations.")
     first.free()
     second.free()
+
+
+func _test_nightlife_district_activities() -> void:
+    var citizen_script: GDScript = load("res://scripts/city_citizen.gd")
+    var citizen: CharacterBody3D = citizen_script.new()
+    citizen.set("district_name", "Neon Night Market")
+    assert(bool(citizen.call("_is_nightlife_district")), "Night markets should be recognized as nightlife districts.")
+    citizen.set("district_name", "Harbor Industrial")
+    assert(not bool(citizen.call("_is_nightlife_district")), "Ordinary industrial districts should not be treated as nightlife zones.")
+    citizen.free()
 
 
 func _test_friend_group_event_gathering() -> void:
