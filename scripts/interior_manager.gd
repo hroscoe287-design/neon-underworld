@@ -35,7 +35,13 @@ func initialize(root: Node3D, player_node: CharacterBody3D, services_node: Node)
         "clinic": Vector3(488.0, 0.0, 420.0),
         "black_market": Vector3(522.0, 0.0, 420.0),
         "dojo": Vector3(556.0, 0.0, 420.0),
-        "safehouse": Vector3(590.0, 0.0, 420.0)
+        "safehouse": Vector3(590.0, 0.0, 420.0),
+        "arcade": Vector3(624.0, 0.0, 420.0),
+        "nightclub": Vector3(658.0, 0.0, 420.0),
+        "garage": Vector3(692.0, 0.0, 420.0),
+        "food_hall": Vector3(726.0, 0.0, 420.0),
+        "gallery": Vector3(760.0, 0.0, 420.0),
+        "rooftop": Vector3(794.0, 0.0, 420.0)
     }
 
 func is_inside() -> bool:
@@ -139,6 +145,24 @@ func _build_room(location: String) -> void:
         "safehouse":
             accent = Color(0.12, 0.92, 0.72)
             title = "AFTERGLOW SAFEHOUSE"
+        "arcade":
+            accent = Color(0.95, 0.2, 0.72)
+            title = "PIXEL PALACE ARCADE"
+        "nightclub":
+            accent = Color(0.68, 0.25, 1.0)
+            title = "AFTERHOURS CLUB"
+        "garage":
+            accent = Color(1.0, 0.48, 0.12)
+            title = "TURBO WORKS GARAGE"
+        "food_hall":
+            accent = Color(1.0, 0.22, 0.38)
+            title = "NIGHT MARKET FOOD HALL"
+        "gallery":
+            accent = Color(0.12, 0.82, 1.0)
+            title = "FUTURE FORMS GALLERY"
+        "rooftop":
+            accent = Color(0.2, 0.95, 0.68)
+            title = "SKYLINE ROOFTOP LOUNGE"
     _box(room, "Floor", Vector3(0.0, -0.25, 0.0), Vector3(22.0, 0.5, 18.0), Color(0.025, 0.035, 0.065), true)
     _box(room, "BackWall", Vector3(0.0, 2.0, -9.0), Vector3(22.0, 4.0, 0.5), Color(0.045, 0.06, 0.1), true)
     _box(room, "LeftWall", Vector3(-11.0, 2.0, 0.0), Vector3(0.5, 4.0, 18.0), Color(0.045, 0.06, 0.1), true)
@@ -195,6 +219,24 @@ func _build_interior_people(room: Node3D, location: String, accent: Color) -> vo
             positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-7.0, 0.0, 2.5), Vector3(7.0, 0.0, 2.5)]
         "dojo":
             roles = ["DOJO INSTRUCTOR", "STUDENT", "STUDENT"]
+            positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4)]
+        "arcade":
+            roles = ["ARCADE HOST", "TOURNAMENT PLAYER", "HIGH-SCORE HUNTER"]
+            positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4)]
+        "nightclub":
+            roles = ["CLUB PROMOTER", "DANCER", "DJ"]
+            positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4)]
+        "garage":
+            roles = ["MASTER MECHANIC", "TUNER", "BIKE BUILDER"]
+            positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4)]
+        "food_hall":
+            roles = ["FOOD HALL MANAGER", "CHEF", "CUSTOMER"]
+            positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4)]
+        "gallery":
+            roles = ["GALLERY CURATOR", "ARTIST", "VISITOR"]
+            positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4)]
+        "rooftop":
+            roles = ["LOUNGE HOST", "RESIDENT DJ", "CITY PHOTOGRAPHER"]
             positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4)]
     for index in range(roles.size()):
         var person := Node3D.new()
@@ -356,6 +398,33 @@ func _build_location_dressing(room: Node3D, location: String, accent: Color) -> 
             staff_label.modulate = Color(0.2, 1.0, 0.62)
             room.add_child(staff_label)
             _box(room, "SafehouseWindow", Vector3(0.0, 2.25, -8.68), Vector3(5.5, 1.0, 0.08), accent, false, true)
+        "arcade":
+            for machine_index in range(5):
+                var machine_x := -8.0 + float(machine_index) * 4.0
+                _box(room, "ArcadeCabinet_" + str(machine_index), Vector3(machine_x, 1.2, 2.2), Vector3(1.5, 2.4, 1.0), Color(0.035, 0.06, 0.12), false, true)
+                _box(room, "ArcadeScreen_" + str(machine_index), Vector3(machine_x, 1.75, 1.66), Vector3(1.05, 0.72, 0.06), accent, false, true)
+        "nightclub":
+            _box(room, "DanceFloor", Vector3(0.0, 0.06, 2.0), Vector3(10.0, 0.12, 7.0), accent.darkened(0.5), false, true)
+            for beam_index in range(4):
+                var beam_x := -6.0 + float(beam_index) * 4.0
+                _box(room, "ClubLight_" + str(beam_index), Vector3(beam_x, 3.4, -1.0), Vector3(0.16, 0.16, 5.0), accent, false, true)
+        "garage":
+            for bay_index in range(2):
+                var bay_x := -5.0 + float(bay_index) * 10.0
+                _box(room, "GarageLift_" + str(bay_index), Vector3(bay_x, 0.12, 2.0), Vector3(5.0, 0.24, 7.0), Color(0.16, 0.18, 0.22), false, true)
+                _box(room, "ToolWall_" + str(bay_index), Vector3(bay_x, 1.5, -7.2), Vector3(4.0, 2.6, 0.18), accent, false, true)
+        "food_hall":
+            for table_index in range(3):
+                var table_x := -6.0 + float(table_index) * 6.0
+                _box(room, "FoodCounter_" + str(table_index), Vector3(table_x, 0.65, 2.0), Vector3(4.0, 1.3, 1.5), accent, false, true)
+        "gallery":
+            for art_index in range(4):
+                var art_x := -7.5 + float(art_index) * 5.0
+                _box(room, "ArtPanel_" + str(art_index), Vector3(art_x, 2.0, -8.55), Vector3(3.0, 2.2, 0.12), accent if art_index % 2 == 0 else accent.lightened(0.25), false, true)
+        "rooftop":
+            _box(room, "RooftopViewDeck", Vector3(0.0, 0.08, 2.0), Vector3(16.0, 0.16, 8.0), Color(0.08, 0.16, 0.2), false, true)
+            for rail_x in [-8.0, 8.0]:
+                _box(room, "ViewRail_" + str(rail_x), Vector3(rail_x, 1.1, 2.0), Vector3(0.16, 2.2, 8.0), accent, false, true)
         "dojo":
             for mat_index in range(3):
                 var mat_x := -6.0 + float(mat_index) * 6.0
@@ -376,6 +445,18 @@ func _get_location_welcome(location: String) -> String:
             return "INSTRUCTOR: Respect the mat. Pick a discipline and put in the work."
         "safehouse":
             return "SAFEHOUSE SYSTEM: Secure room unlocked. Rest, recover and plan your next move."
+        "arcade":
+            return "ARCADE HOST: Tournament board is live. Step up and chase the city high score."
+        "nightclub":
+            return "PROMOTER: Welcome to Afterhours. The dance floor is open and the city is outside."
+        "garage":
+            return "MASTER MECHANIC: Pull into a bay. We build, tune and repair the machines that own the streets."
+        "food_hall":
+            return "FOOD HALL MANAGER: Grab a table, meet the neighborhood and refuel."
+        "gallery":
+            return "CURATOR: New city artists are on the walls. Take a look around."
+        "rooftop":
+            return "LOUNGE HOST: Best skyline view in Afterglow. Stay a while."
         _:
             return "Welcome inside."
 
@@ -511,3 +592,25 @@ func interact_inside() -> void:
         "dojo":
             services.call("train_style", DOJO_STYLES[dojo_style_index])
             dojo_style_index = (dojo_style_index + 1) % DOJO_STYLES.size()
+        "arcade":
+            services.call("add_experience", 35)
+            services.call("add_credits", 15, "ARCADE TOURNAMENT")
+            services.emit_signal("state_changed", "ARCADE RUN COMPLETE • +35 XP • +15 CREDITS • TRY ANOTHER MACHINE.")
+        "nightclub":
+            services.call("record_city_event_visit")
+            services.call("add_experience", 25)
+            services.emit_signal("state_changed", "AFTERHOURS SOCIAL SET • +25 XP • CITY EVENT REPUTATION INCREASED.")
+        "garage":
+            services.call("add_experience", 30)
+            services.emit_signal("state_changed", "GARAGE SESSION COMPLETE • +30 XP • YOUR VEHICLE SERVICE CONTACTS KNOW YOU.")
+        "food_hall":
+            var before_health := float(services.get("health"))
+            services.set("health", minf(float(services.get("max_health")), before_health + 20.0))
+            services.emit_signal("state_changed", "FOOD HALL BREAK • HEALTH RESTORED BY " + str(roundi(float(services.get("health")) - before_health)) + ".")
+        "gallery":
+            services.call("add_experience", 30)
+            services.emit_signal("state_changed", "GALLERY WALK COMPLETE • +30 XP • LOCAL ART SCENE DISCOVERED.")
+        "rooftop":
+            services.call("record_city_event_visit")
+            services.call("add_credits", 20, "ROOFTOP PHOTO COMMISSION")
+            services.emit_signal("state_changed", "ROOFTOP PHOTO COMMISSION • +20 CREDITS • CITY EVENT LOG UPDATED.")
