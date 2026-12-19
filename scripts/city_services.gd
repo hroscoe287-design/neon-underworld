@@ -106,6 +106,7 @@ var business_customers_served: Dictionary = {}
 var business_live_visitors: Dictionary = {}
 var business_gross_sales: Dictionary = {}
 var business_counter_revenue: Dictionary = {}
+var business_counter_orders: Dictionary = {}
 var business_operating_costs: Dictionary = {}
 var business_upgrades: Dictionary = {}
 var business_employees: Dictionary = {}
@@ -771,15 +772,27 @@ func _update_business_income(delta: float) -> void:
         _emit("BUSINESS PAYOUT • +" + str(payout_total) + " CREDITS • CYCLE " + str(business_income_cycle) + ".")
 
 
+func get_business_counter_price(business_name: String) -> int:
+    match business_name:
+        "Night Market Stall":
+            return 30
+        "Skyline Noodle Bar":
+            return 65
+        "Floodline Marina":
+            return 120
+    return 0
+
+
 func purchase_business_counter_service(business_name: String) -> bool:
     var owned: Array = inventory.get("property", [])
     if business_name not in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"] or not owned.has(business_name):
         _emit("BUSINESS COUNTER • THIS SERVICE IS NOT AVAILABLE.")
         return false
-    var price := 30 if business_name == "Night Market Stall" else (65 if business_name == "Skyline Noodle Bar" else 120)
+    var price := get_business_counter_price(business_name)
     if not spend_credits(price, business_name.to_upper() + " CUSTOMER ORDER"):
         return false
     business_counter_revenue[business_name] = int(business_counter_revenue.get(business_name, 0)) + price
+    business_counter_orders[business_name] = int(business_counter_orders.get(business_name, 0)) + 1
     business_customers_served[business_name] = int(business_customers_served.get(business_name, 0)) + 1
     _advance_contract("business")
     _emit("ORDER COMPLETE • " + business_name.to_upper() + " • +" + str(price) + " CREDITS RECORDED AS BUSINESS SALES • CUSTOMER SERVICE RATING " + str(get_business_service_rating(business_name)) + "/100.")
@@ -1035,6 +1048,7 @@ func get_business_portfolio_text() -> String:
         var roster_text := "NO STAFF" if roster.is_empty() else " | ".join(roster)
         lines.append(business_name.to_upper() + " • " + district.to_upper() + " • UPGRADE " + str(level_now) + "/3 • STAFF " + str(staff_now) + "/3 • SERVICE " + service_tier + " " + str(service_rating) + "/100 • DEMAND " + str(demand) + "% • EST. " + str(foot_traffic) + " CUSTOMERS / CYCLE • " + str(get_business_projected_income(business_name)) + " CREDITS / CYCLE")
         lines.append("LIVE WALK-IN VISITORS: " + str(int(business_live_visitors.get(business_name, 0))) + " • ESTIMATED CYCLE TRAFFIC: " + str(foot_traffic))
+        lines.append("PLAYER COUNTER ORDERS: " + str(int(business_counter_orders.get(business_name, 0))) + " • PENDING COUNTER SALES: " + str(int(business_counter_revenue.get(business_name, 0))) + " CREDITS • NEXT ORDER: " + str(get_business_counter_price(business_name)) + " CREDITS")
         lines.append("ACTIVE SHIFT: " + get_business_active_shift() + " • TEAM: " + roster_text + " • ATTENDANCE " + str(get_business_attendance_rate(business_name)) + "% • PRODUCTIVITY " + str(snappedf(get_business_productivity_multiplier(business_name) * 100.0, 1.0)) + "%")
         lines.append("STAFF MORALE: " + str(get_business_employee_morale(business_name)) + "/100 • BONUS PROGRAM " + str(int(business_staff_bonus_levels.get(business_name, 0))) + "/3")
         lines.append("LAST SETTLEMENT: ATTENDANCE " + str(int(business_last_attendance.get(business_name, get_business_attendance_rate(business_name)))) + "% • PRODUCTIVITY " + str(snappedf(float(business_last_productivity.get(business_name, get_business_productivity_multiplier(business_name))) * 100.0, 1.0)) + "%")
@@ -1610,6 +1624,7 @@ func get_save_data() -> Dictionary:
         "business_customers_served": business_customers_served.duplicate(true),
         "business_gross_sales": business_gross_sales.duplicate(true),
         "business_counter_revenue": business_counter_revenue.duplicate(true),
+        "business_counter_orders": business_counter_orders.duplicate(true),
         "business_operating_costs": business_operating_costs.duplicate(true),
         "business_vip_visits": business_vip_visits.duplicate(true),
         "business_vip_revenue": business_vip_revenue.duplicate(true),
@@ -1658,6 +1673,7 @@ func load_save_data(data: Dictionary) -> void:
     business_customers_served = data.get("business_customers_served", {}).duplicate(true)
     business_gross_sales = data.get("business_gross_sales", {}).duplicate(true)
     business_counter_revenue = data.get("business_counter_revenue", {}).duplicate(true)
+    business_counter_orders = data.get("business_counter_orders", {}).duplicate(true)
     business_operating_costs = data.get("business_operating_costs", {}).duplicate(true)
     business_vip_visits = data.get("business_vip_visits", {}).duplicate(true)
     business_vip_revenue = data.get("business_vip_revenue", {}).duplicate(true)
