@@ -1121,7 +1121,7 @@ func get_danger_response_radius() -> float:
     return 11.0 + district_watchfulness * 5.0
 
 
-func react_to_danger(threat_position: Vector3, alert_depth: int = 0) -> void:
+func react_to_danger(threat_position: Vector3) -> void:
     _flee_from_danger(threat_position)
     if not is_inside_tree():
         return
@@ -1130,7 +1130,7 @@ func react_to_danger(threat_position: Vector3, alert_depth: int = 0) -> void:
         if neighbor == self or not neighbor is CharacterBody3D or neighbor.get_script() != CITIZEN_SCRIPT:
             continue
         if get_social_bond(str(neighbor.get("citizen_name"))) >= 0.24:
-            neighbor.call("react_to_friend_danger", self, threat_position, alert_depth + 1)
+            neighbor.call("react_to_friend_danger", self, threat_position, 1)
 
 
 func _flee_from_danger(threat_position: Vector3) -> void:
