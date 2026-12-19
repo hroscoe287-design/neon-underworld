@@ -1,6 +1,7 @@
 extends SceneTree
 
 func _initialize() -> void:
+    _test_hospitality_venue_social_crowds()
     _test_district_mission_counts_only_unique_visits()
     _test_early_exploration_is_credited()
     _test_district_plazas_match_population_regions()
