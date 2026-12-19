@@ -1603,6 +1603,7 @@ func _test_expanded_city_and_enterable_venues() -> void:
     var interior_source := FileAccess.get_file_as_string("res://scripts/interior_manager.gd")
     var population_source := FileAccess.get_file_as_string("res://scripts/population_manager.gd")
     assert(world_source.contains("Vector3(320.0, 1.0, 320.0)"), "The playable city footprint should expand to a 320m square.")
+    assert(world_source.contains('"name": "PIXEL PALACE"') and world_source.contains('"name": "SKYLINE ROOFTOP"'), "The expanded CITY LINK network should connect the new outer destinations.")
     for venue in ["arcade", "nightclub", "garage", "food_hall", "gallery", "rooftop"]:
         assert(interior_source.contains('"' + venue + '": Vector3('), "Every new destination needs a persistent enterable interior: " + venue)
         assert(world_source.contains('"location": "' + venue + '"'), "Every new interior needs a world entrance: " + venue)
