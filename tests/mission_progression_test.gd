@@ -4,6 +4,7 @@ func _initialize() -> void:
     _test_sprint_exhaustion_recovers_while_held()
     _test_sprinting_uses_stamina_reserve()
     _test_mobile_controls_release_on_focus_loss()
+    _test_hud_touch_targets_keep_minimum_pixel_size()
     _test_hud_scales_to_mobile_viewports()
     _test_save_system_round_trip()
     _test_mobile_jump_buffering()
@@ -2548,6 +2549,13 @@ func _test_mobile_controls_release_on_focus_loss() -> void:
     var occupant_index := vehicle_source.find("occupant = player", entry_index)
     var entry_reset_index := vehicle_source.find("set_touch_direction(Vector2.ZERO)", entry_index)
     assert(entry_reset_index >= 0 and entry_reset_index < occupant_index, "Vehicle entry should reset touch controls before enabling a new driver.")
+
+
+func _test_hud_touch_targets_keep_minimum_pixel_size() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("func _set_touch_target_size(button: Button, authored_size: Vector2) -> void:"), "HUD controls should compensate for viewport scaling when sizing touch targets.")
+    assert(world_source.contains("var minimum_local_size := 44.0 / scale_factor"), "Touch targets should remain at least 44 screen pixels after HUD scaling.")
+    assert(world_source.count("_set_touch_target_size(button, Vector2(") >= 6, "Movement, combat, vehicle, and purchase buttons should use the touch target sizing helper.")
 
 
 func _test_hud_scales_to_mobile_viewports() -> void:
