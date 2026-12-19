@@ -19,6 +19,7 @@ var active_event_timer: float = 0.0
 var invitation_clock: float = 0.0
 var active_event: Dictionary = {}
 var player_rewarded_this_event: bool = false
+var beacon_animation_clock: float = 0.0
 var event_beacons: Array[Node3D] = []
 
 func initialize(root: Node3D) -> void:
@@ -58,6 +59,8 @@ func _build_event_beacons() -> void:
         event_beacons.append(marker)
 
 func _process(delta: float) -> void:
+    beacon_animation_clock += delta
+    _animate_event_beacons()
     event_clock += delta
     invitation_clock += delta
     if not active_event.is_empty():
@@ -113,3 +116,18 @@ func _check_player_event_participation() -> void:
         services.call("add_credits", 75, "CITY EVENT PARTICIPATION")
         services.call("record_city_event_visit")
     event_changed.emit("EVENT PARTICIPATION REWARDED • +75 CREDITS • " + str(active_event.name))
+
+
+func _animate_event_beacons() -> void:
+    for i in range(event_beacons.size()):
+        var beacon := event_beacons[i]
+        if not is_instance_valid(beacon):
+            continue
+        var phase := beacon_animation_clock * 1.7 + float(i) * 0.85
+        beacon.position.y = 0.16 + sin(phase) * 0.12
+        beacon.rotation.y += 0.22 * get_process_delta_time()
+        if beacon.get_child_count() > 0:
+            var platform := beacon.get_child(0) as Node3D
+            if is_instance_valid(platform):
+                var pulse := 1.0 + (sin(phase * 1.6) + 1.0) * 0.055
+                platform.scale = Vector3(pulse, 1.0, pulse)
