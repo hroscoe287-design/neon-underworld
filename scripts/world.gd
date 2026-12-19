@@ -1858,12 +1858,12 @@ func _update_enemies(delta: float) -> void:
                 if warning_ring == null:
                     warning_ring = MeshInstance3D.new()
                     warning_ring.name = "BossShockwaveWarning"
-                    var ring_mesh := TorusMesh.new()
-                    ring_mesh.inner_radius = 5.35
-                    ring_mesh.outer_radius = 5.8
-                    ring_mesh.rings = 8
-                    ring_mesh.ring_segments = 48
-                    warning_ring.mesh = ring_mesh
+                    var ring_mesh_created := TorusMesh.new()
+                    ring_mesh_created.inner_radius = 5.35
+                    ring_mesh_created.outer_radius = 5.8
+                    ring_mesh_created.rings = 8
+                    ring_mesh_created.ring_segments = 48
+                    warning_ring.mesh = ring_mesh_created
                     warning_ring.position.y = 0.09
                     warning_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
                     var ring_material := StandardMaterial3D.new()
@@ -1884,11 +1884,11 @@ func _update_enemies(delta: float) -> void:
                         charge_material.emission = Color(1.0, 0.18, 0.04)
                         charge_material.emission_energy_multiplier = 3.2
                 var signature_telegraph := _get_boss_signature(enemy)
-                var ring_mesh := warning_ring.mesh as TorusMesh
-                if ring_mesh != null:
+                var ring_mesh_telegraph := warning_ring.mesh as TorusMesh
+                if ring_mesh_telegraph != null:
                     var attack_radius := float(signature_telegraph["radius"])
-                    ring_mesh.inner_radius = maxf(0.5, attack_radius - 0.45)
-                    ring_mesh.outer_radius = attack_radius
+                    ring_mesh_telegraph.inner_radius = maxf(0.5, attack_radius - 0.45)
+                    ring_mesh_telegraph.outer_radius = attack_radius
                 _set_status(str(enemy.get_meta("display_name", "CAPO")) + " • " + str(signature_telegraph["title"]) + " CHARGING • DODGE NOW!")
         if bool(enemy.get_meta("attack_pending", false)) and attack_windup <= 0.0:
             enemy.set_meta("attack_pending", false)
