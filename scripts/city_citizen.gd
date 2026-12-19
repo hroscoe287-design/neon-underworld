@@ -989,7 +989,9 @@ func _flee_from_danger(threat_position: Vector3) -> void:
     if escape_direction.length_squared() < 0.01:
         escape_direction = Vector3.RIGHT.rotated(Vector3.UP, float(abs(citizen_name.hash()) % 628) / 100.0)
     destination = global_position + escape_direction.normalized() * 13.0
-    panic_timer = 5.5
+    # High-tension districts leave residents shaken for longer; secured
+    # neighborhoods recover faster after danger has passed.
+    panic_timer = lerpf(4.5, 7.0, district_watchfulness)
     pause_timer = 0.0
     walk_speed = base_walk_speed * 1.65
     _activity_name = "panic"
