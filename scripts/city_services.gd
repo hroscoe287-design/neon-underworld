@@ -660,6 +660,21 @@ func _update_business_income(delta: float) -> void:
         add_credits(income_per_cycle, "OWNED BUSINESS REVENUE")
         _emit("BUSINESS PAYOUT • +" + str(income_per_cycle) + " CREDITS • CYCLE " + str(business_income_cycle) + ".")
 
+func get_business_district(business_name: String) -> String:
+    match business_name:
+        "Night Market Stall":
+            return "Neon Market"
+        "Skyline Noodle Bar":
+            return "Skygarden Heights"
+    return ""
+
+func get_business_demand_multiplier(business_name: String) -> float:
+    var district := get_business_district(business_name)
+    if district.is_empty():
+        return 1.0
+    var influence := clampi(int(district_influence.get(district, 0)), -100, 100)
+    return clampf(1.0 + float(influence) / 250.0, 0.6, 1.4)
+
 func get_business_income_rate() -> int:
     var owned_properties: Array = inventory.get("property", [])
     var income := 0
@@ -669,8 +684,9 @@ func get_business_income_rate() -> int:
         var base_income := 90 if business_name == "Night Market Stall" else 190
         var upgrades := clampi(int(business_upgrades.get(business_name, 0)), 0, 3)
         var employees := clampi(int(business_employees.get(business_name, 0)), 0, 3)
-        income += int(round(float(base_income) * (1.0 + float(upgrades) * 0.35 + float(employees) * 0.40)))
-        income -= employees * 20
+        var improved_income := float(base_income) * (1.0 + float(upgrades) * 0.35 + float(employees) * 0.40)
+        var net_income := (improved_income - float(employees * 20)) * get_business_demand_multiplier(business_name)
+        income += int(round(net_income))
     return maxi(0, income)
 
 func upgrade_business(business_name: String) -> bool:
