@@ -49,7 +49,10 @@ func initialize(root: Node3D, player_node: CharacterBody3D, services_node: Node)
         "casino": Vector3(964.0, 0.0, 420.0),
         "velvet_circuit": Vector3(998.0, 0.0, 420.0),
         "grand_hotel": Vector3(1032.0, 0.0, 420.0),
-        "massage_spa": Vector3(1066.0, 0.0, 420.0)
+        "massage_spa": Vector3(1066.0, 0.0, 420.0),
+        "residence": Vector3(1100.0, 0.0, 420.0),
+        "drug_house": Vector3(1134.0, 0.0, 420.0),
+        "jail": Vector3(1168.0, 0.0, 420.0)
     }
 
 func is_inside() -> bool:
@@ -195,10 +198,19 @@ func _build_room(location: String) -> void:
         "massage_spa":
             accent = Color(0.12, 0.88, 0.78)
             title = "MIRAGE WELLNESS & MASSAGE • SPA & RECOVERY"
-    var is_large_event_room := location in ["megadome", "festival_park", "velvet_circuit", "grand_hotel"]
-    var room_width := 82.0 if is_large_event_room else 22.0
-    var room_depth := 62.0 if is_large_event_room else 18.0
-    var wall_height := 12.0 if is_large_event_room else 4.0
+        "residence":
+            accent = Color(1.0, 0.68, 0.34)
+            title = "AFTERGLOW RESIDENCE • PRIVATE HOME"
+        "drug_house":
+            accent = Color(1.0, 0.16, 0.22)
+            title = "REDLINE SAFE DEN • GANG HIDEOUT"
+        "jail":
+            accent = Color(0.12, 0.68, 1.0)
+            title = "AFTERGLOW CORRECTIONAL • DETENTION"
+    var is_large_event_room := location in ["megadome", "festival_park", "velvet_circuit", "grand_hotel", "jail"]
+    var room_width := 48.0 if location == "jail" else 82.0 if is_large_event_room else 22.0
+    var room_depth := 32.0 if location == "jail" else 62.0 if is_large_event_room else 18.0
+    var wall_height := 8.0 if location == "jail" else 12.0 if is_large_event_room else 4.0
     _box(room, "Floor", Vector3(0.0, -0.25, 0.0), Vector3(room_width, 0.5, room_depth), Color(0.025, 0.035, 0.065), true)
     if is_large_event_room:
         _box(room, "BackWall", Vector3(0.0, wall_height * 0.5, -room_depth * 0.5), Vector3(room_width, wall_height, 0.5), Color(0.045, 0.06, 0.1), true)
@@ -297,6 +309,15 @@ func _build_interior_people(room: Node3D, location: String, accent: Color) -> vo
         "massage_spa":
             roles = ["SPA RECEPTIONIST", "MASSAGE THERAPIST", "MASSAGE THERAPIST", "WELLNESS GUEST", "WELLNESS GUEST"]
             positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-6.0, 0.0, 2.0), Vector3(6.0, 0.0, 2.0), Vector3(-7.0, 0.0, -1.0), Vector3(7.0, 0.0, -1.0)]
+        "residence":
+            roles = ["HOMEOWNER", "NEIGHBOR", "HOUSE GUEST"]
+            positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4)]
+        "drug_house":
+            roles = ["LOOKOUT", "GANG MEMBER", "GANG MEMBER", "RUNNER", "OCCUPANT"]
+            positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-5.0, 0.0, 2.4), Vector3(5.0, 0.0, 2.4), Vector3(-7.0, 0.0, 6.0), Vector3(7.0, 0.0, 6.0)]
+        "jail":
+            roles = ["CORRECTIONS OFFICER", "BOOKING CLERK", "INMATE", "INMATE", "INMATE"]
+            positions = [Vector3(-18.0, 0.0, 10.0), Vector3(-12.0, 0.0, -10.0), Vector3(-12.0, 0.0, -3.0), Vector3(0.0, 0.0, -3.0), Vector3(12.0, 0.0, -3.0)]
         "grand_hotel":
             roles = ["CONCIERGE", "LOUNGE GUEST", "POOL ATTENDANT", "HOTEL SECURITY", "TRAVELER", "BELL ATTENDANT", "VIP GUEST", "POOL LOUNGER", "FASHION GUEST", "TRAVEL GUEST", "LOUNGE SOCIALITE", "ROOFTOP GUEST"]
             positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-22.0, 0.0, 10.0), Vector3(22.0, 0.0, 10.0), Vector3(30.0, 0.0, 20.0), Vector3(12.0, 0.0, 12.0), Vector3(-12.0, 0.0, 12.0), Vector3(-28.0, 0.0, -10.0), Vector3(28.0, 0.0, -10.0), Vector3(-12.0, 0.0, 24.0), Vector3(0.0, 0.0, 24.0), Vector3(12.0, 0.0, 24.0), Vector3(0.0, 0.0, 8.0)]
@@ -519,6 +540,37 @@ func _build_location_dressing(room: Node3D, location: String, accent: Color) -> 
                 var tier_y := 1.2 + float(tier) * 1.15
                 for side in [-1.0, 1.0]:
                     _box(room, "ArenaSeat_" + str(tier) + "_" + str(side), Vector3(side * (23.0 + float(tier) * 2.0), tier_y, 0.0), Vector3(8.0, 0.7, 48.0), accent.darkened(0.25 + float(tier) * 0.08), false, true)
+        "residence":
+            _box(room, "LivingRoomSofa", Vector3(-4.0, 0.65, -1.0), Vector3(6.0, 1.3, 2.0), Color(0.24, 0.3, 0.38))
+            _box(room, "CoffeeTable", Vector3(-4.0, 0.42, 2.0), Vector3(3.2, 0.18, 1.6), Color(0.34, 0.22, 0.14))
+            _box(room, "Television", Vector3(-4.0, 2.0, -8.1), Vector3(4.0, 2.2, 0.18), Color(0.06, 0.22, 0.3), false, true)
+            _box(room, "KitchenIsland", Vector3(6.0, 0.62, -3.0), Vector3(5.0, 1.2, 2.0), Color(0.28, 0.3, 0.34))
+            _box(room, "KitchenCabinets", Vector3(6.0, 1.6, -7.5), Vector3(7.0, 2.4, 1.0), Color(0.18, 0.22, 0.28))
+            _box(room, "DiningTable", Vector3(5.0, 0.7, 4.5), Vector3(4.0, 0.2, 2.5), Color(0.42, 0.28, 0.16))
+            _box(room, "BedroomBed", Vector3(-6.0, 0.55, 6.0), Vector3(4.0, 0.35, 5.0), Color(0.2, 0.32, 0.46))
+            _box(room, "BedroomHeadboard", Vector3(-6.0, 1.2, 3.45), Vector3(4.2, 1.5, 0.25), Color(0.28, 0.18, 0.14))
+            _box(room, "Wardrobe", Vector3(8.0, 1.5, 5.8), Vector3(2.0, 3.0, 2.0), Color(0.22, 0.18, 0.16))
+        "drug_house":
+            _box(room, "StashHouseWorkTable", Vector3(0.0, 0.72, -1.5), Vector3(7.0, 1.4, 2.5), Color(0.12, 0.1, 0.12))
+            for crate_index in range(5):
+                var crate_x := -8.0 + float(crate_index % 3) * 8.0
+                var crate_z := 4.0 + float(crate_index / 3) * 3.0
+                _box(room, "SealedContrabandCrate_" + str(crate_index), Vector3(crate_x, 0.7, crate_z), Vector3(2.5, 1.4, 2.0), Color(0.16, 0.12, 0.13))
+                _box(room, "EvidenceTag_" + str(crate_index), Vector3(crate_x, 1.43, crate_z), Vector3(0.9, 0.04, 0.12), accent, false, true)
+            _box(room, "SecurityMonitorWall", Vector3(0.0, 2.6, -8.4), Vector3(6.0, 2.4, 0.18), accent, false, true)
+            _box(room, "LookoutDesk", Vector3(-7.0, 0.6, -5.5), Vector3(3.0, 1.2, 1.6), Color(0.08, 0.1, 0.12))
+        "jail":
+            _box(room, "BookingDesk", Vector3(-13.0, 0.72, 9.0), Vector3(10.0, 1.4, 2.0), Color(0.12, 0.18, 0.24))
+            _box(room, "BookingScreen", Vector3(-13.0, 2.0, 8.0), Vector3(3.0, 1.4, 0.12), accent, false, true)
+            for cell_index in range(3):
+                var cell_x := -12.0 + float(cell_index) * 12.0
+                _box(room, "CellBack_" + str(cell_index), Vector3(cell_x, 2.0, -10.0), Vector3(10.0, 4.0, 0.25), Color(0.22, 0.28, 0.34), true)
+                _box(room, "CellSide_" + str(cell_index), Vector3(cell_x - 5.0, 2.0, -6.0), Vector3(0.25, 4.0, 8.0), Color(0.22, 0.28, 0.34), true)
+                _box(room, "CellSideRight_" + str(cell_index), Vector3(cell_x + 5.0, 2.0, -6.0), Vector3(0.25, 4.0, 8.0), Color(0.22, 0.28, 0.34), true)
+                for bar_index in range(5):
+                    _box(room, "CellBar_" + str(cell_index) + "_" + str(bar_index), Vector3(cell_x - 4.0 + float(bar_index) * 2.0, 2.0, -2.0), Vector3(0.1, 4.0, 0.1), accent, false, true)
+                _box(room, "CellBench_" + str(cell_index), Vector3(cell_x, 0.55, -7.0), Vector3(4.0, 0.3, 1.4), Color(0.32, 0.36, 0.4))
+            _box(room, "GuardStation", Vector3(13.0, 0.7, 8.0), Vector3(7.0, 1.4, 2.0), Color(0.08, 0.13, 0.19))
         "massage_spa":
             for bed_index in range(3):
                 var bed_x := -7.0 + float(bed_index) * 7.0
@@ -761,6 +813,18 @@ func interact_inside() -> void:
         services.set("health", minf(max_health, old_health + 15.0))
         services.call("add_experience", 20)
         services.emit_signal("state_changed", "GRAND HOTEL SKY POOL BREAK • +20 XP • HEALTH RESTORED BY " + str(roundi(float(services.get("health")) - old_health)) + ".")
+        return
+    if active_location == "residence" and player.global_position.distance_to(center + Vector3(-6.0, 0.0, 6.0)) <= 3.5:
+        var old_health := float(services.get("health"))
+        var max_health := float(services.get("max_health"))
+        services.set("health", minf(max_health, old_health + 20.0))
+        services.emit_signal("state_changed", "HOME REST • HEALTH RESTORED BY " + str(roundi(float(services.get("health")) - old_health)) + ".")
+        return
+    if active_location == "drug_house" and player.global_position.distance_to(center + Vector3(0.0, 0.0, -1.5)) <= 4.0:
+        services.emit_signal("state_changed", "REDLINE SAFE DEN • SEALED CONTRABAND CRATES LOGGED AS EVIDENCE • GANG ACTIVITY REPORTED. NO PLAYER TRAFFICKING OR CRAFTING.")
+        return
+    if active_location == "jail" and player.global_position.distance_to(center + Vector3(-13.0, 0.0, 9.0)) <= 5.0:
+        services.emit_signal("state_changed", "CORRECTIONAL BOOKING • VISITOR AND INTAKE DESK • DETENTION CELLS ARE SECURE.")
         return
     if active_location == "massage_spa":
         var treatment_points := [center + Vector3(-7.0, 0.0, 1.8), center + Vector3(0.0, 0.0, 1.8), center + Vector3(7.0, 0.0, 1.8)]
