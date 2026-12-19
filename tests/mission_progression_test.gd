@@ -10,6 +10,7 @@ func _initialize() -> void:
     _test_enemy_combat_feedback_and_telegraphs()
     _test_guard_reduces_incoming_damage()
     _test_enemy_health_bar_and_neon_rendering()
+    _test_dodge_evade_and_mobile_control()
     _test_citizen_procedural_animation_exists()
     _test_streamed_resident_memory_persistence()
     _test_crowd_lifelike_movement_hooks()
@@ -112,6 +113,17 @@ func _test_enemy_health_bar_and_neon_rendering() -> void:
     assert(world_source.contains("health_fill.scale.x = health_ratio"), "Enemy health bars should shrink proportionally to remaining health.")
     assert(world_source.contains("city_environment.glow_enabled = true"), "Neon signage should use restrained scene glow.")
     assert(world_source.contains("city_key_light.shadow_enabled = true"), "The city key light should cast scene shadows.")
+
+
+func _test_dodge_evade_and_mobile_control() -> void:
+    var player_source := FileAccess.get_file_as_string("res://scripts/player.gd")
+    var service_source := FileAccess.get_file_as_string("res://scripts/city_services.gd")
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(player_source.contains("func dodge()"), "The player should have a dedicated dodge action.")
+    assert(player_source.contains("dodge_cooldown = 0.9"), "Dodging should have a cooldown to prevent unlimited evasion.")
+    assert(player_source.contains("dodge_timer = 0.28"), "Dodging should have a short, bounded evade window.")
+    assert(service_source.contains('player.call("is_dodging")'), "Incoming hits should respect the dodge window.")
+    assert(world_source.contains('Callable(player, "dodge")'), "The mobile HUD should expose the dodge action.")
 
 func _test_district_mission_counts_only_unique_visits() -> void:
     var service_script: GDScript = load("res://scripts/city_services.gd")
