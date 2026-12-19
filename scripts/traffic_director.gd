@@ -12,6 +12,12 @@ var horizontal_green: bool = true
 var signal_lamps: Array[MeshInstance3D] = []
 var pedestrian_scan_clock: float = 0.0
 var pedestrian_positions: Array[Vector3] = []
+var pedestrian_scan_nodes: Array[Node] = []
+var pedestrian_scan_cursor: int = 0
+var pedestrian_scan_refresh_clock: float = 0.0
+var last_pedestrian_scan_count: int = 0
+const PEDESTRIAN_SCAN_BUDGET := 48
+const PEDESTRIAN_LIST_REFRESH_SECONDS := 2.0
 const ROAD_LIMIT := 104.0
 const SIGNAL_PHASE_SECONDS := 9.0
 
@@ -160,12 +166,14 @@ func _process(delta: float) -> void:
     if not initialized:
         return
     pedestrian_scan_clock += delta
+    pedestrian_scan_refresh_clock += delta
+    if pedestrian_scan_refresh_clock >= PEDESTRIAN_LIST_REFRESH_SECONDS or pedestrian_scan_nodes.is_empty():
+        pedestrian_scan_refresh_clock = 0.0
+        pedestrian_scan_nodes = get_tree().get_nodes_in_group("city_citizens")
+        pedestrian_scan_cursor = 0 if pedestrian_scan_nodes.is_empty() else pedestrian_scan_cursor % pedestrian_scan_nodes.size()
     if pedestrian_scan_clock >= 0.28:
-        pedestrian_scan_clock = 0.0
-        pedestrian_positions.clear()
-        for pedestrian in get_tree().get_nodes_in_group("city_citizens"):
-            if is_instance_valid(pedestrian):
-                pedestrian_positions.append(pedestrian.global_position)
+        pedestrian_scan_clock = fposmod(pedestrian_scan_clock, 0.28)
+        _collect_pedestrian_positions()
     signal_clock += delta
     if signal_clock >= SIGNAL_PHASE_SECONDS:
         signal_clock = fposmod(signal_clock, SIGNAL_PHASE_SECONDS)
@@ -252,3 +260,21 @@ func _vehicle_following_speed(vehicle_index: int, vehicle: Node3D, direction: Ve
         if lateral_offset.length() < 1.8:
             safe_speed = minf(safe_speed, cruise_speed * clampf((forward_distance - 2.2) / 7.8, 0.0, 1.0))
     return safe_speed
+
+
+func _collect_pedestrian_positions() -> void:
+    pedestrian_positions.clear()
+    last_pedestrian_scan_count = 0
+    var total := pedestrian_scan_nodes.size()
+    if total == 0:
+        return
+    var scan_count := mini(total, PEDESTRIAN_SCAN_BUDGET)
+    for offset in range(scan_count):
+        var index := (pedestrian_scan_cursor + offset) % total
+        var pedestrian := pedestrian_scan_nodes[index]
+        if not is_instance_valid(pedestrian):
+            continue
+        if pedestrian is Node3D:
+            pedestrian_positions.append((pedestrian as Node3D).global_position)
+            last_pedestrian_scan_count += 1
+    pedestrian_scan_cursor = (pedestrian_scan_cursor + scan_count) % total
