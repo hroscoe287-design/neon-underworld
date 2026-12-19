@@ -136,3 +136,7 @@ Melee strikes and dodges now spend stamina from a shared reserve. Guarding conti
 ### Civilian witness and police response
 - Public violence reports now scale with the number of nearby witnesses and the district's alertness, while retaining one dispatch report per incident cooldown.
 - Witness density increases report severity up to a bounded cap; high-watchfulness districts make reports more urgent without generating duplicate calls from every bystander.
+
+### Tactical enemy combat
+- Enforcer, flanker, skirmisher, and commander enemies now use distinct strike windups and cooldowns, making their roles readable during close combat.
+- Phase-two bosses accelerate their standard strike cadence, reinforcing the existing second-phase difficulty increase.
