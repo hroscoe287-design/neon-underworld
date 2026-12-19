@@ -1503,6 +1503,11 @@ func _test_dynamic_weather_cycle() -> void:
 
 
 func _test_streamed_resident_full_state_persistence() -> void:
+    var population_source := FileAccess.get_file_as_string("res://scripts/population_manager.gd")
+    assert(population_source.contains('"active_resident_ids": active_resident_ids'), "Population saves must preserve which resident identities were actively streamed.")
+    assert(population_source.contains('data.get("active_resident_ids", [])'), "Loading a save must requeue the exact resident identities that were active when it was saved.")
+    assert(population_source.contains("pending_resident_ids.clear()"), "Loading a save must discard pending spawns from the previous timeline.")
+    assert(population_source.contains("streamed.clear()"), "Loading a save must rebuild the active crowd instead of retaining stale actors.")
     var population_script: GDScript = load("res://scripts/population_manager.gd")
     var citizen_script: GDScript = load("res://scripts/city_citizen.gd")
     var population: Node = population_script.new()
