@@ -3,6 +3,7 @@ extends SceneTree
 func _initialize() -> void:
     _test_save_system_round_trip()
     _test_mobile_jump_buffering()
+    _test_mobile_camera_touch_look()
     _test_waterfront_mansion_district()
     _test_waterfront_story_contracts()
     _test_floodline_marina_business()
@@ -2709,3 +2710,10 @@ func _test_civilian_threat_scan_is_bounded() -> void:
 func _test_social_scans_reuse_crowd_registry() -> void:
     var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
     assert(citizen_source.count("for other in (crowd_registry if not crowd_registry.is_empty() else get_parent().get_children()):") >= 4, "Resident social, event, and friend-route scans should reuse the shared crowd registry.")
+
+
+func _test_mobile_camera_touch_look() -> void:
+    var player_source := FileAccess.get_file_as_string("res://scripts/player.gd")
+    assert(player_source.contains("event is InputEventScreenDrag and OS.has_feature(\"mobile\")"), "Mobile players should be able to rotate the third-person camera with an unhandled touch drag.")
+    assert(player_source.contains("camera_pivot.rotate_y(-event.relative.x * 0.004)"), "Mobile camera look should use touch-relative horizontal movement.")
+    assert(player_source.contains("camera_pivot.rotation.x - event.relative.y * 0.0032"), "Mobile camera look should support vertical aiming.")
