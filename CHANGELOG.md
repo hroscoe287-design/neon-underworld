@@ -82,3 +82,11 @@
 - Civilian crime reports now transmit the incident location to city dispatch instead of only increasing wanted heat.
 - Patrol units initialize their search from the last reported incident location, allowing them to investigate where violence was witnessed if the player has already moved away.
 - Added runtime coverage for witness report capture, dispatch location retention and wanted-heat activation.
+
+
+## 2026-12-19 — Adaptive crowd performance
+
+- Added platform-aware resident streaming budgets: up to 96 nearby full 3D residents on desktop and 42 on mobile.
+- Reduced mobile stream and despawn radii to control active physics, animation and rendering work on handheld devices.
+- Preserved a wider despawn radius than stream radius to reduce repeated spawn/despawn popping at the boundary.
+- Added runtime coverage for platform budget selection and streaming-radius safety.
