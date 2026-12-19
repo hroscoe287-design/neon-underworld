@@ -31,6 +31,7 @@ func _initialize() -> void:
     _test_combat_stamina_budget()
     _test_witness_report_scales_with_crowd_pressure()
     _test_enemy_roles_have_distinct_attack_rhythms()
+    _test_flankers_intercept_player_movement()
     _test_enemy_health_bar_and_neon_rendering()
     _test_faction_bosses_and_cybernetic_warlord()
     _test_capo_hunt_contract()
@@ -2124,3 +2125,11 @@ func _test_enemy_roles_have_distinct_attack_rhythms() -> void:
     assert(world_source.contains("return Vector2(0.58, 2.15)"), "Skirmishers should leave a longer punish window.")
     assert(world_source.contains("return Vector2(0.32, 1.35)"), "Phase-two bosses should become faster and more dangerous.")
     assert(world_source.contains("var attack_timing := _get_enemy_attack_timing(enemy)"), "Enemy attack windup and cooldown should use role-specific timing.")
+
+
+func _test_flankers_intercept_player_movement() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("func _get_enemy_flank_position(enemy: CharacterBody3D) -> Vector3:"), "Flankers should calculate an interception point instead of sharing the generic surround ring.")
+    assert(world_source.contains("forward = -player.global_basis.z"), "Stationary players should use their facing direction as the flanking reference.")
+    assert(world_source.contains("player.global_position - forward * 2.6 + side * side_sign * 2.4"), "Flankers should approach behind the player from alternating sides.")
+    assert(world_source.contains("target_position = _get_enemy_flank_position(enemy)"), "The enemy movement loop should route flankers toward their interception point.")
