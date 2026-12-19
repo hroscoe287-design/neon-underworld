@@ -14,6 +14,7 @@ func _initialize() -> void:
     _test_business_service_gameplay_effects()
     _test_marina_charter_gameplay_loop()
     _test_marina_charter_campaign_progression()
+    _test_deep_current_marina_story_contract()
     _test_business_employee_rosters_and_shifts()
     _test_business_staff_training_progression()
     _test_business_employee_attendance_and_productivity()
@@ -2260,6 +2261,23 @@ func _test_owned_business_counter_transactions() -> void:
     assert(not bool(services.call("purchase_business_counter_service", "Skyline Noodle Bar")), "An unowned business counter must reject orders.")
     services.set("credits", 0)
     assert(not bool(services.call("purchase_business_counter_service", "Night Market Stall")), "A counter order must fail when the player cannot afford it.")
+    services.free()
+
+
+func _test_deep_current_marina_story_contract() -> void:
+    var services_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = services_script.new()
+    services.set("contract_rotation", 21)
+    var accepted := str(services.call("accept_side_contract"))
+    assert(accepted.contains("DEEP CURRENT"), "The marina story contract should be available in the side-contract rotation.")
+    services.call("record_marina_charter", "yacht_charter")
+    assert(int(services.get("contract_progress")) == 1, "The first charter should advance Deep Current.")
+    services.call("record_marina_charter", "submersible_tour")
+    assert(services.get("active_contract").is_empty(), "Two completed charter types should complete Deep Current.")
+    assert(int(services.get("credits")) == 2250, "Deep Current should award its 1,750-credit reward.")
+    assert(str(services.call("get_story_archive_text")).contains("sealed maintenance platform"), "Completing Deep Current should unlock its lagoon route intelligence.")
+    var saved: Dictionary = services.call("get_save_data")
+    assert(saved.get("completed_story_arcs", []).has("deep_current"), "Deep Current completion should persist in the story archive.")
     services.free()
 
 
