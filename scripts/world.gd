@@ -50,6 +50,7 @@ var territory_sign_refresh_clock: float = 0.0
 var companion_attack_clock: float = 0.0
 var audio_director: Node
 var selected_business_index: int = 0
+var business_staff_actors: Dictionary = {}
 const MANAGED_BUSINESSES := ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]
 
 func _process(delta: float) -> void:
@@ -322,6 +323,7 @@ func _unhandled_input(event: InputEvent) -> void:
         elif event.keycode == KEY_J and is_instance_valid(services):
             services.call("hire_business_employee", _get_selected_business())
             _show_business_management()
+            _refresh_business_staff_actors()
         elif event.keycode == KEY_T and is_instance_valid(services):
             services.call("train_business_employees", _get_selected_business())
             _show_business_management()
@@ -334,12 +336,50 @@ func _unhandled_input(event: InputEvent) -> void:
         elif event.keycode == KEY_X and is_instance_valid(services):
             services.call("fire_business_employee", _get_selected_business())
             _show_business_management()
+            _refresh_business_staff_actors()
         elif event.keycode == KEY_K and is_instance_valid(services):
             services.call("upgrade_business_security", _get_selected_business())
             _show_business_management()
         elif event.keycode >= KEY_1 and event.keycode <= KEY_6 and is_instance_valid(services):
             var styles := ["Boxing", "Kung Fu", "Tibetan Flow", "Saber", "Capoeira", "Muay Thai"]
             services.call("train_style", styles[event.keycode - KEY_1])
+
+func _refresh_business_staff_actors() -> void:
+    if not is_instance_valid(services):
+        return
+    var business_data: Array[Dictionary] = [
+        {"name": "Night Market Stall", "center": Vector3(-58.0, 1.0, -58.0), "color": Color(0.96, 0.48, 0.18), "roles": ["Market Manager", "Market Associate", "Stock Clerk"]},
+        {"name": "Skyline Noodle Bar", "center": Vector3(0.0, 1.0, 82.0), "color": Color(0.28, 0.78, 0.82), "roles": ["Restaurant Manager", "Server", "Kitchen Operator"]},
+        {"name": "Floodline Marina", "center": Vector3(58.0, 1.0, 58.0), "color": Color(0.22, 0.62, 0.94), "roles": ["Marina Manager", "Dock Attendant", "Marine Technician"]}
+    ]
+    var inventory_data: Dictionary = services.get("inventory")
+    var employee_data: Dictionary = services.get("business_employees")
+    var owned: Array = inventory_data.get("property", [])
+    for business in business_data:
+        var business_name := str(business["name"])
+        var old_actors: Array = business_staff_actors.get(business_name, [])
+        for actor in old_actors:
+            if is_instance_valid(actor):
+                citizens.erase(actor)
+                actor.queue_free()
+        var new_actors: Array = []
+        var staff_count := int(employee_data.get(business_name, 0)) if owned.has(business_name) else 0
+        var center: Vector3 = business["center"]
+        var roles: Array = business["roles"]
+        for index in range(clampi(staff_count, 0, 3)):
+            var actor: CharacterBody3D = CITIZEN_SCRIPT.new()
+            var spawn_position := center + Vector3(float(index - 1) * 1.8, 0.0, 2.4)
+            var role := str(roles[index])
+            actor.call("configure", business_name + " Staff " + str(index + 1), role, "Professional", "Focused", "customer service", business["color"], spawn_position, spawn_position, spawn_position, "Local city resident", _district_for_position(center))
+            actor.position = spawn_position
+            actor.name = "BusinessStaff_" + business_name.replace(" ", "_") + "_" + str(index + 1)
+            actor.set_meta("business_employer", business_name)
+            actor.set_meta("business_role", role)
+            add_child(actor)
+            citizens.append(actor)
+            new_actors.append(actor)
+        business_staff_actors[business_name] = new_actors
+
 
 func _get_selected_business() -> String:
     return MANAGED_BUSINESSES[clampi(selected_business_index, 0, MANAGED_BUSINESSES.size() - 1)]
@@ -1465,6 +1505,7 @@ func _spawn_citizens() -> void:
     population_manager.set_script(load("res://scripts/population_manager.gd"))
     add_child(population_manager)
     population_manager.call("initialize_population", self, player, citizens)
+    _refresh_business_staff_actors()
     _set_status("AFTERGLOW IS ALIVE • 2,000,000-person city population • " + str(citizens.size()) + " nearby active residents.")
 
 func _spawn_procedural_residents(amount: int) -> void:
