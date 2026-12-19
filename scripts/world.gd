@@ -18,6 +18,7 @@ var population_manager: Node
 var wanted_billboards: Array[Label3D] = []
 var service_label: Label
 var contract_label: Label
+var weather_label: Label
 var mission_label: Label
 var credits: int = 500
 var mission_step: int = 0
@@ -454,6 +455,12 @@ func _build_weather() -> void:
 
 func _on_weather_changed(message: String) -> void:
     _set_status(message)
+    _update_weather_label()
+
+func _update_weather_label() -> void:
+    if weather_label == null or not is_instance_valid(weather_director):
+        return
+    weather_label.text = "WEATHER // " + str(weather_director.call("get_weather_label"))
 
 func _build_landmarks() -> void:
     _make_box(self, Vector3(-24.0, 2.0, -28.0), Vector3(12.0, 4.0, 9.0), Color(0.09, 0.035, 0.12), false)
@@ -1029,6 +1036,13 @@ func _build_hud() -> void:
     title.add_theme_font_size_override("font_size", 24)
     title.add_theme_color_override("font_color", Color(0.2, 0.9, 1.0))
     hud.add_child(title)
+    weather_label = Label.new()
+    weather_label.position = Vector2(465.0, 22.0)
+    weather_label.size = Vector2(215.0, 24.0)
+    weather_label.add_theme_font_size_override("font_size", 13)
+    weather_label.add_theme_color_override("font_color", Color(0.55, 0.84, 1.0))
+    hud.add_child(weather_label)
+    _update_weather_label()
     mission_label = Label.new()
     mission_label.position = Vector2(22.0, 52.0)
     mission_label.add_theme_font_size_override("font_size", 17)
