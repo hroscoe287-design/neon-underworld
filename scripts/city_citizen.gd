@@ -84,7 +84,7 @@ func configure(profile_name: String, job: String, trait: String, mood: String, h
     skin_color = SKIN_TONES[_rng.randi_range(0, SKIN_TONES.size() - 1)]
     hair_color = HAIR_COLORS[_rng.randi_range(0, HAIR_COLORS.size() - 1)]
     accent_color = ACCENTS[_rng.randi_range(0, ACCENTS.size() - 1)]
-    pants_color = Color(body_color.r * 0.28, body_color.g * 0.28, body_color.b * 0.32).clamp(Color(0.025, 0.025, 0.035), Color(0.28, 0.3, 0.36))
+    pants_color = Color(clampf(body_color.r * 0.28, 0.025, 0.28), clampf(body_color.g * 0.28, 0.025, 0.3), clampf(body_color.b * 0.32, 0.035, 0.36))
     style_archetype = STYLE_NAMES[_rng.randi_range(0, STYLE_NAMES.size() - 1)]
     faction = _choose_faction()
     background = _make_background()
