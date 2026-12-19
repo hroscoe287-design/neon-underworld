@@ -375,6 +375,9 @@ func _build_city() -> void:
         for grid_z in range(-6, 7):
             if abs(grid_x) <= 1 and abs(grid_z) <= 1:
                 continue
+            # Reserve the six outer-grid lots for named interactive destinations.
+            if (abs(grid_x) == 5 and (abs(grid_z) == 5 or grid_z == 0)) or (abs(grid_z) == 5 and abs(grid_x) == 5):
+                continue
             var height := 9.0 + float(abs(grid_x * 13 + grid_z * 7) % 6) * 3.2
             var position := Vector3(float(grid_x) * 23.0, height * 0.5, float(grid_z) * 23.0)
             var color_index: int = posmod(grid_x + grid_z, building_colors.size())
