@@ -406,6 +406,10 @@ func _apply_vehicle_damage(amount: float, cooldown: float) -> void:
 
 
 func _animate_vehicle_visuals(delta: float, steering: float = 0.0) -> void:
+    # Keep the wreck presentation stable; ordinary wear animation must not
+    # overwrite the emergency-red disabled state.
+    if wrecked:
+        return
     _visual_clock += delta
     if is_aircraft or is_watercraft:
         var thrust_ratio := clampf(absf(current_speed) / maxf(boost_speed, 1.0), 0.0, 1.0)
@@ -431,8 +435,9 @@ func _animate_vehicle_visuals(delta: float, steering: float = 0.0) -> void:
                 wheel.rotation.y = lerp_angle(wheel.rotation.y, -steering * 0.42, clampf(delta * 10.0, 0.0, 1.0))
     if is_instance_valid(_body_material):
         var damage_ratio := 1.0 - clampf(vehicle_health / maxf(max_vehicle_health, 1.0), 0.0, 1.0)
+        var base_color := Color(0.035, 0.16, 0.22) if is_watercraft else (Color(0.08, 0.12, 0.2) if is_aircraft else Color(0.035, 0.09, 0.16))
         _body_material.emission_energy_multiplier = 1.2 + damage_ratio * 0.9
-        _body_material.albedo_color = Color(0.035, 0.09, 0.16).lerp(Color(0.22, 0.035, 0.045), damage_ratio * 0.62) if not is_aircraft else Color(0.08, 0.12, 0.2).lerp(Color(0.22, 0.035, 0.045), damage_ratio * 0.62)
+        _body_material.albedo_color = base_color.lerp(Color(0.22, 0.035, 0.045), damage_ratio * 0.62)
 
 
 func _set_wreck_visual_state(is_wrecked: bool) -> void:
