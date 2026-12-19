@@ -12,6 +12,7 @@ func _initialize() -> void:
     _test_city_link_transit_network()
     _test_extended_campaign_and_dispatch_systems()
     _test_civilian_assistance_loop()
+    _test_recurring_city_events()
     _test_ambient_pedestrian_activities()
     _test_pedestrian_social_behavior()
     _test_hip_hop_futurist_npc_style()
@@ -309,3 +310,14 @@ func _test_civilian_assistance_loop() -> void:
     assert(world_source.contains('services.call("record_citizen_help")'), "Civilian assistance should advance progression.")
     assert(services_source.contains('"objective": "help"'), "The campaign should include a community-assistance objective.")
     assert(services_source.contains('"citizens_helped": citizens_helped'), "Civilian assistance progress should persist.")
+
+func _test_recurring_city_events() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    var event_source := FileAccess.get_file_as_string("res://scripts/city_event_director.gd")
+    assert(world_source.contains("func _build_city_events() -> void:"), "The world should initialize its live event director.")
+    assert(citizen_source.contains("func attend_city_event("), "Citizens should be able to attend public events.")
+    assert(citizen_source.contains("event_timer"), "Event attendance should temporarily override normal routines.")
+    assert(event_source.contains("func _activate_next_event() -> void:"), "Public events should rotate through a schedule.")
+    assert(event_source.contains("get_nodes_in_group(\"city_citizens\")"), "Both named and streamed citizens should receive event invitations.")
+    assert(event_source.contains("CITY EVENT LIVE"), "The city should announce active public events.")
