@@ -110,6 +110,8 @@ var business_employees: Dictionary = {}
 var business_training_levels: Dictionary = {}
 var business_last_attendance: Dictionary = {}
 var business_last_productivity: Dictionary = {}
+var business_employee_morale: Dictionary = {}
+var business_staff_bonus_levels: Dictionary = {}
 var district_market_clock: float = 0.0
 var district_market_cycle: int = 0
 var district_market_demand: Dictionary = {
@@ -899,7 +901,8 @@ func get_business_attendance_rate(business_name: String) -> int:
     if staff == 0:
         return 100
     var training := clampi(int(business_training_levels.get(business_name, 0)), 0, 3)
-    return clampi(82 + staff * 4 + training * 3, 0, 98)
+    var morale := get_business_employee_morale(business_name)
+    return clampi(72 + staff * 4 + training * 3 + int(round(float(morale - 70) * 0.2)), 0, 99)
 
 
 func get_business_productivity_multiplier(business_name: String) -> float:
@@ -910,7 +913,10 @@ func get_business_productivity_multiplier(business_name: String) -> float:
     if staff == 0:
         return 1.0
     var training := clampi(int(business_training_levels.get(business_name, 0)), 0, 3)
-    return snappedf(clampf(0.85 + float(staff) * 0.04 + float(training) * 0.03, 0.5, 1.06), 0.01)
+    var morale := get_business_employee_morale(business_name)
+    var bonus_level := clampi(int(business_staff_bonus_levels.get(business_name, 0)), 0, 3)
+    var morale_factor := 1.0 + float(morale - 70) / 500.0
+    return snappedf(clampf((0.85 + float(staff) * 0.04 + float(training) * 0.03 + float(bonus_level) * 0.02) * morale_factor, 0.5, 1.12), 0.01)
 
 
 func get_business_employee_roster(business_name: String) -> Array[String]:
@@ -1004,6 +1010,7 @@ func get_business_portfolio_text() -> String:
         var roster_text := "NO STAFF" if roster.is_empty() else " | ".join(roster)
         lines.append(business_name.to_upper() + " • " + district.to_upper() + " • UPGRADE " + str(level_now) + "/3 • STAFF " + str(staff_now) + "/3 • SERVICE " + service_tier + " " + str(service_rating) + "/100 • DEMAND " + str(demand) + "% • EST. " + str(foot_traffic) + " CUSTOMERS / CYCLE • " + str(get_business_projected_income(business_name)) + " CREDITS / CYCLE")
         lines.append("ACTIVE SHIFT: " + get_business_active_shift() + " • TEAM: " + roster_text + " • ATTENDANCE " + str(get_business_attendance_rate(business_name)) + "% • PRODUCTIVITY " + str(snappedf(get_business_productivity_multiplier(business_name) * 100.0, 1.0)) + "%")
+        lines.append("STAFF MORALE: " + str(get_business_employee_morale(business_name)) + "/100 • BONUS PROGRAM " + str(int(business_staff_bonus_levels.get(business_name, 0))) + "/3")
         lines.append("LAST SETTLEMENT: ATTENDANCE " + str(int(business_last_attendance.get(business_name, get_business_attendance_rate(business_name)))) + "% • PRODUCTIVITY " + str(snappedf(float(business_last_productivity.get(business_name, get_business_productivity_multiplier(business_name))) * 100.0, 1.0)) + "%")
         lines.append("SECURITY: " + str(get_business_security_level(business_name)) + "/3 • ROBBERY RISK: " + str(get_business_robbery_risk(business_name)) + "% • INCIDENTS: " + str(int(business_robbery_incidents.get(business_name, 0))) + " • LOSSES: " + str(int(business_robbery_losses.get(business_name, 0))) + " CREDITS")
     if not found:
@@ -1050,6 +1057,36 @@ func hire_business_employee(business_name: String) -> bool:
     _emit("EMPLOYEE HIRED • " + business_name.to_upper() + " • STAFF " + str(current_staff + 1) + "/3 • PAYROLL 20 CREDITS PER CYCLE.")
     _advance_contract("business")
     return true
+
+func get_business_employee_morale(business_name: String) -> int:
+    var owned: Array = inventory.get("property", [])
+    if not owned.has(business_name) or business_name not in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
+        return 0
+    if int(business_employees.get(business_name, 0)) <= 0:
+        return 100
+    return clampi(int(business_employee_morale.get(business_name, 70)), 0, 100)
+
+
+func award_business_staff_bonus(business_name: String) -> bool:
+    var owned: Array = inventory.get("property", [])
+    if not owned.has(business_name) or business_name not in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
+        _emit("STAFF BONUS FAILED • BUSINESS NOT OWNED.")
+        return false
+    if int(business_employees.get(business_name, 0)) <= 0:
+        _emit("STAFF BONUS FAILED • HIRE EMPLOYEES FIRST.")
+        return false
+    var level_now := clampi(int(business_staff_bonus_levels.get(business_name, 0)), 0, 3)
+    if level_now >= 3:
+        _emit("STAFF BONUS PROGRAM MAXIMUM REACHED • " + business_name.to_upper() + ".")
+        return false
+    var cost := 250 + level_now * 300
+    if not spend_credits(cost, "BUSINESS STAFF BONUS"):
+        return false
+    business_staff_bonus_levels[business_name] = level_now + 1
+    business_employee_morale[business_name] = mini(100, get_business_employee_morale(business_name) + 10)
+    _emit("STAFF BONUS PAID • " + business_name.to_upper() + " • MORALE " + str(get_business_employee_morale(business_name)) + "/100 • BONUS PROGRAM " + str(level_now + 1) + "/3.")
+    return true
+
 
 func train_business_employees(business_name: String) -> bool:
     var owned: Array = inventory.get("property", [])
@@ -1543,7 +1580,9 @@ func get_save_data() -> Dictionary:
         "business_employees": business_employees.duplicate(true),
         "business_training_levels": business_training_levels.duplicate(true),
         "business_last_attendance": business_last_attendance.duplicate(true),
-        "business_last_productivity": business_last_productivity.duplicate(true)
+        "business_last_productivity": business_last_productivity.duplicate(true),
+        "business_employee_morale": business_employee_morale.duplicate(true),
+        "business_staff_bonus_levels": business_staff_bonus_levels.duplicate(true)
     }
 
 func load_save_data(data: Dictionary) -> void:
@@ -1591,6 +1630,8 @@ func load_save_data(data: Dictionary) -> void:
     business_training_levels = data.get("business_training_levels", {}).duplicate(true)
     business_last_attendance = data.get("business_last_attendance", {}).duplicate(true)
     business_last_productivity = data.get("business_last_productivity", {}).duplicate(true)
+    business_employee_morale = data.get("business_employee_morale", {}).duplicate(true)
+    business_staff_bonus_levels = data.get("business_staff_bonus_levels", {}).duplicate(true)
     for location in business_contacts_met:
         business_contact_visits[location] = maxi(1, int(business_contact_visits.get(location, 1)))
     contract_rotation = maxi(0, int(data.get("contract_rotation", 0)))
