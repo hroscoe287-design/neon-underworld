@@ -385,6 +385,23 @@ func _get_selected_business() -> String:
     return MANAGED_BUSINESSES[clampi(selected_business_index, 0, MANAGED_BUSINESSES.size() - 1)]
 
 
+func _run_business_action(action: String) -> void:
+    if not is_instance_valid(services):
+        return
+    var business_name := _get_selected_business()
+    match action:
+        "hire":
+            services.call("hire_business_employee", business_name)
+        "release":
+            services.call("fire_business_employee", business_name)
+        "train":
+            services.call("train_business_employees", business_name)
+        "upgrade":
+            services.call("upgrade_business", business_name)
+    _refresh_business_staff_actors()
+    _show_business_management()
+
+
 func _show_business_management() -> void:
     if not is_instance_valid(services):
         return
@@ -2326,6 +2343,11 @@ func _build_hud() -> void:
     _add_purchase_button("EXOSUIT", Vector2(1040.0, 480.0), "Powered Exosuit")
     _add_purchase_button("SABER", Vector2(760.0, 415.0), "Pulse Saber")
     _add_action_button("MARKET", Vector2(610.0, 550.0), Callable(self, "_show_district_market_report"))
+    _add_action_button("BUSINESS", Vector2(455.0, 415.0), Callable(self, "_show_business_management"))
+    _add_action_button("HIRE STAFF", Vector2(455.0, 480.0), Callable(self, "_run_business_action").bind("hire"))
+    _add_action_button("RELEASE", Vector2(455.0, 545.0), Callable(self, "_run_business_action").bind("release"))
+    _add_action_button("TRAIN", Vector2(455.0, 610.0), Callable(self, "_run_business_action").bind("train"))
+    _add_action_button("UPGRADE", Vector2(455.0, 675.0), Callable(self, "_run_business_action").bind("upgrade"))
     _add_vehicle_control_button("BOOST", Vector2(760.0, 545.0), "boost")
     _add_vehicle_control_button("LIFT", Vector2(760.0, 610.0), "lift")
     _add_action_button("HOVER", Vector2(610.0, 610.0), Callable(self, "_toggle_vehicle_mode").bind("hover"))
