@@ -99,6 +99,7 @@ func _initialize() -> void:
     _test_district_business_demand_and_income()
     _test_living_district_market_cycles_and_persistence()
     _test_expanded_city_and_enterable_venues()
+    _test_house_of_neon_casino()
     _test_residents_are_assigned_to_districts_and_public_spaces()
     print("MISSION PROGRESSION TESTS PASSED")
     quit()
@@ -1627,6 +1628,18 @@ func _test_expanded_city_and_enterable_venues() -> void:
     assert(population_source.contains("DESKTOP_RESIDENT_BUDGET: int = 112"), "Desktop exploration should stream more nearby residents.")
     assert(population_source.contains("MOBILE_RESIDENT_BUDGET: int = 48"), "Mobile exploration should stream a safe but denser crowd.")
     assert(interior_source.contains("ARCADE RUN COMPLETE") and interior_source.contains("FOOD HALL BREAK") and interior_source.contains("ROOFTOP PHOTO COMMISSION"), "New destinations should provide playable rewards and activities.")
+
+func _test_house_of_neon_casino() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    var interior_source := FileAccess.get_file_as_string("res://scripts/interior_manager.gd")
+    assert(world_source.contains("func _build_casino_exterior()"), "The casino needs a dedicated exterior landmark.")
+    assert(world_source.contains('"location": "casino"'), "The casino needs a world entrance.")
+    assert(world_source.contains('"name": "HOUSE OF NEON CASINO"'), "CITY LINK should include a casino stop.")
+    assert(interior_source.contains('"casino": Vector3('), "The casino needs a persistent enterable interior.")
+    assert(interior_source.contains("func _play_casino_game(game_name: String)"), "Casino tables need playable game interactions.")
+    assert(interior_source.contains('"SLOT MACHINES"') and interior_source.contains('"ROULETTE"') and interior_source.contains('"BLACKJACK"'), "The casino should offer multiple distinct table and machine games.")
+    assert(interior_source.contains("var wager := 25") and interior_source.contains("services.set(\"credits\", balance - wager)"), "Casino games should use fictional city credits with an affordability check.")
+    assert(interior_source.contains("CASINO HOST") and interior_source.contains("VIP FLOOR MANAGER"), "The casino should have dedicated staff roles.")
 
 func _test_residents_are_assigned_to_districts_and_public_spaces() -> void:
     var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
