@@ -20,5 +20,7 @@ jobs:
         run: godot --headless --path . --script res://tests/mission_progression_test.gd
       - name: Test CITY LINK transit service
         run: godot --headless --path . --script res://tests/city_link_service_test.gd
+      - name: Test coordinated police dispatch
+        run: godot --headless --path . --script res://tests/police_dispatch_coordination_test.gd
       - name: Run main scene headlessly
         run: godot --headless --path . --quit-after 120
