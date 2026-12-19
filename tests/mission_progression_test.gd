@@ -1349,6 +1349,9 @@ func _test_animated_city_event_beacons() -> void:
     assert(event_source.contains("func _animate_event_beacons() -> void:"), "City event beacons should animate instead of remaining static props.")
     assert(event_source.contains("beacon.position.y = 0.16 + sin(phase) * 0.12"), "Event beacons should have subtle vertical motion.")
     assert(event_source.contains("platform.scale = Vector3(pulse, 1.0, pulse)"), "Event beacons should have a pulsing neon platform.")
+    assert(event_source.contains("var is_active := not active_event.is_empty()"), "The live event beacon should be distinguished from inactive venues.")
+    assert(event_source.contains("material.emission_energy_multiplier = 1.8 if is_active else 0.65"), "The active event beacon should glow brighter than inactive event locations.")
+    assert(event_source.contains("var pulse_strength := 0.105 if is_active else 0.055"), "The live event beacon should pulse more visibly than inactive markers.")
     assert(event_source.contains("beacon.rotation.y += 0.22 * get_process_delta_time()"), "Event beacons should rotate smoothly over time.")
 
 func _test_clinic_treatment_credit_transaction() -> void:
