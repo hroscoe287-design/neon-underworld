@@ -5,6 +5,7 @@ const TRAINING_SCRIPT = preload("res://scripts/training_station.gd")
 const OPEN_WORLD_SCRIPT = preload("res://scripts/open_world_system.gd")
 const CITY_LIFE_SCRIPT = preload("res://scripts/city_life.gd")
 const ECOSYSTEM_SCRIPT = preload("res://scripts/world_ecosystem.gd")
+const COMMERCE_SCRIPT = preload("res://scripts/commerce_system.gd")
 
 var hud_layer: CanvasLayer
 var status_label: Label
@@ -13,6 +14,8 @@ var player_ref: CharacterBody3D
 var open_world_ref: Node3D
 var city_life_ref: Node3D
 var ecosystem_ref: Node3D
+var commerce_ref: Node3D
+var shop_panel: Panel
 
 func _ready() -> void:
     _setup_environment()
@@ -22,6 +25,7 @@ func _ready() -> void:
     _spawn_player()
     _build_city_life()
     _build_ecosystem()
+    _build_commerce()
     _build_hud()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -30,6 +34,8 @@ func _unhandled_input(event: InputEvent) -> void:
             if city_life_ref and city_life_ref.interact():
                 return
             if ecosystem_ref and ecosystem_ref.interact():
+                return
+            if commerce_ref and commerce_ref.interact():
                 return
             if open_world_ref:
                 open_world_ref.interact()
@@ -130,6 +136,15 @@ func _build_city_life() -> void:
     city_life_ref.crowd_message.connect(_show_status)
     add_child(city_life_ref)
 
+func _build_commerce() -> void:
+    commerce_ref = Node3D.new()
+    commerce_ref.name = "ClothingAndTechStores"
+    commerce_ref.set_script(COMMERCE_SCRIPT)
+    commerce_ref.shop_message.connect(_show_status)
+    commerce_ref.item_purchased.connect(func(item_name: String): _show_status("UNLOCKED: " + item_name))
+    commerce_ref.shop_opened.connect(_show_shop_panel)
+    add_child(commerce_ref)
+
 func _build_ecosystem() -> void:
     ecosystem_ref = Node3D.new()
     ecosystem_ref.name = "PolicePublicLifeAndOldWorldRegions"
@@ -211,8 +226,15 @@ func _build_hud() -> void:
             return
         if ecosystem_ref.interact():
             return
+        if commerce_ref.interact():
+            return
         open_world_ref.interact())
     _build_inventory_wheel()
+    shop_panel = Panel.new()
+    shop_panel.position = Vector2(280, 90)
+    shop_panel.size = Vector2(720, 500)
+    shop_panel.visible = false
+    hud_layer.add_child(shop_panel)
 
     var pad := HBoxContainer.new()
     pad.position = Vector2(28, 590)
@@ -271,6 +293,31 @@ func _build_inventory_wheel() -> void:
         wheel_panel.add_child(button)
         var item_name: String = choices[i][1]
         button.pressed.connect(func(): _select_inventory_item(item_name))
+
+
+func _show_shop_panel(shop_name: String, items: Array, balance: int) -> void:
+    for child in shop_panel.get_children():
+        child.queue_free()
+    shop_panel.visible = true
+    var heading := Label.new()
+    heading.text = shop_name + "  •  CREDITS: " + str(balance)
+    heading.position = Vector2(24, 18)
+    heading.add_theme_font_size_override("font_size", 22)
+    shop_panel.add_child(heading)
+    var close := Button.new()
+    close.text = "CLOSE"
+    close.position = Vector2(600, 12)
+    close.pressed.connect(func(): shop_panel.visible = false)
+    shop_panel.add_child(close)
+    for i in range(items.size()):
+        var item: Dictionary = items[i]
+        var buy := Button.new()
+        buy.text = item.name + "  •  " + str(item.price) + " CR"
+        buy.position = Vector2(32 + (i % 2) * 340, 80 + int(i / 2) * 105)
+        buy.custom_minimum_size = Vector2(310, 72)
+        var item_name: String = item.name
+        buy.pressed.connect(func(): commerce_ref.purchase_item(item_name))
+        shop_panel.add_child(buy)
 
 func _toggle_inventory_wheel() -> void:
     wheel_panel.visible = not wheel_panel.visible
