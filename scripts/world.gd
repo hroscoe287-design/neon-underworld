@@ -1667,17 +1667,23 @@ func _has_nearby_gang_commander(enemy: CharacterBody3D) -> bool:
 func _get_enemy_attack_timing(enemy: CharacterBody3D) -> Vector2:
     # Each combat role has a distinct, readable strike rhythm.
     var role := str(enemy.get_meta("gang_role", "ENFORCER"))
+    var timing := Vector2(0.38, 1.65)
     if bool(enemy.get_meta("is_boss", false)) and int(enemy.get_meta("boss_phase", 1)) >= 2:
-        return Vector2(0.32, 1.35)
-    match role:
-        "FLANKER":
-            return Vector2(0.46, 1.9)
-        "SKIRMISHER":
-            return Vector2(0.58, 2.15)
-        "COMMANDER":
-            return Vector2(0.5, 2.0)
-        _:
-            return Vector2(0.38, 1.65)
+        timing = Vector2(0.32, 1.35)
+    else:
+        match role:
+            "FLANKER":
+                timing = Vector2(0.46, 1.9)
+            "SKIRMISHER":
+                timing = Vector2(0.58, 2.15)
+            "COMMANDER":
+                timing = Vector2(0.5, 2.0)
+    if role != "COMMANDER" and not bool(enemy.get_meta("is_boss", false)) and _has_nearby_gang_commander(enemy):
+        # A nearby commander calls a coordinated push: allies commit sooner,
+        # but retain a minimum cooldown so the player can still read and evade.
+        timing.x = maxf(0.3, timing.x - 0.04)
+        timing.y = maxf(1.2, timing.y - 0.25)
+    return timing
 
 
 func _get_enemy_flank_position(enemy: CharacterBody3D) -> Vector3:
