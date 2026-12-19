@@ -41,6 +41,7 @@ func _initialize() -> void:
     _test_district_control_changes_pedestrian_behavior()
     _test_city_link_tram_journey()
     _test_repeatable_side_contracts()
+    _test_advanced_combat_side_contracts()
     _test_side_contract_hud()
     _test_additional_named_residents()
     _test_expanded_fashion_archetypes()
@@ -781,6 +782,26 @@ func _test_repeatable_side_contracts() -> void:
     var save_data: Dictionary = services.call("get_save_data")
     assert(save_data.has("contract_rotation") and save_data.has("active_contract"), "Side contract state should persist in saves.")
     services.free()
+
+func _test_advanced_combat_side_contracts() -> void:
+    var service_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = service_script.new()
+    services.set("contract_rotation", 8)
+    var initial_credits := int(services.get("credits"))
+    assert(str(services.call("accept_side_contract")).contains("CREW BREAKER"), "The ninth contract rotation should offer the five-enemy Crew Breaker contract.")
+    for _i in range(4):
+        services.call("record_combat_victory")
+    assert(not services.get("active_contract").is_empty(), "Crew Breaker should remain active before five victories.")
+    services.call("record_combat_victory")
+    assert(services.get("active_contract").is_empty(), "Five combat victories should complete Crew Breaker.")
+    assert(int(services.get("credits")) == initial_credits + 600, "Crew Breaker should award 600 credits.")
+    assert(str(services.call("accept_side_contract")).contains("DISTRICT PEACEKEEPER"), "The next rotation should offer District Peacekeeper.")
+    for _i in range(8):
+        services.call("record_combat_victory")
+    assert(services.get("active_contract").is_empty(), "Eight combat victories should complete District Peacekeeper.")
+    assert(int(services.get("credits")) == initial_credits + 1550, "Both advanced combat contracts should pay their full rewards.")
+    services.free()
+
 
 func _test_side_contract_hud() -> void:
     var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
