@@ -33,6 +33,7 @@ var clinic_position: Vector3 = Vector3(-38.0, 0.0, 44.0)
 func _ready() -> void:
     _setup_environment()
     _build_city()
+    _build_streetscape()
     _build_districts()
     _build_traffic()
     _build_landmarks()
@@ -172,6 +173,40 @@ func _build_city() -> void:
     for street_index in range(-4, 5):
         _make_box(self, Vector3(float(street_index) * 23.0, 3.0, -9.5), Vector3(0.22, 6.0, 0.22), Color(0.08, 0.85, 1.0), false, true)
         _make_box(self, Vector3(-9.5, 3.0, float(street_index) * 23.0), Vector3(0.22, 6.0, 0.22), Color(1.0, 0.12, 0.52), false, true)
+
+
+func _build_streetscape() -> void:
+    # Lightweight street furniture and wayfinding details make the starter blocks
+    # read as lived-in public space without adding physics-heavy actors.
+    var lamp_positions: Array[Vector3] = [
+        Vector3(-12.0, 0.0, -22.0), Vector3(12.0, 0.0, -22.0),
+        Vector3(-12.0, 0.0, 22.0), Vector3(12.0, 0.0, 22.0),
+        Vector3(-22.0, 0.0, -12.0), Vector3(-22.0, 0.0, 12.0),
+        Vector3(22.0, 0.0, -12.0), Vector3(22.0, 0.0, 12.0)
+    ]
+    for lamp_position in lamp_positions:
+        _make_box(self, lamp_position + Vector3(0.0, 3.0, 0.0), Vector3(0.16, 6.0, 0.16), Color(0.12, 0.16, 0.24))
+        _make_box(self, lamp_position + Vector3(0.0, 6.0, 0.0), Vector3(0.8, 0.12, 0.8), Color(0.08, 0.78, 1.0), false, true)
+    # Transit shelters on the two main avenues.
+    for shelter_position in [Vector3(-15.0, 0.0, -34.0), Vector3(15.0, 0.0, 34.0)]:
+        _make_box(self, shelter_position + Vector3(0.0, 1.5, 0.0), Vector3(4.8, 0.12, 1.8), Color(0.12, 0.2, 0.3), false, true)
+        _make_box(self, shelter_position + Vector3(-2.2, 0.9, 0.0), Vector3(0.12, 1.8, 1.8), Color(0.12, 0.58, 0.72))
+        _make_box(self, shelter_position + Vector3(2.2, 0.9, 0.0), Vector3(0.12, 1.8, 1.8), Color(0.12, 0.58, 0.72))
+        _make_box(self, shelter_position + Vector3(0.0, 0.55, 0.0), Vector3(3.2, 0.12, 0.55), Color(0.18, 0.24, 0.34))
+        _make_label("AFTERGLOW TRANSIT", shelter_position + Vector3(0.0, 2.0, 0.0), Color(0.15, 0.86, 1.0))
+    # Public seating and planted corners give pedestrians places to gather.
+    for bench_position in [Vector3(-14.0, 0.0, -14.0), Vector3(14.0, 0.0, 14.0), Vector3(-14.0, 0.0, 14.0), Vector3(14.0, 0.0, -14.0)]:
+        _make_box(self, bench_position + Vector3(0.0, 0.48, 0.0), Vector3(2.2, 0.14, 0.62), Color(0.18, 0.22, 0.3))
+        _make_box(self, bench_position + Vector3(0.0, 0.85, -0.24), Vector3(2.2, 0.72, 0.12), Color(0.14, 0.18, 0.26))
+    for planter_position in [Vector3(-18.0, 0.0, -18.0), Vector3(18.0, 0.0, 18.0), Vector3(-18.0, 0.0, 18.0), Vector3(18.0, 0.0, -18.0)]:
+        _make_box(self, planter_position + Vector3(0.0, 0.28, 0.0), Vector3(2.0, 0.56, 1.8), Color(0.12, 0.16, 0.22))
+        _make_box(self, planter_position + Vector3(0.0, 0.85, 0.0), Vector3(1.55, 0.72, 1.35), Color(0.08, 0.32, 0.2))
+        _make_box(self, planter_position + Vector3(0.0, 1.25, 0.0), Vector3(0.9, 0.45, 0.85), Color(0.12, 0.52, 0.28))
+    # Holographic street directories add recognizable city landmarks.
+    for kiosk_position in [Vector3(-30.0, 0.0, 0.0), Vector3(30.0, 0.0, 0.0)]:
+        _make_box(self, kiosk_position + Vector3(0.0, 1.0, 0.0), Vector3(0.8, 2.0, 0.45), Color(0.035, 0.08, 0.15), false, true)
+        _make_box(self, kiosk_position + Vector3(0.0, 1.45, -0.24), Vector3(0.62, 0.82, 0.025), Color(0.08, 0.82, 1.0), false, true)
+        _make_label("CITY LINK", kiosk_position + Vector3(0.0, 2.35, 0.0), Color(0.2, 0.88, 1.0))
 
 func _build_districts() -> void:
     # Six readable district gateways give the starter city a clear sense of place.
