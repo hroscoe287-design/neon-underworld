@@ -39,7 +39,6 @@ var elapsed := 0.0
 func _ready() -> void:
     _spawn_npcs()
     _spawn_hover_cars()
-    _spawn_supercars()
 
 func _process(delta: float) -> void:
     elapsed += delta
