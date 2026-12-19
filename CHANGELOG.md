@@ -390,5 +390,6 @@
 - Residents who attend the same live event now form reciprocal social bonds when they physically gather within 4.5 meters.
 - Each pair can gain only one introduction bond per event session; the tracker resets when attendance ends, preventing per-frame relationship farming.
 - New acquaintances remember where they met, connecting public gatherings to the persistent resident friendship system.
+- Stationary attendees who meet now become mutual conversation partners and use the existing animated chat pose, instead of only gaining invisible relationship points.
 - Added runtime regression coverage for reciprocal introductions, duplicate prevention from either attendee, and event isolation.
 - Canonicalized resident-pair keys and marked both attendees atomically so alternating physics updates cannot award duplicate introductions.
