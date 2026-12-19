@@ -180,6 +180,10 @@ func _setup_environment() -> void:
     city_environment.ambient_light_color = Color(0.32, 0.36, 0.58)
     city_environment.ambient_light_energy = 0.75
     city_environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+    city_environment.glow_enabled = true
+    city_environment.glow_intensity = 0.48
+    city_environment.glow_strength = 0.82
+    city_environment.glow_bloom = 0.06
     city_environment.fog_enabled = true
     city_environment.fog_light_color = Color(0.12, 0.09, 0.2)
     city_environment.fog_density = 0.006
@@ -189,6 +193,8 @@ func _setup_environment() -> void:
     city_key_light = DirectionalLight3D.new()
     city_key_light.rotation_degrees = Vector3(-48.0, -25.0, 0.0)
     city_key_light.light_energy = 0.55
+    city_key_light.shadow_enabled = true
+    city_key_light.directional_shadow_max_distance = 82.0
     add_child(city_key_light)
     var neon_fill := OmniLight3D.new()
     neon_fill.position = Vector3(0.0, 15.0, 0.0)
@@ -711,6 +717,25 @@ func _spawn_enemy(position: Vector3, enemy_name: String, color: Color) -> void:
     collision.shape = shape
     collision.position.y = 0.9
     enemy.add_child(collision)
+    var health_bar_root := Node3D.new()
+    health_bar_root.name = "HealthBarRoot"
+    health_bar_root.position = Vector3(0.0, 2.25, 0.0)
+    enemy.add_child(health_bar_root)
+    var health_bar_back := MeshInstance3D.new()
+    health_bar_back.name = "HealthBarBack"
+    var health_back_mesh := BoxMesh.new()
+    health_back_mesh.size = Vector3(1.16, 0.1, 0.07)
+    health_bar_back.mesh = health_back_mesh
+    health_bar_back.material_override = _material(Color(0.018, 0.025, 0.04))
+    health_bar_root.add_child(health_bar_back)
+    var health_fill := MeshInstance3D.new()
+    health_fill.name = "HealthFill"
+    var health_fill_mesh := BoxMesh.new()
+    health_fill_mesh.size = Vector3(1.0, 0.075, 0.08)
+    health_fill.mesh = health_fill_mesh
+    health_fill.position.x = -0.05
+    health_fill.material_override = _material(Color(1.0, 0.12, 0.22), true)
+    health_bar_root.add_child(health_fill)
     enemy.set_meta("health", 3)
     enemy.set_meta("display_name", enemy_name)
     enemy.set_meta("base_color", color)
@@ -826,6 +851,11 @@ func _on_player_attack() -> void:
     var damage := maxi(1, roundi(damage_multiplier))
     var health := int(target.get_meta("health", 1)) - damage
     target.set_meta("health", health)
+    var health_fill := target.get_node_or_null("HealthBarRoot/HealthFill") as MeshInstance3D
+    if health_fill != null:
+        var health_ratio := clampf(float(health) / 3.0, 0.0, 1.0)
+        health_fill.scale.x = health_ratio
+        health_fill.position.x = -0.55 + 0.5 * health_ratio
     var knockback := target.global_position - player.global_position
     knockback.y = 0.0
     if knockback.length_squared() > 0.01:
