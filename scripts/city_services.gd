@@ -1516,10 +1516,23 @@ func record_boss_defeat(boss_name: String) -> void:
     if boss_name.is_empty():
         return
     var is_jade_emperor := boss_name.to_upper().contains("JADE EMPEROR")
+    var district := _get_player_district_name()
+    var district_factions := {
+        "Neon Market": "Nightlife Circuit",
+        "Glassline Financial": "City Services",
+        "Foundry Row": "Afterglow Crew",
+        "Harbor Circuit": "Underworld Network",
+        "Old Quarter": "City Services",
+        "Skygarden Heights": "Tech Collective"
+    }
+    var local_faction := str(district_factions.get(district, "City Services"))
     add_experience(200 if is_jade_emperor else 120)
     change_faction_reputation("City Services", 5)
-    record_district_activity(_get_player_district_name(), "mission")
-    _emit("CAPO ELIMINATED • " + boss_name + " • +" + ("200" if is_jade_emperor else "120") + " BONUS XP • CITY SERVICES REP +5 • LOCAL TERRITORY +12.")
+    if local_faction != "City Services":
+        change_faction_reputation(local_faction, 3)
+    record_district_activity(district, "mission")
+    var local_rep_reward := " • " + local_faction.to_upper() + " REP +3" if local_faction != "City Services" else ""
+    _emit("CAPO ELIMINATED • " + boss_name + " • +" + ("200" if is_jade_emperor else "120") + " BONUS XP • CITY SERVICES REP +5" + local_rep_reward + " • LOCAL TERRITORY +12.")
     _advance_contract("boss")
 
 

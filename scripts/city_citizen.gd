@@ -66,9 +66,15 @@ var _social_partner: Node3D
 var _activity_timer: float = 0.0
 var _event_social_scan_timer: float = 0.0
 var _path_probe_timer: float = 0.0
+var _stuck_check_timer: float = 0.0
+var _stuck_duration: float = 0.0
+var _stuck_recovery_timer: float = 0.0
+var _stuck_recovery_side: float = 1.0
+var _last_stuck_position: Vector3 = Vector3.ZERO
 var _path_steering: Vector3 = Vector3.ZERO
 var _crowd_steering: Vector3 = Vector3.ZERO
 var _crowd_scan_cursor: int = 0
+var crowd_registry: Array = []
 var _activity_rng := RandomNumberGenerator.new()
 var _rng := RandomNumberGenerator.new()
 
@@ -560,6 +566,10 @@ func _get_weather_shelter_destination() -> Vector3:
 
 func _physics_process(delta: float) -> void:
     routine_clock = fposmod(routine_clock + delta, 1800.0)
+    if _stuck_recovery_timer > 0.0:
+        _stuck_recovery_timer = maxf(0.0, _stuck_recovery_timer - delta)
+        if _stuck_recovery_timer <= 0.0 and panic_timer <= 0.0 and event_timer <= 0.0:
+            _choose_routine_destination()
     var schedule_phase := int(fposmod(routine_clock + schedule_offset, 1800.0) / 600.0)
     var was_at_event := event_timer > 0.0
     event_timer = maxf(0.0, event_timer - delta)
@@ -605,6 +615,20 @@ func _physics_process(delta: float) -> void:
     else:
         velocity.y = -0.3
     move_and_slide()
+    # Residents periodically re-plan when crowding or geometry leaves them
+    # unable to make progress toward a routine destination.
+    _stuck_check_timer += delta
+    if _stuck_check_timer >= 1.0:
+        var stuck_sample_delta := _stuck_check_timer
+        _stuck_check_timer = 0.0
+        var moved_distance := global_position.distance_to(_last_stuck_position)
+        if panic_timer <= 0.0 and event_timer <= 0.0 and pause_timer <= 0.0 and offset.length() > 2.0 and desired_velocity.length_squared() > 0.25 and moved_distance < 0.35:
+            _stuck_duration += stuck_sample_delta
+        else:
+            _stuck_duration = 0.0
+        _last_stuck_position = global_position
+        if _stuck_duration >= 2.0:
+            _recover_from_stuck(offset)
     if event_timer > 0.0:
         _event_social_scan_timer -= delta
         if _event_social_scan_timer <= 0.0:
@@ -742,7 +766,7 @@ func get_social_circle_text() -> String:
 func _find_social_partner() -> Node3D:
     var nearest: Node3D
     var nearest_distance := 3.2
-    for other in get_parent().get_children():
+    for other in (crowd_registry if not crowd_registry.is_empty() else get_parent().get_children()):
         if other == self or not other is CharacterBody3D or other.get_script() != CITIZEN_SCRIPT:
             continue
         if other.get("_movement_blend") > 0.12:
@@ -782,7 +806,9 @@ func _get_crowd_avoidance() -> Vector3:
     var parent := get_parent()
     if not is_instance_valid(parent):
         return avoidance
-    var residents := parent.get_children()
+    # Population-managed residents share the world's live citizen registry.
+    # This avoids allocating a fresh full child list for every steering scan.
+    var residents: Array = crowd_registry if not crowd_registry.is_empty() else parent.get_children()
     var resident_count := residents.size()
     if resident_count <= 1:
         return avoidance
@@ -994,7 +1020,7 @@ func _get_friend_route_destination(anchor: Vector3) -> Vector3:
         return anchor
     var best_friend: Node3D
     var best_bond := 0.64
-    for other in get_parent().get_children():
+    for other in (crowd_registry if not crowd_registry.is_empty() else get_parent().get_children()):
         if other == self or not other is CharacterBody3D or other.get_script() != CITIZEN_SCRIPT:
             continue
         if int(other.get("_last_routine_phase")) != _last_routine_phase:
@@ -1009,6 +1035,25 @@ func _get_friend_route_destination(anchor: Vector3) -> Vector3:
         var side := Vector3(-sin(float(abs(citizen_name.hash()) % 628) / 100.0), 0.0, cos(float(abs(citizen_name.hash()) % 628) / 100.0))
         return best_friend.get("destination") + side * 2.0
     return anchor
+
+
+func _recover_from_stuck(target_offset: Vector3) -> void:
+    _stuck_duration = 0.0
+    _path_steering = Vector3.ZERO
+    _crowd_steering = Vector3.ZERO
+    _path_probe_timer = 0.0
+    pause_timer = 0.0
+    # Use a short lateral escape waypoint so a resident does not repeatedly
+    # select the same blocked work, home, or social destination.
+    var forward := target_offset.normalized()
+    var side := Vector3(-forward.z, 0.0, forward.x)
+    _stuck_recovery_side *= -1.0
+    if is_zero_approx(_stuck_recovery_side):
+        _stuck_recovery_side = 1.0
+    destination = global_position + side * _stuck_recovery_side * 4.0
+    _stuck_recovery_timer = 3.5
+    velocity.x = 0.0
+    velocity.z = 0.0
 
 
 func _choose_routine_destination() -> void:
@@ -1042,7 +1087,7 @@ func witness_player_violence(threat_position: Vector3) -> void:
     remember_event("I saw you start a fight nearby")
     react_to_danger(threat_position)
 
-func react_to_friend_danger(friend: Node3D, threat_position: Vector3) -> void:
+func react_to_friend_danger(friend: Node3D, threat_position: Vector3, alert_depth: int = 1) -> void:
     if panic_timer > 0.0 or not is_instance_valid(friend) or not is_inside_tree():
         return
     var friend_name := str(friend.get("citizen_name"))
@@ -1058,11 +1103,16 @@ func react_to_friend_danger(friend: Node3D, threat_position: Vector3) -> void:
         remember_event("I ran when " + friend_name + " was in danger")
         # A frightened resident can alert their own bonded circle, allowing
         # danger awareness to travel through a connected neighborhood group.
-        for neighbor in get_parent().get_children():
+        var residents: Array = crowd_registry if not crowd_registry.is_empty() else get_parent().get_children()
+        # Relay through a short social chain, but cap propagation so a
+        # densely connected crowd cannot trigger an unbounded recursive wave.
+        if alert_depth >= 2:
+            return
+        for neighbor in residents:
             if neighbor == self or neighbor == friend or not neighbor is CharacterBody3D or neighbor.get_script() != CITIZEN_SCRIPT:
                 continue
             if get_social_bond(str(neighbor.get("citizen_name"))) >= 0.24:
-                neighbor.call("react_to_friend_danger", self, threat_position)
+                neighbor.call("react_to_friend_danger", self, threat_position, alert_depth + 1)
 
 
 func get_danger_response_radius() -> float:
@@ -1075,11 +1125,12 @@ func react_to_danger(threat_position: Vector3) -> void:
     _flee_from_danger(threat_position)
     if not is_inside_tree():
         return
-    for neighbor in get_parent().get_children():
+    var residents: Array = crowd_registry if not crowd_registry.is_empty() else get_parent().get_children()
+    for neighbor in residents:
         if neighbor == self or not neighbor is CharacterBody3D or neighbor.get_script() != CITIZEN_SCRIPT:
             continue
         if get_social_bond(str(neighbor.get("citizen_name"))) >= 0.24:
-            neighbor.call("react_to_friend_danger", self, threat_position)
+            neighbor.call("react_to_friend_danger", self, threat_position, 1)
 
 
 func _flee_from_danger(threat_position: Vector3) -> void:
@@ -1105,7 +1156,7 @@ func _update_event_socializing() -> void:
     var event_name := str(get_meta("attending_city_event", ""))
     if event_name.is_empty():
         return
-    for other in get_parent().get_children():
+    for other in (crowd_registry if not crowd_registry.is_empty() else get_parent().get_children()):
         if other == self or not other is CharacterBody3D or other.get_script() != CITIZEN_SCRIPT:
             continue
         if float(other.get("event_timer")) <= 0.0 or str(other.get_meta("attending_city_event", "")) != event_name:
@@ -1140,7 +1191,7 @@ func _get_friend_gathering_position(event_position: Vector3, event_name: String)
     var best_bond := 0.23
     if not is_inside_tree():
         return event_position
-    for other in get_parent().get_children():
+    for other in (crowd_registry if not crowd_registry.is_empty() else get_parent().get_children()):
         if other == self or not other is CharacterBody3D or other.get_script() != CITIZEN_SCRIPT:
             continue
         if str(other.get_meta("attending_city_event", "")) != event_name:

@@ -29,9 +29,17 @@ var touch_sprinting: bool = false
 var blocking: bool = false
 var stamina: float = 100.0
 var max_stamina: float = 100.0
+var stamina_regen_delay: float = 0.0
+var sprint_exhausted: bool = false
+var is_sprinting: bool = false
+const STAMINA_REGEN_DELAY := 0.7
+const BLOCK_RELEASE_REGEN_DELAY := 0.35
 const ATTACK_STAMINA_COST := 8.0
 const DODGE_STAMINA_COST := 22.0
 const BLOCK_STAMINA_DRAIN := 14.0
+const SPRINT_STAMINA_DRAIN := 10.0
+const SPRINT_REGEN_DELAY := 0.25
+const SPRINT_RECOVERY_THRESHOLD := 20.0
 const STAMINA_REGEN_RATE := 18.0
 var camera_pivot: Node3D
 var camera: Camera3D
@@ -221,7 +229,12 @@ func _build_camera() -> void:
     spring_arm.add_child(camera)
 
 func _unhandled_input(event: InputEvent) -> void:
-    if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+    if event is InputEventScreenDrag and OS.has_feature("mobile"):
+        # Touch controls consume their own gestures; unhandled drags rotate the
+        # camera so mobile players can look around without a physical mouse.
+        camera_pivot.rotate_y(-event.relative.x * 0.004)
+        camera_pivot.rotation.x = clampf(camera_pivot.rotation.x - event.relative.y * 0.0032, -0.65, 0.25)
+    elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
         camera_pivot.rotate_y(-event.relative.x * 0.0025)
         camera_pivot.rotation.x = clampf(camera_pivot.rotation.x - event.relative.y * 0.002, -0.65, 0.25)
     if event is InputEventKey and event.pressed and not event.echo:
@@ -275,6 +288,7 @@ func _physics_process(delta: float) -> void:
     var input_vector := touch_direction if touch_direction.length() > 0.1 else keyboard
     input_vector = input_vector.limit_length(1.0)
     if dodge_timer > 0.0:
+        is_sprinting = false
         velocity.x = dodge_direction.x * 13.0
         velocity.z = dodge_direction.z * 13.0
         if not is_on_floor():
@@ -289,7 +303,20 @@ func _physics_process(delta: float) -> void:
     var move_direction := right * input_vector.x + forward * -input_vector.y
     move_direction.y = 0.0
     move_direction = move_direction.normalized()
-    var speed := sprint_speed if Input.is_key_pressed(KEY_SHIFT) or touch_sprinting else walk_speed
+    var wants_sprint := (Input.is_key_pressed(KEY_SHIFT) or touch_sprinting) and input_vector.length_squared() > 0.01 and not blocking
+    var can_sprint := wants_sprint and stamina > 0.0
+    if stamina <= 0.0:
+        sprint_exhausted = true
+    if sprint_exhausted and stamina >= SPRINT_RECOVERY_THRESHOLD:
+        sprint_exhausted = false
+    can_sprint = wants_sprint and stamina > 0.0 and not sprint_exhausted
+    is_sprinting = can_sprint
+    if wants_sprint and can_sprint:
+        stamina_regen_delay = maxf(stamina_regen_delay, SPRINT_REGEN_DELAY)
+        stamina = maxf(0.0, stamina - SPRINT_STAMINA_DRAIN * delta)
+        if stamina <= 0.0:
+            sprint_exhausted = true
+    var speed := sprint_speed if can_sprint else walk_speed
     var mobility_item := str(get_meta("mobility_item", ""))
     if mobility_item == "Hoverboard Core":
         speed *= 1.45
@@ -554,13 +581,18 @@ func spend_stamina(amount: float) -> bool:
     if stamina + 0.001 < amount:
         return false
     stamina = maxf(0.0, stamina - amount)
+    stamina_regen_delay = STAMINA_REGEN_DELAY
     return true
 
 func _update_stamina(delta: float) -> void:
+    stamina_regen_delay = maxf(0.0, stamina_regen_delay - delta)
     if blocking:
         stamina = maxf(0.0, stamina - BLOCK_STAMINA_DRAIN * delta)
+        stamina_regen_delay = maxf(stamina_regen_delay, BLOCK_RELEASE_REGEN_DELAY)
         if stamina <= 0.0:
             blocking = false
             set_meta("combat_notice", "GUARD BROKEN • RECOVER STAMINA")
-    elif dodge_timer <= 0.0:
+    elif dodge_timer <= 0.0 and stamina_regen_delay <= 0.0:
         stamina = minf(max_stamina, stamina + STAMINA_REGEN_RATE * delta)
+    if sprint_exhausted and stamina >= SPRINT_RECOVERY_THRESHOLD:
+        sprint_exhausted = false

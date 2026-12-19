@@ -159,22 +159,31 @@ func _build_vehicle() -> void:
     add_child(vehicle_camera)
 
 func interact_with(player: CharacterBody3D) -> void:
+    # A disabled wreck must never hide the player inside an unusable vehicle.
+    if wrecked:
+        return
     if occupant == player:
         exit_vehicle()
         return
     if occupant != null:
         return
+    # Start each driving session with neutral controls, even if a prior
+    # touch release was missed while the vehicle was unoccupied.
+    set_touch_direction(Vector2.ZERO)
+    set_touch_boost(false)
+    set_touch_lift(0.0)
     occupant = player
     player.visible = false
     player.set_physics_process(false)
     var player_camera := player.get_node_or_null("CameraPivot/ThirdPersonCamera") as Camera3D
     if player_camera != null:
         player_camera.current = false
-    vehicle_camera.current = true
+    if vehicle_camera != null:
+        vehicle_camera.current = true
     set_physics_process(true)
 
 func toggle_water_mode(mode: String) -> void:
-    if not is_watercraft:
+    if not is_watercraft or wrecked:
         return
     if mode == "hover":
         hover_mode = not hover_mode
@@ -238,12 +247,17 @@ func exit_vehicle() -> void:
     if occupant == null:
         return
     var player := occupant
+    # Never carry held touch input into the next driver or a later re-entry.
+    set_touch_direction(Vector2.ZERO)
+    set_touch_boost(false)
+    set_touch_lift(0.0)
     occupant = null
     player.global_position = _find_safe_exit_position(player)
     player.velocity = Vector3.ZERO
     player.visible = true
     player.set_physics_process(true)
-    vehicle_camera.current = false
+    if vehicle_camera != null:
+        vehicle_camera.current = false
     var player_camera := player.get_node_or_null("CameraPivot/ThirdPersonCamera") as Camera3D
     if player_camera != null:
         player_camera.current = true
@@ -260,7 +274,8 @@ func _physics_process(delta: float) -> void:
     if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
         throttle -= 1.0
     if absf(touch_direction.y) > 0.1:
-        throttle = -touch_direction.y
+        # Combine keyboard and touch axes so either input can assist the other.
+        throttle = clampf(throttle - touch_direction.y, -1.0, 1.0)
 
     var steering := 0.0
     if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
@@ -268,7 +283,7 @@ func _physics_process(delta: float) -> void:
     if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
         steering -= 1.0
     if absf(touch_direction.x) > 0.1:
-        steering = touch_direction.x
+        steering = clampf(steering + touch_direction.x, -1.0, 1.0)
 
     var boosting := Input.is_key_pressed(KEY_SHIFT) or touch_boost
     var target_speed := boost_speed if boosting else drive_speed
@@ -277,13 +292,14 @@ func _physics_process(delta: float) -> void:
     var response := acceleration
     if is_aircraft:
         response *= 0.72
-    if absf(throttle) > 0.05:
+    # Brake to a full stop before engaging reverse. Applying reverse
+    # acceleration and braking in the same frame made direction changes abrupt.
+    if not is_aircraft and throttle < -0.05 and current_speed > 0.0:
+        current_speed = move_toward(current_speed, 0.0, braking_force * _get_surface_grip() * delta)
+    elif absf(throttle) > 0.05:
         current_speed = move_toward(current_speed, desired_speed, response * delta)
     else:
         current_speed = move_toward(current_speed, 0.0, rolling_drag * delta)
-
-    if not is_aircraft and throttle < -0.05 and current_speed > 0.0:
-        current_speed = move_toward(current_speed, 0.0, braking_force * _get_surface_grip() * delta)
 
     var speed_ratio := clampf(absf(current_speed) / maxf(target_speed, 1.0), 0.0, 1.0)
     var forward := -global_transform.basis.z
@@ -360,29 +376,43 @@ func _physics_process(delta: float) -> void:
         # A hard touchdown damages the airframe; a gentle landing is safe.
         if impact_vertical_speed <= -7.5 and crash_damage_cooldown <= 0.0:
             var landing_damage := clampf((absf(impact_vertical_speed) - 6.0) * 2.4, 4.0, 35.0)
-            vehicle_health = maxf(0.0, vehicle_health - landing_damage)
-            crash_damage_cooldown = 1.0
-            vehicle_damaged.emit(vehicle_name, vehicle_health, max_vehicle_health)
-            if vehicle_health <= 0.0:
-                wrecked = true
-                current_speed = 0.0
-                velocity = Vector3.ZERO
+            _apply_vehicle_damage(landing_damage, 1.0)
         # Keep the aircraft settled on the runway until it accelerates again.
         vertical_speed = 0.0
         velocity.y = 0.0
     if not is_aircraft and is_on_wall():
         if crash_damage_cooldown <= 0.0 and absf(current_speed) >= 8.0:
             var impact_damage := clampf((absf(current_speed) - 6.0) * 0.85, 4.0, 22.0)
-            vehicle_health = maxf(0.0, vehicle_health - impact_damage)
-            crash_damage_cooldown = 0.8
-            vehicle_damaged.emit(vehicle_name, vehicle_health, max_vehicle_health)
-            if vehicle_health <= 0.0:
-                wrecked = true
-                current_speed = 0.0
-                velocity = Vector3.ZERO
+            _apply_vehicle_damage(impact_damage, 0.8)
         current_speed *= 0.72
 
+func _apply_vehicle_damage(amount: float, cooldown: float) -> void:
+    if wrecked or amount <= 0.0:
+        return
+    vehicle_health = maxf(0.0, vehicle_health - amount)
+    crash_damage_cooldown = maxf(crash_damage_cooldown, cooldown)
+    vehicle_damaged.emit(vehicle_name, vehicle_health, max_vehicle_health)
+    if vehicle_health <= 0.0:
+        wrecked = true
+        _set_wreck_visual_state(true)
+        current_speed = 0.0
+        vertical_speed = 0.0
+        velocity = Vector3.ZERO
+        set_touch_direction(Vector2.ZERO)
+        set_touch_boost(false)
+        set_touch_lift(0.0)
+        # A destroyed vehicle must not leave its driver hidden or trapped.
+        if occupant != null:
+            exit_vehicle()
+        else:
+            set_physics_process(false)
+
+
 func _animate_vehicle_visuals(delta: float, steering: float = 0.0) -> void:
+    # Keep the wreck presentation stable; ordinary wear animation must not
+    # overwrite the emergency-red disabled state.
+    if wrecked:
+        return
     _visual_clock += delta
     if is_aircraft or is_watercraft:
         var thrust_ratio := clampf(absf(current_speed) / maxf(boost_speed, 1.0), 0.0, 1.0)
@@ -408,12 +438,44 @@ func _animate_vehicle_visuals(delta: float, steering: float = 0.0) -> void:
                 wheel.rotation.y = lerp_angle(wheel.rotation.y, -steering * 0.42, clampf(delta * 10.0, 0.0, 1.0))
     if is_instance_valid(_body_material):
         var damage_ratio := 1.0 - clampf(vehicle_health / maxf(max_vehicle_health, 1.0), 0.0, 1.0)
+        var base_color := Color(0.035, 0.16, 0.22) if is_watercraft else (Color(0.08, 0.12, 0.2) if is_aircraft else Color(0.035, 0.09, 0.16))
         _body_material.emission_energy_multiplier = 1.2 + damage_ratio * 0.9
-        _body_material.albedo_color = Color(0.035, 0.09, 0.16).lerp(Color(0.22, 0.035, 0.045), damage_ratio * 0.62) if not is_aircraft else Color(0.08, 0.12, 0.2).lerp(Color(0.22, 0.035, 0.045), damage_ratio * 0.62)
+        _body_material.albedo_color = base_color.lerp(Color(0.22, 0.035, 0.045), damage_ratio * 0.62)
+
+
+func _set_wreck_visual_state(is_wrecked: bool) -> void:
+    if not is_instance_valid(_body_material):
+        return
+    if is_wrecked:
+        _body_material.albedo_color = Color(0.12, 0.025, 0.035)
+        _body_material.emission = Color(0.9, 0.035, 0.01)
+        _body_material.emission_energy_multiplier = 0.35
+        _body_material.roughness = 0.88
+        if is_instance_valid(_body_visual):
+            _body_visual.rotation.z = -0.12
+    else:
+        _body_material.albedo_color = Color(0.035, 0.16, 0.22) if is_watercraft else (Color(0.035, 0.09, 0.16) if not is_aircraft else Color(0.08, 0.12, 0.2))
+        _body_material.emission = Color(0.0, 0.72, 1.0)
+        _body_material.emission_energy_multiplier = 1.2
+        _body_material.roughness = 0.22
+        if is_instance_valid(_body_visual):
+            _body_visual.rotation.z = 0.0
 
 
 func repair_vehicle() -> void:
+    # A garage repair restores a safe, neutral vehicle state as well as health.
     vehicle_health = max_vehicle_health
     wrecked = false
+    _set_wreck_visual_state(false)
     crash_damage_cooldown = 0.0
+    current_speed = 0.0
+    vertical_speed = 0.0
+    velocity = Vector3.ZERO
+    hover_mode = false
+    is_submerged = false
+    rotation.x = 0.0
+    rotation.z = 0.0
+    set_touch_direction(Vector2.ZERO)
+    set_touch_boost(false)
+    set_touch_lift(0.0)
     vehicle_damaged.emit(vehicle_name, vehicle_health, max_vehicle_health)

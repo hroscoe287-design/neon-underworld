@@ -12,6 +12,7 @@ const MOBILE_STREAM_RADIUS: float = 60.0
 const DESKTOP_DESPAWN_RADIUS: float = 104.0
 const MOBILE_DESPAWN_RADIUS: float = 76.0
 const STREAM_INTERVAL: float = 2.0
+const RESIDENT_SPAWNS_PER_FRAME: int = 8
 const CITIZEN_SCRIPT = preload("res://scripts/city_citizen.gd")
 
 const FIRST_NAMES: Array[String] = [
@@ -155,6 +156,7 @@ var world_root: Node3D
 var player: Node3D
 var shared_citizens: Array
 var streamed: Dictionary = {}
+var pending_resident_ids: Array[int] = []
 var resident_records: Dictionary = {}
 var next_resident_id: int = 18
 var stream_clock: float = 0.0
@@ -176,12 +178,34 @@ func _get_despawn_radius() -> float:
     return MOBILE_DESPAWN_RADIUS if OS.has_feature("mobile") else DESKTOP_DESPAWN_RADIUS
 
 func _process(delta: float) -> void:
-    if not is_instance_valid(player):
+    if not is_instance_valid(player) or not is_instance_valid(world_root):
+        pending_resident_ids.clear()
         return
     stream_clock += delta
     if stream_clock >= STREAM_INTERVAL:
-        stream_clock = 0.0
+        stream_clock = maxf(0.0, stream_clock - STREAM_INTERVAL)
         _refresh_stream()
+    _process_pending_spawns()
+
+func _process_pending_spawns() -> void:
+    if not is_instance_valid(player) or not is_instance_valid(world_root):
+        pending_resident_ids.clear()
+        return
+    var spawned := 0
+    while not pending_resident_ids.is_empty() and spawned < RESIDENT_SPAWNS_PER_FRAME and streamed.size() < _get_stream_limit():
+        var resident_id := pending_resident_ids.pop_front()
+        if streamed.has(resident_id):
+            continue
+        var spawn_position := _get_resident_spawn_position(resident_id, player.global_position)
+        _spawn_resident(resident_id, spawn_position)
+        spawned += 1
+
+func _get_resident_spawn_position(resident_id: int, player_position: Vector3) -> Vector3:
+    var angle := float(resident_id * 137 % 360) * PI / 180.0
+    var ring := 12.0 + float((resident_id * 17) % 4300) / 100.0
+    var spawn_position := player_position + Vector3(cos(angle) * minf(ring, _get_stream_radius()), 0.0, sin(angle) * minf(ring, _get_stream_radius()))
+    spawn_position.y = 1.0
+    return spawn_position
 
 func _refresh_stream() -> void:
     if not is_instance_valid(player) or not is_instance_valid(world_root):
@@ -201,7 +225,7 @@ func _refresh_stream() -> void:
         streamed.erase(resident_id)
 
     var attempts := 0
-    while streamed.size() < _get_stream_limit() and attempts < _get_stream_limit() * 4:
+    while streamed.size() + pending_resident_ids.size() < _get_stream_limit() and attempts < _get_stream_limit() * 4:
         attempts += 1
         var resident_id := next_resident_id
         next_resident_id += 1
@@ -209,13 +233,9 @@ func _refresh_stream() -> void:
             next_resident_id = 18
             resident_id = next_resident_id
             next_resident_id += 1
-        if streamed.has(resident_id):
+        if streamed.has(resident_id) or pending_resident_ids.has(resident_id):
             continue
-        var angle := float(resident_id * 137 % 360) * PI / 180.0
-        var ring := 12.0 + float((resident_id * 17) % 4300) / 100.0
-        var spawn_position := player_position + Vector3(cos(angle) * minf(ring, _get_stream_radius()), 0.0, sin(angle) * minf(ring, _get_stream_radius()))
-        spawn_position.y = 1.0
-        _spawn_resident(resident_id, spawn_position)
+        pending_resident_ids.append(resident_id)
 
 func _spawn_resident(resident_id: int, spawn_position: Vector3) -> void:
     var rng := RandomNumberGenerator.new()
@@ -241,6 +261,7 @@ func _spawn_resident(resident_id: int, spawn_position: Vector3) -> void:
         _district_for_position(spawn_position)
     )
     actor.position = spawn_position
+    actor.set("crowd_registry", shared_citizens)
     _restore_resident_record(resident_id, actor)
     actor.name = "Resident_" + str(resident_id)
     world_root.add_child(actor)
@@ -278,7 +299,20 @@ func _save_array_to_vector(value: Variant, fallback: Vector3) -> Vector3:
 
 
 func _capture_resident_record(resident_id: int, actor: CharacterBody3D) -> void:
-    resident_records[str(resident_id)] = {
+    var resident_key := str(resident_id)
+    var saved_memory: Array = actor.get("memory")
+    var saved_actions: Dictionary = actor.get("known_player_actions")
+    var saved_bonds: Dictionary = actor.get("social_bonds")
+    var has_player_history := absf(float(actor.get("relationship"))) > 0.001 or not saved_memory.is_empty() or not saved_bonds.is_empty()
+    if not has_player_history:
+        for action_count in saved_actions.values():
+            if int(action_count) > 0:
+                has_player_history = true
+                break
+    if not has_player_history:
+        resident_records.erase(resident_key)
+        return
+    resident_records[resident_key] = {
         "position": _vector_to_save_array(actor.position),
         "rotation_y": actor.rotation.y,
         "destination": _vector_to_save_array(actor.get("destination")),
@@ -325,21 +359,49 @@ func _restore_resident_record(resident_id: int, actor: CharacterBody3D) -> void:
 
 
 func get_save_data() -> Dictionary:
+    var active_resident_ids: Array[int] = []
     for resident_id in streamed.keys():
         var actor: CharacterBody3D = streamed[resident_id]
         if is_instance_valid(actor):
             _capture_resident_record(int(resident_id), actor)
-    return {"next_resident_id": next_resident_id, "resident_records": resident_records.duplicate(true)}
+            active_resident_ids.append(int(resident_id))
+    active_resident_ids.sort()
+    return {
+        "next_resident_id": next_resident_id,
+        "active_resident_ids": active_resident_ids,
+        "resident_records": resident_records.duplicate(true)
+    }
 
 func load_save_data(data: Dictionary) -> void:
+    # Rebuild the streamed set from the save instead of keeping actors from the
+    # previous timeline alive after a load.
+    for resident_id in streamed.keys():
+        var actor: CharacterBody3D = streamed[resident_id]
+        if is_instance_valid(actor):
+            shared_citizens.erase(actor)
+            actor.queue_free()
+    streamed.clear()
+    pending_resident_ids.clear()
+
     next_resident_id = clampi(int(data.get("next_resident_id", next_resident_id)), 18, TOTAL_POPULATION - 1)
     var saved_records: Variant = data.get("resident_records", {})
     if saved_records is Dictionary:
         resident_records = saved_records.duplicate(true)
-    for resident_id in streamed.keys():
-        var actor: CharacterBody3D = streamed[resident_id]
-        if is_instance_valid(actor):
-            _restore_resident_record(int(resident_id), actor)
+    else:
+        resident_records.clear()
+
+    var saved_active_ids: Variant = data.get("active_resident_ids", [])
+    if saved_active_ids is Array:
+        for saved_id in saved_active_ids:
+            var resident_id := int(saved_id)
+            if resident_id < 18 or resident_id >= TOTAL_POPULATION:
+                continue
+            if pending_resident_ids.has(resident_id):
+                continue
+            if pending_resident_ids.size() >= _get_stream_limit():
+                break
+            pending_resident_ids.append(resident_id)
+    _refresh_stream()
 
 func get_population_count() -> int:
     return TOTAL_POPULATION

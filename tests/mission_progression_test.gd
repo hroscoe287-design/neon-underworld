@@ -1,8 +1,16 @@
 extends SceneTree
 
 func _initialize() -> void:
+    _test_sprint_exhaustion_recovers_while_held()
+    _test_sprinting_uses_stamina_reserve()
+    _test_held_controls_release_when_hud_buttons_exit_tree()
+    _test_mobile_controls_release_on_focus_loss()
+    _test_hud_touch_targets_keep_minimum_pixel_size()
+    _test_hud_scales_to_mobile_viewports()
+    _test_hud_scale_respects_compact_viewports()
     _test_save_system_round_trip()
     _test_mobile_jump_buffering()
+    _test_mobile_camera_touch_look()
     _test_waterfront_mansion_district()
     _test_waterfront_story_contracts()
     _test_floodline_marina_business()
@@ -39,8 +47,18 @@ func _initialize() -> void:
     _test_district_plazas_match_population_regions()
     _test_vehicle_and_police_system_hooks_exist()
     _test_vehicle_exit_checks_clearance()
+    _test_wrecked_vehicle_rejects_entry()
     _test_indoor_wanted_heat_cooldown()
     _test_vehicle_visual_feedback()
+    _test_vehicle_keyboard_and_touch_inputs_combine()
+    _test_vehicle_damage_lifecycle()
+    _test_vehicle_repair_resets_drive_state()
+    _test_watercraft_repair_resets_modes_and_wrecked_controls()
+    _test_vehicle_damage_visuals_preserve_vehicle_type_and_wreck_state()
+    _test_vehicle_wreck_visuals_restore_after_repair()
+    _test_vehicle_camera_lifecycle_is_null_safe()
+    _test_vehicle_brakes_before_reversing()
+    _test_citizens_replan_when_stuck()
     _test_vehicle_weather_handling()
     _test_procedural_city_audio()
     _test_player_commercial_movement_and_camera()
@@ -50,6 +68,8 @@ func _initialize() -> void:
     _test_three_hit_combo_chain()
     _test_guard_reduces_incoming_damage()
     _test_combat_stamina_budget()
+    _test_stamina_regeneration_delay()
+    _test_stamina_hud_tracks_player_reserve()
     _test_witness_report_scales_with_crowd_pressure()
     _test_enemy_roles_have_distinct_attack_rhythms()
     _test_flankers_intercept_player_movement()
@@ -115,6 +135,7 @@ func _initialize() -> void:
     _test_citizens_visit_civic_destinations()
     _test_dynamic_day_night_cycle()
     _test_civilian_fear_response()
+    _test_civilian_threat_scan_is_bounded()
     _test_civilians_witness_player_combat()
     _test_civilian_witnesses_remember_player_violence()
     _test_civilian_relationship_status_and_dialogue()
@@ -126,6 +147,7 @@ func _initialize() -> void:
     _test_close_friends_share_routine_routes()
     _test_nightlife_district_activities()
     _test_friends_react_to_danger_together()
+    _test_social_scans_reuse_crowd_registry()
     _test_signalized_traffic()
     _test_police_response_traffic_yield()
     _test_resident_schedule_matches_city_day()
@@ -272,8 +294,10 @@ func _test_boss_defeat_rewards() -> void:
     var service_source := FileAccess.get_file_as_string("res://scripts/city_services.gd")
     assert(service_source.contains("add_experience(200 if is_jade_emperor else 120)"), "Every faction boss takedown path should award a substantial XP bonus, with a larger Jade Emperor reward.")
     assert(service_source.contains('change_faction_reputation("City Services", 5)'), "Defeating a faction capo should improve the player's city-service reputation.")
-    assert(service_source.contains('record_district_activity(_get_player_district_name(), "mission")'), "Defeating a capo should advance local territory influence in the district where the fight occurs.")
+    assert(service_source.contains('record_district_activity(district, "mission")'), "Defeating a capo should advance local territory influence in the district where the fight occurs.")
     assert(service_source.contains("LOCAL TERRITORY +12"), "Boss victory feedback should report the territory influence reward.")
+    assert(service_source.contains('var local_faction := str(district_factions.get(district, "City Services"))'), "Boss victories should identify the faction controlling the player's current district.")
+    assert(service_source.contains('change_faction_reputation(local_faction, 3)'), "Boss victories should reward the local district faction when it differs from City Services.")
 
 
 func _test_boss_special_attack_telegraph() -> void:
@@ -367,6 +391,117 @@ func _test_vehicle_and_police_system_hooks_exist() -> void:
     assert(services_source.contains("last_known_player_position"), "Police must retain the last known player position.")
     assert(services_source.contains("search_radius"), "Police must search after losing sight of the player.")
 
+func _test_vehicle_keyboard_and_touch_inputs_combine() -> void:
+    var vehicle_source := FileAccess.get_file_as_string("res://scripts/vehicle.gd")
+    assert(vehicle_source.contains("throttle = clampf(throttle - touch_direction.y, -1.0, 1.0)"), "Touch throttle should combine with keyboard throttle and clamp to a safe axis range.")
+    assert(vehicle_source.contains("steering = clampf(steering + touch_direction.x, -1.0, 1.0)"), "Touch steering should combine with keyboard steering and clamp to a safe axis range.")
+    assert(vehicle_source.contains("# Combine keyboard and touch axes so either input can assist the other."), "The vehicle input path should preserve simultaneous keyboard and touch input.")
+
+
+func _test_vehicle_damage_lifecycle() -> void:
+    var vehicle_script: GDScript = load("res://scripts/vehicle.gd")
+    var vehicle: CharacterBody3D = vehicle_script.new()
+    var damage_events: Array = []
+    vehicle.vehicle_damaged.connect(func(name: String, health: float, maximum: float): damage_events.append([name, health, maximum]))
+    vehicle.set("vehicle_health", 12.0)
+    vehicle.set("current_speed", 18.0)
+    vehicle.call("_apply_vehicle_damage", 5.0, 0.8)
+    assert(is_equal_approx(float(vehicle.get("vehicle_health")), 7.0), "Vehicle damage should subtract health without going below zero.")
+    assert(is_equal_approx(float(vehicle.get("crash_damage_cooldown")), 0.8), "Vehicle damage should apply its impact cooldown.")
+    assert(damage_events.size() == 1, "Each successful damage event should emit one health update.")
+    vehicle.call("_apply_vehicle_damage", 20.0, 0.5)
+    assert(is_equal_approx(float(vehicle.get("vehicle_health")), 0.0), "Lethal damage should clamp vehicle health to zero.")
+    assert(bool(vehicle.get("wrecked")), "Lethal damage should mark the vehicle wrecked.")
+    assert(is_equal_approx(float(vehicle.get("current_speed")), 0.0), "A wrecked vehicle should stop moving.")
+    assert(is_zero_approx(float(vehicle.get("vertical_speed"))), "A wrecked vehicle should clear vertical drive force.")
+    assert((vehicle.get("touch_direction") as Vector2).is_zero_approx(), "A wrecked vehicle should clear held steering and throttle.")
+    assert(not bool(vehicle.get("touch_boost")), "A wrecked vehicle should clear held boost.")
+    assert(is_zero_approx(float(vehicle.get("touch_lift"))), "A wrecked vehicle should clear held lift.")
+    assert(damage_events.size() == 2, "Lethal damage should emit its final health update.")
+    vehicle.call("_apply_vehicle_damage", 10.0, 1.0)
+    assert(damage_events.size() == 2, "A wrecked vehicle must not emit repeated damage events.")
+    vehicle.free()
+
+
+func _test_vehicle_repair_resets_drive_state() -> void:
+    var vehicle_script: GDScript = load("res://scripts/vehicle.gd")
+    var vehicle: CharacterBody3D = vehicle_script.new()
+    vehicle.set("vehicle_health", 0.0)
+    vehicle.set("wrecked", true)
+    vehicle.set("current_speed", 24.0)
+    vehicle.set("vertical_speed", 5.0)
+    vehicle.velocity = Vector3(8.0, 5.0, -12.0)
+    vehicle.call("set_touch_direction", Vector2(0.8, -1.0))
+    vehicle.call("set_touch_boost", true)
+    vehicle.call("set_touch_lift", 1.0)
+    vehicle.call("repair_vehicle")
+    assert(is_equal_approx(float(vehicle.get("vehicle_health")), float(vehicle.get("max_vehicle_health"))), "Repair should restore full vehicle health.")
+    assert(not bool(vehicle.get("wrecked")), "Repair should clear the wrecked state.")
+    assert(is_zero_approx(float(vehicle.get("current_speed"))), "Repair should stop residual forward speed.")
+    assert(is_zero_approx(float(vehicle.get("vertical_speed"))), "Repair should clear residual vertical speed.")
+    assert(vehicle.velocity.is_zero_approx(), "Repair should clear the physics velocity.")
+    var repaired_touch_direction: Vector2 = vehicle.get("touch_direction")
+    assert(repaired_touch_direction.is_zero_approx(), "Repair should clear held steering and throttle.")
+    assert(not bool(vehicle.get("touch_boost")), "Repair should clear held boost.")
+    assert(is_zero_approx(float(vehicle.get("touch_lift"))), "Repair should clear held lift.")
+    vehicle.free()
+
+
+func _test_watercraft_repair_resets_modes_and_wrecked_controls() -> void:
+    var vehicle_source := FileAccess.get_file_as_string("res://scripts/vehicle.gd")
+    assert(vehicle_source.contains("if not is_watercraft or wrecked:"), "Wrecked watercraft must reject hover and submerge mode changes.")
+    var repair_index := vehicle_source.find("func repair_vehicle() -> void:")
+    var repair_source := vehicle_source.substr(repair_index)
+    assert(repair_source.contains("hover_mode = false"), "Repair should return watercraft to standard mode.")
+    assert(repair_source.contains("is_submerged = false"), "Repair should clear the submerged state.")
+    assert(repair_source.contains("rotation.x = 0.0") and repair_source.contains("rotation.z = 0.0"), "Repair should level a tilted aircraft or watercraft.")
+
+
+func _test_vehicle_damage_visuals_preserve_vehicle_type_and_wreck_state() -> void:
+    var vehicle_source := FileAccess.get_file_as_string("res://scripts/vehicle.gd")
+    assert(vehicle_source.contains("if wrecked:\n        return\n    _visual_clock += delta"), "Normal visual animation must not overwrite the wreck appearance.")
+    assert(vehicle_source.contains("var base_color := Color(0.035, 0.16, 0.22) if is_watercraft"), "Watercraft damage tint should preserve its own teal base finish.")
+    assert(vehicle_source.contains("var base_color := Color(0.035, 0.16, 0.22) if is_watercraft else (Color(0.08, 0.12, 0.2) if is_aircraft else Color(0.035, 0.09, 0.16))"), "Cars, aircraft, and watercraft should each retain their distinct base color when damaged.")
+
+
+func _test_vehicle_wreck_visuals_restore_after_repair() -> void:
+    var vehicle_source := FileAccess.get_file_as_string("res://scripts/vehicle.gd")
+    assert(vehicle_source.contains("_set_wreck_visual_state(true)"), "Lethal vehicle damage should visibly mark the vehicle as wrecked.")
+    assert(vehicle_source.contains("_set_wreck_visual_state(false)"), "Vehicle repair should restore its normal visual state.")
+    assert(vehicle_source.contains("_body_material.emission = Color(0.9, 0.035, 0.01)"), "Wrecked vehicles should use a distinct emergency-red visual.")
+    assert(vehicle_source.contains("_body_material.emission = Color(0.0, 0.72, 1.0)"), "Repaired vehicles should restore their neon-blue finish.")
+
+
+func _test_vehicle_camera_lifecycle_is_null_safe() -> void:
+    var vehicle_source := FileAccess.get_file_as_string("res://scripts/vehicle.gd")
+    assert(vehicle_source.contains("if vehicle_camera != null:\n        vehicle_camera.current = true"), "Entering a vehicle without an initialized vehicle camera should not crash.")
+    assert(vehicle_source.contains("if vehicle_camera != null:\n        vehicle_camera.current = false"), "Exiting or being ejected without an initialized vehicle camera should not crash.")
+
+
+func _test_vehicle_brakes_before_reversing() -> void:
+    var vehicle_source := FileAccess.get_file_as_string("res://scripts/vehicle.gd")
+    var brake_marker := "# Brake to a full stop before engaging reverse."
+    var brake_index := vehicle_source.find(brake_marker)
+    var reverse_acceleration_index := vehicle_source.find("elif absf(throttle) > 0.05:", brake_index)
+    var rolling_drag_index := vehicle_source.find("else:\n        current_speed = move_toward(current_speed, 0.0, rolling_drag * delta)", brake_index)
+    assert(brake_index >= 0, "Vehicle speed control should explicitly separate braking from reverse acceleration.")
+    assert(reverse_acceleration_index > brake_index, "Reverse acceleration should only be considered after the braking branch.")
+    assert(rolling_drag_index > reverse_acceleration_index, "Coasting drag should remain the final speed-control fallback.")
+    assert(not vehicle_source.substr(brake_index, reverse_acceleration_index - brake_index).contains("desired_speed"), "The braking branch must not also apply reverse acceleration.")
+
+
+func _test_citizens_replan_when_stuck() -> void:
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    assert(citizen_source.contains("var _stuck_check_timer: float = 0.0"), "Citizens should maintain a low-frequency stuck-check timer.")
+    assert(citizen_source.contains("moved_distance < 0.35"), "Stuck detection should require very little actual movement.")
+    assert(citizen_source.contains("_stuck_duration >= 2.0"), "A resident should be stuck across multiple samples before replanning.")
+    assert(citizen_source.contains("func _recover_from_stuck(target_offset: Vector3) -> void:"), "Stuck residents should use a dedicated escape recovery.")
+    assert(citizen_source.contains("destination = global_position + side * _stuck_recovery_side * 4.0"), "Recovery should route around the obstruction instead of retrying the same destination.")
+    assert(citizen_source.contains("_stuck_recovery_timer = 3.5"), "The escape waypoint should be temporary before the resident resumes its schedule.")
+    assert(citizen_source.contains("panic_timer <= 0.0 and event_timer <= 0.0 and pause_timer <= 0.0"), "Recovery must not interrupt a fleeing resident or an active city event.")
+    assert(citizen_source.contains("_path_probe_timer = 0.0"), "Replanning should refresh obstacle and crowd steering immediately.")
+
+
 func _test_vehicle_weather_handling() -> void:
     var vehicle_script: GDScript = load("res://scripts/vehicle.gd")
     var vehicle: CharacterBody3D = vehicle_script.new()
@@ -456,16 +591,33 @@ func _test_streamed_resident_memory_persistence() -> void:
     assert(world_source.contains('population_manager.call("load_save_data"'), "World loads must restore streamed resident records.")
 
 func _test_crowd_lifelike_movement_hooks() -> void:
-    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
     var population_source := FileAccess.get_file_as_string("res://scripts/population_manager.gd")
+    assert(population_source.contains("stream_clock = maxf(0.0, stream_clock - STREAM_INTERVAL)"), "Crowd streaming should preserve elapsed-time remainder instead of drifting after slow frames.")
+    assert(population_source.contains("const RESIDENT_SPAWNS_PER_FRAME: int = 8"), "Nearby resident creation should be spread across frames to avoid a large startup hitch.")
+    assert(population_source.contains("func _process_pending_spawns() -> void:"), "The population manager should have a dedicated incremental spawn processor.")
+    assert(population_source.contains("streamed.size() + pending_resident_ids.size() < _get_stream_limit()"), "Queued and active residents together must respect the platform crowd budget.")
+    assert(population_source.contains("pending_resident_ids.append(resident_id)"), "The stream refresh should queue resident identities rather than instantiate the whole crowd at once.")
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("service_hud_refresh_clock = maxf(0.0, service_hud_refresh_clock - 0.5)"), "The service HUD refresh timer should preserve elapsed-time remainder.")
+    assert(world_source.contains("territory_sign_refresh_clock = maxf(0.0, territory_sign_refresh_clock - 2.0)"), "District sign refreshes should avoid accumulating frame-rate drift.")
+    assert(world_source.contains("business_footfall_scan_clock = maxf(0.0, business_footfall_scan_clock - 4.0)"), "Business footfall scans should preserve their timer remainder.")
+    assert(world_source.contains("deep_current_scan_clock = maxf(0.0, deep_current_scan_clock - 0.5)"), "Deep-current discovery scans should preserve their timer remainder.")
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
     assert(citizen_source.contains("func _get_crowd_avoidance"), "Pedestrians need local crowd avoidance.")
+    assert(citizen_source.contains("var crowd_registry: Array = []"), "Residents should accept a shared live-citizen registry.")
+    assert(citizen_source.contains("crowd_registry if not crowd_registry.is_empty() else parent.get_children()"), "Crowd steering should reuse the shared registry instead of allocating a new child list on every scan.")
+    assert(population_source.contains('actor.set("crowd_registry", shared_citizens)'), "Streamed residents should be wired to the shared citizen registry.")
     assert(citizen_source.contains("lerp_angle(rotation.y"), "Pedestrians should turn smoothly toward their direction of travel.")
     assert(citizen_source.contains("_movement_blend"), "Walk cycles should blend naturally when starting and stopping.")
     assert(citizen_source.contains("_idle_clock"), "Pedestrians need subtle idle movement while waiting.")
     assert(citizen_source.contains("HeadLookPivot"), "Residents need an independently animated head pivot.")
     assert(citizen_source.contains("target_head_yaw"), "Residents should make subtle head scans while idle.")
     assert(citizen_source.contains("district_watchfulness * 0.2"), "Street tension should influence resident scanning intensity.")
-    assert(population_source.contains("const MAX_STREAMED_RESIDENTS: int = 96"), "Crowd streaming should support a denser nearby city population.")
+    assert(population_source.contains("const DESKTOP_RESIDENT_BUDGET: int = 112"), "Desktop crowd streaming should use its current active-resident budget.")
+    assert(population_source.contains("const MOBILE_RESIDENT_BUDGET: int = 48"), "Mobile crowd streaming should retain its lower active-resident budget.")
+    assert(citizen_source.contains("var scan_budget := mini(32, resident_count - 1)"), "Each pedestrian must cap its neighbor scan to protect dense-scene performance.")
+    assert(citizen_source.contains("if neighbors >= 5:"), "Crowd avoidance should stop after a small nearby-neighbor set.")
+    assert(citizen_source.contains("_crowd_scan_cursor = posmod(_crowd_scan_cursor + 11, resident_count)"), "Neighbor scans should rotate through the crowd instead of checking the same slice every time.")
 
 func _test_ambient_pedestrian_activities() -> void:
     var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
@@ -560,7 +712,7 @@ func _test_expanded_npc_visuals_and_crowd_capacity() -> void:
     assert(citizen_source.contains("CurlyHairMass"), "NPCs need additional curly hair silhouettes.")
     assert(citizen_source.contains("SideBraid"), "NPCs need braid silhouettes.")
     assert(citizen_source.contains("AfroSilhouette"), "NPCs need additional hair shape diversity.")
-    assert(population_source.contains("MAX_STREAMED_RESIDENTS: int = 96"), "Nearby city crowd capacity should increase.")
+    assert(population_source.contains("const DESKTOP_RESIDENT_BUDGET: int = 112") and population_source.contains("const MOBILE_RESIDENT_BUDGET: int = 48"), "Nearby city crowd capacity should scale for desktop and mobile.")
     assert(world_source.contains("environment.fog_enabled = true"), "City environment needs atmospheric depth.")
     assert(world_source.contains("var neon_fill := OmniLight3D.new()"), "City needs additional ambient neon illumination.")
     assert(world_source.contains("func _build_streetscape"), "City needs street furniture and public-space details.")
@@ -810,6 +962,12 @@ func _test_friends_react_to_danger_together() -> void:
     # reach, so only a bonded-neighbor chain can alert C.
     friend.set("social_bonds", {"Nearby Friend": 0.5})
     friend.set("social_bonds", {"Nearby Friend": 0.5})
+    var fourth_friend: CharacterBody3D = citizen_script.new()
+    fourth_friend.set("citizen_name", "Friend Beyond Relay Limit")
+    fourth_friend.position = Vector3(42.0, 0.0, 0.0)
+    fourth_friend.set("social_bonds", {"Friend Of Nearby Friend": 0.5})
+    third_friend.set("social_bonds", {"Nearby Friend": 0.5, "Friend Beyond Relay Limit": 0.5})
+    crowd.add_child(fourth_friend)
     var stranger: CharacterBody3D = citizen_script.new()
     stranger.set("citizen_name", "Unrelated Stranger")
     stranger.position = Vector3(5.0, 0.0, 0.0)
@@ -822,6 +980,9 @@ func _test_friends_react_to_danger_together() -> void:
     third_friend.set("panic_timer", 0.0)
     friend.call("react_to_danger", Vector3(-2.0, 0.0, 0.0))
     assert(float(third_friend.get("panic_timer")) > 0.0, "A bonded friend-of-a-friend should receive a relayed danger alert through the connected social group.")
+    assert(float(fourth_friend.get("panic_timer")) == 0.0, "Danger alerts should stop after the configured short social relay chain.")
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    assert(citizen_source.contains("if alert_depth >= 2:"), "Social danger propagation must have a hard recursion-depth limit.")
     crowd.queue_free()
 
 
@@ -1415,6 +1576,8 @@ func _test_district_reclamation_contract() -> void:
 
 
 func _test_district_control_changes_pedestrian_behavior() -> void:
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    assert(citizen_source.contains("var residents: Array = crowd_registry if not crowd_registry.is_empty() else get_parent().get_children()"), "Danger reactions should reuse the shared live crowd registry instead of allocating a full scene-child list for each neighbor alert.")
     var citizen_script: GDScript = load("res://scripts/city_citizen.gd")
     var citizen: CharacterBody3D = citizen_script.new()
     citizen.call("update_district_control", "GANG-DOMINATED")
@@ -1489,6 +1652,15 @@ func _test_dynamic_weather_cycle() -> void:
 
 
 func _test_streamed_resident_full_state_persistence() -> void:
+    var population_source := FileAccess.get_file_as_string("res://scripts/population_manager.gd")
+    assert(population_source.contains('"active_resident_ids": active_resident_ids'), "Population saves must preserve which resident identities were actively streamed.")
+    assert(population_source.contains('data.get("active_resident_ids", [])'), "Loading a save must requeue the exact resident identities that were active when it was saved.")
+    assert(population_source.contains("pending_resident_ids.clear()"), "Loading a save must discard pending spawns from the previous timeline.")
+    assert(population_source.contains("streamed.clear()"), "Loading a save must rebuild the active crowd instead of retaining stale actors.")
+    assert(population_source.contains("pending_resident_ids.size() >= _get_stream_limit()"), "Restoring a desktop save on mobile must cap queued residents to the current device budget.")
+    assert(population_source.contains("active_resident_ids.sort()"), "Saved resident identity order should be deterministic across runs.")
+    assert(population_source.contains("if not is_instance_valid(player) or not is_instance_valid(world_root):"), "Pending spawns must be cancelled safely if the world is torn down.")
+    assert(population_source.contains("func _process(delta: float) -> void:\\n    if not is_instance_valid(player) or not is_instance_valid(world_root):\\n        pending_resident_ids.clear()"), "The manager's main process must clear pending residents before returning when the world is torn down.")
     var population_script: GDScript = load("res://scripts/population_manager.gd")
     var citizen_script: GDScript = load("res://scripts/city_citizen.gd")
     var population: Node = population_script.new()
@@ -1512,6 +1684,15 @@ func _test_streamed_resident_full_state_persistence() -> void:
     original.set("_activity_name", "phone")
     original.set("_activity_timer", 4.0)
     population.call("_capture_resident_record", 4242, original)
+    var untouched := CharacterBody3D.new()
+    untouched.set_script(citizen_script)
+    population.call("_capture_resident_record", 4243, untouched)
+    assert(not population.get("resident_records").has("4243"), "Untouched procedural residents should not consume persistent save space.")
+    untouched.free()
+    population.set("streamed", {4242: original})
+    var saved_population: Dictionary = population.call("get_save_data")
+    assert(saved_population.get("active_resident_ids", []).has(4242), "Population save data should include the IDs of currently streamed residents.")
+    assert(saved_population.get("resident_records", {}).has("4242"), "Population save data should capture full state for every active resident.")
     var restored := CharacterBody3D.new()
     restored.set_script(citizen_script)
     population.call("_restore_resident_record", 4242, restored)
@@ -1568,8 +1749,8 @@ func _test_police_dispatch_clock_is_declared_once() -> void:
 
 func _test_adaptive_mobile_crowd_budget() -> void:
     var population_source := FileAccess.get_file_as_string("res://scripts/population_manager.gd")
-    assert(population_source.contains("const DESKTOP_RESIDENT_BUDGET: int = 96"), "Desktop should retain the larger active crowd.")
-    assert(population_source.contains("const MOBILE_RESIDENT_BUDGET: int = 42"), "Mobile should use a safer active crowd budget.")
+    assert(population_source.contains("const DESKTOP_RESIDENT_BUDGET: int = 112"), "Desktop should retain the larger active crowd.")
+    assert(population_source.contains("const MOBILE_RESIDENT_BUDGET: int = 48"), "Mobile should use a safer active crowd budget.")
     assert(population_source.contains('OS.has_feature("mobile")'), "Crowd budgets should adapt to the runtime platform.")
     assert(population_source.contains("func _get_stream_radius() -> float:"), "Mobile should stream a smaller nearby radius.")
     assert(population_source.contains("func _get_despawn_radius() -> float:"), "Mobile should release distant actors sooner.")
@@ -2448,6 +2629,85 @@ func _test_floodline_marina_business() -> void:
     restored.free()
 
 
+func _test_sprinting_uses_stamina_reserve() -> void:
+    var player_source := FileAccess.get_file_as_string("res://scripts/player.gd")
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(player_source.contains("const SPRINT_STAMINA_DRAIN := 10.0"), "Sprinting should consume a bounded stamina reserve.")
+    assert(player_source.contains("var wants_sprint :="), "Sprint drain should only apply when the player is actively moving.")
+    assert(player_source.contains("var can_sprint := wants_sprint and stamina > 0.0"), "Sprint should initially require a non-empty stamina reserve.")
+    assert(player_source.contains("const SPRINT_RECOVERY_THRESHOLD := 20.0"), "An exhausted runner should rebuild a meaningful reserve before sprinting again.")
+    assert(player_source.contains("sprint_exhausted = true"), "Draining the reserve should latch sprint exhaustion.")
+    assert(player_source.contains("can_sprint = wants_sprint and stamina > 0.0 and not sprint_exhausted"), "Sprint should remain disabled until the recovery threshold is reached.")
+    assert(player_source.contains("if wants_sprint and can_sprint:"), "An exhausted player holding sprint must be allowed to recover stamina.")
+    assert(player_source.contains("stamina = maxf(0.0, stamina - SPRINT_STAMINA_DRAIN * delta)"), "Sprint stamina drain should scale with elapsed physics time.")
+    assert(player_source.contains("var is_sprinting: bool = false"), "The player should expose the actual sprint state for HUD feedback.")
+    assert(player_source.contains("and not blocking"), "Guarding should not drain sprint stamina while the player cannot sprint.")
+    assert(world_source.contains('elif bool(player.get("is_sprinting")):\n            stamina_state = "SPRINTING"'), "The stamina HUD should identify actual movement sprinting, not merely a held button.")
+
+
+func _test_sprint_exhaustion_recovers_while_held() -> void:
+    var player_script: GDScript = load("res://scripts/player.gd")
+    var player := CharacterBody3D.new()
+    player.set_script(player_script)
+    player.set("stamina", 0.0)
+    player.set("stamina_regen_delay", 0.0)
+    player.set("sprint_exhausted", true)
+    player.call("_update_stamina", 1.0)
+    assert(is_equal_approx(float(player.get("stamina")), 18.0), "An exhausted runner should recover stamina even if sprint remains held.")
+    assert(bool(player.get("sprint_exhausted")), "Sprint exhaustion should remain latched below the recovery threshold.")
+    player.call("_update_stamina", 0.2)
+    assert(float(player.get("stamina")) >= 20.0, "The reserve should reach the sprint recovery threshold.")
+    assert(not bool(player.get("sprint_exhausted")), "Sprint exhaustion should clear once the recovery threshold is reached.")
+    var hud_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(hud_source.contains('stamina_state = "SPRINT RECOVERY"'), "The HUD should explain why sprint is unavailable while stamina rebuilds.")
+    player.free()
+
+
+func _test_held_controls_release_when_hud_buttons_exit_tree() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("button.tree_exiting.connect(func(): _set_touch_direction(Vector2.ZERO))"), "Removing a movement button should not leave directional input stuck.")
+    assert(world_source.contains("button.tree_exiting.connect(func(): action.call(false))"), "Removing a hold-action button should release sprint or other held actions.")
+    assert(world_source.contains('player.call("set_block", false)'), "Removing a guard button should release block.")
+    assert(world_source.contains("button.tree_exiting.connect(func(): _set_vehicle_control(control, false))"), "Removing a vehicle control button should release boost or lift.")
+
+
+func _test_mobile_controls_release_on_focus_loss() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("get_window().focus_exited.connect(_clear_held_touch_controls)"), "The world should listen for window focus loss to release held mobile controls.")
+    assert(world_source.contains("func _clear_held_touch_controls() -> void:"), "The world should provide a single touch-control cleanup path.")
+    assert(world_source.contains('player.call("set_touch_sprint", false)'), "Focus loss should stop a held sprint input.")
+    assert(world_source.contains('player.call("set_block", false)'), "Focus loss should release a held guard input.")
+    assert(world_source.contains('vehicle.call("set_touch_boost", false)'), "Focus loss should release a held vehicle boost.")
+    assert(world_source.contains('vehicle.call("set_touch_lift", 0.0)'), "Focus loss should release a held vehicle lift.")
+    assert(world_source.contains('vehicle.call("set_touch_direction", Vector2.ZERO)'), "Focus loss should clear held vehicle steering.")
+    assert(world_source.contains("# Clear all vehicles, not just the currently occupied one."), "Focus loss should clear stale inputs on every vehicle.")
+    var vehicle_source := FileAccess.get_file_as_string("res://scripts/vehicle.gd")
+    assert(vehicle_source.contains("# Never carry held touch input into the next driver or a later re-entry."), "Vehicle exit should clear controls before another driver can use it.")
+    assert(vehicle_source.contains("set_touch_boost(false)"), "Vehicle exit should release any held boost.")
+    assert(vehicle_source.contains("set_touch_lift(0.0)"), "Vehicle exit should release any held lift.")
+    var entry_index := vehicle_source.find("func interact_with")
+    var occupant_index := vehicle_source.find("occupant = player", entry_index)
+    var entry_reset_index := vehicle_source.find("set_touch_direction(Vector2.ZERO)", entry_index)
+    assert(entry_reset_index >= 0 and entry_reset_index < occupant_index, "Vehicle entry should reset touch controls before enabling a new driver.")
+
+
+func _test_hud_touch_targets_keep_minimum_pixel_size() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("func _set_touch_target_size(button: Button, authored_size: Vector2) -> void:"), "HUD controls should compensate for viewport scaling when sizing touch targets.")
+    assert(world_source.contains("var minimum_local_size := 44.0 / scale_factor"), "Touch targets should remain at least 44 screen pixels after HUD scaling.")
+    assert(world_source.count("_set_touch_target_size(button, Vector2(") >= 6, "Movement, combat, vehicle, and purchase buttons should use the touch target sizing helper.")
+
+
+func _test_hud_scales_to_mobile_viewports() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("func _apply_hud_viewport_layout() -> void:"), "The HUD should adapt to the active viewport dimensions.")
+    assert(world_source.contains("minf(viewport_size.x / 1280.0, viewport_size.y / 720.0)"), "HUD scaling should preserve the authored 16:9 layout without clipping narrow screens.")
+    assert(world_source.contains("hud.scale = Vector2.ONE * ui_scale"), "All HUD controls should scale together to preserve their relative positions.")
+    assert(world_source.contains("hud.offset = Vector2("), "Scaled HUD content should be centered inside the visible viewport.")
+    assert(world_source.contains("_refresh_hud_viewport_layout_if_needed()"), "Viewport changes should trigger a layout refresh.")
+    assert(world_source.contains("viewport_key == last_hud_viewport_size"), "Viewport layout checks should avoid redundant recalculation every frame.")
+
+
 func _test_save_system_round_trip() -> void:
     var save_script: Script = load("res://scripts/save_system.gd")
     var test_path := "user://neon_underworld_test_save.json"
@@ -2515,6 +2775,16 @@ func _test_expanded_story_arcs() -> void:
     assert(restored_archive.contains("SKYGARDEN BLACKOUT") and restored_archive.contains("THE VELVET CIPHER") and restored_archive.contains("IRON VEIL UPRISING"), "New story intelligence should persist through save/load.")
     services.free()
     restored.free()
+
+
+func _test_wrecked_vehicle_rejects_entry() -> void:
+    var vehicle_source := FileAccess.get_file_as_string("res://scripts/vehicle.gd")
+    var interaction_start := vehicle_source.find("func interact_with(player: CharacterBody3D) -> void:")
+    var interaction_end := vehicle_source.find("func toggle_water_mode", interaction_start)
+    assert(interaction_start >= 0 and interaction_end > interaction_start, "Vehicle interaction should remain a distinct guarded entry point.")
+    var interaction_body := vehicle_source.substr(interaction_start, interaction_end - interaction_start)
+    assert(interaction_body.begins_with("func interact_with(player: CharacterBody3D) -> void:\n    # A disabled wreck must never hide the player inside an unusable vehicle.\n    if wrecked:\n        return"), "Wrecked vehicles must reject entry before hiding or disabling the player.")
+    assert(interaction_body.contains("player.visible = false") and interaction_body.contains("player.set_physics_process(false)"), "Healthy vehicle entry should retain its normal player handoff.")
 
 
 func _test_vehicle_exit_checks_clearance() -> void:
@@ -2656,3 +2926,61 @@ func _test_harbor_control_room_archive_recovery() -> void:
     assert(interior_source.contains('services.call("record_harbor_control_recovery")'), "The control console should recover the archived evidence.")
     services.free()
     restored.free()
+
+
+func _test_civilian_threat_scan_is_bounded() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("const MAX_CIVILIANS_PER_SCAN := 48"), "Civilian danger scans should cap work per scan to protect frame time.")
+    assert(world_source.contains("civilian_threat_scan_cursor = (civilian_threat_scan_cursor + scan_count) % bystanders.size()"), "Bounded civilian scans should rotate through the entire crowd.")
+    assert(world_source.contains("var nearest_threat_distance := response_radius * response_radius"), "Each scanned civilian should react only to a nearby hostile.")
+
+
+func _test_social_scans_reuse_crowd_registry() -> void:
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    assert(citizen_source.count("for other in (crowd_registry if not crowd_registry.is_empty() else get_parent().get_children()):") >= 4, "Resident social, event, and friend-route scans should reuse the shared crowd registry.")
+
+
+func _test_mobile_camera_touch_look() -> void:
+    var player_source := FileAccess.get_file_as_string("res://scripts/player.gd")
+    assert(player_source.contains("event is InputEventScreenDrag and OS.has_feature(\"mobile\")"), "Mobile players should be able to rotate the third-person camera with an unhandled touch drag.")
+    assert(player_source.contains("camera_pivot.rotate_y(-event.relative.x * 0.004)"), "Mobile camera look should use touch-relative horizontal movement.")
+    assert(player_source.contains("camera_pivot.rotation.x - event.relative.y * 0.0032"), "Mobile camera look should support vertical aiming.")
+
+
+func _test_stamina_regeneration_delay() -> void:
+    var player_script: GDScript = load("res://scripts/player.gd")
+    var player := CharacterBody3D.new()
+    player.set_script(player_script)
+    assert(bool(player.call("spend_stamina", 22.0)), "A valid combat action should spend stamina.")
+    assert(is_equal_approx(float(player.get("stamina_regen_delay")), 0.7), "Spending stamina should start a short recovery delay.")
+    player.call("_update_stamina", 0.5)
+    assert(is_equal_approx(float(player.get("stamina")), 78.0), "Stamina should not regenerate immediately after a combat action.")
+    player.call("_update_stamina", 0.21)
+    assert(float(player.get("stamina")) > 78.0, "Stamina should begin regenerating after the recovery delay expires.")
+    player.set("stamina", 50.0)
+    player.set("stamina_regen_delay", 0.0)
+    player.call("set_block", true)
+    player.call("_update_stamina", 0.2)
+    assert(float(player.get("stamina")) < 50.0, "Holding guard should continue draining stamina.")
+    assert(float(player.get("stamina_regen_delay")) > 0.0, "Guard use should delay recovery after release.")
+    player.free()
+
+
+func _test_hud_scale_respects_compact_viewports() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("var fit_scale := minf(viewport_size.x / 1280.0, viewport_size.y / 720.0)"), "HUD scale should account for both viewport dimensions.")
+    assert(world_source.contains("var ui_scale := clampf(fit_scale, 0.35, 1.0)"), "Compact windows should not be forced to a scale that clips the HUD.")
+    assert(world_source.contains("last_hud_viewport_size = Vector2i(roundi(viewport_size.x), roundi(viewport_size.y))"), "Viewport changes should continue to trigger a layout refresh.")
+
+
+func _test_stamina_hud_tracks_player_reserve() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains('stamina_bar.name = "StaminaBar"'), "The gameplay HUD should expose the player's stamina reserve.")
+    assert(world_source.contains('stamina_value_label.name = "StaminaValue"'), "The HUD should show a readable numeric stamina value beside the bar.")
+    assert(world_source.contains('stamina_value_label.text = str(roundi(stamina_ratio * 100.0)) + "%"' ), "The stamina readout should reflect the live reserve as a percentage.")
+    assert(world_source.contains("stamina_ratio <= 0.2"), "Critically low stamina should receive a distinct warning color.")
+    assert(world_source.contains('stamina_state = "RECOVERING"') and world_source.contains('stamina_state = "GUARDING"'), "The HUD should distinguish stamina recovery from active guard drain.")
+    assert(world_source.contains("func _refresh_stamina_hud() -> void:"), "The stamina HUD should have a dedicated refresh function.")
+    assert(world_source.contains('stamina_bar.value = current_stamina'), "The stamina bar should display the live player reserve.")
+    assert(world_source.contains("stamina_hud_clock >= 0.1"), "The stamina display should refresh on a small bounded interval rather than every rendered frame.")
+    assert(world_source.contains("stamina_fill_style.bg_color ="), "The HUD should reuse its stamina fill style instead of allocating new theme styles on each refresh.")

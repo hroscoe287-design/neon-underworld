@@ -20,6 +20,11 @@ var service_label: Label
 var contract_label: Label
 var weather_label: Label
 var mission_label: Label
+var stamina_bar: ProgressBar
+var stamina_value_label: Label
+var last_hud_viewport_size: Vector2i = Vector2i.ZERO
+var stamina_fill_style: StyleBoxFlat
+var stamina_hud_clock: float = 0.0
 var credits: int = 500
 var mission_step: int = 0
 var enemy_attack_timer: float = 0.0
@@ -27,6 +32,7 @@ var gang_respawn_clock: float = 0.0
 var gang_wave_number: int = 0
 var district_scan_clock: float = 0.0
 var civilian_threat_scan_clock: float = 0.0
+var civilian_threat_scan_cursor: int = 0
 var service_hud_refresh_clock: float = 0.0
 var witness_report_cooldown: float = 0.0
 var shop_positions: Array[Vector3] = [Vector3(-24.0, 0.0, -28.0), Vector3(25.0, 0.0, -28.0)]
@@ -57,12 +63,17 @@ var deep_current_scan_clock: float = 0.0
 const MANAGED_BUSINESSES := ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]
 
 func _process(delta: float) -> void:
+    _refresh_hud_viewport_layout_if_needed()
     witness_report_cooldown = maxf(0.0, witness_report_cooldown - delta)
+    stamina_hud_clock += delta
+    if stamina_hud_clock >= 0.1:
+        stamina_hud_clock = maxf(0.0, stamina_hud_clock - 0.1)
+        _refresh_stamina_hud()
     if is_instance_valid(services) and is_instance_valid(interior_manager):
         services.call("set_player_sheltered", bool(interior_manager.call("is_inside")))
         service_hud_refresh_clock += delta
         if service_hud_refresh_clock >= 0.5:
-            service_hud_refresh_clock = 0.0
+            service_hud_refresh_clock = maxf(0.0, service_hud_refresh_clock - 0.5)
             if is_instance_valid(service_label):
                 service_label.text = str(services.call("get_status_text"))
     # One complete in-game day takes roughly thirty minutes of real play.
@@ -82,8 +93,36 @@ func _process(delta: float) -> void:
         city_key_light.rotation_degrees = Vector3(-90.0 - sin(city_clock) * 68.0, -25.0, 0.0)
     territory_sign_refresh_clock += delta
     if territory_sign_refresh_clock >= 2.0:
-        territory_sign_refresh_clock = 0.0
+        territory_sign_refresh_clock = maxf(0.0, territory_sign_refresh_clock - 2.0)
         _update_district_control_signs()
+
+func _refresh_hud_viewport_layout_if_needed() -> void:
+    if not is_instance_valid(hud):
+        return
+    var viewport_size := get_viewport().get_visible_rect().size
+    var viewport_key := Vector2i(roundi(viewport_size.x), roundi(viewport_size.y))
+    if viewport_key == last_hud_viewport_size:
+        return
+    _apply_hud_viewport_layout()
+
+
+func _apply_hud_viewport_layout() -> void:
+    if not is_instance_valid(hud):
+        return
+    var viewport_size := get_viewport().get_visible_rect().size
+    if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+        return
+    var fit_scale := minf(viewport_size.x / 1280.0, viewport_size.y / 720.0)
+    # Respect narrow and short windows instead of forcing a 0.6 scale that
+    # can push the HUD outside the visible viewport on compact devices.
+    var ui_scale := clampf(fit_scale, 0.35, 1.0)
+    hud.scale = Vector2.ONE * ui_scale
+    hud.offset = Vector2(
+        maxf(0.0, (viewport_size.x - 1280.0 * ui_scale) * 0.5),
+        maxf(0.0, (viewport_size.y - 720.0 * ui_scale) * 0.5)
+    )
+    last_hud_viewport_size = Vector2i(roundi(viewport_size.x), roundi(viewport_size.y))
+
 
 func _build_audio() -> void:
     var audio_script: GDScript = load("res://scripts/audio_director.gd")
@@ -131,6 +170,8 @@ func _ready() -> void:
     _build_city_events()
     _spawn_enemies()
     _build_hud()
+    _apply_hud_viewport_layout()
+    get_window().focus_exited.connect(_clear_held_touch_controls)
     _set_status("WELCOME TO AFTERGLOW. Explore, fight, earn credits and complete the opening job.")
 
 func _physics_process(delta: float) -> void:
@@ -150,7 +191,7 @@ func _update_deep_current_discovery(delta: float) -> void:
     deep_current_scan_clock += delta
     if deep_current_scan_clock < 0.5:
         return
-    deep_current_scan_clock = 0.0
+    deep_current_scan_clock = maxf(0.0, deep_current_scan_clock - 0.5)
     var platform_position := Vector3(226.0, -10.4, 94.0)
     for vehicle in vehicles:
         if not is_instance_valid(vehicle) or not bool(vehicle.get("is_watercraft")):
@@ -170,7 +211,7 @@ func _update_business_footfall(delta: float) -> void:
     business_footfall_scan_clock += delta
     if business_footfall_scan_clock < 4.0:
         return
-    business_footfall_scan_clock = 0.0
+    business_footfall_scan_clock = maxf(0.0, business_footfall_scan_clock - 4.0)
     var centers := {
         "Night Market Stall": Vector3(-58.0, 0.0, -58.0),
         "Skyline Noodle Bar": Vector3(0.0, 0.0, 82.0),
@@ -319,22 +360,37 @@ func _update_civilian_threats(delta: float) -> void:
     civilian_threat_scan_clock += delta
     if civilian_threat_scan_clock < 0.8:
         return
-    civilian_threat_scan_clock = 0.0
+    civilian_threat_scan_clock = maxf(0.0, civilian_threat_scan_clock - 0.8)
     var bystanders := get_tree().get_nodes_in_group("city_citizens")
-    if bystanders.is_empty():
-        return
-    for enemy in enemies:
-        if not is_instance_valid(enemy):
-            continue
-        for node in bystanders:
-            var citizen := node as CharacterBody3D
+    if not bystanders.is_empty():
+        # Spread threat checks across frames instead of doing a full crowd-by-enemy
+        # sweep at once. Every resident is revisited as the cursor wraps around.
+        const MAX_CIVILIANS_PER_SCAN := 48
+        var scan_count: int = mini(MAX_CIVILIANS_PER_SCAN, bystanders.size())
+        for offset in range(scan_count):
+            var citizen_index: int = (civilian_threat_scan_cursor + offset) % bystanders.size()
+            var citizen := bystanders[citizen_index] as CharacterBody3D
             if citizen == null or not is_instance_valid(citizen):
                 continue
             var response_radius := 11.0
             if citizen.has_method("get_danger_response_radius"):
                 response_radius = float(citizen.call("get_danger_response_radius"))
-            if citizen.global_position.distance_squared_to(enemy.global_position) <= response_radius * response_radius:
-                citizen.call("react_to_danger", enemy.global_position)
+            var nearest_threat_distance := response_radius * response_radius
+            var nearest_threat_position := Vector3.ZERO
+            var found_threat := false
+            for enemy in enemies:
+                if not is_instance_valid(enemy):
+                    continue
+                var threat_distance := citizen.global_position.distance_squared_to(enemy.global_position)
+                if threat_distance <= nearest_threat_distance:
+                    nearest_threat_distance = threat_distance
+                    nearest_threat_position = enemy.global_position
+                    found_threat = true
+            if found_threat:
+                citizen.call("react_to_danger", nearest_threat_position)
+        civilian_threat_scan_cursor = (civilian_threat_scan_cursor + scan_count) % bystanders.size()
+    else:
+        civilian_threat_scan_cursor = 0
     if mission_step >= 2 and _count_active_enemies() == 0:
         gang_respawn_clock += delta
         if gang_respawn_clock >= 35.0:
@@ -2529,6 +2585,39 @@ func _build_hud() -> void:
     mission_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.22))
     hud.add_child(mission_label)
     _update_mission_label()
+    var stamina_title := Label.new()
+    stamina_title.name = "StaminaTitle"
+    stamina_title.text = "STAMINA"
+    stamina_title.position = Vector2(22.0, 214.0)
+    stamina_title.add_theme_font_size_override("font_size", 11)
+    stamina_title.add_theme_color_override("font_color", Color(0.45, 0.85, 1.0))
+    hud.add_child(stamina_title)
+    stamina_bar = ProgressBar.new()
+    stamina_bar.name = "StaminaBar"
+    stamina_bar.position = Vector2(22.0, 232.0)
+    stamina_bar.size = Vector2(190.0, 13.0)
+    stamina_bar.min_value = 0.0
+    stamina_bar.max_value = 100.0
+    stamina_bar.show_percentage = false
+    stamina_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    stamina_fill_style = StyleBoxFlat.new()
+    stamina_fill_style.bg_color = Color(0.12, 0.92, 0.72)
+    stamina_fill_style.set_corner_radius_all(4)
+    var stamina_background := StyleBoxFlat.new()
+    stamina_background.bg_color = Color(0.015, 0.035, 0.065, 0.94)
+    stamina_background.set_corner_radius_all(4)
+    stamina_bar.add_theme_stylebox_override("fill", stamina_fill_style)
+    stamina_bar.add_theme_stylebox_override("background", stamina_background)
+    hud.add_child(stamina_bar)
+    stamina_value_label = Label.new()
+    stamina_value_label.name = "StaminaValue"
+    stamina_value_label.position = Vector2(220.0, 229.0)
+    stamina_value_label.size = Vector2(170.0, 18.0)
+    stamina_value_label.add_theme_font_size_override("font_size", 11)
+    stamina_value_label.add_theme_color_override("font_color", Color(0.55, 0.9, 1.0))
+    stamina_value_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    hud.add_child(stamina_value_label)
+    _refresh_stamina_hud()
     status_label = Label.new()
     status_label.position = Vector2(22.0, 82.0)
     status_label.size = Vector2(900.0, 70.0)
@@ -2587,6 +2676,17 @@ func _build_hud() -> void:
     hud.add_child(help_label)
 
 
+func _set_touch_target_size(button: Button, authored_size: Vector2) -> void:
+    # HUD scaling can shrink authored controls below comfortable Android tap size.
+    # Compensate in local HUD units so the final on-screen target stays at least 44 px.
+    var scale_factor := maxf(0.01, hud.scale.x)
+    var minimum_local_size := 44.0 / scale_factor
+    button.size = Vector2(
+        maxf(authored_size.x, minimum_local_size),
+        maxf(authored_size.y, minimum_local_size)
+    )
+
+
 func _style_hud_button(button: Button, accent: Color) -> void:
     var normal := StyleBoxFlat.new()
     normal.bg_color = Color(0.018, 0.045, 0.075, 0.94)
@@ -2609,6 +2709,26 @@ func _style_hud_button(button: Button, accent: Color) -> void:
     button.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0))
     button.add_theme_color_override("font_pressed_color", Color(1.0, 1.0, 1.0))
 
+func _clear_held_touch_controls() -> void:
+    # Release every hold-style mobile input if Android backgrounds the app or
+    # the game window loses focus while a finger is still on a control.
+    if is_instance_valid(player):
+        player.call("set_touch_direction", Vector2.ZERO)
+        player.call("set_touch_sprint", false)
+        player.call("set_block", false)
+    # Clear all vehicles, not just the currently occupied one. A touch
+    # release can be lost while switching vehicles or suspending the app.
+    for vehicle in vehicles:
+        if not is_instance_valid(vehicle):
+            continue
+        if vehicle.has_method("set_touch_direction"):
+            vehicle.call("set_touch_direction", Vector2.ZERO)
+        if vehicle.has_method("set_touch_boost"):
+            vehicle.call("set_touch_boost", false)
+        if vehicle.has_method("set_touch_lift"):
+            vehicle.call("set_touch_lift", 0.0)
+
+
 func _set_touch_direction(direction: Vector2) -> void:
     for vehicle in vehicles:
         if is_instance_valid(vehicle) and vehicle.occupant == player:
@@ -2621,34 +2741,40 @@ func _add_touch_button(caption: String, position: Vector2, direction: Vector2) -
     var button := Button.new()
     button.text = caption
     button.position = position
-    button.size = Vector2(62.0, 62.0)
+    _set_touch_target_size(button, Vector2(62.0, 62.0))
     _style_hud_button(button, Color(0.04, 0.68, 0.88))
     button.add_theme_font_size_override("font_size", 22)
     hud.add_child(button)
     button.button_down.connect(func(): _set_touch_direction(direction))
     button.button_up.connect(func(): _set_touch_direction(Vector2.ZERO))
+    button.tree_exiting.connect(func(): _set_touch_direction(Vector2.ZERO))
 
 func _add_hold_action_button(caption: String, position: Vector2, action: Callable) -> void:
     var button := Button.new()
     button.text = caption
     button.position = position
-    button.size = Vector2(130.0, 48.0)
+    _set_touch_target_size(button, Vector2(130.0, 48.0))
     _style_hud_button(button, Color(0.16, 0.72, 0.48))
     button.add_theme_font_size_override("font_size", 14)
     hud.add_child(button)
     button.button_down.connect(func(): action.call(true))
     button.button_up.connect(func(): action.call(false))
+    button.tree_exiting.connect(func(): action.call(false))
 
 func _add_block_button(caption: String, position: Vector2) -> void:
     var button := Button.new()
     button.text = caption
     button.position = position
-    button.size = Vector2(130.0, 58.0)
+    _set_touch_target_size(button, Vector2(130.0, 58.0))
     _style_hud_button(button, Color(0.76, 0.34, 0.18))
     button.add_theme_font_size_override("font_size", 16)
     hud.add_child(button)
     button.button_down.connect(func(): player.call("set_block", true))
     button.button_up.connect(func(): player.call("set_block", false))
+    button.tree_exiting.connect(func():
+        if is_instance_valid(player):
+            player.call("set_block", false)
+    )
 
 func _toggle_vehicle_mode(mode: String) -> void:
     for vehicle in vehicles:
@@ -2670,18 +2796,19 @@ func _add_vehicle_control_button(caption: String, position: Vector2, control: St
     var button := Button.new()
     button.text = caption
     button.position = position
-    button.size = Vector2(130.0, 48.0)
+    _set_touch_target_size(button, Vector2(130.0, 48.0))
     _style_hud_button(button, Color(0.22, 0.48, 0.78))
     button.add_theme_font_size_override("font_size", 14)
     hud.add_child(button)
     button.button_down.connect(func(): _set_vehicle_control(control, true))
     button.button_up.connect(func(): _set_vehicle_control(control, false))
+    button.tree_exiting.connect(func(): _set_vehicle_control(control, false))
 
 func _add_purchase_button(caption: String, position: Vector2, item_name: String) -> void:
     var button := Button.new()
     button.text = caption
     button.position = position
-    button.size = Vector2(130.0, 48.0)
+    _set_touch_target_size(button, Vector2(130.0, 48.0))
     _style_hud_button(button, Color(0.42, 0.24, 0.68))
     button.add_theme_font_size_override("font_size", 13)
     hud.add_child(button)
@@ -2694,7 +2821,7 @@ func _add_action_button(caption: String, position: Vector2, action: Callable) ->
     var button := Button.new()
     button.text = caption
     button.position = position
-    button.size = Vector2(130.0, 58.0)
+    _set_touch_target_size(button, Vector2(130.0, 58.0))
     _style_hud_button(button, Color(0.04, 0.62, 0.72))
     button.add_theme_font_size_override("font_size", 16)
     hud.add_child(button)
@@ -2789,3 +2916,34 @@ func _load_game() -> void:
         player.rotation.y = float(data.get("player_rotation_y", player.rotation.y))
     _update_mission_label()
     _set_status("SAVE LOADED • CREDITS " + str(credits))
+
+
+func _refresh_stamina_hud() -> void:
+    if not is_instance_valid(stamina_bar) or not is_instance_valid(player):
+        return
+    var current_stamina := clampf(float(player.get("stamina")), 0.0, float(player.get("max_stamina")))
+    var stamina_capacity := maxf(1.0, float(player.get("max_stamina")))
+    stamina_bar.max_value = stamina_capacity
+    stamina_bar.value = current_stamina
+    var stamina_ratio := current_stamina / stamina_capacity
+    stamina_fill_style.bg_color = Color(0.12, 0.92, 0.72) if stamina_ratio > 0.35 else Color(1.0, 0.42, 0.16)
+    if is_instance_valid(stamina_value_label):
+        var stamina_state := "READY"
+        var stamina_state_color := Color(0.55, 0.9, 1.0)
+        if bool(player.get("sprint_exhausted")):
+            stamina_state = "SPRINT RECOVERY"
+            stamina_state_color = Color(1.0, 0.48, 0.22)
+        elif stamina_ratio <= 0.2:
+            stamina_state = "LOW"
+            stamina_state_color = Color(1.0, 0.48, 0.22)
+        elif bool(player.get("blocking")):
+            stamina_state = "GUARDING"
+            stamina_state_color = Color(1.0, 0.68, 0.24)
+        elif bool(player.get("is_sprinting")):
+            stamina_state = "SPRINTING"
+            stamina_state_color = Color(0.35, 0.92, 0.56)
+        elif float(player.get("stamina_regen_delay")) > 0.0:
+            stamina_state = "RECOVERING"
+            stamina_state_color = Color(0.48, 0.78, 1.0)
+        stamina_value_label.text = str(roundi(stamina_ratio * 100.0)) + "% • " + stamina_state
+        stamina_value_label.modulate = stamina_state_color
