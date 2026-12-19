@@ -41,6 +41,7 @@ func _initialize() -> void:
     _test_hip_hop_futurist_npc_style()
     _test_npc_voice_profiles_and_dialogue()
     _test_expanded_npc_visuals_and_crowd_capacity()
+    _test_adaptive_mobile_crowd_budget()
     _test_expanded_ambient_npc_activities()
     _test_citizens_visit_civic_destinations()
     _test_dynamic_day_night_cycle()
@@ -711,3 +712,18 @@ func _test_police_dispatch_clock_is_declared_once() -> void:
         if line.strip_edges() == "var dispatch_clock: float = 0.0":
             declaration_count += 1
     assert(declaration_count == 1, "Police dispatch timing must have exactly one authoritative clock.")
+
+
+func _test_adaptive_mobile_crowd_budget() -> void:
+    var population_source := FileAccess.get_file_as_string("res://scripts/population_manager.gd")
+    assert(population_source.contains("const DESKTOP_RESIDENT_BUDGET: int = 96"), "Desktop should retain the larger active crowd.")
+    assert(population_source.contains("const MOBILE_RESIDENT_BUDGET: int = 42"), "Mobile should use a safer active crowd budget.")
+    assert(population_source.contains('OS.has_feature("mobile")'), "Crowd budgets should adapt to the runtime platform.")
+    assert(population_source.contains("func _get_stream_radius() -> float:"), "Mobile should stream a smaller nearby radius.")
+    assert(population_source.contains("func _get_despawn_radius() -> float:"), "Mobile should release distant actors sooner.")
+    var population_script: GDScript = load("res://scripts/population_manager.gd")
+    var population: Node = population_script.new()
+    assert(int(population.call("_get_stream_limit")) >= 42, "The active crowd budget should remain within supported platform limits.")
+    assert(float(population.call("_get_stream_radius")) > 0.0, "The resident streaming radius should be valid.")
+    assert(float(population.call("_get_despawn_radius")) > float(population.call("_get_stream_radius")), "Despawn radius should include hysteresis to prevent crowd popping.")
+    population.free()
