@@ -18,6 +18,11 @@ func _ready() -> void:
     _spawn_player()
     _build_hud()
 
+func _unhandled_input(event: InputEvent) -> void:
+    if event.is_action_pressed("ui_focus_next") or (event is InputEventKey and event.pressed and event.keycode == KEY_Q):
+        if open_world_ref:
+            open_world_ref.interact()
+
 func _setup_environment() -> void:
     var world_env := WorldEnvironment.new()
     var environment := Environment.new()
@@ -61,7 +66,7 @@ func _box(parent: Node3D, pos: Vector3, size: Vector3, material: Material) -> vo
     parent.add_child(body)
 
 func _build_city() -> void:
-    _box(self, Vector3(0, -0.35, 0), Vector3(100, 0.6, 100), _mat(Color(0.035, 0.045, 0.07)))
+    _box(self, Vector3(0, -0.35, 0), Vector3(260, 0.6, 260), _mat(Color(0.035, 0.045, 0.07)))
     var building_colors := [Color(0.055,0.07,0.13), Color(0.09,0.055,0.14), Color(0.045,0.09,0.12)]
     for x in range(-3, 4):
         for z in range(-3, 4):
