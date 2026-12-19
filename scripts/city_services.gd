@@ -573,6 +573,14 @@ func _complete_mission() -> void:
             _emit("VEHICLE MILESTONE ALREADY RECORDED.")
             _complete_mission()
             return
+        elif str(next.objective) == "help" and citizens_helped >= 3:
+            _emit("COMMUNITY ASSISTANCE MILESTONE ALREADY RECORDED.")
+            _complete_mission()
+            return
+        elif str(next.objective) == "event" and events_attended >= 2:
+            _emit("NEIGHBORHOOD EVENT MILESTONE ALREADY RECORDED.")
+            _complete_mission()
+            return
     else:
         _emit("AFTERGLOW STORY ARC COMPLETE • FREE ROAM UNLOCKED.")
 
