@@ -316,11 +316,17 @@ func _animate_player_body(delta: float) -> void:
         _left_leg.rotation.x = stride
     if is_instance_valid(_right_leg):
         _right_leg.rotation.x = -stride
+    var arm_swing := -stride * 0.7 + sin(_gait_clock * 0.5) * 0.035
     if is_instance_valid(_left_arm):
-        var arm_swing := -stride * 0.7 + sin(_gait_clock * 0.5) * 0.035
         _left_arm.rotation.x = lerpf(_left_arm.rotation.x, -0.85 if blocking else arm_swing, clampf(delta * 9.0, 0.0, 1.0))
+    if is_instance_valid(_attack_arm) and attack_animation_timer <= 0.0:
+        _attack_arm.rotation.x = lerpf(_attack_arm.rotation.x, -0.85 if blocking else arm_swing, clampf(delta * 9.0, 0.0, 1.0))
+        _attack_arm.rotation.z = lerpf(_attack_arm.rotation.z, -0.28 if blocking else 0.0, clampf(delta * 9.0, 0.0, 1.0))
     if is_instance_valid(_head_pivot):
         var look_scan := sin(_gait_clock * 0.22) * 0.035
+        var head_bob := absf(sin(_gait_clock * 2.0)) * 0.025 * _movement_blend
+        _head_pivot.position.y = lerpf(_head_pivot.position.y, 1.78 + head_bob, clampf(delta * 12.0, 0.0, 1.0))
+        _head_pivot.rotation.x = lerpf(_head_pivot.rotation.x, -0.025 * _movement_blend, clampf(delta * 8.0, 0.0, 1.0))
         _head_pivot.rotation.y = lerp_angle(_head_pivot.rotation.y, look_scan, clampf(delta * 2.0, 0.0, 1.0))
 
 
