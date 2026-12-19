@@ -10,6 +10,7 @@ func _initialize() -> void:
     _test_business_customer_foot_traffic()
     _test_business_employee_rosters_and_shifts()
     _test_business_customer_settlement_ledger()
+    _test_business_vip_customer_revenue()
     _test_vehicle_dealership_and_hover_sub_yacht()
     _test_interactive_street_food_stands()
     _test_jail_bail_and_eclipse_vip_loop()
@@ -2047,6 +2048,22 @@ func _test_waterfront_story_contracts() -> void:
     services.call("_advance_contract", "vehicle")
     assert(services.get("active_contract").is_empty(), "A completed watercraft journey should resolve the yacht investigation.")
     assert(str(services.call("get_story_archive_text")).contains("hidden smuggling tunnel"), "The yacht investigation should unlock its story evidence.")
+    services.free()
+
+
+func _test_business_vip_customer_revenue() -> void:
+    var services_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = services_script.new()
+    services.set("inventory", {"property": ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]})
+    services.set("business_employees", {"Night Market Stall": 3, "Skyline Noodle Bar": 3, "Floodline Marina": 3})
+    services.set("business_upgrades", {"Night Market Stall": 3, "Skyline Noodle Bar": 3, "Floodline Marina": 3})
+    assert(int(services.call("get_business_vip_customers", "Night Market Stall")) == 3, "Premium businesses should attract three VIP customers per cycle.")
+    assert(int(services.call("get_business_vip_revenue", "Floodline Marina")) == 720, "Marina VIP spend should use its premium service spend.")
+    var premium_income := int(services.call("get_business_projected_income", "Floodline Marina"))
+    services.set("business_employees", {"Floodline Marina": 0})
+    services.set("business_upgrades", {"Floodline Marina": 0})
+    assert(int(services.call("get_business_vip_customers", "Floodline Marina")) == 0, "Businesses below popular service quality should not attract VIP customers.")
+    assert(int(services.call("get_business_projected_income", "Floodline Marina")) < premium_income, "VIP revenue should increase premium business income.")
     services.free()
 
 
