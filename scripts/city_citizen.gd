@@ -1087,7 +1087,27 @@ func _get_civic_destination() -> Vector3:
     if occupation in ["Courier", "Delivery rider", "Bus driver", "Taxi driver", "Warehouse worker"]:
         destinations.append(Vector3(-15.0, 1.0, -34.0))
         destinations.append(Vector3(15.0, 1.0, 34.0))
-    destinations.append(Vector3(38.0, 1.0, 44.0))
+    # Residents favor recognizable destinations in their own neighborhood,
+    # while still crossing district lines for work, services and social life.
+    match district_name:
+        "Neon Market":
+            destinations.append(Vector3(-58.0, 1.0, -48.0))
+            destinations.append(Vector3(-24.0, 1.0, -28.0))
+        "Glassline Financial":
+            destinations.append(Vector3(58.0, 1.0, -48.0))
+            destinations.append(Vector3(25.0, 1.0, -28.0))
+        "Foundry Row":
+            destinations.append(Vector3(-58.0, 1.0, 48.0))
+            destinations.append(Vector3(-35.0, 1.0, 25.0))
+        "Harbor Circuit":
+            destinations.append(Vector3(58.0, 1.0, 48.0))
+            destinations.append(Vector3(38.0, 1.0, 44.0))
+        "Old Quarter":
+            destinations.append(Vector3(0.0, 1.0, -82.0))
+            destinations.append(Vector3(-15.0, 1.0, -34.0))
+        "Skygarden Heights":
+            destinations.append(Vector3(0.0, 1.0, 82.0))
+            destinations.append(Vector3(0.0, 1.0, 44.0))
     destinations.append(Vector3(0.0, 1.0, 0.0))
     var index := abs(citizen_name.hash() + int(schedule_offset)) % destinations.size()
     return destinations[index]
