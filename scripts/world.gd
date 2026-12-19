@@ -87,6 +87,7 @@ func _ready() -> void:
     _build_rooftop_silhouette()
     _build_streetscape()
     _build_waterfront_and_greenway()
+    _build_vehicle_showrooms()
     _build_food_stands()
     _build_neon_commons()
     _build_event_venues()
@@ -1133,6 +1134,51 @@ func _build_interiors() -> void:
     add_child(interior_manager)
     interior_manager.call("initialize", self, player, services)
 
+func _build_vehicle_showrooms() -> void:
+    # Premium auto gallery on the western avenue.
+    var auto_center := Vector3(-124.0, 0.0, -52.0)
+    var auto_accent := Color(0.08, 0.82, 1.0)
+    _make_box(self, auto_center + Vector3(0.0, 4.5, 0.0), Vector3(30.0, 9.0, 23.0), Color(0.018, 0.035, 0.065), false)
+    _make_box(self, auto_center + Vector3(0.0, 9.1, 0.0), Vector3(31.0, 0.22, 24.0), auto_accent, false, true)
+    _make_box(self, auto_center + Vector3(0.0, 3.5, 11.65), Vector3(23.0, 7.0, 0.18), auto_accent, false, true)
+    _make_box(self, auto_center + Vector3(0.0, 0.08, 17.0), Vector3(39.0, 0.16, 12.0), Color(0.07, 0.09, 0.13), true)
+    _make_label("AFTERGLOW MOTOR EXCHANGE\nPERFORMANCE • LUXURY • HYPER CARS", auto_center + Vector3(0.0, 12.0, 0.0), auto_accent)
+    for display_x in [-8.0, 0.0, 8.0]:
+        _make_box(self, auto_center + Vector3(display_x, 0.18, 16.0), Vector3(5.8, 0.12, 8.0), Color(0.12, 0.18, 0.24), false, true)
+    # Marina boathouse, long launch pier and a dedicated deep-water test basin.
+    var marina := Vector3(126.0, 0.0, 54.0)
+    var marine_accent := Color(0.08, 0.9, 0.86)
+    _make_box(self, marina + Vector3(0.0, 3.5, 0.0), Vector3(24.0, 7.0, 20.0), Color(0.018, 0.045, 0.075), false)
+    _make_box(self, marina + Vector3(0.0, 7.1, 0.0), Vector3(25.0, 0.22, 21.0), marine_accent, false, true)
+    _make_box(self, marina + Vector3(0.0, 3.0, 10.1), Vector3(14.0, 6.0, 0.18), marine_accent, false, true)
+    _make_label("AFTERGLOW MARINA\nBOATHOUSE • YACHT SALES • SUBMERSIBLE LAB", marina + Vector3(0.0, 10.0, 0.0), marine_accent)
+    _make_box(self, Vector3(154.0, 0.08, 54.0), Vector3(36.0, 0.18, 12.0), Color(0.19, 0.23, 0.29), true)
+    for dock_x in [140.0, 150.0, 160.0, 170.0]:
+        _make_box(self, Vector3(dock_x, 0.7, 59.0), Vector3(0.35, 1.4, 0.35), marine_accent, false, true)
+    _make_box(self, Vector3(220.0, -0.18, 54.0), Vector3(112.0, 0.25, 220.0), Color(0.015, 0.22, 0.34), false, true)
+    _make_box(self, Vector3(220.0, -13.0, 54.0), Vector3(112.0, 1.0, 220.0), Color(0.012, 0.035, 0.065), true)
+    _make_label("DEEP WATER • SUBMERSIBLE TEST ZONE", Vector3(218.0, 3.0, 42.0), marine_accent)
+    transit_stops.append({"name": "MOTOR EXCHANGE", "position": Vector3(-124.0, 0.0, -31.0)})
+    transit_stops.append({"name": "AFTERGLOW MARINA", "position": Vector3(126.0, 0.0, 72.0)})
+
+func _purchase_nearby_vehicle() -> bool:
+    if not is_instance_valid(player) or not is_instance_valid(services):
+        return false
+    var position := player.global_position
+    if position.distance_to(Vector3(-124.0, 0.0, -52.0)) <= 12.0:
+        var cost := 1800
+        if bool(services.call("spend_credits", cost, "AFTERGLOW MOTOR EXCHANGE • NIGHTHAWK COUPE")):
+            _spawn_vehicle(Vector3(-105.0, 0.0, -52.0), "OWNED NIGHTHAWK COUPE", false)
+            _set_status("VEHICLE PURCHASED • NIGHTHAWK COUPE • 1,800 CREDITS • YOUR NEW CAR IS ON THE FORECOURT.")
+        return true
+    if position.distance_to(Vector3(126.0, 0.0, 54.0)) <= 12.0:
+        var cost := 4200
+        if bool(services.call("spend_credits", cost, "AFTERGLOW MARINA • AQUA-GHOST YACHT")):
+            _spawn_vehicle(Vector3(174.0, 0.9, 54.0), "AQUA-GHOST HOVER-SUB YACHT", false, true)
+            _set_status("YACHT PURCHASED • AQUA-GHOST HOVER-SUB • DOCKED AT THE OUTER PIER • H TO HOVER • C TO SUBMERGE.")
+        return true
+    return false
+
 func _build_vehicles() -> void:
     _spawn_vehicle(Vector3(8.0, 0.0, 12.0), "NIGHTRUNNER", false)
     _spawn_vehicle(Vector3(42.0, 3.0, 12.0), "SKYVIPER VTOL", true)
@@ -1142,10 +1188,11 @@ func _build_vehicles() -> void:
     _make_label("NIGHTRUNNER • PRESS Q TO DRIVE", Vector3(8.0, 3.0, 12.0), Color(0.1, 0.9, 1.0))
     _make_label("SKYVIPER VTOL • PRESS Q TO PILOT", Vector3(42.0, 5.0, 12.0), Color(0.8, 0.45, 1.0))
 
-func _spawn_vehicle(position: Vector3, vehicle_name: String, aircraft: bool) -> void:
+func _spawn_vehicle(position: Vector3, vehicle_name: String, aircraft: bool, watercraft: bool = false) -> void:
     var vehicle: CharacterBody3D = VEHICLE_SCRIPT.new()
     vehicle.set("vehicle_name", vehicle_name)
     vehicle.set("is_aircraft", aircraft)
+    vehicle.set("is_watercraft", watercraft)
     vehicle.position = position
     add_child(vehicle)
     vehicle.connect("vehicle_damaged", Callable(self, "_on_vehicle_damaged"))
@@ -1693,6 +1740,8 @@ func interact() -> void:
             _set_status("ENTERED " + vehicle.vehicle_name + ". WASD TO MOVE • SHIFT TO BOOST • Q TO EXIT" + (" • SPACE/CTRL FOR ALTITUDE" if vehicle.is_aircraft else ""))
             return
     var player_position := player.global_position
+    if _purchase_nearby_vehicle():
+        return
     if _buy_nearby_street_food():
         return
     if _use_transit_stop():
