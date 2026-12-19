@@ -19,6 +19,7 @@ func _initialize() -> void:
     _test_earlier_civic_progress_is_credited()
     _test_faction_perk_economy()
     _test_vehicle_mission_requires_driving()
+    _test_police_drone_search_memory()
     _test_additional_named_residents()
     _test_expanded_fashion_archetypes()
     _test_ambient_pedestrian_activities()
@@ -403,3 +404,9 @@ func _test_vehicle_mission_requires_driving() -> void:
     assert(world_source.contains('vehicle.set_meta("trip_start_position", vehicle.global_position)'), "Vehicle entry should establish a trip start point.")
     assert(world_source.contains('vehicle.set_meta("trip_recorded", true)'), "A vehicle trip should only count once.")
     assert(world_source.contains('services.call("record_vehicle_use")'), "Completed driving should advance the campaign.")
+
+func _test_police_drone_search_memory() -> void:
+    var services_source := FileAccess.get_file_as_string("res://scripts/city_services.gd")
+    assert(services_source.contains("dispatch_last_known_position"), "Surveillance drones should retain the last player sighting.")
+    assert(services_source.contains("drone.global_position.distance_to(player.global_position) < 90.0"), "Drones should update sightings only within scan range.")
+    assert(services_source.contains("for drone in dispatch_drones"), "Active drones should keep wanted heat from decaying while tracking.")
