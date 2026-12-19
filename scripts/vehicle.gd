@@ -159,6 +159,9 @@ func _build_vehicle() -> void:
     add_child(vehicle_camera)
 
 func interact_with(player: CharacterBody3D) -> void:
+    # A disabled wreck must never hide the player inside an unusable vehicle.
+    if wrecked:
+        return
     if occupant == player:
         exit_vehicle()
         return
