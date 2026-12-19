@@ -140,3 +140,7 @@ Melee strikes and dodges now spend stamina from a shared reserve. Guarding conti
 ### Tactical enemy combat
 - Enforcer, flanker, skirmisher, and commander enemies now use distinct strike windups and cooldowns, making their roles readable during close combat.
 - Phase-two bosses accelerate their standard strike cadence, reinforcing the existing second-phase difficulty increase.
+
+### Enemy flanking behavior
+- Flanker enemies now read the player's movement direction and try to intercept from behind, alternating sides by gang slot to avoid stacking on one approach lane.
+- When the player is stationary, flankers use the player's facing direction to choose their approach.
