@@ -28,6 +28,7 @@ func _initialize() -> void:
     _test_enemy_combat_feedback_and_telegraphs()
     _test_three_hit_combo_chain()
     _test_guard_reduces_incoming_damage()
+    _test_combat_stamina_budget()
     _test_enemy_health_bar_and_neon_rendering()
     _test_faction_bosses_and_cybernetic_warlord()
     _test_capo_hunt_contract()
@@ -2088,3 +2089,20 @@ func _test_indoor_wanted_heat_cooldown() -> void:
     services.call("_update_wanted", 0.0)
     assert(is_equal_approx(float(services.get("wanted_heat")), 8.6), "Outdoor wanted heat should retain the standard search cooldown.")
     services.free()
+
+
+func _test_combat_stamina_budget() -> void:
+    var player_script: GDScript = load("res://scripts/player.gd")
+    var player := CharacterBody3D.new()
+    player.set_script(player_script)
+    assert(bool(player.call("spend_stamina", 22.0)), "A player with full stamina should be able to pay the dodge cost.")
+    assert(is_equal_approx(float(player.get("stamina")), 78.0), "Dodging should consume 22 stamina.")
+    assert(not bool(player.call("spend_stamina", 80.0)), "An action must not spend stamina the player does not have.")
+    assert(is_equal_approx(float(player.get("stamina")), 78.0), "A rejected action must not partially drain stamina.")
+    player.set("stamina", 100.0)
+    player.call("attack")
+    assert(is_equal_approx(float(player.get("stamina")), 92.0), "A successful combo strike should consume 8 stamina.")
+    player.set("stamina", 5.0)
+    player.call("set_block", true)
+    assert(not bool(player.get("blocking")), "Guard cannot be raised with an empty stamina reserve.")
+    player.free()
