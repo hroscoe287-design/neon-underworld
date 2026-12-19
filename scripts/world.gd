@@ -331,6 +331,9 @@ func _unhandled_input(event: InputEvent) -> void:
         elif event.keycode == KEY_G and is_instance_valid(services):
             services.call("award_business_staff_bonus", _get_selected_business())
             _show_business_management()
+        elif event.keycode == KEY_X and is_instance_valid(services):
+            services.call("fire_business_employee", _get_selected_business())
+            _show_business_management()
         elif event.keycode == KEY_K and is_instance_valid(services):
             services.call("upgrade_business_security", _get_selected_business())
             _show_business_management()
@@ -346,7 +349,7 @@ func _show_business_management() -> void:
     if not is_instance_valid(services):
         return
     var business_name := _get_selected_business()
-    _set_status("BUSINESS MANAGEMENT • " + business_name.to_upper() + "\n[ [ ] ] CHANGE BUSINESS • J HIRE • T TRAIN • U UPGRADE • G STAFF BONUS • K SECURITY • P PORTFOLIO\n" + str(services.call("get_business_portfolio_text")))
+    _set_status("BUSINESS MANAGEMENT • " + business_name.to_upper() + "\n[ [ ] ] CHANGE BUSINESS • J HIRE • X RELEASE • T TRAIN • U UPGRADE • G STAFF BONUS • K SECURITY • P PORTFOLIO\n" + str(services.call("get_business_portfolio_text")))
 
 
 func _show_district_market_report() -> void:
