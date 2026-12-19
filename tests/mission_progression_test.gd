@@ -23,7 +23,8 @@ func _test_early_exploration_is_credited() -> void:
     var service_script: GDScript = load("res://scripts/city_services.gd")
     var services: Node = service_script.new()
     services.set("mission_index", 9)
-    services.set("discovered_districts", ["Neon Market", "Glassline Financial", "Foundry Row"])
+    var discovered: Array[String] = ["Neon Market", "Glassline Financial", "Foundry Row"]
+    services.set("discovered_districts", discovered)
     services.call("_complete_mission")
     assert(int(services.get("mission_index")) == 11, "Previously mapped districts should auto-complete the final exploration mission.")
     services.free()
