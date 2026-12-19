@@ -124,13 +124,13 @@ const COLORS: Array[Color] = [
 
 var world_root: Node3D
 var player: Node3D
-var shared_citizens: Array[CityCitizen]
+var shared_citizens: Array
 var streamed: Dictionary = {}
 var next_resident_id: int = 18
 var stream_clock: float = 0.0
 var total_population: int = TOTAL_POPULATION
 
-func initialize_population(root: Node3D, player_node: Node3D, citizens: Array[CityCitizen]) -> void:
+func initialize_population(root: Node3D, player_node: Node3D, citizens: Array) -> void:
     world_root = root
     player = player_node
     shared_citizens = citizens
@@ -150,11 +150,11 @@ func _refresh_stream() -> void:
     var player_position := player.global_position
     var remove_ids: Array[int] = []
     for resident_id in streamed.keys():
-        var actor: CityCitizen = streamed[resident_id]
+        var actor: CharacterBody3D = streamed[resident_id]
         if not is_instance_valid(actor) or actor.global_position.distance_to(player_position) > DESPAWN_RADIUS:
             remove_ids.append(int(resident_id))
     for resident_id in remove_ids:
-        var old_actor: CityCitizen = streamed[resident_id]
+        var old_actor: CharacterBody3D = streamed[resident_id]
         if is_instance_valid(old_actor):
             shared_citizens.erase(old_actor)
             old_actor.queue_free()
@@ -189,7 +189,7 @@ func _spawn_resident(resident_id: int, spawn_position: Vector3) -> void:
     var social := spawn_position + Vector3(rng.randf_range(-20.0, 20.0), 0.0, rng.randf_range(-20.0, 20.0))
     var actor := CharacterBody3D.new()
     actor.set_script(CITIZEN_SCRIPT)
-    actor.configure(
+    actor.call("configure",
         full_name,
         JOBS[rng.randi_range(0, JOBS.size() - 1)],
         TRAITS[rng.randi_range(0, TRAITS.size() - 1)],
