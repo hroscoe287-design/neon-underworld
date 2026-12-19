@@ -2262,6 +2262,23 @@ func _test_owned_business_counter_transactions() -> void:
     services.free()
 
 
+func _test_marina_charter_campaign_progression() -> void:
+    var services_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = services_script.new()
+    services.set("mission_index", 23)
+    services.set("mission_progress", 0)
+    services.call("record_marina_charter", "yacht_charter")
+    assert(int(services.get("marina_charters_completed")) == 1, "A completed yacht charter should be recorded in the career ledger.")
+    assert(int(services.get("mission_progress")) == 1, "The Harbor Master chapter should count the first completed charter.")
+    services.call("record_marina_charter", "submersible_tour")
+    assert(int(services.get("mission_index")) == 24, "Two different completed marina charters should finish Harbor Master.")
+    var saved: Dictionary = services.call("get_save_data")
+    assert(int(saved.get("marina_charters_completed", 0)) == 2, "Completed marina charter history should persist in saves.")
+    services.call("record_marina_charter", "invalid")
+    assert(int(services.get("marina_charters_completed")) == 2, "Invalid charter types must not advance career progress.")
+    services.free()
+
+
 func _test_marina_charter_gameplay_loop() -> void:
     var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
     assert(world_source.contains('set_meta("marina_charter_type", "yacht_charter")'), "Yacht charter purchases should activate a tracked trip.")
