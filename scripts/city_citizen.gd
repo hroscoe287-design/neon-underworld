@@ -32,6 +32,12 @@ var pants_color: Color = Color(0.08, 0.1, 0.16)
 var memory: Array[String] = []
 var known_player_actions: Dictionary = {"help": 0, "threaten": 0, "talk": 0}
 var _gravity: float = 18.0
+var _gait_clock: float = 0.0
+var _left_leg: Node3D
+var _right_leg: Node3D
+var _left_arm: Node3D
+var _right_arm: Node3D
+var _outfit_root: Node3D
 var _rng := RandomNumberGenerator.new()
 
 const HAIR_COLORS: Array[Color] = [
@@ -148,6 +154,7 @@ func _add_sphere(parent: Node3D, part_name: String, position: Vector3, scale_val
 func _build_appearance() -> void:
     var outfit := Node3D.new()
     outfit.name = "ProceduralOutfit"
+    _outfit_root = outfit
     add_child(outfit)
 
     var body_height := _rng.randf_range(1.46, 1.94)
@@ -168,10 +175,10 @@ func _build_appearance() -> void:
     _add_sphere(outfit, "Head", Vector3(0.0, 1.75, 0.0), Vector3(0.46 * head_width, 0.54 * head_height, 0.4 * head_depth), skin_color)
     _add_sphere(outfit, "LeftEar", Vector3(-0.225 * head_width, 1.74, 0.0), Vector3(0.09, 0.14, 0.08), skin_color)
     _add_sphere(outfit, "RightEar", Vector3(0.225 * head_width, 1.74, 0.0), Vector3(0.09, 0.14, 0.08), skin_color)
-    _add_capsule(outfit, "LeftLeg", Vector3(-0.13, 0.39, 0.0), 0.115 * leg_width, 0.76, pants_color)
-    _add_capsule(outfit, "RightLeg", Vector3(0.13, 0.39, 0.0), 0.115 * leg_width, 0.76, pants_color)
-    _add_capsule(outfit, "LeftArm", Vector3(-0.39 * shoulder_width, 1.04, 0.0), 0.095 * shoulder_width, 0.72, body_color)
-    _add_capsule(outfit, "RightArm", Vector3(0.39 * shoulder_width, 1.04, 0.0), 0.095 * shoulder_width, 0.72, body_color)
+    _left_leg = _add_capsule(outfit, "LeftLeg", Vector3(-0.13, 0.39, 0.0), 0.115 * leg_width, 0.76, pants_color)
+    _right_leg = _add_capsule(outfit, "RightLeg", Vector3(0.13, 0.39, 0.0), 0.115 * leg_width, 0.76, pants_color)
+    _left_arm = _add_capsule(outfit, "LeftArm", Vector3(-0.39 * shoulder_width, 1.04, 0.0), 0.095 * shoulder_width, 0.72, body_color)
+    _right_arm = _add_capsule(outfit, "RightArm", Vector3(0.39 * shoulder_width, 1.04, 0.0), 0.095 * shoulder_width, 0.72, body_color)
     _add_capsule(outfit, "LeftHand", Vector3(-0.4, 0.63, 0.0), 0.075, 0.17, skin_color)
     _add_capsule(outfit, "RightHand", Vector3(0.4, 0.63, 0.0), 0.075, 0.17, skin_color)
     _add_box(outfit, "LeftShoe", Vector3(-0.13, 0.055, -0.075), Vector3(0.2, 0.12, 0.34), accent_color)
@@ -327,6 +334,7 @@ func _build_style_accessories(parent: Node3D, style_index: int) -> void:
                 _add_box(parent, "WristBand", Vector3(-0.42, 0.82, 0.0), Vector3(0.13, 0.1, 0.15), accent_color, 0.4, true)
 
 func _physics_process(delta: float) -> void:
+    _animate_citizen(delta)
     routine_clock = fposmod(routine_clock + delta, 180.0)
     var schedule_phase := int(fposmod(routine_clock + schedule_offset, 180.0) / 60.0)
     if schedule_phase != _last_routine_phase:
@@ -351,6 +359,23 @@ func _physics_process(delta: float) -> void:
     else:
         velocity.y = -0.3
     move_and_slide()
+
+func _animate_citizen(delta: float) -> void:
+    var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+    var movement_amount := clampf(horizontal_speed / maxf(walk_speed, 0.1), 0.0, 1.0)
+    _gait_clock += delta * (5.5 + horizontal_speed * 1.8)
+    var stride := sin(_gait_clock) * 0.48 * movement_amount
+    if is_instance_valid(_left_leg):
+        _left_leg.rotation.x = stride
+    if is_instance_valid(_right_leg):
+        _right_leg.rotation.x = -stride
+    if is_instance_valid(_left_arm):
+        _left_arm.rotation.x = -stride * 0.72
+    if is_instance_valid(_right_arm):
+        _right_arm.rotation.x = stride * 0.72
+    if is_instance_valid(_outfit_root):
+        var idle_bob := sin(_gait_clock * 0.5) * 0.018
+        _outfit_root.position.y = idle_bob + absf(stride) * 0.035
 
 func _choose_routine_destination() -> void:
     var phase := int(fposmod(routine_clock + schedule_offset, 180.0) / 60.0)
