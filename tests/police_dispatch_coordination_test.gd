@@ -31,6 +31,9 @@ func _run_dispatch_checks() -> void:
         roles.append(str(unit.get_meta("dispatch_role", "")))
         assert(unit.get_meta("dispatch_origin") == Vector3(40.0, 0.0, -25.0), "Every patrol should retain the witness-reported scene.")
         assert(unit.get_meta("radio_status") == "EN ROUTE", "New units should expose their dispatch state.")
+        var dispatch_label := unit.get_node_or_null("DispatchStatus") as Label3D
+        assert(is_instance_valid(dispatch_label), "Each dispatched unit should display a visible radio status.")
+        assert(dispatch_label.text.contains(str(unit.get_meta("dispatch_role"))), "The patrol label should identify its assigned role.")
     assert(staging_positions[0].distance_to(staging_positions[1]) > 5.0, "Units should stage at separate positions instead of stacking.")
     assert(roles.has("INTERCEPTOR") and roles.has("TRACKER") and roles.has("RIGHT FLANK"), "Dispatch should assign complementary patrol and K9 roles.")
 
