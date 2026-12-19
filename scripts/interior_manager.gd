@@ -183,10 +183,11 @@ func _interact_with_store_counter(location: String) -> void:
         return
     pending_shop_purchase[location] = false
     var purchased := bool(services.call("purchase", item_name))
-    if purchased:
-        shop_selection_index[location] = (index + 1) % catalog.size()
-    else:
-        services.emit_signal("state_changed", "PURCHASE NOT COMPLETED • " + item_name.to_upper() + " • TRY AGAIN OR CHECK YOUR CREDITS.")
+    # Always advance after a confirmed attempt. An owned item or insufficient
+    # balance must not trap the player on the same catalog entry.
+    shop_selection_index[location] = (index + 1) % catalog.size()
+    if not purchased:
+        services.emit_signal("state_changed", "PURCHASE NOT COMPLETED • " + item_name.to_upper() + " • NEXT ITEM READY TO BROWSE.")
 
 func interact_inside() -> void:
     if active_location.is_empty() or not is_instance_valid(player):
