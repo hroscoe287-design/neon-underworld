@@ -794,7 +794,9 @@ func accept_side_contract() -> String:
             {"title": "LIVE SCENE REPORTER", "brief": "Attend a live neighborhood event.", "objective": "event", "target": 1, "reward": 240},
             {"title": "NEIGHBORHOOD SURVEY", "brief": "Discover two new districts.", "objective": "district_visit", "target": 2, "reward": 280},
             {"title": "LOCAL BUSINESS RUN", "brief": "Complete two purchases, treatments or training sessions at city businesses.", "objective": "business", "target": 2, "reward": 360},
-            {"title": "FIVE-STAR REGULAR", "brief": "Complete three services across the city's businesses.", "objective": "business", "target": 3, "reward": 520}
+            {"title": "FIVE-STAR REGULAR", "brief": "Complete three services across the city's businesses.", "objective": "business", "target": 3, "reward": 520},
+            {"title": "CREW BREAKER", "brief": "Defeat five hostile crew members in the city.", "objective": "combat", "target": 5, "reward": 600},
+            {"title": "DISTRICT PEACEKEEPER", "brief": "Defeat eight hostile crew members and help reclaim the streets.", "objective": "combat", "target": 8, "reward": 950}
         ]
         active_contract = contracts[contract_rotation % contracts.size()].duplicate(true)
         contract_rotation += 1
