@@ -460,6 +460,10 @@ func _test_streamed_resident_memory_persistence() -> void:
 func _test_crowd_lifelike_movement_hooks() -> void:
     var population_source := FileAccess.get_file_as_string("res://scripts/population_manager.gd")
     assert(population_source.contains("stream_clock = maxf(0.0, stream_clock - STREAM_INTERVAL)"), "Crowd streaming should preserve elapsed-time remainder instead of drifting after slow frames.")
+    assert(population_source.contains("const RESIDENT_SPAWNS_PER_FRAME: int = 8"), "Nearby resident creation should be spread across frames to avoid a large startup hitch.")
+    assert(population_source.contains("func _process_pending_spawns() -> void:"), "The population manager should have a dedicated incremental spawn processor.")
+    assert(population_source.contains("streamed.size() + pending_resident_ids.size() < _get_stream_limit()"), "Queued and active residents together must respect the platform crowd budget.")
+    assert(population_source.contains("pending_resident_ids.append(resident_id)"), "The stream refresh should queue resident identities rather than instantiate the whole crowd at once.")
     var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
     var population_source := FileAccess.get_file_as_string("res://scripts/population_manager.gd")
     assert(citizen_source.contains("func _get_crowd_avoidance"), "Pedestrians need local crowd avoidance.")
