@@ -338,6 +338,9 @@ func _build_interior_people(room: Node3D, location: String, accent: Color) -> vo
         "jail":
             roles = ["CORRECTIONS OFFICER", "BOOKING CLERK", "INMATE", "INMATE", "INMATE"]
             positions = [Vector3(-18.0, 0.0, 10.0), Vector3(-12.0, 0.0, -10.0), Vector3(-12.0, 0.0, -3.0), Vector3(0.0, 0.0, -3.0), Vector3(12.0, 0.0, -3.0)]
+        "azure_estate", "palm_mansion", "pearl_palace":
+            roles = ["ESTATE CONCIERGE", "PRIVATE CHEF", "YACHT CAPTAIN", "HOUSE MANAGER", "POOL ATTENDANT", "RESIDENT GUEST", "VIP GUEST", "SECURITY DETAIL"]
+            positions = [Vector3(-7.2, 0.0, -5.8), Vector3(18.0, 0.0, 3.0), Vector3(29.0, 0.0, -22.0), Vector3(7.0, 0.0, -5.0), Vector3(0.0, 0.0, -23.0), Vector3(-19.0, 0.0, 4.0), Vector3(19.0, 0.0, 4.0), Vector3(34.0, 0.0, 20.0)]
         "grand_hotel":
             roles = ["CONCIERGE", "LOUNGE GUEST", "POOL ATTENDANT", "HOTEL SECURITY", "TRAVELER", "BELL ATTENDANT", "VIP GUEST", "POOL LOUNGER", "FASHION GUEST", "TRAVEL GUEST", "LOUNGE SOCIALITE", "ROOFTOP GUEST"]
             positions = [Vector3(-7.2, 0.0, -5.8), Vector3(-22.0, 0.0, 10.0), Vector3(22.0, 0.0, 10.0), Vector3(30.0, 0.0, 20.0), Vector3(12.0, 0.0, 12.0), Vector3(-12.0, 0.0, 12.0), Vector3(-28.0, 0.0, -10.0), Vector3(28.0, 0.0, -10.0), Vector3(-12.0, 0.0, 24.0), Vector3(0.0, 0.0, 24.0), Vector3(12.0, 0.0, 24.0), Vector3(0.0, 0.0, 8.0)]
