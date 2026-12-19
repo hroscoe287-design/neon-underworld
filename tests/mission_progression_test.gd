@@ -16,6 +16,7 @@ func _initialize() -> void:
     _test_city_event_rewards()
     _test_pedestrian_aware_traffic()
     _test_extended_campaign_progression()
+    _test_earlier_civic_progress_is_credited()
     _test_additional_named_residents()
     _test_expanded_fashion_archetypes()
     _test_ambient_pedestrian_activities()
@@ -371,3 +372,13 @@ func _test_expanded_fashion_archetypes() -> void:
     assert(citizen_source.contains('"Modular Techwear"'), "The city needs more original futuristic streetwear silhouettes.")
     assert(citizen_source.contains('"Bioluminescent Streetwear"'), "NPC style variety should include luminous fashion.")
     assert(citizen_source.contains('"Adaptive Performance"'), "NPC fashion should include adaptive and functional designs.")
+
+func _test_earlier_civic_progress_is_credited() -> void:
+    var service_script: GDScript = load("res://scripts/city_services.gd")
+    var services: Node = service_script.new()
+    services.set("citizens_helped", 3)
+    services.set("events_attended", 2)
+    services.set("mission_index", 14)
+    services.call("_complete_mission")
+    assert(int(services.get("mission_index")) == 17, "Previously completed rescue and event milestones should count when those chapters unlock.")
+    services.free()
