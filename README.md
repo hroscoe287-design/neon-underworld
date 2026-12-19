@@ -83,4 +83,6 @@ Each resident receives a deterministic appearance profile, occupation, temperame
 
 - Safehouse management terminals let owners upgrade businesses (up to three levels) and recruit up to three employees per location; upgrades raise revenue while employees add revenue and recurring payroll.
 
+- Volt Underground and Silk District Social add two more enterable nightlife venues with dedicated club interiors, DJ booths, dance floors, resident DJs, promoters and event rewards. Afterglow Megadome and Crownline Festival Park add large event destinations with exterior stadium architecture, large enterable arena interiors, tiered seating, stages, giant screens, event staff and attendance rewards; all four venues connect to CITY LINK.
+
 - Neon Commons recreation hub adds two illuminated streetball courts, a skate plaza with collision-enabled ramps, rails, seating, planters and a CITY LINK stop.
