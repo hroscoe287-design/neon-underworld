@@ -15,6 +15,7 @@ func _initialize() -> void:
     _test_marina_charter_gameplay_loop()
     _test_marina_charter_campaign_progression()
     _test_deep_current_marina_story_contract()
+    _test_deep_current_underwater_site_geometry()
     _test_business_employee_rosters_and_shifts()
     _test_business_staff_training_progression()
     _test_business_employee_attendance_and_productivity()
@@ -2262,6 +2263,14 @@ func _test_owned_business_counter_transactions() -> void:
     services.set("credits", 0)
     assert(not bool(services.call("purchase_business_counter_service", "Night Market Stall")), "A counter order must fail when the player cannot afford it.")
     services.free()
+
+
+func _test_deep_current_underwater_site_geometry() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("_build_deep_current_site()"), "The Deep Current underwater location should be part of world generation.")
+    assert(world_source.contains('var station := Vector3(226.0, -10.4, 94.0)'), "The underwater maintenance platform should sit inside the Floodline deep-water basin.")
+    assert(world_source.contains('Vector3(26.0, 0.8, 22.0)'), "The underwater site should have a collision-enabled exploration deck.")
+    assert(world_source.contains("SEALED HATCH • UNMAPPED HARBOR BEACONS"), "The underwater site should expose its story landmark signage.")
 
 
 func _test_deep_current_marina_story_contract() -> void:
