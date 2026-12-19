@@ -133,11 +133,10 @@ func _interact_with_store_counter(location: String) -> void:
         return
     var index := int(shop_selection_index.get(location, 0)) % catalog.size()
     var item_name := str(catalog[index])
-    var shop_items: Dictionary = services.get("SHOP_ITEMS")
-    if not shop_items.has(item_name):
+    var item: Dictionary = services.call("get_shop_item", item_name)
+    if item.is_empty():
         services.emit_signal("state_changed", "STORE STOCK ERROR • " + item_name)
         return
-    var item: Dictionary = shop_items[item_name]
     var price := int(item.get("price", 0))
     if not bool(pending_shop_purchase.get(location, false)):
         pending_shop_purchase[location] = true
