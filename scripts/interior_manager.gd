@@ -49,10 +49,17 @@ func _process(delta: float) -> void:
         var wander_origin: Vector3 = person.get_meta("wander_origin", person.position)
         var wander_radius := float(person.get_meta("wander_radius", 0.0))
         var stride := interior_idle_clock * 0.42 + phase
+        var movement_blend := 0.0
         if wander_radius > 0.0:
             _update_customer_activity(person, delta)
             var customer_target: Vector3 = person.get_meta("customer_target", wander_origin)
+            var previous_position := person.position
             person.position = person.position.move_toward(customer_target, delta * 1.15)
+            var movement_delta := person.position - previous_position
+            movement_blend = clampf(movement_delta.length() / maxf(delta * 1.15, 0.001), 0.0, 1.0)
+            if movement_delta.length_squared() > 0.0004:
+                var facing_yaw := atan2(-movement_delta.x, -movement_delta.z)
+                person.rotation.y = lerp_angle(person.rotation.y, facing_yaw, clampf(delta * 5.0, 0.0, 1.0))
             if str(person.get_meta("customer_state", "BROWSING")) == "BROWSING":
                 person.position.x += sin(stride) * 0.035
         else:
@@ -66,7 +73,7 @@ func _process(delta: float) -> void:
         var arm_right := person.get_node_or_null("ArmRight")
         var leg_left := person.get_node_or_null("LegLeft")
         var leg_right := person.get_node_or_null("LegRight")
-        var gait := sin(stride * 2.0) * (0.16 if wander_radius > 0.0 else 0.035)
+        var gait := sin(stride * 2.0) * (lerpf(0.025, 0.16, movement_blend) if wander_radius > 0.0 else 0.035)
         if arm_left is Node3D:
             arm_left.rotation.z = gait
         if arm_right is Node3D:
