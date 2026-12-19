@@ -112,7 +112,8 @@ func _test_combat_animation_and_hud_visual_polish() -> void:
 func _test_enemy_combat_feedback_and_telegraphs() -> void:
     var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
     assert(world_source.contains('enemy.set_meta("hit_stun", 0.24)'), "Enemies should briefly react to confirmed hits.")
-    assert(world_source.contains("knockback.normalized() * 4.2"), "Player attacks should push enemies back.")
+    assert(world_source.contains("var knockback_force := 4.2 + float(maxi(0, combo_step - 1)) * 1.1"), "Combo finishers should push enemies farther back.")
+    assert(world_source.contains("Vector3.UP * (1.15 + float(maxi(0, combo_step - 1)) * 0.18)"), "Combo finishers should add a slightly stronger vertical launch.")
     assert(world_source.contains('enemy.set_meta("attack_windup", 0.38)'), "Hostile attacks should have a readable wind-up.")
     assert(world_source.contains('enemy.set_meta("attack_pending", true)'), "Telegraphed attacks should resolve from a pending strike state.")
     assert(world_source.contains("STREET CREW STRIKE"), "The combat loop should communicate when a telegraphed strike lands.")
