@@ -41,7 +41,13 @@ const MISSION_CHAIN := [
     {"title": "Eyes Above", "brief": "Reach a five-star alert and escape the search.", "reward": 1100, "objective": "wanted_clear"},
     {"title": "A City of Your Own", "brief": "Build standing with a city faction.", "reward": 1500, "objective": "reputation"},
     {"title": "Neighborhood Anchor", "brief": "Help three civilians recover after a street incident.", "reward": 850, "objective": "help"},
-    {"title": "Local Legend", "brief": "Attend two live neighborhood events.", "reward": 1000, "objective": "event"}
+    {"title": "Local Legend", "brief": "Attend two live neighborhood events.", "reward": 1000, "objective": "event"},
+    {"title": "Harbor After Dark", "brief": "Earn the trust of the Harbor Circuit's local network.", "reward": 1250, "objective": "reputation"},
+    {"title": "The Long Way Home", "brief": "Complete another journey behind the wheel.", "reward": 800, "objective": "vehicle"},
+    {"title": "Neighborhood Watch", "brief": "Help three residents recover after street trouble.", "reward": 1100, "objective": "help"},
+    {"title": "Signal in the Noise", "brief": "Attend two live city gatherings and meet the people shaping them.", "reward": 1400, "objective": "event"},
+    {"title": "Six Districts, One City", "brief": "Map three more districts and learn how their communities differ.", "reward": 1600, "objective": "district_visit"},
+    {"title": "Afterglow's Last Word", "brief": "Defeat three hostile crew members to settle the district dispute.", "reward": 2200, "objective": "combat"}
 ]
 
 var world_root: Node3D
