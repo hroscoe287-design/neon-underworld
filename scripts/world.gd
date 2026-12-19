@@ -270,6 +270,8 @@ func _unhandled_input(event: InputEvent) -> void:
             _save_game()
         elif event.keycode == KEY_F7:
             _load_game()
+        elif event.keycode == KEY_F8 and is_instance_valid(services):
+            _set_status(str(services.call("get_story_archive_text")))
         elif event.keycode >= KEY_1 and event.keycode <= KEY_6 and is_instance_valid(services):
             var styles := ["Boxing", "Kung Fu", "Tibetan Flow", "Saber", "Capoeira", "Muay Thai"]
             services.call("train_style", styles[event.keycode - KEY_1])
