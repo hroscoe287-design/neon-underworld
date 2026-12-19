@@ -231,20 +231,56 @@ func _sync_equipment_visuals() -> void:
         if old_outfit != null:
             old_outfit.queue_free()
         _last_outfit_item = outfit_item
-        if outfit_item == "Neon Runner Outfit":
+        if outfit_item in ["Neon Runner Outfit", "Harbor Deck Jacket", "Solar Nomad Wrap", "Chrome Minimal Suit", "Nightlife Circuit Set", "Foundry Utility Rig"]:
             var jacket := MeshInstance3D.new()
             jacket.name = "OutfitVisual"
             var jacket_mesh := BoxMesh.new()
-            jacket_mesh.size = Vector3(0.88, 0.62, 0.42)
+            var jacket_color := Color(0.08, 0.1, 0.18)
+            var accent_color := Color(0.95, 0.08, 0.42)
+            match outfit_item:
+                "Harbor Deck Jacket":
+                    jacket_mesh.size = Vector3(0.94, 0.72, 0.48)
+                    jacket_color = Color(0.08, 0.22, 0.3)
+                    accent_color = Color(0.95, 0.62, 0.18)
+                "Solar Nomad Wrap":
+                    jacket_mesh.size = Vector3(1.0, 0.68, 0.5)
+                    jacket_color = Color(0.52, 0.3, 0.14)
+                    accent_color = Color(0.95, 0.78, 0.36)
+                "Chrome Minimal Suit":
+                    jacket_mesh.size = Vector3(0.86, 0.78, 0.4)
+                    jacket_color = Color(0.32, 0.42, 0.5)
+                    accent_color = Color(0.68, 0.9, 1.0)
+                "Nightlife Circuit Set":
+                    jacket_mesh.size = Vector3(0.9, 0.62, 0.42)
+                    jacket_color = Color(0.12, 0.035, 0.16)
+                    accent_color = Color(0.08, 0.95, 0.82)
+                "Foundry Utility Rig":
+                    jacket_mesh.size = Vector3(1.0, 0.72, 0.52)
+                    jacket_color = Color(0.2, 0.18, 0.12)
+                    accent_color = Color(1.0, 0.38, 0.08)
             jacket.mesh = jacket_mesh
             jacket.position = Vector3(0.0, 1.02, 0.0)
             var jacket_material := StandardMaterial3D.new()
-            jacket_material.albedo_color = Color(0.08, 0.1, 0.18)
+            jacket_material.albedo_color = jacket_color
+            jacket_material.metallic = 0.28 if outfit_item == "Chrome Minimal Suit" else 0.08
             jacket_material.emission_enabled = true
-            jacket_material.emission = Color(0.95, 0.08, 0.42)
+            jacket_material.emission = accent_color
             jacket_material.emission_energy_multiplier = 0.9
             jacket.material_override = jacket_material
             add_child(jacket)
+            var trim := MeshInstance3D.new()
+            trim.name = "OutfitTrim"
+            var trim_mesh := BoxMesh.new()
+            trim_mesh.size = Vector3(0.94, 0.07, 0.54)
+            trim.mesh = trim_mesh
+            trim.position = Vector3(0.0, 0.78, 0.0)
+            var trim_material := StandardMaterial3D.new()
+            trim_material.albedo_color = accent_color
+            trim_material.emission_enabled = true
+            trim_material.emission = accent_color
+            trim_material.emission_energy_multiplier = 1.25
+            trim.material_override = trim_material
+            add_child(trim)
     if mobility_item != _last_mobility_item:
         var old_mobility := get_node_or_null("MobilityVisual")
         if old_mobility != null:
