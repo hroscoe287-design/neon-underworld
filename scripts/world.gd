@@ -91,6 +91,7 @@ func _ready() -> void:
     _build_casino_exterior()
     _build_strip_club_exterior()
     _build_afterglow_hotel_exterior()
+    _build_nightlife_valet_district()
     _build_transit_network()
     _build_districts()
     _build_district_life_spaces()
@@ -668,6 +669,28 @@ func _build_afterglow_hotel_exterior() -> void:
     _make_label("AFTERGLOW GRAND HOTEL\nLUXURY • SKY POOL • CITY VIEWS", point + Vector3(0.0, 29.0, 0.0), gold)
     for x in [-23.0, 23.0]:
         _make_box(self, point + Vector3(x, 3.0, 20.0), Vector3(1.2, 6.0, 0.8), gold, false, true)
+
+func _build_nightlife_valet_district() -> void:
+    # A connected premium arrival experience outside the hotel, casino and club.
+    var sites := [
+        {"name": "GRAND HOTEL VALET", "center": Vector3(-72.0, 0.0, -112.0), "accent": Color(1.0, 0.72, 0.28)},
+        {"name": "HOUSE OF NEON VIP DROP-OFF", "center": Vector3(72.0, 0.0, -112.0), "accent": Color(0.55, 0.28, 1.0)},
+        {"name": "VELVET CIRCUIT VIP ARRIVAL", "center": Vector3(138.0, 0.0, 12.0), "accent": Color(1.0, 0.16, 0.52)}
+    ]
+    for site in sites:
+        var center: Vector3 = site["center"]
+        var accent: Color = site["accent"]
+        _make_box(self, center + Vector3(0.0, 0.08, 0.0), Vector3(30.0, 0.16, 18.0), Color(0.035, 0.055, 0.085), true)
+        _make_box(self, center + Vector3(0.0, 4.2, -5.5), Vector3(24.0, 0.35, 5.0), accent, false, true)
+        for pillar_x in [-10.5, 10.5]:
+            _make_box(self, center + Vector3(pillar_x, 2.0, -5.5), Vector3(0.65, 4.0, 0.65), accent, false, true)
+        _make_box(self, center + Vector3(0.0, 0.16, 5.0), Vector3(22.0, 0.12, 0.22), accent, false, true)
+        _make_label(str(site["name"]), center + Vector3(0.0, 5.2, -5.5), accent)
+        for bollard_x in [-13.0, -7.0, 7.0, 13.0]:
+            _make_box(self, center + Vector3(bollard_x, 0.55, 6.0), Vector3(0.42, 1.1, 0.42), accent, true, true)
+        for planter_x in [-12.0, 12.0]:
+            _make_box(self, center + Vector3(planter_x, 0.4, 10.0), Vector3(4.0, 0.8, 2.0), Color(0.07, 0.16, 0.12), true)
+            _make_box(self, center + Vector3(planter_x, 1.2, 10.0), Vector3(2.6, 1.2, 1.2), Color(0.12, 0.42, 0.24), false, true)
 
 func _build_transit_network() -> void:
     # CITY LINK connects the starter avenues and all six district gateways.
