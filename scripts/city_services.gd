@@ -417,7 +417,10 @@ func _update_police(delta: float) -> void:
             # stacking on one point; K9 units remain direct trackers.
             var slot := int(officer.get_meta("formation_slot", 0))
             var formation_angle := float(slot) * TAU / float(maxi(1, police_units.size()))
-            var flank_offset := Vector3(cos(formation_angle), 0.0, sin(formation_angle)) * 1.55
+            # Higher wanted levels widen the containment ring so patrols
+            # cover more escape lanes instead of crowding the same approach.
+            var containment_radius := minf(3.8, 1.55 + float(wanted_level - 1) * 0.45)
+            var flank_offset := Vector3(cos(formation_angle), 0.0, sin(formation_angle)) * containment_radius
             target_position = player.global_position + flank_offset
         var pursuit_offset := target_position - officer.global_position
         pursuit_offset.y = 0.0
