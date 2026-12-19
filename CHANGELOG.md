@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-19 — Living district economy
+- Added independent demand cycles for all six city districts, combining a changing market pulse with local territory influence.
+- Connected live demand to player-owned business revenue and persisted market conditions across save/load.
+- Added an in-game MARKET HUD action and M-key shortcut for viewing district demand and payout rates.
+- Added regression coverage for demand bounds, revenue effects and save/load persistence.
+
 ## 0.3.0 - Playable vertical-slice rebuild
 - Replaced the fragmented prototype scene graph with a single, coherent playable entry scene.
 - Rebuilt the third-person player controller and touch input layer.
