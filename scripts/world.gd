@@ -2009,7 +2009,6 @@ func _on_player_attack() -> void:
             services.call("record_enemy_defeat", str(target.get_meta("display_name", "HOSTILE")))
             if is_boss_defeat:
                 services.call("record_boss_defeat", str(target.get_meta("display_name", "HOSTILE")))
-            if is_boss_defeat:
             services.call("record_crime", 4.0, "PUBLIC ASSAULT")
         _set_status(("FACTION BOSS DEFEATED • " if is_boss_defeat else "ENEMY DEFEATED • ") + "+" + str(bounty) + " CREDITS • BALANCE " + str(credits))
         target.queue_free()
