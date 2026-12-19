@@ -140,11 +140,12 @@ func _update_companion_combat(delta: float) -> void:
     var damage := 1
     var health := int(target.get_meta("health", 1)) - damage
     target.set_meta("health", health)
+    var target_max_health := int(target.get_meta("max_health", 3))
     var health_fill := target.get_node_or_null("HealthBarRoot/HealthFill") as MeshInstance3D
     if health_fill != null:
-        var health_ratio := clampf(float(health) / 3.0, 0.0, 1.0)
+        var health_ratio := clampf(float(health) / float(maxi(1, target_max_health)), 0.0, 1.0)
         health_fill.scale.x = health_ratio
-        health_fill.position.x = -0.55 + 0.5 * health_ratio
+        health_fill.position.x = (-0.55 + 0.5 * health_ratio) if target_max_health <= 3 else (-1.15 + 1.05 * health_ratio)
     var push := target.global_position - companion.global_position
     push.y = 0.0
     if push.length_squared() > 0.01:
@@ -922,6 +923,14 @@ func _spawn_enemies() -> void:
     _spawn_enemy(Vector3(-14.0, 1.0, -13.0), "STREET ENFORCER", Color(0.9, 0.12, 0.22))
     _spawn_enemy(Vector3(14.0, 1.0, -16.0), "CHROME SERPENT", Color(0.8, 0.2, 0.55))
     _spawn_enemy(Vector3(0.0, 1.0, -36.0), "ROGUE DRONE", Color(0.25, 0.65, 1.0))
+    # Three faction capos anchor rival territories. Their crews guard the approach.
+    _spawn_enemy(Vector3(-82.0, 1.0, -82.0), "JADE EMPEROR LIU • CHINESE WARLORD", Color(0.78, 0.12, 0.16))
+    _spawn_enemy(Vector3(-88.0, 1.0, -78.0), "JADE GUARD BODYGUARD", Color(0.72, 0.42, 0.12))
+    _spawn_enemy(Vector3(-76.0, 1.0, -88.0), "JADE GUARD BODYGUARD", Color(0.72, 0.42, 0.12))
+    _spawn_enemy(Vector3(82.0, 1.0, 82.0), "NEON JACKAL CAPO", Color(0.16, 0.62, 0.48))
+    _spawn_enemy(Vector3(76.0, 1.0, 88.0), "JACKAL ENFORCER", Color(0.12, 0.42, 0.38))
+    _spawn_enemy(Vector3(82.0, 1.0, -82.0), "CHROME SAINT CAPO", Color(0.34, 0.28, 0.82))
+    _spawn_enemy(Vector3(88.0, 1.0, -76.0), "CHROME SAINT ENFORCER", Color(0.26, 0.2, 0.62))
 
 func _count_active_enemies() -> int:
     var count := 0
@@ -943,6 +952,8 @@ func _spawn_enemy(position: Vector3, enemy_name: String, color: Color) -> void:
     var enemy := CharacterBody3D.new()
     enemy.name = enemy_name.replace(" ", "_")
     enemy.position = position
+    var is_boss := enemy_name.contains("CAPO") or enemy_name.contains("JADE EMPEROR")
+    var is_jade_warlord := enemy_name.contains("JADE EMPEROR")
     var mesh_instance := MeshInstance3D.new()
     var capsule := CapsuleMesh.new()
     capsule.radius = 0.43
@@ -960,24 +971,29 @@ func _spawn_enemy(position: Vector3, enemy_name: String, color: Color) -> void:
     enemy.add_child(collision)
     var health_bar_root := Node3D.new()
     health_bar_root.name = "HealthBarRoot"
-    health_bar_root.position = Vector3(0.0, 2.25, 0.0)
+    health_bar_root.position = Vector3(0.0, 2.25 if not is_boss else 2.85, 0.0)
     enemy.add_child(health_bar_root)
     var health_bar_back := MeshInstance3D.new()
     health_bar_back.name = "HealthBarBack"
     var health_back_mesh := BoxMesh.new()
-    health_back_mesh.size = Vector3(1.16, 0.1, 0.07)
+    health_back_mesh.size = Vector3(1.16 if not is_boss else 2.5, 0.14 if is_boss else 0.1, 0.07)
     health_bar_back.mesh = health_back_mesh
     health_bar_back.material_override = _material(Color(0.018, 0.025, 0.04))
     health_bar_root.add_child(health_bar_back)
     var health_fill := MeshInstance3D.new()
     health_fill.name = "HealthFill"
     var health_fill_mesh := BoxMesh.new()
-    health_fill_mesh.size = Vector3(1.0, 0.075, 0.08)
+    health_fill_mesh.size = Vector3(1.0 if not is_boss else 2.3, 0.1 if is_boss else 0.075, 0.08)
     health_fill.mesh = health_fill_mesh
-    health_fill.position.x = -0.05
-    health_fill.material_override = _material(Color(1.0, 0.12, 0.22), true)
+    health_fill.position.x = -0.05 if not is_boss else -0.1
+    health_fill.material_override = _material(Color(1.0, 0.12, 0.22) if not is_boss else Color(1.0, 0.68, 0.12), true)
     health_bar_root.add_child(health_fill)
-    enemy.set_meta("health", 3)
+    var enemy_max_health := 3 if not is_boss else (90 if is_jade_warlord else 58)
+    enemy.set_meta("health", enemy_max_health)
+    enemy.set_meta("max_health", enemy_max_health)
+    enemy.set_meta("is_boss", is_boss)
+    enemy.set_meta("boss_phase", 1)
+    enemy.set_meta("boss_special_cooldown", 4.0)
     enemy.set_meta("display_name", enemy_name)
     enemy.set_meta("base_color", color)
     enemy.set_meta("hit_stun", 0.0)
@@ -992,11 +1008,100 @@ func _spawn_enemy(position: Vector3, enemy_name: String, color: Color) -> void:
         gang_role = "SKIRMISHER"
     elif enemy_name.contains("LIEUTENANT"):
         gang_role = "COMMANDER"
+    if is_boss:
+        gang_role = "COMMANDER"
+        _build_boss_armor(enemy, is_jade_warlord, color)
     enemy.set_meta("gang_role", gang_role)
     enemy.add_to_group("hostile_enemies")
+    if is_boss:
+        enemy.add_to_group("boss_enemies")
     add_child(enemy)
     enemies.append(enemy)
-    _make_label(enemy_name, position + Vector3(0.0, 2.0, 0.0), color)
+    _make_label(("BOSS • " if is_boss else "") + enemy_name, position + Vector3(0.0, 3.0 if is_boss else 2.0, 0.0), Color(1.0, 0.72, 0.22) if is_boss else color)
+
+func _build_boss_armor(enemy: CharacterBody3D, jade_warlord: bool, faction_color: Color) -> void:
+    # Procedural layered costume: historical silhouette with visible future-tech hardware.
+    var armor := StandardMaterial3D.new()
+    armor.albedo_color = Color(0.18, 0.035, 0.045) if jade_warlord else faction_color.darkened(0.48)
+    armor.metallic = 0.72
+    armor.roughness = 0.3
+    var gold := StandardMaterial3D.new()
+    gold.albedo_color = Color(0.92, 0.58, 0.16) if jade_warlord else faction_color.lightened(0.35)
+    gold.metallic = 0.82
+    gold.roughness = 0.24
+    var glow := StandardMaterial3D.new()
+    glow.albedo_color = Color(0.05, 0.9, 0.82) if jade_warlord else faction_color.lightened(0.45)
+    glow.emission_enabled = true
+    glow.emission = glow.albedo_color
+    glow.emission_energy_multiplier = 2.2
+    var chest := MeshInstance3D.new()
+    var chest_mesh := BoxMesh.new()
+    chest_mesh.size = Vector3(0.9, 0.58, 0.2)
+    chest.mesh = chest_mesh
+    chest.position = Vector3(0.0, 1.18, -0.34)
+    chest.material_override = armor
+    enemy.add_child(chest)
+    for side in [-1.0, 1.0]:
+        var shoulder := MeshInstance3D.new()
+        var shoulder_mesh := BoxMesh.new()
+        shoulder_mesh.size = Vector3(0.48, 0.3, 0.42)
+        shoulder.mesh = shoulder_mesh
+        shoulder.position = Vector3(side * 0.53, 1.48, 0.0)
+        shoulder.rotation.z = side * -0.16
+        shoulder.material_override = gold if jade_warlord else armor
+        enemy.add_child(shoulder)
+        var tech := MeshInstance3D.new()
+        var tech_mesh := BoxMesh.new()
+        tech_mesh.size = Vector3(0.08, 0.38, 0.12)
+        tech.mesh = tech_mesh
+        tech.position = Vector3(side * 0.36, 1.18, -0.46)
+        tech.material_override = glow
+        enemy.add_child(tech)
+    var sash := MeshInstance3D.new()
+    var sash_mesh := BoxMesh.new()
+    sash_mesh.size = Vector3(0.92, 0.13, 0.24)
+    sash.mesh = sash_mesh
+    sash.position = Vector3(0.0, 0.82, -0.36)
+    sash.material_override = gold
+    enemy.add_child(sash)
+    var helmet := MeshInstance3D.new()
+    var helmet_mesh := SphereMesh.new()
+    helmet_mesh.radius = 0.34
+    helmet_mesh.height = 0.42
+    helmet.mesh = helmet_mesh
+    helmet.position = Vector3(0.0, 1.92, 0.0)
+    helmet.material_override = armor
+    enemy.add_child(helmet)
+    if jade_warlord:
+        var crest := MeshInstance3D.new()
+        var crest_mesh := BoxMesh.new()
+        crest_mesh.size = Vector3(0.12, 0.72, 0.13)
+        crest.mesh = crest_mesh
+        crest.position = Vector3(0.0, 2.28, 0.04)
+        crest.material_override = gold
+        enemy.add_child(crest)
+        var visor := MeshInstance3D.new()
+        var visor_mesh := BoxMesh.new()
+        visor_mesh.size = Vector3(0.48, 0.075, 0.12)
+        visor.mesh = visor_mesh
+        visor.position = Vector3(0.0, 1.98, -0.29)
+        visor.material_override = glow
+        enemy.add_child(visor)
+        var back_banner := MeshInstance3D.new()
+        var banner_mesh := BoxMesh.new()
+        banner_mesh.size = Vector3(0.72, 1.05, 0.06)
+        back_banner.mesh = banner_mesh
+        back_banner.position = Vector3(0.0, 1.18, 0.38)
+        back_banner.material_override = armor
+        enemy.add_child(back_banner)
+    else:
+        var faceplate := MeshInstance3D.new()
+        var faceplate_mesh := BoxMesh.new()
+        faceplate_mesh.size = Vector3(0.44, 0.16, 0.1)
+        faceplate.mesh = faceplate_mesh
+        faceplate.position = Vector3(0.0, 1.91, -0.28)
+        faceplate.material_override = glow
+        enemy.add_child(faceplate)
 
 func _has_nearby_gang_commander(enemy: CharacterBody3D) -> bool:
     if not is_instance_valid(enemy):
@@ -1051,6 +1156,8 @@ func _update_enemies(delta: float) -> void:
             var direction := approach.normalized()
             var gang_role := str(enemy.get_meta("gang_role", "ENFORCER"))
             var move_speed := 2.6
+            if bool(enemy.get_meta("is_boss", false)):
+                move_speed = 3.15 if int(enemy.get_meta("boss_phase", 1)) == 1 else 4.0
             if gang_role == "FLANKER":
                 move_speed = 3.5
             elif gang_role == "SKIRMISHER":
@@ -1072,11 +1179,23 @@ func _update_enemies(delta: float) -> void:
             enemy.velocity.z = move_toward(enemy.velocity.z, 0.0, delta * 5.0)
             enemy.velocity.y -= 18.0 * delta
             enemy.move_and_slide()
+        if bool(enemy.get_meta("is_boss", false)):
+            var boss_health := float(enemy.get_meta("health", 1)) / maxf(1.0, float(enemy.get_meta("max_health", 1)))
+            var phase := 2 if boss_health <= 0.5 else 1
+            if phase != int(enemy.get_meta("boss_phase", 1)):
+                enemy.set_meta("boss_phase", phase)
+                enemy.set_meta("attack_cooldown", 0.35)
+                _set_status(str(enemy.get_meta("display_name", "CAPO")) + " • PHASE TWO: AGGRESSIVE CYBER-ASSAULT!")
         if bool(enemy.get_meta("attack_pending", false)) and attack_windup <= 0.0:
             enemy.set_meta("attack_pending", false)
             if distance < 2.5 and is_instance_valid(services):
-                services.call("apply_damage", 7.0, "STREET CREW")
-                _set_status("STREET CREW STRIKE • BLOCK OR CREATE DISTANCE.")
+                var strike_damage := 7.0
+                var strike_source := "STREET CREW"
+                if bool(enemy.get_meta("is_boss", false)):
+                    strike_damage = 16.0 if int(enemy.get_meta("boss_phase", 1)) == 1 else 21.0
+                    strike_source = "FACTION CAPO"
+                services.call("apply_damage", strike_damage, strike_source)
+                _set_status(str(enemy.get_meta("display_name", "STREET CREW")) + " STRIKE • BLOCK OR DODGE!")
             var warning_mesh := enemy.get_node_or_null("MeshInstance3D") as MeshInstance3D
             if warning_mesh != null:
                 var warning_material := warning_mesh.material_override as StandardMaterial3D
@@ -1157,12 +1276,14 @@ func _on_player_attack() -> void:
             var flash_tween := create_tween()
             flash_tween.tween_property(hit_material, "albedo_color", target.get_meta("base_color", Color.WHITE), 0.2)
     if health <= 0:
-        credits += 75
+        var is_boss_defeat := bool(target.get_meta("is_boss", false))
+        var bounty := 75 if not is_boss_defeat else (2500 if str(target.get_meta("display_name", "")).contains("JADE EMPEROR") else 1500)
+        credits += bounty
         if is_instance_valid(services):
-            services.call("add_credits", 75, "BOUNTY")
+            services.call("add_credits", bounty, "BOSS BOUNTY" if is_boss_defeat else "BOUNTY")
             services.call("record_enemy_defeat", str(target.get_meta("display_name", "HOSTILE")))
             services.call("record_crime", 4.0, "PUBLIC ASSAULT")
-        _set_status("ENEMY DEFEATED • +75 CREDITS • BALANCE " + str(credits))
+        _set_status(("FACTION BOSS DEFEATED • " if is_boss_defeat else "ENEMY DEFEATED • ") + "+" + str(bounty) + " CREDITS • BALANCE " + str(credits))
         target.queue_free()
     else:
         if is_instance_valid(services):
@@ -1171,7 +1292,7 @@ func _on_player_attack() -> void:
             services.call("use_style_move")
         var combo_step := int(player.get_meta("combo_step", 1))
         var combo_label := " • COMBO " + str(combo_step) + "/3" if combo_step > 1 else ""
-        _set_status("HIT CONFIRMED" + combo_label + " • " + str(damage) + " DAMAGE • ENEMY HEALTH " + str(health) + "/3")
+        _set_status(("BOSS HIT " if bool(target.get_meta("is_boss", false)) else "HIT CONFIRMED") + combo_label + " • " + str(damage) + " DAMAGE • " + str(target.get_meta("display_name", "ENEMY")) + " HEALTH " + str(health) + "/" + str(target_max_health))
 
 func interact() -> void:
     if player == null:
