@@ -7,6 +7,7 @@ func _initialize() -> void:
     _test_vehicle_and_police_system_hooks_exist()
     _test_citizen_procedural_animation_exists()
     _test_streamed_resident_memory_persistence()
+    _test_crowd_lifelike_movement_hooks()
     print("MISSION PROGRESSION TESTS PASSED")
     quit()
 
@@ -74,3 +75,12 @@ func _test_streamed_resident_memory_persistence() -> void:
     assert(population_source.contains("func load_save_data"), "Population manager must restore persistent save data.")
     assert(world_source.contains('data["population_manager"] = population_manager.call("get_save_data")'), "World saves must include streamed resident records.")
     assert(world_source.contains('population_manager.call("load_save_data"'), "World loads must restore streamed resident records.")
+
+func _test_crowd_lifelike_movement_hooks() -> void:
+    var citizen_source := FileAccess.get_file_as_string("res://scripts/city_citizen.gd")
+    var population_source := FileAccess.get_file_as_string("res://scripts/population_manager.gd")
+    assert(citizen_source.contains("func _get_crowd_avoidance"), "Pedestrians need local crowd avoidance.")
+    assert(citizen_source.contains("lerp_angle(rotation.y"), "Pedestrians should turn smoothly toward their direction of travel.")
+    assert(citizen_source.contains("_movement_blend"), "Walk cycles should blend naturally when starting and stopping.")
+    assert(citizen_source.contains("_idle_clock"), "Pedestrians need subtle idle movement while waiting.")
+    assert(population_source.contains("const MAX_STREAMED_RESIDENTS: int = 48"), "Crowd streaming should support a denser nearby city population.")
