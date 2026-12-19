@@ -845,7 +845,7 @@ func _notify_civilians_of_violence() -> void:
             continue
         var distance_squared := citizen.global_position.distance_squared_to(player.global_position)
         if distance_squared <= 324.0:
-            citizen.call("react_to_danger", player.global_position)
+            citizen.call("witness_player_violence", player.global_position)
             closest_witness_distance = minf(closest_witness_distance, sqrt(distance_squared))
     # A nearby witness can report public violence, but a single cooldown prevents
     # one rapid attack combo from creating dozens of duplicate police calls.
