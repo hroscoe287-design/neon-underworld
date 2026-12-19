@@ -52,6 +52,7 @@ func _initialize() -> void:
     _test_guard_reduces_incoming_damage()
     _test_combat_stamina_budget()
     _test_stamina_regeneration_delay()
+    _test_stamina_hud_tracks_player_reserve()
     _test_witness_report_scales_with_crowd_pressure()
     _test_enemy_roles_have_distinct_attack_rhythms()
     _test_flankers_intercept_player_movement()
@@ -2737,3 +2738,11 @@ func _test_stamina_regeneration_delay() -> void:
     assert(float(player.get("stamina")) < 50.0, "Holding guard should continue draining stamina.")
     assert(float(player.get("stamina_regen_delay")) > 0.0, "Guard use should delay recovery after release.")
     player.free()
+
+
+func _test_stamina_hud_tracks_player_reserve() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains('stamina_bar.name = "StaminaBar"'), "The gameplay HUD should expose the player's stamina reserve.")
+    assert(world_source.contains("func _refresh_stamina_hud() -> void:"), "The stamina HUD should have a dedicated refresh function.")
+    assert(world_source.contains('stamina_bar.value = current_stamina'), "The stamina bar should display the live player reserve.")
+    assert(world_source.contains("stamina_hud_clock >= 0.1"), "The stamina display should refresh on a small bounded interval rather than every rendered frame.")
