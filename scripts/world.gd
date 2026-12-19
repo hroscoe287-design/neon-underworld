@@ -1391,6 +1391,11 @@ func _build_vehicle_showrooms() -> void:
     _make_box(self, marina + Vector3(0.0, 7.1, 0.0), Vector3(25.0, 0.22, 21.0), marine_accent, false, true)
     _make_box(self, marina + Vector3(0.0, 3.0, 10.1), Vector3(14.0, 6.0, 0.18), marine_accent, false, true)
     _make_label("AFTERGLOW MARINA\nBOATHOUSE • YACHT SALES • SUBMERSIBLE LAB", marina + Vector3(0.0, 10.0, 0.0), marine_accent)
+    # Hidden survey-office access is visibly marked beside the marina entrance.
+    _make_box(self, Vector3(126.0, 2.1, 65.0), Vector3(4.8, 4.2, 0.35), Color(0.018, 0.055, 0.085), false)
+    _make_box(self, Vector3(126.0, 2.0, 64.78), Vector3(2.2, 3.7, 0.18), marine_accent, false, true)
+    _make_box(self, Vector3(126.0, 4.35, 64.72), Vector3(5.4, 0.18, 0.3), Color(0.08, 0.16, 0.2), false, true)
+    _make_label("SURVEY CONTROL • AUTHORIZED CREW ONLY", Vector3(126.0, 5.0, 66.0), marine_accent)
     _make_box(self, Vector3(154.0, 0.08, 54.0), Vector3(36.0, 0.18, 12.0), Color(0.19, 0.23, 0.29), true)
     for dock_x in [140.0, 150.0, 160.0, 170.0]:
         _make_box(self, Vector3(dock_x, 0.7, 59.0), Vector3(0.35, 1.4, 0.35), marine_accent, false, true)
