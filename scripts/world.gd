@@ -14,6 +14,7 @@ var status_label: Label
 var services: Node
 var interior_manager: Node
 var traffic_director: Node
+var wanted_billboards: Array[Label3D] = []
 var service_label: Label
 var mission_label: Label
 var credits: int = 500
@@ -155,6 +156,31 @@ func _build_landmarks() -> void:
     _make_label("AFTERGLOW CLINIC • RECOVERY", clinic_position + Vector3(0.0, 3.0, 0.0), Color(0.2, 1.0, 0.75))
     _make_box(self, Vector3(0.0, 1.0, 44.0), Vector3(5.0, 2.0, 4.0), Color(0.14, 0.09, 0.035), false, true)
     _make_label("SIX DISCIPLINES DOJO • TRAINING", Vector3(0.0, 3.0, 44.0), Color(1.0, 0.7, 0.2))
+    _create_wanted_billboard(Vector3(-69.0, 6.0, -62.5))
+    _create_wanted_billboard(Vector3(69.0, 6.0, 62.5))
+    _create_wanted_billboard(Vector3(62.5, 6.0, -69.0))
+
+func _create_wanted_billboard(position: Vector3) -> void:
+    _make_box(self, position, Vector3(9.0, 5.0, 0.35), Color(0.015, 0.025, 0.055), false, true)
+    var screen := Label3D.new()
+    screen.text = "AFTERGLOW CITY NETWORK\\nALL DISTRICTS CLEAR"
+    screen.position = position + Vector3(0.0, 0.0, -0.24)
+    screen.font_size = 30
+    screen.modulate = Color(0.15, 0.9, 1.0)
+    screen.outline_size = 8
+    add_child(screen)
+    wanted_billboards.append(screen)
+
+func _on_wanted_changed(level: int, heat: float) -> void:
+    for screen in wanted_billboards:
+        if not is_instance_valid(screen):
+            continue
+        if level > 0:
+            screen.text = "CITYWIDE ALERT\\nWANTED SUBJECT\\nPLAYER • " + str(level) + " STARS\\nREWARD: $" + str(level * 250)
+            screen.modulate = Color(1.0, 0.12, 0.24)
+        else:
+            screen.text = "AFTERGLOW CITY NETWORK\\nALL DISTRICTS CLEAR"
+            screen.modulate = Color(0.15, 0.9, 1.0)
 
 func _make_label(text_value: String, position: Vector3, color: Color) -> void:
     var label := Label3D.new()
@@ -180,6 +206,7 @@ func _build_city_services() -> void:
     add_child(services)
     services.call("initialize", self, player)
     services.connect("state_changed", Callable(self, "_set_status"))
+    services.connect("wanted_changed", Callable(self, "_on_wanted_changed"))
 
 func _build_interiors() -> void:
     interior_manager = Node.new()
