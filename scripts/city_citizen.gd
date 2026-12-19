@@ -743,7 +743,7 @@ func get_social_circle_text() -> String:
 func _find_social_partner() -> Node3D:
     var nearest: Node3D
     var nearest_distance := 3.2
-    for other in get_parent().get_children():
+    for other in (crowd_registry if not crowd_registry.is_empty() else get_parent().get_children()):
         if other == self or not other is CharacterBody3D or other.get_script() != CITIZEN_SCRIPT:
             continue
         if other.get("_movement_blend") > 0.12:
@@ -997,7 +997,7 @@ func _get_friend_route_destination(anchor: Vector3) -> Vector3:
         return anchor
     var best_friend: Node3D
     var best_bond := 0.64
-    for other in get_parent().get_children():
+    for other in (crowd_registry if not crowd_registry.is_empty() else get_parent().get_children()):
         if other == self or not other is CharacterBody3D or other.get_script() != CITIZEN_SCRIPT:
             continue
         if int(other.get("_last_routine_phase")) != _last_routine_phase:
@@ -1110,7 +1110,7 @@ func _update_event_socializing() -> void:
     var event_name := str(get_meta("attending_city_event", ""))
     if event_name.is_empty():
         return
-    for other in get_parent().get_children():
+    for other in (crowd_registry if not crowd_registry.is_empty() else get_parent().get_children()):
         if other == self or not other is CharacterBody3D or other.get_script() != CITIZEN_SCRIPT:
             continue
         if float(other.get("event_timer")) <= 0.0 or str(other.get_meta("attending_city_event", "")) != event_name:
@@ -1145,7 +1145,7 @@ func _get_friend_gathering_position(event_position: Vector3, event_name: String)
     var best_bond := 0.23
     if not is_inside_tree():
         return event_position
-    for other in get_parent().get_children():
+    for other in (crowd_registry if not crowd_registry.is_empty() else get_parent().get_children()):
         if other == self or not other is CharacterBody3D or other.get_script() != CITIZEN_SCRIPT:
             continue
         if str(other.get_meta("attending_city_event", "")) != event_name:
