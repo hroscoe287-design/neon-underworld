@@ -228,8 +228,8 @@ func _spawn_resident(resident_id: int, spawn_position: Vector3) -> void:
         CULTURAL_HERITAGES[rng.randi_range(0, CULTURAL_HERITAGES.size() - 1)],
         _district_for_position(spawn_position)
     )
-    _restore_resident_record(resident_id, actor)
     actor.position = spawn_position
+    _restore_resident_record(resident_id, actor)
     actor.name = "Resident_" + str(resident_id)
     world_root.add_child(actor)
     shared_citizens.append(actor)
@@ -255,22 +255,60 @@ func _district_for_position(position: Vector3) -> String:
     return nearest_name
 
 
+func _vector_to_save_array(value: Vector3) -> Array[float]:
+    return [value.x, value.y, value.z]
+
+
+func _save_array_to_vector(value: Variant, fallback: Vector3) -> Vector3:
+    if value is Array and value.size() == 3:
+        return Vector3(float(value[0]), float(value[1]), float(value[2]))
+    return fallback
+
+
 func _capture_resident_record(resident_id: int, actor: CharacterBody3D) -> void:
     resident_records[str(resident_id)] = {
+        "position": _vector_to_save_array(actor.position),
+        "rotation_y": actor.rotation.y,
+        "destination": _vector_to_save_array(actor.get("destination")),
+        "home_position": _vector_to_save_array(actor.get("home_position")),
+        "work_position": _vector_to_save_array(actor.get("work_position")),
+        "social_position": _vector_to_save_array(actor.get("social_position")),
         "relationship": float(actor.get("relationship")),
         "memory": actor.get("memory").duplicate(true),
         "known_actions": actor.get("known_player_actions").duplicate(true),
-        "routine_clock": float(actor.get("routine_clock"))
+        "routine_clock": float(actor.get("routine_clock")),
+        "schedule_offset": float(actor.get("schedule_offset")),
+        "last_routine_phase": int(actor.get("_last_routine_phase")),
+        "pause_timer": float(actor.get("pause_timer")),
+        "walk_speed": float(actor.get("walk_speed")),
+        "temperament": str(actor.get("temperament")),
+        "activity_name": str(actor.get("_activity_name")),
+        "activity_timer": float(actor.get("_activity_timer"))
     }
+
 
 func _restore_resident_record(resident_id: int, actor: CharacterBody3D) -> void:
     var record: Dictionary = resident_records.get(str(resident_id), {})
     if record.is_empty():
         return
+    actor.position = _save_array_to_vector(record.get("position", []), actor.position)
+    actor.rotation.y = float(record.get("rotation_y", actor.rotation.y))
+    actor.set("destination", _save_array_to_vector(record.get("destination", []), actor.get("destination")))
+    actor.set("home_position", _save_array_to_vector(record.get("home_position", []), actor.get("home_position")))
+    actor.set("work_position", _save_array_to_vector(record.get("work_position", []), actor.get("work_position")))
+    actor.set("social_position", _save_array_to_vector(record.get("social_position", []), actor.get("social_position")))
     actor.set("relationship", float(record.get("relationship", 0.0)))
     actor.set("memory", record.get("memory", []).duplicate(true))
     actor.set("known_player_actions", record.get("known_actions", {}).duplicate(true))
     actor.set("routine_clock", float(record.get("routine_clock", 0.0)))
+    actor.set("schedule_offset", float(record.get("schedule_offset", actor.get("schedule_offset"))))
+    actor.set("_last_routine_phase", int(record.get("last_routine_phase", -1)))
+    actor.set("pause_timer", float(record.get("pause_timer", 0.0)))
+    actor.set("walk_speed", float(record.get("walk_speed", actor.get("walk_speed"))))
+    actor.set("temperament", str(record.get("temperament", actor.get("temperament"))))
+    actor.set("_activity_name", str(record.get("activity_name", actor.get("_activity_name"))))
+    actor.set("_activity_timer", float(record.get("activity_timer", 0.0)))
+
 
 func get_save_data() -> Dictionary:
     for resident_id in streamed.keys():
