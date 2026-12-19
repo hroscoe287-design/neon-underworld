@@ -921,6 +921,7 @@ func _test_city_event_rewards() -> void:
     assert(event_source.contains("player_presence_timer = 0.0"), "Leaving the event area should reset the attendance timer.")
     assert(event_source.contains('services.call("record_city_event_visit")'), "Event attendance should count toward campaign progression.")
     assert(event_source.contains('services.call("add_credits", 75, "CITY EVENT PARTICIPATION")'), "Live events should award credits.")
+    assert(event_source.contains('services.call("add_experience", 20)'), "Live event attendance should also award career experience.")
     assert(services_source.contains('"objective": "event"'), "The campaign should include a recurring event objective.")
     assert(services_source.contains('"events_attended": events_attended'), "Event attendance progress should persist in saves.")
     assert(services_source.contains("if events_attended % 3 == 0:"), "Every third attended event should trigger a community regular milestone.")
