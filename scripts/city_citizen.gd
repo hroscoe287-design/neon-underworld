@@ -132,7 +132,7 @@ func _ready() -> void:
     _build_appearance()
     _activity_rng.seed = abs(citizen_name.hash()) + 445566
     _activity_timer = _activity_rng.randf_range(1.0, 4.0)
-    schedule_offset = float(abs(citizen_name.hash()) % 180)
+    schedule_offset = float(abs(citizen_name.hash()) % 1800)
     pause_timer = float(abs(citizen_name.hash()) % 8) * 0.4
     _choose_routine_destination()
 
@@ -450,8 +450,8 @@ func _build_hiphop_futurist_details(parent: Node3D, style_index: int) -> void:
         _add_box(parent, "ModularCargoPocket", Vector3(0.28, 0.55, -0.12), Vector3(0.16, 0.22, 0.08), dark_fabric, 0.2)
 
 func _physics_process(delta: float) -> void:
-    routine_clock = fposmod(routine_clock + delta, 180.0)
-    var schedule_phase := int(fposmod(routine_clock + schedule_offset, 180.0) / 60.0)
+    routine_clock = fposmod(routine_clock + delta, 1800.0)
+    var schedule_phase := int(fposmod(routine_clock + schedule_offset, 1800.0) / 600.0)
     if schedule_phase != _last_routine_phase and panic_timer <= 0.0:
         _choose_routine_destination()
 
@@ -666,7 +666,7 @@ func _animate_citizen(delta: float) -> void:
         _outfit_root.rotation.z = sin(_gait_clock * 0.5) * 0.035 * _movement_blend
 
 func _choose_routine_destination() -> void:
-    var phase := int(fposmod(routine_clock + schedule_offset, 180.0) / 60.0)
+    var phase := int(fposmod(routine_clock + schedule_offset, 1800.0) / 600.0)
     _last_routine_phase = phase
     var anchor := home_position
     if phase == 0:
