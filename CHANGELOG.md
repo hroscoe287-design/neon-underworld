@@ -90,3 +90,10 @@
 - Reduced mobile stream and despawn radii to control active physics, animation and rendering work on handheld devices.
 - Preserved a wider despawn radius than stream radius to reduce repeated spawn/despawn popping at the boundary.
 - Added runtime coverage for platform budget selection and streaming-radius safety.
+
+
+## 2026-12-19 — Police scene response and event presentation
+
+- Witness-led patrols now stage around the reported incident location, not directly beside the fleeing player, while retaining the reported last-known position for their search.
+- Neighborhood event beacons now float subtly, rotate and pulse their neon platforms to make live event locations easier to notice in the city.
+- Added regression coverage for crime-scene staging and animated event beacon behavior.
