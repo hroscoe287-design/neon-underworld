@@ -1250,6 +1250,14 @@ func _build_hud() -> void:
     _add_purchase_button("SABER", Vector2(760.0, 415.0), "Pulse Saber")
     _add_vehicle_control_button("BOOST", Vector2(760.0, 545.0), "boost")
     _add_vehicle_control_button("LIFT", Vector2(760.0, 610.0), "lift")
+    var help_label := Label.new()
+    help_label.name = "GameplayHelp"
+    help_label.text = "Q / E INTERACT  •  , / . BROWSE SHOP STOCK  •  F6 SAVE  •  F7 LOAD  •  F8 STORY INTEL"
+    help_label.position = Vector2(245.0, 680.0)
+    help_label.size = Vector2(500.0, 20.0)
+    help_label.add_theme_font_size_override("font_size", 11)
+    help_label.add_theme_color_override("font_color", Color(0.55, 0.76, 0.9))
+    hud.add_child(help_label)
 
 
 func _style_hud_button(button: Button, accent: Color) -> void:
