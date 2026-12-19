@@ -281,6 +281,7 @@ func _update_vehicle_trips() -> void:
                 vehicle.remove_meta("marina_charter_start")
                 services.call("add_credits", 450 if charter_type == "yacht_charter" else 650, "FLOODLINE MARINA CHARTER PAYOUT")
                 services.call("add_experience", 45 if charter_type == "yacht_charter" else 65)
+                services.call("record_marina_charter", charter_type)
                 _set_status("MARINA CHARTER COMPLETE • " + ("HARBOR YACHT RUN" if charter_type == "yacht_charter" else "SUBMERSIBLE DIVE") + " • BONUS PAID.")
         if bool(vehicle.get_meta("trip_recorded", false)):
             continue
