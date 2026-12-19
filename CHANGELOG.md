@@ -160,3 +160,10 @@
 
 - Fixed store browsing so an owned or unaffordable selection advances to the next catalog item after confirmation instead of trapping the player.
 - Added runtime coverage for moving past an already-owned clothing item.
+
+
+## 2026-12-19 — Outfit swap regression fix
+
+- Fixed outfit replacement to synchronously remove both the previous jacket mesh and its accent trim before creating the next look.
+- Prevented duplicate named trim nodes during rapid equipment changes in the same frame.
+- Expanded the runtime outfit test to cover repeated same-frame outfit swaps and verify exactly one trim remains.
