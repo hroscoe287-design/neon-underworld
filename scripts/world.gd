@@ -2914,6 +2914,9 @@ func _refresh_stamina_hud() -> void:
         elif bool(player.get("blocking")):
             stamina_state = "GUARDING"
             stamina_state_color = Color(1.0, 0.68, 0.24)
+        elif bool(player.get("touch_sprinting")) or Input.is_key_pressed(KEY_SHIFT):
+            stamina_state = "SPRINTING"
+            stamina_state_color = Color(0.35, 0.92, 0.56)
         elif float(player.get("stamina_regen_delay")) > 0.0:
             stamina_state = "RECOVERING"
             stamina_state_color = Color(0.48, 0.78, 1.0)
