@@ -254,7 +254,10 @@ func _update_civilian_threats(delta: float) -> void:
             var citizen := node as CharacterBody3D
             if citizen == null or not is_instance_valid(citizen):
                 continue
-            if citizen.global_position.distance_squared_to(enemy.global_position) <= 121.0:
+            var response_radius := 11.0
+            if citizen.has_method("get_danger_response_radius"):
+                response_radius = float(citizen.call("get_danger_response_radius"))
+            if citizen.global_position.distance_squared_to(enemy.global_position) <= response_radius * response_radius:
                 citizen.call("react_to_danger", enemy.global_position)
     if mission_step >= 2 and _count_active_enemies() == 0:
         gang_respawn_clock += delta
