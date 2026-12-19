@@ -829,6 +829,12 @@ func _choose_routine_destination() -> void:
     )
     destination = anchor + personal_offset
 
+func witness_player_violence(threat_position: Vector3) -> void:
+    relationship = clampf(relationship - 0.12, -1.0, 1.0)
+    known_player_actions["threaten"] = int(known_player_actions.get("threaten", 0)) + 1
+    remember_event("I saw you start a fight nearby")
+    react_to_danger(threat_position)
+
 func react_to_danger(threat_position: Vector3) -> void:
     if panic_timer > 0.0:
         return
