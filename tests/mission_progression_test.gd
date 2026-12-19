@@ -2766,6 +2766,16 @@ func _test_expanded_story_arcs() -> void:
     restored.free()
 
 
+func _test_wrecked_vehicle_rejects_entry() -> void:
+    var vehicle_source := FileAccess.get_file_as_string("res://scripts/vehicle.gd")
+    var interaction_start := vehicle_source.find("func interact_with(player: CharacterBody3D) -> void:")
+    var interaction_end := vehicle_source.find("func toggle_water_mode", interaction_start)
+    assert(interaction_start >= 0 and interaction_end > interaction_start, "Vehicle interaction should remain a distinct guarded entry point.")
+    var interaction_body := vehicle_source.substr(interaction_start, interaction_end - interaction_start)
+    assert(interaction_body.begins_with("func interact_with(player: CharacterBody3D) -> void:\n    # A disabled wreck must never hide the player inside an unusable vehicle.\n    if wrecked:\n        return"), "Wrecked vehicles must reject entry before hiding or disabling the player.")
+    assert(interaction_body.contains("player.visible = false") and interaction_body.contains("player.set_physics_process(false)"), "Healthy vehicle entry should retain its normal player handoff.")
+
+
 func _test_vehicle_exit_checks_clearance() -> void:
     var vehicle_source := FileAccess.get_file_as_string("res://scripts/vehicle.gd")
     assert(vehicle_source.contains("func _find_safe_exit_position(player: CharacterBody3D) -> Vector3:"), "Vehicle exits should search for a clear player-sized position.")
