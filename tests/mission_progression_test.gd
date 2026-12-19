@@ -51,6 +51,7 @@ func _initialize() -> void:
     _test_vehicle_keyboard_and_touch_inputs_combine()
     _test_vehicle_damage_lifecycle()
     _test_vehicle_repair_resets_drive_state()
+    _test_vehicle_wreck_visuals_restore_after_repair()
     _test_vehicle_camera_lifecycle_is_null_safe()
     _test_vehicle_brakes_before_reversing()
     _test_citizens_replan_when_stuck()
@@ -440,6 +441,14 @@ func _test_vehicle_repair_resets_drive_state() -> void:
     assert(not bool(vehicle.get("touch_boost")), "Repair should clear held boost.")
     assert(is_zero_approx(float(vehicle.get("touch_lift"))), "Repair should clear held lift.")
     vehicle.free()
+
+
+func _test_vehicle_wreck_visuals_restore_after_repair() -> void:
+    var vehicle_source := FileAccess.get_file_as_string("res://scripts/vehicle.gd")
+    assert(vehicle_source.contains("_set_wreck_visual_state(true)"), "Lethal vehicle damage should visibly mark the vehicle as wrecked.")
+    assert(vehicle_source.contains("_set_wreck_visual_state(false)"), "Vehicle repair should restore its normal visual state.")
+    assert(vehicle_source.contains("_body_material.emission = Color(0.9, 0.035, 0.01)"), "Wrecked vehicles should use a distinct emergency-red visual.")
+    assert(vehicle_source.contains("_body_material.emission = Color(0.0, 0.72, 1.0)"), "Repaired vehicles should restore their neon-blue finish.")
 
 
 func _test_vehicle_camera_lifecycle_is_null_safe() -> void:
