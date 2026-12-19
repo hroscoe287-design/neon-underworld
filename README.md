@@ -25,6 +25,7 @@ A Godot 4, GDScript-only 3D open-world action-game foundation. This repository h
 - Bosses now punish passive, continuously held guard with a clearly signaled guard-break strike; phase two applies greater pressure, encouraging timed dodges and varied defense.
 - District capos now have signature area attacks with unique damage, radius, charge timing, cooldown and neon telegraph colors; the Jade Emperor, Neon Jackal, Chrome Saint, Skygarden Oracle and Iron Veil each use a different named ability.
 - Ambient moving road traffic and aerial shuttles.
+- CITY LINK now runs an autonomous tram loop between its stations, pauses for a three-second boarding window at each stop, charges only when the tram is physically present, and resumes its route after passenger drop-off.
 - Occupation-specific resident routines now include repair work, medical check-ins, security scanning, customer service and teaching gestures, each with a dedicated idle animation selected by the resident's job.
 - A rotating city weather system with clear skies, neon rain, electric storms, lightning flashes and industrial haze; GPU rain particles scale down on mobile. Wet weather now reduces car traction, steering authority and braking grip; storm conditions are more slippery, and vehicles update automatically as the city weather changes.
 - A drivable car and pilotable VTOL with separate cameras, steering, boost and altitude control; touch controls now steer vehicles too.
