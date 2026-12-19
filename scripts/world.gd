@@ -1191,6 +1191,8 @@ func _build_city_services() -> void:
     services.call("initialize", self, player)
     services.connect("state_changed", Callable(self, "_set_status"))
     services.connect("wanted_changed", Callable(self, "_on_wanted_changed"))
+    if is_instance_valid(traffic_director):
+        traffic_director.call("connect_city_services", services)
 
 func _build_interiors() -> void:
     interior_manager = Node.new()
