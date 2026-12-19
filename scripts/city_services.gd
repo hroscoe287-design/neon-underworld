@@ -1058,6 +1058,22 @@ func hire_business_employee(business_name: String) -> bool:
     _advance_contract("business")
     return true
 
+func fire_business_employee(business_name: String) -> bool:
+    var owned: Array = inventory.get("property", [])
+    if not owned.has(business_name) or business_name not in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
+        _emit("STAFF CHANGE FAILED • BUSINESS NOT OWNED.")
+        return false
+    var current_staff := clampi(int(business_employees.get(business_name, 0)), 0, 3)
+    if current_staff <= 0:
+        _emit("NO EMPLOYEES TO RELEASE • " + business_name.to_upper() + ".")
+        return false
+    business_employees[business_name] = current_staff - 1
+    if current_staff == 1:
+        business_employee_morale[business_name] = 100
+    _emit("EMPLOYEE RELEASED • " + business_name.to_upper() + " • STAFF " + str(current_staff - 1) + "/3 • PAYROLL REDUCED.")
+    return true
+
+
 func get_business_employee_morale(business_name: String) -> int:
     var owned: Array = inventory.get("property", [])
     if not owned.has(business_name) or business_name not in ["Night Market Stall", "Skyline Noodle Bar", "Floodline Marina"]:
