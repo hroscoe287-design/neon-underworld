@@ -25,6 +25,7 @@ var gang_respawn_clock: float = 0.0
 var gang_wave_number: int = 0
 var district_scan_clock: float = 0.0
 var civilian_threat_scan_clock: float = 0.0
+var witness_report_cooldown: float = 0.0
 var shop_positions: Array[Vector3] = [Vector3(-24.0, 0.0, -28.0), Vector3(25.0, 0.0, -28.0)]
 var contact_positions: Array[Vector3] = [Vector3(-35.0, 0.0, 25.0), Vector3(34.0, 0.0, 24.0)]
 var mission_position: Vector3 = Vector3(0.0, 0.0, -8.0)
@@ -36,6 +37,7 @@ var city_key_light: DirectionalLight3D
 var city_clock: float = 0.0
 
 func _process(delta: float) -> void:
+    witness_report_cooldown = maxf(0.0, witness_report_cooldown - delta)
     # One complete in-game day takes roughly thirty minutes of real play.
     city_clock = fposmod(city_clock + delta * 0.0035, TAU)
     var daylight := maxf(0.0, sin(city_clock))
@@ -567,12 +569,20 @@ func _notify_civilians_of_violence() -> void:
     if not is_instance_valid(player):
         return
     var witnesses := get_tree().get_nodes_in_group("city_citizens")
+    var closest_witness_distance := 9999.0
     for node in witnesses:
         var citizen := node as CharacterBody3D
         if citizen == null or not is_instance_valid(citizen):
             continue
-        if citizen.global_position.distance_squared_to(player.global_position) <= 324.0:
+        var distance_squared := citizen.global_position.distance_squared_to(player.global_position)
+        if distance_squared <= 324.0:
             citizen.call("react_to_danger", player.global_position)
+            closest_witness_distance = minf(closest_witness_distance, sqrt(distance_squared))
+    # A nearby witness can report public violence, but a single cooldown prevents
+    # one rapid attack combo from creating dozens of duplicate police calls.
+    if closest_witness_distance <= 12.0 and witness_report_cooldown <= 0.0 and is_instance_valid(services):
+        services.call("record_crime", 1.5, "CIVILIAN WITNESS REPORTED PUBLIC VIOLENCE")
+        witness_report_cooldown = 10.0
 
 func _on_player_attack() -> void:
     _notify_civilians_of_violence()
