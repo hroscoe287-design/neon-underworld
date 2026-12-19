@@ -157,3 +157,6 @@
 - Added distinct player-worn jacket silhouettes, material finishes and luminous trim for each outfit.
 - Kept purchases in the shared inventory/equipment system so store ownership and the player's visible outfit stay synchronized.
 - Added runtime coverage for catalog entries, outfit creation and changing between purchased looks.
+
+- Fixed store browsing so an owned or unaffordable selection advances to the next catalog item after confirmation instead of trapping the player.
+- Added runtime coverage for moving past an already-owned clothing item.
