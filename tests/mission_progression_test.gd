@@ -1690,6 +1690,7 @@ func _test_business_upgrades_and_staff_management() -> void:
     var service_script: GDScript = load("res://scripts/city_services.gd")
     var services: Node = service_script.new()
     services.set("credits", 20000)
+    services.set("active_contract", {"title": "BUSINESS BUILDER", "objective": "business", "target": 3, "reward": 777})
     assert(bool(services.call("purchase", "Night Market Stall")), "The player must own a business before management.")
     var base_rate := int(services.call("get_business_income_rate"))
     assert(bool(services.call("upgrade_business", "Night Market Stall")), "An owned stall should accept its first upgrade.")
@@ -1700,6 +1701,8 @@ func _test_business_upgrades_and_staff_management() -> void:
     assert(int(services.get("business_employees").get("Night Market Stall", 0)) == 1, "Hiring should increase staff count.")
     var staffed_rate := int(services.call("get_business_income_rate"))
     assert(staffed_rate > upgraded_rate, "Staff should increase net recurring revenue after payroll.")
+    assert(services.get("active_contract").is_empty(), "Purchasing, upgrading and hiring should each advance a three-step business contract.")
+    assert(int(services.get("credits")) >= 777, "Completing the business management contract should award its credit payout.")
     for index in range(2):
         assert(bool(services.call("upgrade_business", "Night Market Stall")), "The stall should accept upgrades until level three.")
     assert(not bool(services.call("upgrade_business", "Night Market Stall")), "Business upgrades must stop at level three.")
