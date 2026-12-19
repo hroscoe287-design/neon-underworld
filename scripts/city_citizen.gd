@@ -66,6 +66,9 @@ var _social_partner: Node3D
 var _activity_timer: float = 0.0
 var _event_social_scan_timer: float = 0.0
 var _path_probe_timer: float = 0.0
+var _stuck_check_timer: float = 0.0
+var _stuck_duration: float = 0.0
+var _last_stuck_position: Vector3 = Vector3.ZERO
 var _path_steering: Vector3 = Vector3.ZERO
 var _crowd_steering: Vector3 = Vector3.ZERO
 var _crowd_scan_cursor: int = 0
@@ -606,6 +609,25 @@ func _physics_process(delta: float) -> void:
     else:
         velocity.y = -0.3
     move_and_slide()
+    # Residents periodically re-plan when crowding or geometry leaves them
+    # unable to make progress toward a routine destination.
+    _stuck_check_timer += delta
+    if _stuck_check_timer >= 1.0:
+        var stuck_sample_delta := _stuck_check_timer
+        _stuck_check_timer = 0.0
+        var moved_distance := global_position.distance_to(_last_stuck_position)
+        if pause_timer <= 0.0 and offset.length() > 2.0 and desired_velocity.length_squared() > 0.25 and moved_distance < 0.35:
+            _stuck_duration += stuck_sample_delta
+        else:
+            _stuck_duration = 0.0
+        _last_stuck_position = global_position
+        if _stuck_duration >= 2.0:
+            _stuck_duration = 0.0
+            _path_steering = Vector3.ZERO
+            _crowd_steering = Vector3.ZERO
+            _path_probe_timer = 0.0
+            pause_timer = 0.0
+            _choose_routine_destination()
     if event_timer > 0.0:
         _event_social_scan_timer -= delta
         if _event_social_scan_timer <= 0.0:
