@@ -1,6 +1,7 @@
 extends SceneTree
 
 func _initialize() -> void:
+    _test_nightlife_valet_arrival_plazas()
     _test_hospitality_venue_social_crowds()
     _test_district_mission_counts_only_unique_visits()
     _test_early_exploration_is_credited()
@@ -1691,3 +1692,9 @@ func _test_hospitality_venue_social_crowds() -> void:
     assert(interior_source.contains("FASHION GUEST") and interior_source.contains("DANCE FLOOR GUEST"), "Nightlife venues need fashionable ambient crowds.")
     assert(interior_source.contains("StyledHair") and interior_source.contains("EveningWearDetail"), "Social guests need a distinct evening wardrobe treatment.")
     assert(interior_source.contains('"grand_hotel", "casino", "velvet_circuit"'), "Hotel, casino and club guest crowds must be scoped to the requested venues.")
+
+func _test_nightlife_valet_arrival_plazas() -> void:
+    var world_source := FileAccess.get_file_as_string("res://scripts/world.gd")
+    assert(world_source.contains("func _build_nightlife_valet_district()"), "The nightlife district needs dedicated valet arrival plazas.")
+    assert(world_source.contains("GRAND HOTEL VALET") and world_source.contains("HOUSE OF NEON VIP DROP-OFF") and world_source.contains("VELVET CIRCUIT VIP ARRIVAL"), "All three premium venues need marked arrival zones.")
+    assert(world_source.contains("bollard_x") and world_source.contains("planter_x"), "Arrival plazas need pedestrian edge dressing.")
