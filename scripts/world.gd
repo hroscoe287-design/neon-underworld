@@ -716,6 +716,7 @@ func _spawn_enemy(position: Vector3, enemy_name: String, color: Color) -> void:
     enemy.set_meta("base_color", color)
     enemy.set_meta("hit_stun", 0.0)
     enemy.set_meta("attack_windup", 0.0)
+    enemy.set_meta("attack_pending", false)
     enemy.set_meta("attack_cooldown", 0.6 + float(enemies.size() % 4) * 0.22)
     enemy.set_meta("gang_slot", enemies.size())
     add_child(enemy)
@@ -765,8 +766,20 @@ func _update_enemies(delta: float) -> void:
             enemy.velocity.z = move_toward(enemy.velocity.z, 0.0, delta * 5.0)
             enemy.velocity.y -= 18.0 * delta
             enemy.move_and_slide()
-        if distance < 2.0 and attack_cooldown <= 0.0 and attack_windup <= 0.0:
+        if bool(enemy.get_meta("attack_pending", false)) and attack_windup <= 0.0:
+            enemy.set_meta("attack_pending", false)
+            if distance < 2.5 and is_instance_valid(services):
+                services.call("apply_damage", 7.0, "STREET CREW")
+                _set_status("STREET CREW STRIKE • BLOCK OR CREATE DISTANCE.")
+            var warning_mesh := enemy.get_node_or_null("MeshInstance3D") as MeshInstance3D
+            if warning_mesh != null:
+                var warning_material := warning_mesh.material_override as StandardMaterial3D
+                if warning_material != null:
+                    warning_material.emission = enemy.get_meta("base_color")
+                    warning_material.emission_energy_multiplier = 1.4
+        elif distance < 2.0 and attack_cooldown <= 0.0 and attack_windup <= 0.0:
             enemy.set_meta("attack_windup", 0.38)
+            enemy.set_meta("attack_pending", true)
             enemy.set_meta("attack_cooldown", 1.65)
             var warning := enemy.get_node_or_null("MeshInstance3D") as MeshInstance3D
             if warning != null:
@@ -775,17 +788,6 @@ func _update_enemies(delta: float) -> void:
                     warning_material.emission = Color(1.0, 0.22, 0.06)
                     warning_material.emission_energy_multiplier = 2.6
             _set_status(str(enemy.get_meta("display_name", "HOSTILE")) + " IS WINDING UP • DODGE OR BLOCK!")
-        elif distance < 2.0 and attack_windup <= 0.0 and attack_cooldown > 1.3 and attack_cooldown < 1.65:
-            if is_instance_valid(services):
-                services.call("apply_damage", 7.0, "STREET CREW")
-            enemy.set_meta("attack_cooldown", 1.65)
-            var warning_mesh := enemy.get_node_or_null("MeshInstance3D") as MeshInstance3D
-            if warning_mesh != null:
-                var warning_material := warning_mesh.material_override as StandardMaterial3D
-                if warning_material != null:
-                    warning_material.emission = enemy.get_meta("base_color")
-                    warning_material.emission_energy_multiplier = 1.4
-            _set_status("STREET CREW STRIKE • BLOCK OR CREATE DISTANCE.")
 
 func _notify_civilians_of_violence() -> void:
     if not is_instance_valid(player):
