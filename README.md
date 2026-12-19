@@ -10,6 +10,7 @@ A Godot 4, GDScript-only 3D open-world action-game foundation. This repository h
 - A short opening mission: find the blue marker, start the job, defeat the street crew and return to complete it.
 - A credit reward loop and two working proximity-based store interactions.
 - On-screen Android-friendly attack, jump, block and interact controls.
+- A drivable neon sports car and a pilotable VTOL aircraft, with separate follow cameras, boost, steering and vertical flight controls.
 
 ## Controls
 
