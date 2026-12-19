@@ -54,7 +54,9 @@ A Godot 4, GDScript-only 3D open-world action-game foundation. This repository h
 | Jump / VTOL lift | Space / Ctrl | JUMP / LIFT |
 | Attack | F | ATTACK |
 | Block | Hold G | Hold BLOCK |
-| Interact / enter / exit | Q or E | INTERACT |
+| Interact / enter / exit / order | Q or E | INTERACT |
+| Cycle a business counter menu | R | SELECT ORDER |
+| Complete a selected business order | Q or E | INTERACT |
 | Save / load | F6 / F7 | — |
 | Train a style | Keys 1–6 | Visit the dojo and interact |
 | Look | Mouse | Third-person follow camera |
