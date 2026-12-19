@@ -85,6 +85,7 @@ func _ready() -> void:
     _build_city()
     _build_skyline_district()
     _build_rooftop_silhouette()
+    _build_neon_city_visuals()
     _build_streetscape()
     _build_waterfront_and_greenway()
     _build_vehicle_showrooms()
@@ -486,6 +487,44 @@ func _build_rooftop_silhouette() -> void:
         _make_box(self, roof_position + Vector3(0.0, 4.1, 0.0), Vector3(1.2, 0.12, 0.12), roof_color, false, true)
         _make_box(self, roof_position + Vector3(0.0, 4.8, 0.0), Vector3(0.12, 1.4, 0.12), Color(0.18, 0.24, 0.34))
         _make_box(self, roof_position + Vector3(0.0, 5.55, 0.0), Vector3(0.34, 0.18, 0.34), roof_color, false, true)
+
+func _build_neon_city_visuals() -> void:
+    # New landmark dressing: layered holographic signage, rooftop gardens and
+    # illuminated pedestrian gateways. Decorative meshes keep mobile costs low.
+    var gateway_colors: Array[Color] = [
+        Color(0.08, 0.86, 1.0), Color(1.0, 0.16, 0.52), Color(0.62, 0.42, 1.0)
+    ]
+    for i in range(3):
+        var z := -82.0 + float(i) * 82.0
+        var accent: Color = gateway_colors[i]
+        _make_box(self, Vector3(112.0, 5.2, z), Vector3(0.42, 10.4, 0.42), Color(0.08, 0.14, 0.24))
+        _make_box(self, Vector3(112.0, 10.45, z), Vector3(12.0, 0.32, 0.5), accent, false, true)
+        _make_box(self, Vector3(106.0, 8.8, z), Vector3(0.18, 2.8, 0.18), accent, false, true)
+        _make_box(self, Vector3(118.0, 8.8, z), Vector3(0.18, 2.8, 0.18), accent, false, true)
+        _make_label("AFTERGLOW • " + ["MARKET GATE", "CIVIC PROMENADE", "HARBOR GATE"][i], Vector3(112.0, 12.0, z), accent)
+    # Rooftop biophilic terraces punctuate the glass-and-steel skyline.
+    var garden_roofs: Array[Vector3] = [
+        Vector3(-92.0, 18.0, -46.0), Vector3(92.0, 21.0, -46.0),
+        Vector3(-92.0, 16.0, 46.0), Vector3(92.0, 19.0, 46.0)
+    ]
+    for roof in garden_roofs:
+        _make_box(self, roof, Vector3(14.0, 0.28, 10.0), Color(0.08, 0.18, 0.2), false)
+        for planter in [-4.5, 0.0, 4.5]:
+            _make_box(self, roof + Vector3(planter, 0.55, 0.0), Vector3(2.5, 0.75, 2.2), Color(0.12, 0.28, 0.2))
+            _make_box(self, roof + Vector3(planter, 1.15, 0.0), Vector3(1.55, 0.65, 1.45), Color(0.08, 0.52, 0.3), false, true)
+        _make_box(self, roof + Vector3(0.0, 1.7, -4.65), Vector3(13.0, 0.12, 0.12), Color(0.08, 0.82, 0.95), false, true)
+    # Tall digital totems make the event and nightlife quarter readable at distance.
+    var totems: Array[Dictionary] = [
+        {"p": Vector3(72.0, 8.0, 112.0), "c": Color(1.0, 0.16, 0.48), "label": "LIVE • AFTERGLOW"},
+        {"p": Vector3(-72.0, 8.0, -112.0), "c": Color(0.12, 0.84, 1.0), "label": "NEON MARKET"},
+        {"p": Vector3(72.0, 8.0, -112.0), "c": Color(0.82, 0.56, 1.0), "label": "CITY NETWORK"}
+    ]
+    for totem in totems:
+        var point: Vector3 = totem["p"]
+        var accent: Color = totem["c"]
+        _make_box(self, point, Vector3(1.4, 16.0, 0.65), Color(0.018, 0.035, 0.075), false)
+        _make_box(self, point + Vector3(0.0, 0.0, -0.36), Vector3(1.15, 13.8, 0.08), accent, false, true)
+        _make_label(str(totem["label"]), point + Vector3(0.0, 9.2, 0.0), accent)
 
 func _build_streetscape() -> void:
     # Lightweight street furniture and wayfinding details make the starter blocks
@@ -1322,7 +1361,26 @@ func _spawn_citizens() -> void:
         ["Avery Sinclair", "Accessibility engineer", "Thoughtful", "Focused", "adaptive design", Color(0.38, 0.58, 0.82), "Scottish and Canadian"],
         ["Rui Nakamoto", "Streetwear tailor", "Detail-oriented", "Calm", "garment technology", Color(0.68, 0.42, 0.86), "Japanese and Brazilian"],
         ["Samira El-Amin", "Investigative journalist", "Bold", "Restless", "documentary film", Color(0.84, 0.48, 0.26), "Egyptian"],
-        ["Pavel Novak", "Drone courier", "Adventurous", "Energetic", "flight systems", Color(0.3, 0.68, 0.78), "Czech"]    ]
+        ["Pavel Novak", "Drone courier", "Adventurous", "Energetic", "flight systems", Color(0.3, 0.68, 0.78), "Czech"],
+        ["Amara Okeke", "Harbor rescue diver", "Fearless", "Focused", "marine rescue", Color(0.12, 0.72, 0.76), "Nigerian"],
+        ["Dante Russo", "Custom vehicle builder", "Inventive", "Restless", "electric engines", Color(0.9, 0.32, 0.18), "Italian"],
+        ["Yuna Park", "Hologram choreographer", "Creative", "Energetic", "projection dance", Color(0.72, 0.38, 0.94), "Korean"],
+        ["Ezekiel Stone", "Private investigator", "Observant", "Calm", "urban mysteries", Color(0.28, 0.42, 0.62), "African American"],
+        ["Mila Petrescu", "Skyline architect", "Analytical", "Focused", "parametric design", Color(0.22, 0.72, 0.92), "Romanian"],
+        ["Tariq Mensah", "Aerial shuttle pilot", "Adventurous", "Bold", "flight racing", Color(0.94, 0.62, 0.18), "Ghanaian and British"],
+        ["Lucía Navarro", "Streetwear photographer", "Curious", "Playful", "portrait photography", Color(0.92, 0.42, 0.56), "Mexican"],
+        ["Jin Seo", "Night market tea master", "Patient", "Warm", "tea culture", Color(0.34, 0.68, 0.54), "Korean"],
+        ["Nadine Brooks", "Community lawyer", "Protective", "Determined", "public advocacy", Color(0.48, 0.42, 0.82), "Jamaican"],
+        ["Rafael Costa", "Yacht engineer", "Practical", "Focused", "submersible design", Color(0.18, 0.62, 0.82), "Brazilian"],
+        ["Tessa Morgan", "Stadium event producer", "Outgoing", "Excited", "live production", Color(0.92, 0.28, 0.48), "Welsh"],
+        ["Ibrahim Diallo", "Rooftop chef", "Optimistic", "Easygoing", "fusion cooking", Color(0.78, 0.48, 0.24), "Senegalese"],
+        ["Suki Watanabe", "Robotics medic", "Methodical", "Focused", "medical robotics", Color(0.28, 0.78, 0.74), "Japanese"],
+        ["Caleb Frost", "Underground racer", "Competitive", "Bold", "precision driving", Color(0.42, 0.58, 0.76), "Canadian"],
+        ["Priyanka Das", "Festival light designer", "Inventive", "Excited", "kinetic lighting", Color(0.84, 0.42, 0.9), "Indian"],
+        ["Mason Rivers", "Greenway park ranger", "Patient", "Calm", "urban ecology", Color(0.26, 0.64, 0.38), "Native American"],
+        ["Elena Varga", "Casino floor manager", "Strategic", "Confident", "probability games", Color(0.88, 0.68, 0.28), "Hungarian"],
+        ["Theo Baptiste", "Music label founder", "Charismatic", "Playful", "sound design", Color(0.34, 0.52, 0.88), "Haitian"]
+    ]
     for i in range(profiles.size()):
         var profile: Array = profiles[i]
         # Spread the full named cast across six walkable city lanes.
