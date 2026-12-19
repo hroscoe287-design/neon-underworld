@@ -456,3 +456,5 @@
 - Added Eclipse House, a 21+ adult hospitality venue with dedicated exterior/interior, reception, lounge, private suites, adult NPC staff and guests, and CITY LINK access.
 
 - Added playable correctional bail settlement with wanted-level-scaled pricing and a paid Eclipse House VIP reservation that advances XP and Nightlife Circuit reputation.
+
+- Added six roadside food stands with distinct menus, neon stall builds, purchase prompts through the interact key, health restoration, XP and City Services reputation rewards.
